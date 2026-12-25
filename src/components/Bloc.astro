@@ -1,6 +1,7 @@
 ---
 // Encadrés du cours. `genre` : definition, theoreme, exemple, piege, methode.
-// Même géométrie pour tous ; seul le fond change : bleu = à retenir, rouge = à éviter, cadre = marche à suivre, gris = illustration.
+// La forme dit le rôle : théorème encadré de blanc, définition derrière une barre, méthode dans un cadre fin,
+// piège derrière une bande hachurée, exemple sur fond gris.
 interface Props { genre: 'definition' | 'theoreme' | 'exemple' | 'piege' | 'methode'; titre: string }
 const { genre, titre } = Astro.props;
 const noms = { definition: 'Définition', theoreme: 'Théorème', exemple: 'Exemple', piege: 'Piège', methode: 'Méthode' };
@@ -10,13 +11,15 @@ const noms = { definition: 'Définition', theoreme: 'Théorème', exemple: 'Exem
   <slot />
 </aside>
 <style>
-  .bloc { margin: 1.75rem 0; padding: 1rem 1.25rem; border-radius: 6px; border: 1.5px solid transparent; }
+  .bloc { margin: 2rem 0; padding: 1.15rem 1.4rem 1.25rem; position: relative; }
   .bloc > :global(:last-child) { margin-bottom: 0; }
   .bloc :global(.katex-display:last-child) { margin-bottom: .2rem; }
-  .titre { font: 680 1.0625rem/1.3 var(--ui); margin-bottom: .6rem; }
-  .genre { font-weight: 500; margin-right: .35rem; }
-  .definition, .theoreme { background: var(--achat-fond); } .definition .genre, .theoreme .genre { color: var(--achat); }
-  .piege { background: var(--vente-fond); } .piege .genre { color: var(--vente); }
-  .exemple { background: var(--page); } .exemple .genre, .methode .genre { color: var(--discret); }
-  .methode { border-color: var(--encre); }
+  .titre { font: 650 1.0625rem/1.35 var(--ui); color: var(--blanc); margin: 0 0 .75rem; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; }
+  .genre { font: 700 .8125rem/1 var(--ui); letter-spacing: .02em; padding: .3rem .5rem; border: 1px solid var(--contour); color: var(--encre); }
+  .theoreme { border: 1.5px solid var(--blanc); } .theoreme .genre { background: var(--blanc); color: var(--fond); border-color: var(--blanc); }
+  .definition { border-left: 3px solid var(--blanc); } .definition .genre { border-color: var(--blanc); color: var(--blanc); }
+  .methode { border: 1px solid var(--contour); }
+  .piege::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 9px; background: var(--hachures); } .piege .genre { border-style: dashed; border-color: var(--blanc); color: var(--blanc); }
+  .exemple { background: var(--voile); } .exemple .genre { border-color: transparent; padding-inline: 0; color: var(--discret); }
+  @media (max-width: 40rem) { .bloc { padding: 1rem 1.1rem 1.1rem; } }
 </style>

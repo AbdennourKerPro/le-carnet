@@ -24,7 +24,7 @@ const d = donnees[chapitre.n];
 const suivant = tousLesChapitres.find((c) => c.n === chapitre.n + 1);
 const precedent = tousLesChapitres.find((c) => c.n === chapitre.n - 1);
 const partie = programme.find((p) => p.chapitres.includes(chapitre))!;
-const cours = headings.filter((h) => h.depth === 2).map((h) => [h.slug, h.text]);
+const cours = headings.filter((h) => h.depth === 2).map((h, i) => ({ id: h.slug, nom: h.text, no: `${chapitre.n}.${i + 1}` }));
 const fin = [
   d.exercices.length && ['exercices', `Exercices (${d.exercices.length})`],
   d.python?.length && ['python', 'Python'],
@@ -39,19 +39,19 @@ const fin = [
         <summary><span class="mot">Plan</span><span class="courant"></span></summary>
         <div class="liste">
           <p class="groupe">Cours</p>
-          <ol>{cours.map(([id, nom]) => <li><a href={`#${id}`}>{nom}</a></li>)}</ol>
+          <ol>{cours.map(({ id, nom, no }) => <li><a href={`#${id}`} data-no={no}><span>{nom}</span></a></li>)}</ol>
           <p class="groupe">Entraînement</p>
-          <ol>{fin.map(([id, nom]) => <li><a href={`#${id}`}>{nom}</a></li>)}</ol>
+          <ol>{fin.map(([id, nom]) => <li><a href={`#${id}`}><span>{nom}</span></a></li>)}</ol>
         </div>
       </details>
     </nav>
 
-    <article class="prose">
+    <article class="prose" style={`--chapitre:'${chapitre.n}'`}>
       <header>
-        <h1><span class="numero chiffres">{chapitre.n}.</span> {chapitre.titre}</h1>
-        <p class="discret ui duree">{partie.titre}, {chapitre.semaines.includes('-') ? `semaines ${chapitre.semaines.replace('-', ' et ')}` : `semaine ${chapitre.semaines}`}, {entree.data.duree}</p>
+        <h1><span class="no">{chapitre.n}</span> {chapitre.titre}</h1>
+        <p class="duree">{partie.titre}, {chapitre.semaines.includes('-') ? `semaines ${chapitre.semaines.replace('-', ' et ')}` : `semaine ${chapitre.semaines}`}, {entree.data.duree}</p>
         <div class="objectifs">
-          <p class="ui">À la fin, tu sauras</p>
+          <p class="groupe">À la fin, tu sauras</p>
           <ul>{entree.data.objectifs.map((o) => <li>{o}</li>)}</ul>
         </div>
       </header>
@@ -77,10 +77,10 @@ const fin = [
       </nav>
     </article>
 
-    <aside class="suivi ui" aria-label="Ton avancement dans ce chapitre" data-ids={d.exercices.map((e) => e.id).join(' ')} data-quiz={d.quiz ? `ch${chapitre.n}` : undefined} data-cartes={d.cartes.map((c) => c.id).join(' ')}>
-      <p class="groupe">Ton avancement</p>
+    <aside class="suivi ui" aria-label="Tes repères dans ce chapitre" data-ids={d.exercices.map((e) => e.id).join(' ')} data-quiz={d.quiz ? `ch${chapitre.n}` : undefined} data-cartes={d.cartes.map((c) => c.id).join(' ')}>
+      <p class="groupe">Tes repères</p>
       {d.exercices.length > 0 && <a class="ligne" href="#exercices">
-        <span class="jauge" aria-hidden="true"><span></span></span>
+        <span class="cases" aria-hidden="true">{d.exercices.map((e) => <i data-id={e.id}></i>)}</span>
         <span><b class="chiffres acquis">0</b> sur {d.exercices.length} exercices acquis</span>
       </a>}
       {d.quiz && <a class="ligne" href="#quiz"><span class="quiz">Quiz pas encore fait</span></a>}
@@ -90,56 +90,72 @@ const fin = [
 </Page>
 <style>
   .cadre { display: grid; grid-template-columns: var(--marge) minmax(0, var(--col)) var(--marge); gap: var(--entre); justify-content: center; align-items: start; }
-  .plan, .suivi { position: sticky; top: 1.5rem; max-height: calc(100vh - 3rem); overflow: auto; font-size: .92rem; line-height: 1.35; padding-top: .55rem; }
-  .groupe { font-weight: 650; font-size: .92rem; margin: 0 0 .5rem; }
-  .plan ol { list-style: none; padding: 0; margin: 0 0 1.5rem; border-left: 1px solid var(--filet); }
+  .plan, .suivi { position: sticky; top: 1.5rem; max-height: calc(100vh - 3rem); overflow: auto; font-size: .9375rem; line-height: 1.35; padding-top: .6rem; }
+  .plan ol { list-style: none; padding: 0; margin: 0 0 1.75rem; }
   .plan li { margin: 0; }
-  .plan ol a { display: block; padding: .28rem 0 .28rem .8rem; margin-left: -1px; border-left: 2px solid transparent; color: var(--discret); text-decoration: none; }
-  .plan ol a:hover { color: var(--encre); }
-  .plan ol a[aria-current] { color: var(--encre); font-weight: 600; border-left-color: var(--encre); }
+  /* Une pastille par section : creuse, pleine une fois lue, cerclée pour celle qui est à l'écran. */
+  .plan ol a { display: grid; grid-template-columns: 1.1rem 1fr; gap: .55rem; align-items: baseline; padding: .34rem 0; color: var(--discret); text-decoration: none; }
+  .plan ol a::before { content: ''; width: .5rem; height: .5rem; border: 1px solid var(--contour); border-radius: 50%; justify-self: center; transform: translateY(-.05rem); }
+  .plan ol a[data-lu]::before { background: var(--blanc); border-color: var(--blanc); }
+  .plan ol a:hover { color: var(--blanc); }
+  .plan ol a[aria-current] { color: var(--blanc); font-weight: 650; }
+  .plan ol a[aria-current]::before { border-color: var(--blanc); box-shadow: 0 0 0 3px var(--fond), 0 0 0 4px var(--blanc); }
   .plan summary { display: none; }
 
-  header { margin-bottom: 2.5rem; }
-  .numero { color: var(--discret); font-weight: 500; }
-  .duree { margin: 1rem 0 0; font-size: .98rem; }
-  .objectifs { margin-top: 2rem; padding: 1.1rem 1.25rem; background: var(--page); border-radius: 6px; font-size: 1.0625rem; line-height: 1.5; }
-  .objectifs p { font-weight: 680; margin-bottom: .5rem; } .objectifs ul { margin: 0; }
+  header { margin-bottom: 3rem; }
+  h1 { position: relative; }
+  .no { position: absolute; right: calc(100% + 1rem); top: .62em; font: 600 1.125rem/1 var(--ui); letter-spacing: 0; color: var(--discret); }
+  .duree { margin: 1rem 0 0; font: 400 .9375rem/1.4 var(--ui); color: var(--discret); }
+  .objectifs { margin-top: 2.25rem; padding-top: 1.1rem; border-top: 1px solid var(--filet); font-size: 1.0625rem; line-height: 1.55; }
+  .objectifs ul { margin: 0; }
+  .partie { margin-top: 4.5rem; }
+  .partie > h2 { margin-top: 0; padding-top: 1.75rem; border-top: 1px solid var(--filet); }
   /* Le cours se termine, l'entraînement commence : filet plein au lieu du filet fin. */
-  .partie:first-of-type h2 { border-top: 3px solid var(--encre); }
+  .partie:first-of-type > h2 { border-top: 3px solid var(--blanc); }
   .sources { list-style: none; padding: 0; }
   .sources li { padding: .8rem 0; margin: 0; border-bottom: 1px solid var(--filet); }
-  .sources li > :first-child { font: 600 1rem/1.35 var(--ui); display: block; font-style: normal; }
+  .sources li > :first-child { font: 600 1rem/1.35 var(--ui); display: block; font-style: normal; color: var(--blanc); }
   .sources span { display: block; font-size: 1rem; line-height: 1.5; color: var(--discret); margin-top: .15rem; }
 
-  .voisins { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 4rem; padding-top: 1.5rem; border-top: 3px solid var(--encre); }
-  .voisins > * { display: flex; flex-direction: column; gap: .25rem; margin: 0; font-size: .92rem; line-height: 1.3; text-decoration: none; color: var(--encre); }
-  .voisins b { font-size: 1.0625rem; font-weight: 650; } .voisins a:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .18em; }
-  .voisins .droite { text-align: right; align-items: flex-end; } .voisins p b { color: var(--discret); font-weight: 550; }
+  .voisins { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 4.5rem; padding-top: 1.5rem; border-top: 3px solid var(--blanc); }
+  .voisins > * { display: flex; flex-direction: column; gap: .3rem; margin: 0; font-size: .9375rem; line-height: 1.3; text-decoration: none; }
+  .voisins b { font-size: 1.0625rem; } .voisins a:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+  .voisins .droite { text-align: right; align-items: flex-end; } .voisins p b { color: var(--discret); font-weight: 500; }
 
-  .suivi .ligne { display: block; padding: .6rem 0; border-top: 1px solid var(--filet); color: var(--encre); text-decoration: none; }
-  .suivi .ligne:hover { color: var(--achat); }
-  .suivi b { font-weight: 680; }
-  .jauge { display: block; height: .5rem; border-radius: 2px; background: var(--vente-fond); margin-bottom: .5rem; overflow: hidden; }
-  .jauge span { display: block; height: 100%; width: calc(var(--part, 0) * 100%); background: var(--achat); transition: width .3s; }
+  .suivi .ligne { display: block; padding: .75rem 0; border-top: 1px solid var(--filet); color: var(--encre); text-decoration: none; }
+  .suivi .ligne:hover { color: var(--blanc); }
+  /* Une case par exercice, avec les trois états de la liste des exercices. */
+  .cases { display: grid; grid-template-columns: repeat(13, 1fr); gap: 3px; margin-bottom: .6rem; }
+  .cases i { aspect-ratio: 1; border: 1px solid var(--contour); }
+  .cases i[data-etat='acquis'] { background: var(--blanc); border-color: var(--blanc); }
+  .cases i[data-etat='a-revoir'] { border-color: var(--blanc); background: linear-gradient(225deg, var(--blanc) 0 45%, transparent 45%); }
 
   @media (max-width: 74rem) {
-    :global(:root) { --haut: 2.9rem; }
+    :global(:root) { --haut: 3rem; }
     .cadre { grid-template-columns: minmax(0, var(--col)); gap: 0; }
     .suivi { display: none; }
-    .plan { position: sticky; top: 0; z-index: 6; max-height: none; overflow: visible; padding: 0; margin: calc(-1 * var(--tete)) calc(-50vw + 50%) 1.75rem; background: var(--feuille); border-bottom: 1px solid var(--filet); }
-    .plan summary { display: flex; width: 100%; height: 2.9rem; padding: 0 var(--bord); border: 0; border-radius: 0; max-width: calc(var(--col) + 2 * var(--bord)); margin: auto; }
-    .plan .courant { font-weight: 450; color: var(--discret); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-    .plan .liste { position: absolute; left: 0; right: 0; top: 100%; max-height: min(70vh, 32rem); overflow: auto; background: var(--feuille); border-bottom: 1px solid var(--encre); padding: .5rem max(var(--bord), calc(50% - var(--col) / 2)) 0; box-shadow: 0 1.2rem 1.5rem -1.2rem color-mix(in srgb, var(--encre) 35%, transparent); }
+    .no { position: static; display: block; margin-bottom: .6rem; }
+    .plan { position: sticky; top: 0; z-index: 6; max-height: none; overflow: visible; padding: 0; margin: calc(-1 * var(--tete)) calc(-50vw + 50%) 2rem; background: var(--fond); border-bottom: 1px solid var(--filet); }
+    .plan::after { content: ''; position: absolute; left: 0; bottom: -1px; height: 2px; width: calc(var(--part, 0) * 100%); background: var(--blanc); }
+    .plan summary { display: flex; width: 100%; height: 3rem; padding: 0 var(--bord); border: 0; border-radius: 0; max-width: calc(var(--col) + 2 * var(--bord)); margin: auto; }
+    .plan summary:focus-visible { outline-offset: -3px; }
+    .plan .courant { font-weight: 400; color: var(--discret); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .plan .liste { position: absolute; z-index: 1; left: 0; right: 0; top: 100%; max-height: min(70vh, 32rem); overflow: auto; background: var(--fond); border-bottom: 1px solid var(--blanc); padding: 1rem max(var(--bord), calc(50% - var(--col) / 2)) 0; }
     .plan ol a { padding-block: .5rem; font-size: 1rem; }
   }
-  @media (max-width: 40rem) { .voisins { grid-template-columns: 1fr; } .voisins .droite { text-align: left; align-items: flex-start; } header { margin-bottom: 2rem; } }
+  @media (max-width: 40rem) {
+    header { margin-bottom: 2.5rem; } .partie { margin-top: 3.5rem; }
+    .voisins { grid-template-columns: 1fr; } .voisins .droite { text-align: left; align-items: flex-start; }
+  }
 </style>
 <script>
   import { lire, resultats, estDue } from '../../scripts/carnet';
-  const plan = document.querySelector<HTMLDetailsElement>('.plan details')!;
+  const nav = document.querySelector<HTMLElement>('.plan')!, article = document.querySelector<HTMLElement>('.prose')!;
+  const plan = nav.querySelector('details')!;
   const liens = [...document.querySelectorAll<HTMLAnchorElement>('.plan ol a')];
   const titres = liens.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))!);
   const courant = document.querySelector('.plan .courant')!;
+  const finDuCours = liens.findIndex((a) => !a.dataset.no); // le premier lien de l'entraînement
 
   // Le plan est une colonne sur grand écran, un menu replié sous une barre collante sinon.
   const etroit = matchMedia('(max-width: 74rem)');
@@ -157,7 +173,10 @@ const fin = [
     let i = -1;
     titres.forEach((t, k) => { if (t.getBoundingClientRect().top <= seuil) i = k; });
     liens.forEach((a, k) => (k === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
-    courant.textContent = i >= 0 ? liens[i].textContent : '';
+    courant.textContent = i >= 0 ? [liens[i].dataset.no, liens[i].textContent].filter(Boolean).join(' ') : '';
+    // Part du cours déjà lue : la ligne sous la barre du plan, sur écran étroit.
+    const debut = article.getBoundingClientRect().top, fin = titres[finDuCours].getBoundingClientRect().top;
+    nav.style.setProperty('--part', String(Math.min(1, Math.max(0, (seuil - debut) / (fin - debut)))));
     if (i >= 0 && !etroit.matches) liens[i].scrollIntoView({ block: 'nearest' });
   };
   addEventListener('scroll', () => { if (!prevu) { prevu = true; requestAnimationFrame(suivre); } }, { passive: true });
@@ -168,7 +187,7 @@ const fin = [
     const c = lire(), ids = suivi.dataset.ids!.split(' ').filter(Boolean), cartes = suivi.dataset.cartes!.split(' ').filter(Boolean);
     const acquis = ids.filter((id) => c.exos[id]?.etat === 'acquis').length;
     const a = suivi.querySelector('.acquis'); if (a) a.textContent = String(acquis);
-    suivi.querySelector<HTMLElement>('.jauge span')?.style.setProperty('--part', String(ids.length ? acquis / ids.length : 0));
+    suivi.querySelectorAll<HTMLElement>('.cases i').forEach((i) => { i.dataset.etat = c.exos[i.dataset.id!]?.etat ?? ''; });
     const r = suivi.dataset.quiz ? resultats(c, suivi.dataset.quiz).at(-1) : undefined;
     const q = suivi.querySelector('.quiz'); if (q && r) q.textContent = `Dernier quiz : ${r.bon} sur ${r.total}`;
     const k = suivi.querySelector('.cartes'), dues = cartes.filter((id) => estDue(c, id)).length;
