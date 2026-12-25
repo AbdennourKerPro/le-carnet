@@ -36,21 +36,21 @@ import Page from '../layouts/Page.astro';
     <div class="fin" hidden></div>
     <section class="historique"></section>
   </calcul-carnet>
-  <p class="discret etroit ui" style="font-size:.92rem;line-height:1.5">Le format « 80 en 8 » vient de témoignages de candidats chez Optiver. Ils se contredisent sur la pénalité (−1 ou −2 par erreur), d’où le réglage. La firme peut changer le format.</p>
+  <p class="discret etroit ui" style="font-size:.9375rem;line-height:1.5">Le format « 80 en 8 » vient de témoignages de candidats chez Optiver. Ils se contredisent sur la pénalité (−1 ou −2 par erreur), d’où le réglage. La firme peut changer le format.</p>
 </Page>
 <style is:global>
-  calcul-carnet { display: block; border: 1px solid var(--filet); border-radius: 6px; padding: clamp(1.1rem, 4vw, 2rem); margin: 2.5rem auto 1.5rem; max-width: var(--col); }
+  calcul-carnet { display: block; border: 1px solid var(--contour); padding: clamp(1.1rem, 4vw, 2rem); margin: 2.5rem auto 1.5rem; max-width: var(--col); }
   calcul-carnet .jeu, calcul-carnet .fin > h2, calcul-carnet .fin > p { text-align: center; }
   calcul-carnet .jeu .actions, calcul-carnet .saisie { justify-content: center; }
   calcul-carnet .fin { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--filet); } calcul-carnet .fin > h2 { margin-top: 0; }
-  calcul-carnet .historique:not(:empty) { margin-top: 1.5rem; padding-top: .5rem; border-top: 1px solid var(--filet); font-family: var(--ui); font-size: 1rem; } calcul-carnet .historique h3 { font-size: 1.0625rem; margin-top: 1rem; }
+  calcul-carnet .historique:not(:empty) { margin-top: 1.5rem; padding-top: .5rem; border-top: 1px solid var(--filet); font: 1rem/1.5 var(--ui); } calcul-carnet .historique h3 { margin-top: 1rem; }
   calcul-carnet fieldset { border: 0; padding: 0; margin: 0 0 1.4rem; }
-  calcul-carnet legend { font-weight: 680; padding: 0; margin-bottom: .4rem; }
+  calcul-carnet legend { font: 700 .8125rem/1.2 var(--ui); letter-spacing: .02em; color: var(--discret); padding: 0; margin-bottom: .5rem; }
   calcul-carnet .reglages label { display: flex; gap: .6rem; align-items: baseline; padding: .3rem 0; }
   calcul-carnet .reglages b { margin-right: .5rem; }
   calcul-carnet .ops { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
   calcul-carnet .barre-etat { display: flex; justify-content: space-between; font-weight: 600; padding-bottom: .7rem; border-bottom: 1px solid var(--filet); }
-  calcul-carnet .question { font-size: clamp(1.9rem, 7vw, 3.4rem); font-weight: 650; line-height: 1.2; margin: 2.2rem 0; overflow-wrap: anywhere; min-height: 1.2em; }
+  calcul-carnet .question { font-size: clamp(1.9rem, 7vw, 3.4rem); font-weight: 600; color: var(--blanc); line-height: 1.2; margin: 2.2rem 0; overflow-wrap: anywhere; min-height: 1.2em; }
   calcul-carnet .question.suite { font-size: clamp(1.4rem, 5vw, 2.3rem); }
   calcul-carnet .saisie { display: flex; gap: .6rem; } calcul-carnet .saisie input { font-size: 1.4rem; width: 12rem; }
   calcul-carnet .choix { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; max-width: 26rem; margin-inline: auto; }

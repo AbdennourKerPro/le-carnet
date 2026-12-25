@@ -11,11 +11,11 @@ const cartes = tousLesChapitres.filter((c) => c.slug).flatMap((c) => donnees[c.n
     <p class="chapo">Réponds à voix haute, puis retourne la carte. Une carte sue revient de plus en plus tard : 1, 3, 7, 16, 35, puis 70 jours. Une carte ratée revient dans la séance.</p>
   </div>
   <revision-carnet>
-    <p class="compte ui discret" role="status"></p>
+    <div class="seance ui discret"><p class="compte" role="status"></p><p class="chapitre"></p></div>
+    <div class="avance" aria-hidden="true"><span></span></div>
     <div class="paquet">
       {cartes.map((c) => (
-        <article data-id={c.id} hidden>
-          <p class="discret ui">Chapitre {c.chapitre}</p>
+        <article data-id={c.id} data-chapitre={c.chapitre} hidden>
           <div class="recto" set:html={mdLigne(c.recto)} />
           <div class="verso" hidden set:html={mdLigne(c.verso)} />
         </article>
@@ -29,13 +29,14 @@ const cartes = tousLesChapitres.filter((c) => c.slug).flatMap((c) => donnees[c.n
   </revision-carnet>
 </Page>
 <style>
-  revision-carnet { display: block; max-width: var(--col); margin: 2.5rem auto 0; text-align: center; }
-  .compte { margin-bottom: .8rem; font-size: .95rem; }
-  .paquet article { border: 1px solid var(--filet); border-radius: 6px; padding: clamp(1.25rem, 5vw, 2.5rem) clamp(1.1rem, 4vw, 2rem); min-height: 14rem; display: flex; flex-direction: column; justify-content: center; }
-  .paquet article > p { font-size: .92rem; margin-bottom: 1rem; }
-  .actions { justify-content: center; margin-top: 1.25rem; } .actions button { min-width: 8rem; }
-  .recto { font-size: 1.4rem; line-height: 1.4; }
-  .verso { margin-top: 1.2rem; padding-top: 1.2rem; border-top: 1px solid var(--filet); font-size: 1.15rem; }
+  revision-carnet { display: block; max-width: var(--col); margin: 2.75rem auto 0; text-align: center; }
+  .seance { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: .6rem; font-size: .9375rem; line-height: 1.4; } .seance p { margin: 0; text-align: left; }
+  .avance { height: 2px; background: var(--filet); margin-bottom: 1.25rem; } .avance span { display: block; height: 100%; width: calc(var(--part, 0) * 100%); background: var(--blanc); transition: width .3s; }
+  .paquet article { border: 1.5px solid var(--blanc); padding: clamp(1.5rem, 5vw, 3rem) clamp(1.2rem, 4vw, 2.25rem); min-height: 16rem; display: flex; flex-direction: column; justify-content: center; }
+  .recto { font-size: 1.5rem; line-height: 1.4; color: var(--blanc); text-wrap: balance; }
+  .verso { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--contour); }
+  .actions { justify-content: center; margin-top: 1.5rem; } .actions button { min-width: 9rem; }
+  @media (max-width: 40rem) { .recto { font-size: 1.3125rem; } }
 </style>
 <script>
   import { estDue, lire, noterCarte } from '../scripts/carnet';
@@ -45,11 +46,15 @@ const cartes = tousLesChapitres.filter((c) => c.slug).flatMap((c) => donnees[c.n
       const cartes = [...this.querySelectorAll<HTMLElement>('article')];
       const c = lire();
       let file = cartes.filter((a) => estDue(c, a.dataset.id!));
+      const total = file.length;
       const montrer = () => {
         cartes.forEach((a) => { a.hidden = true; a.querySelector<HTMLElement>('.verso')!.hidden = true; });
         $('.rate').hidden = $('.su').hidden = true;
         const a = file[0];
         $('.retourner').hidden = !a;
+        // La ligne avance quand une carte est sue ; une carte ratée revient en fin de séance.
+        this.style.setProperty('--part', String(total ? 1 - file.length / total : 1));
+        $('.chapitre').textContent = a ? `Chapitre ${a.dataset.chapitre}` : '';
         if (a) { a.hidden = false; $('.compte').textContent = file.length > 1 ? `${file.length} cartes à revoir` : 'Dernière carte'; return; }
         const suivantes = Object.values(lire().cartes).map((x) => x.prochaine).filter((t) => t > Date.now());
         $('.compte').textContent = 'Tout est à jour.' + (suivantes.length ? ` Prochaine carte le ${new Date(Math.min(...suivantes)).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}.` : '');

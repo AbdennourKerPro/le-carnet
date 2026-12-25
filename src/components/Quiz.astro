@@ -33,17 +33,22 @@ const { id, minutes, questions, themes = false } = Astro.props;
 <style>
   quiz-carnet { display: block; }
   ol { padding: 0; list-style: none; counter-reset: q; }
-  li { margin: 0; padding: 1.5rem 0; border-top: 1px solid var(--filet); counter-increment: q; }
+  li { margin: 0; padding: 1.6rem 0; border-top: 1px solid var(--filet); counter-increment: q; }
   legend::before { content: counter(q) '. '; font: 600 1rem var(--ui); color: var(--discret); }
   fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
-  legend { padding: 0; margin-bottom: .6rem; }
-  .depart { padding: 1rem 1.25rem; border: 1px solid var(--filet); border-radius: 6px; } .depart p:last-child:empty { display: none; } .depart .precedent { margin: .8rem 0 0; font-size: .95rem; }
-  label { display: flex; gap: .6rem; align-items: baseline; padding: .45rem .7rem; margin-inline: -.7rem; border-radius: 5px; cursor: pointer; }
-  label:hover { background: color-mix(in srgb, var(--filet) 30%, transparent); }
-  label:global(.juste) { background: var(--achat-fond); } label:global(.erreur) { background: var(--vente-fond); }
-  .chrono { position: sticky; top: var(--haut); background: var(--feuille); padding: .6rem 0; margin: 0; font-weight: 650; font-size: 1.2rem; border-bottom: 1px solid var(--filet); z-index: 2; }
-  .explication { margin-top: .6rem; padding: .7rem 1rem; background: var(--page); border-radius: 6px; font-size: 1.0625rem; } .explication :global(p:last-child) { margin-bottom: 0; }
-  .bilan { border: 1.5px solid var(--encre); border-radius: 6px; padding: 1rem 1.2rem; margin-top: 1.5rem; }
+  legend { padding: 0; margin-bottom: .7rem; color: var(--blanc); }
+  .depart { padding: 1.15rem 1.4rem 1.25rem; border: 1px solid var(--contour); } .depart p:last-child { margin: 1rem 0 0; font-size: .9375rem; } .depart p:last-child:empty { display: none; }
+  label { display: flex; gap: .7rem; align-items: baseline; padding: .55rem .8rem; margin: .25rem -.8rem; border: 1px solid transparent; border-radius: 6px; cursor: pointer; }
+  label > span { min-width: 0; }
+  label:hover { border-color: var(--contour); }
+  /* Correction : la bonne réponse est encadrée, l'erreur barrée, et une mention le dit en toutes lettres. */
+  label:global(.juste) { border-color: var(--blanc); color: var(--blanc); }
+  label:global(.erreur), label:global(.neutre) { color: var(--discret); border-color: transparent; }
+  label:global(.erreur) > span { text-decoration: line-through; }
+  label :global(.mention) { margin-left: auto; padding-left: 1rem; font: 700 .8125rem/1 var(--ui); letter-spacing: .02em; white-space: nowrap; }
+  .chrono { position: sticky; top: var(--haut); background: var(--fond); padding: .7rem 0; margin: 0; font-weight: 650; font-size: 1.1875rem; line-height: 1.3; color: var(--blanc); border-bottom: 1px solid var(--filet); z-index: 2; }
+  .explication { margin-top: .9rem; padding: .2rem 0 .2rem 1rem; border-left: 1px solid var(--contour); font-size: 1.0625rem; } .explication :global(p:last-child) { margin-bottom: 0; }
+  .bilan { border: 1.5px solid var(--blanc); padding: 1.15rem 1.4rem 1.25rem; margin-top: 1.5rem; }
 </style>
 
 <script>
@@ -71,7 +76,8 @@ const { id, minutes, questions, themes = false } = Astro.props;
       this.querySelector('.lancer')!.addEventListener('click', () => {
         form.reset(); bilan.hidden = true; form.hidden = false; depart.hidden = true;
         form.querySelector<HTMLElement>('.valider')!.hidden = false;
-        form.querySelectorAll('.juste,.erreur').forEach((e) => e.classList.remove('juste', 'erreur'));
+        form.querySelectorAll('.juste,.erreur,.neutre').forEach((e) => e.classList.remove('juste', 'erreur', 'neutre'));
+        form.querySelectorAll('.mention').forEach((e) => e.remove());
         form.querySelectorAll<HTMLElement>('.explication').forEach((e) => (e.hidden = true));
         form.querySelectorAll('input').forEach((i) => (i.disabled = false));
         debut = performance.now();
@@ -91,9 +97,13 @@ const { id, minutes, questions, themes = false } = Astro.props;
         for (const li of lis) {
           const radios = [...li.querySelectorAll('input')];
           const choisi = radios.findIndex((r) => r.checked), bonne = Number(li.dataset.bonne);
-          radios[bonne].closest('label')!.classList.add('juste');
-          if (choisi >= 0 && choisi !== bonne) radios[choisi].closest('label')!.classList.add('erreur');
-          radios.forEach((r) => (r.disabled = true));
+          radios.forEach((r, i) => {
+            const mention = i === bonne ? (i === choisi ? 'Ta réponse, juste' : 'Bonne réponse') : i === choisi ? 'Ta réponse' : '';
+            const label = r.closest('label')!;
+            label.classList.add(i === bonne ? 'juste' : i === choisi ? 'erreur' : 'neutre');
+            if (mention) label.append(Object.assign(document.createElement('em'), { className: 'mention', textContent: mention }));
+            r.disabled = true;
+          });
           li.querySelector<HTMLElement>('.explication')!.hidden = false;
           const d = (detail[li.dataset.theme ?? ''] ??= [0, 0]);
           d[1]++; if (choisi === bonne) { bon++; d[0]++; }

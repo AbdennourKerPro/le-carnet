@@ -19,12 +19,11 @@ interface Props { exercices: ExoPython[] }
   </python-carnet>
 ))}
 <style>
-  python-carnet { display: block; padding: 1.5rem 0; border-top: 1px solid var(--filet); }
-  python-carnet h3 { margin-top: 0; font-size: 1.125rem; }
+  python-carnet { display: block; padding: 1.75rem 0; border-top: 1px solid var(--filet); }
+  python-carnet h3 { margin-top: 0; }
   .code { padding: 0; border: 0; } .code :global(pre) { margin: 0; }
-  textarea { width: 100%; display: block; background: var(--page); border-color: var(--filet); font: .9rem/1.55 ui-monospace, Menlo, monospace; tab-size: 4; resize: vertical; }
-  .sortie { background: var(--page); white-space: pre-wrap; }
-  details :global(pre) { background: var(--page); }
+  textarea { width: 100%; display: block; background: var(--voile); font: .9375rem/1.6 var(--code); tab-size: 4; resize: vertical; }
+  .sortie { font-family: var(--code); white-space: pre-wrap; }
 </style>
 <script>
   customElements.define('python-carnet', class extends HTMLElement {

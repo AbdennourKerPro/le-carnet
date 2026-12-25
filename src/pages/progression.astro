@@ -43,14 +43,14 @@ const publies = tousLesChapitres.filter((c) => c.slug);
   </div>
 </Page>
 <style>
-  .sous { font-size: 1.3125rem; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--filet); }
+  .sous { font-size: 1.25rem; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--filet); }
   h1 + .sous, h1 + section > .sous { border: 0; padding-top: 0; margin-top: 2rem; }
-  .tableau { font-family: var(--ui); font-size: .95rem; } .tableau th, .tableau td.chiffres { white-space: nowrap; }
+  .tableau { font-size: .9375rem; } .tableau th, .tableau td.chiffres { white-space: nowrap; }
   .champs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
-  .champs label { display: grid; gap: .35rem; font-family: var(--ui); font-size: .95rem; } .champs input { width: 100%; }
+  .champs label { display: grid; gap: .35rem; font: .9375rem/1.4 var(--ui); } .champs input { width: 100%; }
   #message-synchro:not(:empty) { margin-top: 1rem; }
   .cache { position: absolute; width: 1px; height: 1px; opacity: 0; }
-  .bouton:focus-within { outline: 3px solid var(--marque); outline-offset: 2px; }
+  .bouton:focus-within { outline: 2px solid var(--blanc); outline-offset: 3px; }
 </style>
 <script>
   import { importer, lire, modifier, resultats, valider } from '../scripts/carnet';
