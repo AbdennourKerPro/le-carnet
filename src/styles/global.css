@@ -1,122 +1,168 @@
-@import '@fontsource-variable/archivo/standard.css';
-@import '@fontsource-variable/stix-two-text/wght.css';
-@import '@fontsource-variable/stix-two-text/wght-italic.css';
+@import '@fontsource-variable/literata/opsz.css';
+@import '@fontsource-variable/literata/wght-italic.css';
+@import '@fontsource-variable/ibm-plex-sans/wght.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
 @import 'katex/dist/katex.min.css';
 
-/* Une seule grille pour tout le site : une colonne de lecture centrée, flanquée de deux marges égales.
+/* Un seul thème : blanc sur noir, sans aucune teinte. Un état se lit par la forme et par un mot :
+   plein = fait ou principal, creux = restant ou secondaire, coin plié = à retravailler,
+   hachures = alerte ou perte, tirets = série de comparaison.
+   Le blanc pur est réservé à ce qui compte : titres, gras, formules centrées, états pleins.
+   Coins droits pour ce qui se lit, coins arrondis pour ce qui se clique.
+
+   Une seule grille pour tout le site : une colonne de lecture centrée, flanquée de deux marges égales.
    Le programme de l'accueil (acquis | chapitre | à travailler) et les pages de chapitre
-   (plan | cours | avancement) s'alignent sur ces trois colonnes. */
+   (plan | cours | repères) s'alignent sur ces trois colonnes. */
 :root {
-  color-scheme: light;
-  --page: #e4ede2; --feuille: #fafcf8; --encre: #14291f; --discret: #4d6557; --filet: #b9ccbb;
-  --achat: #1b5db8; --achat-fond: #dce8f8; --vente: #b93625; --vente-fond: #fae3de; --marque: #f2d24b;
-  --texte: 'STIX Two Text Variable', 'STIX Two Text', Georgia, serif;
-  --ui: 'Archivo Variable', Archivo, system-ui, sans-serif;
-  --col: 40rem; --marge: 13rem; --entre: 2.5rem; --bord: 1.25rem;
+  color-scheme: dark;
+  --fond: #000;
+  --voile: #151515;    /* surfaces en retrait : exemples, code */
+  --filet: #303030;    /* séparateurs, ne portent aucune information */
+  --contour: #6b6b6b;  /* bords des contrôles et des marques creuses */
+  --discret: #a3a3a3;  /* texte secondaire */
+  --encre: #e8e8e8;    /* texte courant */
+  --blanc: #fff;       /* l'encre la plus forte (noire à l'impression) */
+  --texte: 'Literata Variable', Georgia, serif;
+  --ui: 'IBM Plex Sans Variable', system-ui, sans-serif;
+  --code: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  --col: 38rem; --marge: 13rem; --entre: 3.5rem; --bord: 1.25rem;
   --cadre: calc(var(--col) + 2 * var(--marge) + 2 * var(--entre));
-  --tete: 3rem; --haut: 0px; /* hauteur d'une barre collante en haut de page, s'il y en a une */
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --page: #1d3329; --feuille: #13241c; --encre: #e3ede2; --discret: #a0b8a8; --filet: #345043;
-    --achat: #85b4f7; --achat-fond: #1d3553; --vente: #f39482; --vente-fond: #4a2620; --marque: #a88a1c;
-  }
+  --tete: 3.5rem; --haut: 0px; /* hauteur d'une barre collante en haut de page, s'il y en a une */
+  --hachures: repeating-linear-gradient(135deg, var(--blanc) 0 1.5px, transparent 1.5px 6px);
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-padding-top: calc(var(--haut) + 1.5rem); -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--feuille); color: var(--encre); font: 400 1.125rem/1.65 var(--texte); }
+body {
+  margin: 0; background: var(--fond); color: var(--encre); font: 400 1.1875rem/1.7 var(--texte);
+  font-variant-numeric: lining-nums; font-optical-sizing: auto; -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--blanc); color: var(--fond); }
 
-/* Échelle typographique : 18, 21, 28, 40 px en lecture. */
-h1, h2, h3, h4 { font-family: var(--ui); line-height: 1.15; font-weight: 680; font-stretch: 108%; text-wrap: balance; }
-h1 { font-size: clamp(1.75rem, 1.25rem + 2.2vw, 2.5rem); font-stretch: 114%; margin: 0; letter-spacing: -0.015em; }
-h2 { font-size: 1.75rem; margin: 3rem 0 1rem; letter-spacing: -0.01em; }
-h3 { font-size: 1.3125rem; margin: 2.5rem 0 .7rem; }
-h4 { font-size: 1.0625rem; margin: 1.5rem 0 .4rem; }
-p, ul, ol { margin: 0 0 1.1rem; }
+/* Échelle typographique : 19, 20, 26, 46 px en lecture. */
+h1, h2, h3 { font-family: var(--texte); font-weight: 620; color: var(--blanc); text-wrap: balance; }
+h1 { font-size: clamp(2rem, 1.4rem + 2.6vw, 2.875rem); line-height: 1.1; letter-spacing: -.015em; margin: 0; }
+h2 { font-size: 1.625rem; line-height: 1.2; letter-spacing: -.005em; margin: 4.5rem 0 1.1rem; }
+h3 { font-size: 1.25rem; line-height: 1.3; margin: 2.75rem 0 .7rem; }
+h4 { font: 700 1.0625rem/1.3 var(--ui); color: var(--blanc); margin: 1.5rem 0 .4rem; }
+p, ul, ol { margin: 0 0 1.2rem; }
 ul, ol { padding-left: 1.4rem; }
-li + li { margin-top: .35rem; }
-a { color: var(--achat); text-underline-offset: .18em; text-decoration-thickness: 1px; }
-a:hover { text-decoration-thickness: 2px; }
-:focus-visible { outline: 3px solid var(--marque); outline-offset: 2px; }
+li + li { margin-top: .4rem; }
+strong, b { font-weight: 650; color: var(--blanc); }
+a { color: var(--blanc); text-decoration: underline; text-decoration-color: var(--contour); text-decoration-thickness: 1px; text-underline-offset: .2em; }
+a:hover { text-decoration-color: var(--blanc); text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--blanc); outline-offset: 3px; }
 img, svg { max-width: 100%; }
 [hidden] { display: none !important; }
 
 button, .bouton {
-  font: 600 1rem/1.2 var(--ui); padding: .65rem 1rem; border-radius: 6px; cursor: pointer;
-  border: 1.5px solid var(--encre); background: transparent; color: var(--encre); text-decoration: none; display: inline-block;
+  font: 600 1rem/1.2 var(--ui); padding: .7rem 1.05rem; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--contour); background: transparent; color: var(--blanc); text-decoration: none; display: inline-block;
 }
-button:hover, .bouton:hover { background: color-mix(in srgb, var(--encre) 9%, transparent); }
-button.plein, .bouton.plein { background: var(--encre); color: var(--feuille); }
-button.plein:hover, .bouton.plein:hover { background: color-mix(in srgb, var(--encre) 85%, var(--feuille)); }
+button:hover, .bouton:hover { border-color: var(--blanc); }
+button.plein, .bouton.plein { background: var(--blanc); color: var(--fond); border-color: var(--blanc); }
+button.plein:hover, .bouton.plein:hover { background: var(--encre); }
 button:disabled { opacity: .5; cursor: default; }
-input, select, textarea { font: 500 1rem/1.3 var(--ui); padding: .6rem .7rem; border: 1.5px solid var(--discret); border-radius: 6px; background: var(--feuille); color: var(--encre); max-width: 100%; }
-input[type='range'] { accent-color: var(--achat); }
-input[type='radio'], input[type='checkbox'] { accent-color: var(--encre); }
+input, select, textarea { font: 500 1rem/1.3 var(--ui); padding: .65rem .75rem; border: 1px solid var(--contour); border-radius: 6px; background: var(--fond); color: var(--blanc); max-width: 100%; }
+input::placeholder { color: var(--discret); opacity: 1; }
+input[type='range'], input[type='radio'], input[type='checkbox'] { accent-color: var(--blanc); }
+kbd { font: 600 .8125rem var(--ui); border: 1px solid var(--contour); border-radius: 4px; padding: .1rem .4rem; color: var(--encre); }
 
 /* En-tête : la marque au centre, deux liens de chaque côté, alignés sur les bords du cadre. */
 .saut { position: absolute; left: -999px; }
-.saut:focus { left: 1rem; top: 1rem; z-index: 20; background: var(--feuille); padding: .5rem 1rem; }
+.saut:focus { left: 1rem; top: 1rem; z-index: 20; background: var(--fond); padding: .5rem 1rem; }
 .entete { border-bottom: 1px solid var(--filet); font-family: var(--ui); }
-.entete nav { max-width: calc(var(--cadre) + 2 * var(--bord)); margin: auto; padding: .9rem var(--bord); display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; gap: 1rem; }
-.entete ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 1.75rem; }
+.entete nav { max-width: calc(var(--cadre) + 2 * var(--bord)); margin: auto; padding: 1rem var(--bord); display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; gap: 1rem; }
+.entete ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 2rem; }
 .entete ul:last-child { justify-content: flex-end; }
 .entete li { margin: 0; }
-.entete a { color: var(--encre); text-decoration: none; font-size: .98rem; padding: .3rem 0; border-bottom: 2px solid transparent; }
-.entete a:hover { border-bottom-color: var(--filet); }
-.entete a[aria-current] { border-bottom-color: var(--encre); font-weight: 600; }
-.entete .marque { font-weight: 750; font-stretch: 116%; font-size: 1.2rem; border: 0; }
+.entete a { color: var(--discret); text-decoration: none; font-size: 1rem; padding: .35rem 0; border-bottom: 2px solid transparent; }
+.entete a:hover { color: var(--blanc); }
+.entete a[aria-current] { color: var(--blanc); border-bottom-color: var(--blanc); font-weight: 600; }
+.entete .marque { font: 620 1.25rem/1 var(--texte); color: var(--blanc); border: 0; }
 main { max-width: calc(var(--cadre) + 2 * var(--bord)); margin: 0 auto; padding: var(--tete) var(--bord) 5rem; }
-.pied { margin-top: 2rem; padding: 1.5rem var(--bord) 2rem; border-top: 1px solid var(--filet); font: .92rem/1.5 var(--ui); color: var(--discret); text-align: center; }
+.pied { margin-top: 2rem; padding: 1.5rem var(--bord) 2rem; border-top: 1px solid var(--filet); font: .9375rem/1.5 var(--ui); color: var(--discret); text-align: center; }
 .etroit { max-width: var(--col); margin-inline: auto; }
 .ui { font-family: var(--ui); }
 .discret { color: var(--discret); }
 .actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: 1rem 0; }
-.chiffres { font-family: var(--ui); font-variant-numeric: tabular-nums; }
-.chapo { font-size: 1.2rem; line-height: 1.55; margin: 1rem 0 0; }
+.chiffres { font-family: var(--ui); font-variant-numeric: tabular-nums lining-nums; }
+.chapo { margin: 1.25rem 0 0; }
+/* Petit intitulé d'un groupe d'informations. */
+.groupe { font: 700 .8125rem/1.2 var(--ui); letter-spacing: .02em; color: var(--discret); margin: 0 0 .7rem; }
 
 /* Texte de cours */
-.prose { overflow-wrap: break-word; }
-.prose h2 { margin-top: 4rem; padding-top: 1.75rem; border-top: 1px solid var(--filet); }
-.prose table, .tableau { border-collapse: collapse; width: 100%; margin: 1rem 0 1.5rem; font-size: 1rem; line-height: 1.45; }
-.prose th, .prose td, .tableau th, .tableau td { text-align: left; vertical-align: top; padding: .55rem 1rem .55rem 0; border-bottom: 1px solid var(--filet); }
+.prose { overflow-wrap: break-word; counter-reset: section; }
+/* Les sections du cours sont numérotées « 8.3 » ; celles de l'entraînement, dans leurs <section>, ne le sont pas. */
+.prose > h2 { position: relative; counter-increment: section; }
+.prose > h2::before { content: var(--chapitre) '.' counter(section); font: 600 .9375rem/1 var(--ui); font-variant-numeric: tabular-nums; letter-spacing: 0; color: var(--discret); white-space: nowrap; position: absolute; right: calc(100% + 1rem); top: .5em; }
+.prose table, .tableau { border-collapse: collapse; width: 100%; margin: 1.2rem 0 1.6rem; font: 400 1rem/1.45 var(--ui); font-variant-numeric: lining-nums; }
+.prose th, .prose td, .tableau th, .tableau td { text-align: left; vertical-align: top; padding: .6rem 1rem .6rem 0; border-bottom: 1px solid var(--filet); }
 .prose th:last-child, .prose td:last-child, .tableau th:last-child, .tableau td:last-child { padding-right: 0; }
-.prose th, .tableau th { font: 650 .95rem/1.3 var(--ui); border-bottom-color: var(--encre); }
+.prose th, .tableau th { font-weight: 700; font-size: .875rem; color: var(--discret); border-bottom-color: var(--blanc); }
 .defile { overflow-x: auto; position: relative; }
-.katex { font-size: 1.08em; position: relative; }
-.katex-display { overflow-x: auto; overflow-y: hidden; padding: .3rem 0; margin: 1.3rem 0; }
-.prose code { font: .9em ui-monospace, Menlo, monospace; background: var(--page); padding: .1em .32em; border-radius: 3px; }
-.prose pre { overflow-x: auto; padding: 1rem 1.25rem; border-radius: 6px; font-size: .9rem; line-height: 1.55; }
-.prose pre code { background: none; padding: 0; }
+.katex { font-size: 1.1em; position: relative; }
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: .3rem 0; margin: 1.4rem 0; color: var(--blanc); }
+.prose code { font: .88em var(--code); background: var(--voile); padding: .12em .35em; border-radius: 3px; }
+.prose pre { overflow-x: auto; padding: 1rem 1.25rem; background: var(--voile); font-size: .9375rem; line-height: 1.6; }
+.prose pre code { font-size: 1em; background: none; padding: 0; }
 /* Sur grand écran, une formule trop large déborde à parts égales dans les deux gouttières plutôt que de défiler. */
 @media (min-width: 74.01rem) { .prose > .katex-display, .prose > p > .katex-display { margin-inline: calc(-1 * var(--entre)); } }
 
-/* Contenus repliés : un même bouton discret partout, le contenu dans un cadre de même largeur que les encadrés. */
-summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: .55rem; font: 600 .95rem/1.3 var(--ui); padding: .42rem .8rem .42rem .7rem; border: 1px solid var(--filet); border-radius: 6px; }
+/* Contenus repliés : un même bouton discret partout, le contenu en retrait derrière un filet. */
+summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: .55rem; font: 600 .9375rem/1.3 var(--ui); padding: .5rem .85rem .5rem .75rem; border: 1px solid var(--contour); border-radius: 6px; color: var(--blanc); }
 summary::-webkit-details-marker { display: none; }
 summary::before { content: ''; flex: none; width: .42rem; height: .42rem; border-right: 2px solid; border-bottom: 2px solid; transform: translateY(-.08rem) rotate(-45deg); }
 details[open] > summary::before { transform: translateY(-.12rem) rotate(45deg); }
-summary:hover { background: color-mix(in srgb, var(--encre) 7%, transparent); }
-details[open] > summary { border-color: var(--encre); }
-.replie { min-width: 0; margin-top: .7rem; padding: 1rem 1.25rem; border: 1px solid var(--filet); border-radius: 6px; }
+summary:hover, details[open] > summary { border-color: var(--blanc); }
+.replie { min-width: 0; margin-top: .7rem; padding: 1rem 0 1rem 1.4rem; border-left: 1px solid var(--contour); }
 .replie > :last-child, .replie > div > :last-child { margin-bottom: 0; }
 
-/* Outils interactifs du cours : même cadre pour tous. */
-anniv-carnet, depistage-carnet, poisson-carnet, ordre-carnet, gaussien-carnet, somme-carnet, marche-carnet, arret-carnet, vraisemblance-carnet, decouvertes-carnet, croyance-carnet, regularisation-carnet, serie-carnet, ordres-carnet, payoff-carnet, kelly-carnet, cotation-carnet, arbre-carnet, couverture-carnet, estimation-carnet, backtest-carnet, tirage-carnet {
-  display: block; margin: 1.75rem 0 2rem !important; padding: 1.1rem 1.25rem 1.25rem; border: 1px solid var(--filet); border-radius: 6px; font-size: 1rem; line-height: 1.45;
-}
-.retour { font: 500 1rem/1.45 var(--ui); padding: .6rem .8rem; border-radius: 6px; margin: .8rem 0; }
-.retour.bon { background: var(--achat-fond); }
-.retour.faux { background: var(--vente-fond); }
+/* Mode rappel : l'énoncé des encadrés se cache, le titre reste, un bouton l'affiche. */
+.voir { display: none; font-size: .9375rem; padding: .5rem .8rem; }
+.rappel .bloc:not(.exemple):not([data-vu]) > :not(.titre):not(.voir) { display: none; }
+.rappel .bloc:not(.exemple):not([data-vu]) > .voir { display: inline-block; }
 
+/* Outils interactifs du cours : même cadre pour tous, ouvert sur les côtés pour s'aligner sur le texte. */
+anniv-carnet, depistage-carnet, poisson-carnet, ordre-carnet, gaussien-carnet, somme-carnet, marche-carnet, arret-carnet, vraisemblance-carnet, decouvertes-carnet, croyance-carnet, regularisation-carnet, serie-carnet, ordres-carnet, payoff-carnet, kelly-carnet, cotation-carnet, arbre-carnet, couverture-carnet, estimation-carnet, backtest-carnet, tirage-carnet {
+  display: block; margin: 2.25rem 0 2.5rem !important; padding: 1.25rem 0 1.4rem; border-block: 1px solid var(--contour); font-size: 1rem; line-height: 1.45;
+}
+/* Légende d'un graphique : une clé par marque, dessinée comme elle. */
+.cles { display: flex; flex-wrap: wrap; gap: .3rem 1.5rem; margin: .4rem 0 1rem; }
+.cles span { display: inline-flex; align-items: center; gap: .5rem; }
+.cles i { flex: none; width: .9rem; height: .9rem; }
+.cles .trait { width: 1.7rem; height: 0; border-top: 3px solid var(--blanc); }
+.cles .tirets { width: 1.7rem; height: 0; border-top: 2.5px dashed var(--discret); }
+.cles .plein { background: var(--blanc); }
+.cles .zone { background: color-mix(in srgb, var(--blanc) 22%, transparent); box-shadow: inset 0 0 0 1px var(--contour); }
+.cles .hachures { background: var(--hachures); box-shadow: inset 0 0 0 1px var(--contour); }
+.cles .anneau { width: .85rem; height: .85rem; border: 2.5px solid var(--blanc); border-radius: 50%; }
+
+.retour { font: 500 1rem/1.45 var(--ui); padding: .2rem 0 .2rem 1rem; margin: 1rem 0; border-left: 3px solid var(--blanc); color: var(--blanc); }
+.retour.faux { border-left-style: dashed; }
+
+@media (max-width: 74rem) {
+  .prose > h2::before { position: static; display: block; margin-bottom: .5rem; }
+}
 @media (max-width: 40rem) {
-  :root { --tete: 1.75rem; }
+  :root { --tete: 2rem; }
   body { font-size: 1.0625rem; }
-  h2 { font-size: 1.5rem; }
-  .entete nav { grid-template-columns: 1fr 1fr; padding: .7rem var(--bord) .5rem; gap: .2rem 0; }
+  h2 { font-size: 1.4375rem; margin-top: 3.5rem; }
+  .katex { font-size: 1.08em; }
+  .entete nav { grid-template-columns: 1fr 1fr; padding: .8rem var(--bord) .55rem; gap: .3rem 0; }
   .entete .marque { grid-column: 1 / -1; grid-row: 1; justify-self: center; }
   .entete ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0; text-align: center; }
-  .entete a { font-size: .9rem; display: inline-block; }
+  .entete a { font-size: .9375rem; display: inline-block; }
   .entete .large { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* Impression d'un chapitre : les mêmes variables, inversées. Le cours seul, sans navigation ni outils. */
+@media print {
+  :root { color-scheme: light; --fond: #fff; --voile: #f2f2f2; --filet: #bbb; --contour: #666; --discret: #444; --encre: #000; --blanc: #000; }
+  .entete, .pied, .saut, .plan, .suivi, .voisins, .apercu, .voir, form, button,
+  anniv-carnet, depistage-carnet, poisson-carnet, ordre-carnet, gaussien-carnet, somme-carnet, marche-carnet, arret-carnet, vraisemblance-carnet, decouvertes-carnet, croyance-carnet, regularisation-carnet, serie-carnet, ordres-carnet, payoff-carnet, kelly-carnet, cotation-carnet, arbre-carnet, couverture-carnet, estimation-carnet, backtest-carnet, tirage-carnet { display: none !important; }
+  body { font-size: 11pt; }
+  main { padding: 0; }
+  .bloc, figure, table { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+}

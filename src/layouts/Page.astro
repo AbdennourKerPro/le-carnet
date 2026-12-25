@@ -14,9 +14,15 @@ const ici = Astro.url.pathname.replace(/\/?$/, '/');
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{titre === 'Le Carnet' ? titre : `${titre} | Le Carnet`}</title>
     <meta name="description" content={description} />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#000000" />
     <link rel="icon" type="image/svg+xml" href={lien('favicon.svg')} />
   </head>
   <body>
+    {/* Motif partagé par les graphiques : fill: url(#hachures). Pas de display: none, qui le désactive dans certains navigateurs. */}
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+      <pattern id="hachures" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.6" height="7" fill="#fff" /></pattern>
+    </defs></svg>
     <a class="saut" href="#contenu">Aller au contenu</a>
     <header class="entete">
       <nav aria-label="Navigation principale">
