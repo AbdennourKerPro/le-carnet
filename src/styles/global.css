@@ -103,6 +103,7 @@ main { max-width: calc(var(--cadre) + 2 * var(--bord)); margin: 0 auto; padding:
 .prose th, .tableau th { font-weight: 700; font-size: .875rem; color: var(--discret); border-bottom-color: var(--blanc); }
 .defile { overflow-x: auto; position: relative; }
 .katex { font-size: 1.1em; position: relative; }
+.katex-display > .katex { font-size: 1.05em; } /* un peu moins : les plus longues tiennent dans la colonne */
 .katex-display { overflow-x: auto; overflow-y: hidden; padding: .3rem 0; margin: 1.4rem 0; color: var(--blanc); }
 .prose code { font: .88em var(--code); background: var(--voile); padding: .12em .35em; border-radius: 3px; }
 .prose pre { overflow-x: auto; padding: 1rem 1.25rem; background: var(--voile); font-size: .9375rem; line-height: 1.6; }
