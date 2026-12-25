@@ -1,0 +1,432 @@
+exercices:
+  - id: "9.1"
+    niveau: 1
+    titre: Bias and noise together
+    enonce: "An estimator overestimates the true value by $0.3$ on average, and its standard deviation is $0.4$. What is its root mean squared error?"
+    indices: ["L'erreur quadratique moyenne vaut biais² + variance."]
+    reponse: { valeur: "0.5", affichage: "$\\sqrt{0{,}3^2 + 0{,}4^2} = 0{,}5$" }
+    solution: |
+      $\text{MSE} = 0{,}3^2 + 0{,}4^2 = 0{,}25$, dont la racine vaut $0{,}5$. Le biais et l'écart type se combinent comme les deux côtés d'un triangle rectangle, pas comme une somme.
+  - id: "9.2"
+    niveau: 1
+    titre: Days until the first fill
+    enonce: "Each day, a limit order is filled with the same unknown probability $p$, independently of the other days. You place it every day until it is filled, and you repeat this experiment three times. The orders are filled on day 4, day 1 and day 5. What is the maximum likelihood estimate of $p$?"
+    indices: ["Écris la probabilité de tout ce que tu as vu : 3 jours avec exécution, et combien de jours sans ?", "$L(p) = p^3 (1 - p)^7$"]
+    reponse: { valeur: "3/10", affichage: "$\\frac{3}{10}$" }
+    solution: |
+      Il y a eu 10 jours au total, dont 3 avec exécution : $L(p) = p^3(1-p)^7$. Le maximum est la proportion observée, $\frac{3}{10}$.
+
+      C'est aussi $\frac{1}{\bar X}$, avec une durée moyenne $\bar X = \frac{10}{3}$. Faire la moyenne des trois rapports $\frac14$, $1$ et $\frac15$ serait une erreur : on trouverait $0{,}48$.
+  - id: "9.3"
+    niveau: 1
+    titre: Two windows of trades
+    enonce: "Trades arrive as a Poisson process with unknown rate $\\lambda$ per minute. You count 12 trades in a first window of 5 minutes and 30 trades in a second, separate window of 15 minutes. What is the maximum likelihood estimate of $\\lambda$?"
+    indices: ["Les deux comptages sont indépendants, de moyennes $5\\lambda$ et $15\\lambda$."]
+    reponse: { valeur: "2.1", affichage: "$\\frac{42}{20} = 2{,}1$ par minute" }
+    solution: |
+      La log-vraisemblance vaut $42 \ln \lambda - 20\lambda$, à une constante près. Son maximum est $\frac{42}{20} = 2{,}1$ : le nombre total d'événements divisé par la durée totale. La moyenne simple des deux taux, $\frac{2{,}4 + 2}{2} = 2{,}2$, donnerait trop de poids à la fenêtre courte.
+  - id: "9.4"
+    niveau: 1
+    titre: Probability of a long wait
+    enonce: "Waiting times between trades are modelled as independent exponential variables with the same unknown rate. The average of the observed waiting times is 4 seconds. What is the maximum likelihood estimate of the probability that a waiting time exceeds 2 seconds?"
+    indices: ["Quel est le maximum de vraisemblance du taux ?", "Utilise l'invariance."]
+    reponse: { valeur: "exp(-1/2)", affichage: "$e^{-1/2} \\approx 0{,}607$" }
+    solution: |
+      $\hat\lambda = \frac14$. La probabilité vaut $e^{-2\lambda}$, donc son maximum de vraisemblance est $e^{-2/4} \approx 0{,}607$. L'invariance évite tout nouveau calcul.
+  - id: "9.5"
+    niveau: 1
+    titre: How many people to ask
+    enonce: "You want to estimate an unknown probability $p$ from $n$ independent trials, with a 95% confidence interval of half-width at most $0.01$ whatever the value of $p$. Using the normal approximation with the factor $1.96$, what is the smallest $n$?"
+    indices: ["Quelle valeur de $p$ donne la plus grande variance ?", "$1{,}96 \\sqrt{\\frac{0{,}25}{n}} \\le 0{,}01$"]
+    reponse: { valeur: "9604", affichage: "$\\left(\\frac{1{,}96 \\times 0{,}5}{0{,}01}\\right)^2 = 9604$" }
+    solution: |
+      Le pire cas est $p = \frac12$, où l'écart type d'un essai vaut $0{,}5$. Il faut $\sqrt n \ge \frac{1{,}96 \times 0{,}5}{0{,}01} = 98$, donc $n = 9604$.
+
+      À retenir pour aller vite : la demi-largeur est d'environ $\frac{1}{\sqrt n}$, soit 10 000 essais pour un point et 100 pour dix points.
+  - id: "9.6"
+    niveau: 1
+    titre: No error so far
+    enonce: "A system has processed 1,000 independent orders without a single error. What is the 95% upper confidence bound for the probability of an error on one order, that is, the value of $p$ for which such a result would have had exactly a 5% chance?"
+    indices: ["$(1 - p)^{1000} = 0{,}05$"]
+    reponse: { valeur: "1 - 0.05^(1/1000)", affichage: "$1 - 0{,}05^{1/1000} \\approx 0{,}0030$" }
+    solution: |
+      $p = 1 - 0{,}05^{1/1000} \approx 0{,}00299$. La règle des trois donne tout de suite $\frac{3}{1000}$, car $-\ln 0{,}05 \approx 3$. Zéro erreur observée ne prouve donc pas une probabilité nulle.
+  - id: "9.7"
+    niveau: 1
+    titre: An impossible estimate
+    enonce: "The values 2, 9, 4, 1 are independent draws from the uniform distribution on $[0, \\theta]$. What estimate of $\\theta$ does the method of moments give, using the mean?"
+    indices: ["$E[X] = \\frac\\theta2$"]
+    reponse: { valeur: "8", affichage: "$2 \\times 4 = 8$" }
+    solution: |
+      La moyenne vaut 4, donc $\hat\theta = 8$. Mais une observation vaut 9 : $\theta = 8$ est **impossible**. La méthode des moments n'utilise que la moyenne et peut contredire les données. Le maximum de vraisemblance donne 9, toujours possible mais presque sûrement trop bas.
+  - id: "9.8"
+    niveau: 1
+    titre: Missing the largest one
+    enonce: "A data set contains 10 different values. What is the probability that a bootstrap sample (10 draws with replacement) does not contain the largest one?"
+    indices: ["Chaque tirage évite la plus grande valeur avec probabilité $\\frac{9}{10}$."]
+    reponse: { valeur: "(9/10)^10", affichage: "$0{,}9^{10} \\approx 0{,}349$" }
+    solution: |
+      Les 10 tirages sont indépendants : $0{,}9^{10} \approx 34{,}9\,\%$. Quand $n$ grandit, $\left(1 - \frac1n\right)^n$ tend vers $\frac1e \approx 36{,}8\,\%$. Un échantillon bootstrap contient donc en moyenne environ 63 % des données différentes.
+  - id: "9.9"
+    niveau: 2
+    titre: Error on a rate
+    enonce: "Trades arrive as a Poisson process. You count 400 trades in 100 minutes. What is the standard error, estimated from the data, of your estimate of the rate per minute?"
+    indices: ["Quelle est la variance d'un comptage de Poisson de moyenne $100\\lambda$ ?", "$\\hat\\lambda = \\frac{N}{100}$"]
+    reponse: { valeur: "0.2", affichage: "$\\frac{\\sqrt{400}}{100} = 0{,}2$" }
+    solution: |
+      Le comptage $N$ a pour variance sa moyenne, estimée par 400. Son écart type est donc d'environ 20, et celui de $\hat\lambda = \frac{N}{100}$ de $0{,}2$. Le taux est $4 \pm 0{,}4$ au niveau 95 %.
+
+      L'erreur **relative** vaut $\frac{1}{\sqrt N}$, ici 5 % : seul le nombre d'événements compte, pas la durée.
+  - id: "9.10"
+    niveau: 2
+    titre: Cancelled orders
+    enonce: "The time before a limit order is filled is exponential with unknown mean. You place five independent orders and cancel each one that is still waiting after 10 minutes. Three orders are filled after 2, 5 and 3 minutes, and the other two are cancelled. What is the maximum likelihood estimate of the mean time to fill, in minutes?"
+    indices: ["Un ordre annulé apporte $P(T > 10) = e^{-10\\lambda}$.", "$L(\\lambda) = \\lambda^3 e^{-30\\lambda}$"]
+    reponse: { valeur: "10", affichage: "$\\frac{2 + 5 + 3 + 10 + 10}{3} = 10$" }
+    solution: |
+      $L(\lambda) = \lambda^3 e^{-\lambda(2 + 5 + 3 + 10 + 10)}$, donc $\hat\lambda = \frac{3}{30}$ et la moyenne estimée est de 10 minutes : l'attente totale divisée par le nombre d'exécutions.
+
+      Oublier les ordres annulés donnerait $\frac{10}{3} \approx 3{,}3$ minutes. Les compter comme exécutés à 10 minutes donnerait 6 minutes. Dans les deux cas, on se croirait exécuté bien plus vite qu'en réalité.
+  - id: "9.11"
+    niveau: 2
+    titre: Serial numbers
+    enonce: "Tickets are numbered from 1 to $N$, with $N$ unknown. You draw 4 of them at random without replacement, and the largest number is 60. Give the estimate of $N$ based on this maximum whose formula is unbiased for every $N \\ge 4$."
+    indices: ["Quelle est la moyenne du maximum de 4 numéros parmi $N$ ?", "$E[M] = \\frac{4(N + 1)}{5}$"]
+    reponse: { valeur: "74", affichage: "$\\frac54 \\times 60 - 1 = 74$" }
+    solution: |
+      Par symétrie, les 4 numéros découpent les $N - 4$ autres en 5 intervalles de même longueur moyenne. Donc $E[M] = 4 + \frac45(N - 4) = \frac45(N + 1)$. L'estimateur $\frac54 M - 1$ est sans biais, et vaut 74.
+
+      En mots : le maximum, plus la taille moyenne d'un trou, $\frac{60 - 4}{4} = 14$. Le maximum de vraisemblance donnerait 60, toujours trop bas ou exact.
+  - id: "9.12"
+    niveau: 2
+    titre: Scaling the maximum
+    enonce: "Let $M$ be the maximum of 5 independent uniform variables on $[0, \\theta]$. For which constant $c$ does $cM$ have the smallest mean squared error as an estimator of $\\theta$?"
+    indices: ["Prends $\\theta = 1$ et développe $E[(cM - 1)^2]$.", "$E[M] = \\frac56$ et $E[M^2] = \\frac57$"]
+    reponse: { valeur: "7/6", affichage: "$\\frac{E[M]}{E[M^2]} = \\frac{5/6}{5/7} = \\frac76$" }
+    solution: |
+      Avec $\theta = 1$, $E[(cM - 1)^2] = c^2 E[M^2] - 2c E[M] + 1$, minimal en $c = \frac{E[M]}{E[M^2]} = \frac{5/6}{5/7} = \frac76$.
+
+      L'estimateur sans biais prend $c = \frac65$, un peu plus grand. En acceptant un petit biais vers le bas, on réduit l'erreur totale.
+  - id: "9.13"
+    niveau: 2
+    titre: A rate that is too high
+    enonce: "You estimate the rate $\\lambda$ of an exponential distribution by maximum likelihood, from 5 independent observations. On average, your estimate equals $\\lambda$ multiplied by which factor?"
+    indices: ["$\\hat\\lambda = \\frac5S$, où $S$ est la somme, de loi gamma.", "$E\\left[\\frac1S\\right] = \\int_0^\\infty \\frac1s \\cdot \\frac{\\lambda^5 s^4 e^{-\\lambda s}}{4!}\\, ds$"]
+    reponse: { valeur: "5/4", affichage: "$\\frac{n}{n-1} = \\frac54$" }
+    solution: |
+      $S$ suit une loi gamma de paramètres 5 et $\lambda$. L'intégrale vaut $\frac{\lambda^5}{4!} \cdot \frac{3!}{\lambda^4} = \frac\lambda4$, donc $E[\hat\lambda] = \frac54 \lambda$.
+
+      La moyenne $\bar X$ est sans biais pour $\frac1\lambda$, mais son inverse ne l'est pas : c'est l'inégalité de Jensen, car $x \mapsto \frac1x$ est convexe. Le biais disparaît quand $n$ grandit.
+  - id: "9.14"
+    niveau: 2
+    titre: Two code reviewers
+    enonce: "Two reviewers read the same code independently. The first finds 30 bugs, the second finds 24, and 12 bugs were found by both. Assume that every bug is equally easy to find for a given reviewer. Match the proportions to estimate the number of bugs that neither of them found."
+    indices: ["Quelle proportion des bugs du second le premier a-t-il trouvée ?", "Combien de bugs différents ont été trouvés au total ?"]
+    reponse: { valeur: "18", affichage: "$\\frac{30 \\times 24}{12} - 42 = 18$" }
+    solution: |
+      Le premier a trouvé 12 des 24 bugs du second : il en trouve donc environ la moitié. S'il y a $N$ bugs, $30 \approx \frac N2$, donc $N \approx 60$. On en a trouvé $30 + 24 - 12 = 42$, il en reste environ 18.
+
+      C'est la méthode de **capture-recapture**, utilisée pour compter des animaux. Son hypothèse est fragile : si certains bugs sont plus faciles à voir pour les deux, le nombre commun est gonflé et l'on **sous-estime** ce qui reste.
+  - id: "9.15"
+    niveau: 2
+    titre: Heavier tails
+    enonce: "Five independent measurements of an unknown value $m$ have errors with density $\\frac12 e^{-|x|}$. They are 3, 10, 4, 7 and 20. What is the maximum likelihood estimate of $m$?"
+    indices: ["Maximiser la vraisemblance revient à minimiser $\\sum |x_i - m|$."]
+    reponse: { valeur: "7", affichage: "la médiane, $7$" }
+    solution: |
+      La log-vraisemblance est $-\sum \lvert x_i - m \rvert$ à une constante près. À gauche de la médiane, avancer $m$ rapproche plus de points qu'il n'en éloigne ; à droite, c'est l'inverse. Le maximum est donc la médiane, 7.
+
+      Avec des erreurs normales, ce serait la moyenne, $8{,}8$, tirée vers le haut par la valeur 20. Des queues plus épaisses donnent moins de poids aux valeurs extrêmes.
+  - id: "9.16"
+    niveau: 2
+    titre: How low could it be?
+    enonce: "A strategy has a measured annual Sharpe ratio of $1.2$ over 4 years of daily returns, assumed i.i.d. and normal. Take $1/\\sqrt T$ as the standard error, with $T$ in years. What is the lower end of the 95% confidence interval, using the factor $1.96$?"
+    indices: ["L'erreur type est de $\\frac{1}{\\sqrt 4}$."]
+    reponse: { valeur: "0.22", affichage: "$1{,}2 - 1{,}96 \\times 0{,}5 = 0{,}22$" }
+    solution: |
+      L'erreur type vaut $0{,}5$, donc l'intervalle est $[0{,}22 ; 2{,}18]$. Quatre ans de données laissent la place à une stratégie médiocre comme à une excellente.
+
+      Et c'est le cas favorable : si la stratégie a été choisie parmi d'autres **parce que** son résultat était bon, l'intervalle est centré trop haut.
+  - id: "9.17"
+    niveau: 2
+    titre: Do not believe it all
+    enonce: "Across the strategies of a firm, true annual Sharpe ratios are normally distributed with mean 0 and standard deviation $0.5$. One year of data measures each ratio with an independent normal error of mean 0 and standard deviation 1. A strategy shows a ratio of $2.5$. What is the expected value of its true ratio?"
+    indices: ["C'est la mise à jour gaussienne du chapitre 5.", "Le poids de la mesure est $\\frac{0{,}25}{0{,}25 + 1}$."]
+    reponse: { valeur: "0.5", affichage: "$\\frac{0{,}25}{1{,}25} \\times 2{,}5 = 0{,}5$" }
+    solution: |
+      Le poids vaut $\frac{\tau^2}{\tau^2 + s^2} = \frac{0{,}25}{1{,}25} = \frac15$. On garde donc un cinquième du résultat mesuré : $0{,}5$. Un ratio de $2{,}5$ sur un an vient ici surtout de la chance.
+
+      Sans l'a priori sur la firme, le maximum de vraisemblance serait $2{,}5$. Il ignore que les très bonnes stratégies sont rares.
+  - id: "9.18"
+    niveau: 2
+    titre: The invisible average
+    enonce: "Yearly returns of an asset are independent, with the same unknown mean and a standard deviation of 20 percentage points. How many years of data do you need for the standard error of the average return to be 2 percentage points?"
+    indices: ["$\\frac{20}{\\sqrt T} = 2$"]
+    reponse: { valeur: "100", affichage: "$\\left(\\frac{20}{2}\\right)^2 = 100$ ans" }
+    solution: |
+      $T = 10^2 = 100$ ans, en supposant que rien n'a changé pendant un siècle. Prendre des données quotidiennes n'aiderait pas : la moyenne des rendements logarithmiques ne dépend que des prix de début et de fin, et de la durée. La fréquence n'améliore que l'estimation de la volatilité.
+  - id: "9.19"
+    niveau: 3
+    titre: Correlated days
+    enonce: "Daily profits have a constant mean and a constant standard deviation $\\sigma$, and the correlation between two days that are $k$ days apart is $(1/2)^k$. Over a very long period, by what factor must the usual standard error $\\sigma/\\sqrt n$ of the average be multiplied to be correct?"
+    indices: ["$\\operatorname{Var}(\\bar X) \\approx \\frac{\\sigma^2}{n}\\left(1 + 2\\sum_{k \\ge 1} \\rho_k\\right)$", "$\\sum_{k \\ge 1} 2^{-k} = 1$"]
+    reponse: { valeur: "sqrt(3)", affichage: "$\\sqrt{1 + 2} = \\sqrt3 \\approx 1{,}73$" }
+    solution: |
+      Dans la variance de la somme, chaque paire de jours distants de $k$ apparaît deux fois, et il y a environ $n$ paires pour chaque $k$. La variance de la moyenne vaut donc environ $\frac{\sigma^2}{n}(1 + 2 \times 1) = \frac{3\sigma^2}{n}$, et l'erreur type est multipliée par $\sqrt3$.
+
+      Autrement dit, 3 000 jours de ce type valent 1 000 jours indépendants. Un bootstrap qui tire les jours un par un manquerait complètement cet effet.
+  - id: "9.20"
+    niveau: 3
+    titre: An honest answer
+    enonce: "Two hundred traders, drawn at random from a very large population, are asked an embarrassing yes-or-no question. Each one secretly tosses a fair coin. After heads, the answer given is the truth. After tails, the answer given is \"yes\", whatever the truth. There are 120 \"yes\" answers. You estimate the proportion of this population whose true answer is \"yes\". What is the standard error of your estimate, computed from the data?"
+    indices: ["Si $p$ est la vraie proportion, la probabilité d'un « oui » est $q = \\frac12 + \\frac p2$.", "$\\hat p = 2\\hat q - 1$ : que devient l'erreur type ?"]
+    reponse: { valeur: "2*sqrt(0.6*0.4/200)", affichage: "$2\\sqrt{\\frac{0{,}6 \\times 0{,}4}{200}} \\approx 0{,}0693$" }
+    solution: |
+      $\hat q = \frac{120}{200} = 0{,}6$, donc $\hat p = 2 \times 0{,}6 - 1 = 0{,}2$ par invariance. L'erreur type de $\hat q$ est $\sqrt{\frac{0{,}6 \times 0{,}4}{200}} \approx 0{,}0346$, et celle de $\hat p$ est le double : $0{,}0693$.
+
+      Avec 200 réponses directes et honnêtes, et la même proportion de $0{,}2$, elle serait de $\sqrt{\frac{0{,}2 \times 0{,}8}{200}} \approx 0{,}028$. Le secret coûte un facteur $2{,}4$ en précision, soit 6 fois plus de réponses.
+  - id: "9.21"
+    niveau: 3
+    titre: Bootstrap by hand
+    enonce: "A sample contains the three values 0, 3 and 6. What is the exact bootstrap standard error of its median, that is, the standard deviation of the median of 3 draws with replacement from these values?"
+    indices: ["Il y a $3^3 = 27$ tirages équiprobables. Quand la médiane vaut-elle 0 ?", "$P(\\text{médiane} = 0) = \\frac{7}{27}$, et de même pour 6."]
+    reponse: { valeur: "sqrt(14/3)", affichage: "$\\sqrt{\\frac{14}{3}} \\approx 2{,}16$" }
+    solution: |
+      La médiane vaut 0 s'il y a au moins deux 0 parmi les 3 tirages : $3 \times 2 + 1 = 7$ cas sur 27. De même pour 6. La loi est symétrique autour de 3, donc la variance vaut $\frac{14}{27} \times 3^2 = \frac{14}{3}$, et l'erreur type $2{,}16$.
+
+      Avec si peu de données, le bootstrap ne connaît que trois valeurs possibles pour la médiane. Le calcul est exact, mais l'approximation de la vraie loi est mauvaise.
+  - id: "9.22"
+    niveau: 3
+    titre: Only the sign
+    enonce: "Observations are independent and normal with unknown mean $\\mu$ and variance 1, and the true $\\mu$ is very close to 0. Alice sees the values. Bob sees only whether each one is positive. How many times more observations does Bob need to estimate $\\mu$ with the same precision, for large samples and maximum likelihood estimates?"
+    indices: ["Compare les informations de Fisher par observation. Celle d'Alice vaut 1.", "Bob voit une variable de Bernoulli de paramètre $q = \\Phi(\\mu)$. Son information sur $\\mu$ est $\\frac{(dq/d\\mu)^2}{q(1-q)}$."]
+    reponse: { valeur: "pi/2", affichage: "$\\frac\\pi2 \\approx 1{,}57$" }
+    solution: |
+      L'information d'Alice est $\frac{1}{\sigma^2} = 1$. Bob observe un succès avec probabilité $q = \Phi(\mu)$. Son information sur $q$ est $\frac{1}{q(1-q)}$, et sur $\mu$ elle est multipliée par $\left(\frac{dq}{d\mu}\right)^2 = \varphi(\mu)^2$. En $\mu = 0$, elle vaut $\frac{1/(2\pi)}{1/4} = \frac2\pi$.
+
+      Bob a donc besoin de $\frac\pi2 \approx 1{,}57$ fois plus d'observations. Le signe seul garde 64 % de l'information, ce qui est beaucoup. C'est aussi le rapport de précision entre la moyenne et la médiane pour des données normales.
+  - id: "9.23"
+    niveau: 3
+    titre: Middle of the extremes
+    enonce: "Ten independent observations are uniform on $[\\theta - \\frac12, \\theta + \\frac12]$. You can estimate $\\theta$ by their mean, or by the midpoint between the smallest and the largest. What is the variance of the first estimator divided by the variance of the second?"
+    indices: ["Pour $n$ uniformes sur $[0, 1]$, le minimum et le maximum ont pour variance $\\frac{n}{(n+1)^2(n+2)}$ et pour covariance $\\frac{1}{(n+1)^2(n+2)}$.", "La variance du milieu est $\\frac14(\\operatorname{Var}(m) + \\operatorname{Var}(M) + 2\\operatorname{Cov}(m, M))$."]
+    reponse: { valeur: "11/5", affichage: "$\\frac{264}{120} = 2{,}2$" }
+    solution: |
+      La moyenne a pour variance $\frac{1}{12n} = \frac{1}{120}$. Pour le milieu, $\frac14 \cdot \frac{2n + 2}{(n+1)^2(n+2)} = \frac{1}{2(n+1)(n+2)} = \frac{1}{264}$. Le rapport est $\frac{264}{120} = 2{,}2$.
+
+      L'écart se creuse avec $n$, car la variance du milieu décroît comme $\frac{1}{n^2}$. Ici, les extrêmes portent toute l'information : la vraisemblance est constante entre $\max - \frac12$ et $\min + \frac12$, et nulle ailleurs. Avec des données normales, ce serait l'inverse.
+  - id: "9.24"
+    niveau: 3
+    titre: Best of three
+    enonce: "Three independent strategies have no edge at all: their true Sharpe ratios are 0. Each measured ratio is normal with mean 0 and standard deviation 1. You keep the strategy with the highest measured ratio. What is the expected value of this measured ratio?"
+    indices: ["Écris le maximum de trois valeurs avec les maximums de deux valeurs. Par symétrie, $\\min(a, b, c)$ a une moyenne opposée.", "$\\max(a,b,c) - \\min(a,b,c) = \\frac12\\big(|a - b| + |b - c| + |a - c|\\big)$"]
+    reponse: { valeur: "3/(2*sqrt(pi))", affichage: "$\\frac{3}{2\\sqrt\\pi} \\approx 0{,}846$" }
+    solution: |
+      L'étendue $\max - \min$ est la moitié de la somme des trois écarts. Chaque écart $\lvert a - b \rvert$ est la valeur absolue d'une normale de variance 2, de moyenne $\sqrt2 \times \sqrt{\frac2\pi} = \frac{2}{\sqrt\pi}$. L'étendue moyenne est donc $\frac{3}{\sqrt\pi}$, et par symétrie le maximum en vaut la moitié : $\frac{3}{2\sqrt\pi} \approx 0{,}85$.
+
+      Trois essais suffisent pour afficher un ratio de $0{,}85$ sans aucun talent. Avec 100 essais, on arrive à $2{,}5$. Demande toujours combien de variantes ont été testées.
+  - id: "9.25"
+    niveau: 3
+    titre: Reading a backtest
+    enonce: |
+      A colleague shows you a strategy with an annual Sharpe ratio of $1.5$ over 3 years. "I bootstrapped the daily returns 10,000 times, drawing days independently," your colleague says. "The 95% interval is $[0.4, 2.6]$, so the edge is real." You learn that positions are held for about 20 days, that this is the best of 40 variants, and that two days of "abnormal" losses were removed from the data. What do you answer?
+    indices: ["Quelle erreur type obtiens-tu de tête pour 3 ans ? Son intervalle est-il cohérent avec elle ?", "Que détruit le tirage jour par jour ?", "Quel ratio attends-tu du meilleur de 40 essais sans avantage ?"]
+    solution: |
+      **Son calcul est cohérent, sous ses hypothèses.** L'erreur type est d'environ $\frac{1}{\sqrt3} \approx 0{,}58$, donc un intervalle de $1{,}5 \pm 1{,}13$. Les 10 000 tirages ne changent rien : ils réduisent l'erreur de simulation, pas celle qui vient de 3 ans de données.
+
+      **Le choix parmi 40 variantes est le problème le plus grave.** Si les 40 étaient indépendantes et sans avantage, la meilleure afficherait en moyenne environ $2{,}16$ erreurs types, soit $2{,}16 \times 0{,}58 \approx 1{,}25$. Et la meilleure des 40 dépasserait $1{,}5$ environ une fois sur six : le résultat n'a rien d'étonnant. Des variantes proches comptent pour moins de 40 essais, donc l'effet réel est plus faible, mais il ne disparaît pas. L'intervalle ignore ce choix.
+
+      **La dépendance.** Des positions tenues 20 jours peuvent créer une dépendance entre les gains quotidiens, par exemple si le signal réagit lentement ou si certains prix sont anciens. Tirer les jours un par un l'efface. Il faut un bootstrap par blocs, avec des blocs nettement plus longs que 20 jours. Si les corrélations sont positives, l'intervalle s'élargira. Et 3 ans ne contiennent qu'une quarantaine de périodes de 20 jours.
+
+      **Les deux jours retirés.** Une perte extrême fait partie de la stratégie, sauf erreur de données prouvée. Les enlever augmente la moyenne **et** réduit la volatilité : le ratio est gonflé deux fois. Je les remets, et je regarde ce qui s'est passé ces jours-là.
+
+      **Ce que je propose.** Refaire le calcul avec ces deux jours et des blocs. Appliquer toute la procédure de sélection, avec ses 40 variantes, à chaque échantillon simulé sans avantage, en tirant les mêmes jours pour les 40 afin de garder leurs corrélations, pour voir quel ratio elle fabrique seule. Vérifier les coûts. Tester la version choisie, sans plus rien modifier, sur des données jamais utilisées. Puis rétrécir l'estimation avant de décider de la taille.
+
+      **Conclusion.** L'avantage n'est ni prouvé ni exclu. Mon estimation du vrai ratio serait bien inférieure à $1{,}5$.
+
+quiz:
+  minutes: 14
+  questions:
+    - id: q9-1
+      enonce: "A 95% confidence interval for a mean is computed from data and equals $[2, 5]$. What does the 95% guarantee?"
+      choix: ["95% of future observations will lie between 2 and 5", "The probability that this interval contains the mean is 95%, given the data", "95% of the data lie between 2 and 5", "95% of the intervals built by this method, over repeated samples, contain the true mean"]
+      bonne: 3
+      explication: "La garantie porte sur la procédure. Donner une probabilité à la moyenne sachant les données demande un a priori."
+    - id: q9-2
+      enonce: "The values 1, 3 and 5 come from a normal distribution with unknown mean and variance. What is the maximum likelihood estimate of the variance?"
+      choix: ["$2$", "$\\frac83$", "$4$", "$8$"]
+      bonne: 1
+      explication: "La somme des carrés des écarts vaut $4 + 0 + 4 = 8$, que l'on divise par $n = 3$. Diviser par $n - 1 = 2$ donne l'estimation sans biais, 4."
+    - id: q9-3
+      enonce: "Four estimators have the following bias and standard deviation. Which one has the smallest mean squared error?"
+      choix: ["bias 0, standard deviation 3", "bias 1, standard deviation 2", "bias 2, standard deviation 2", "bias $2.5$, standard deviation 1"]
+      bonne: 1
+      explication: "Biais² + variance : 9, 5, 8 et $7{,}25$. L'estimateur sans biais est ici le pire."
+    - id: q9-4
+      enonce: "The values 2, 3 and 7 are independent draws from the uniform distribution on $[0, \\theta]$. What is the maximum likelihood estimate of $\\theta$?"
+      choix: ["$4$", "$8$", "$7$", "$\\frac{28}{3}$"]
+      bonne: 2
+      explication: "$L(\\theta) = \\theta^{-3}$ pour $\\theta \\ge 7$, et 0 sinon : le maximum est au bord. 8 vient de la méthode des moments, $\\frac{28}{3}$ de la correction du biais."
+    - id: q9-5
+      enonce: "The maximum likelihood estimate of a probability $p$ is $0.2$. What is the maximum likelihood estimate of the odds $\\frac{p}{1-p}$?"
+      choix: ["$0.25$", "$0.2$", "$4$", "It cannot be found without the data"]
+      bonne: 0
+      explication: "Invariance : on applique la fonction à l'estimation, $\\frac{0{,}2}{0{,}8} = 0{,}25$."
+    - id: q9-6
+      enonce: "You have 500 independent observations from an unknown continuous distribution with a bounded support. For which quantity is the ordinary bootstrap least reliable?"
+      choix: ["the mean", "the median", "the standard deviation", "the upper end of the support, estimated by the maximum"]
+      bonne: 3
+      explication: "Un échantillon bootstrap ne dépasse jamais la plus grande donnée, et la contient dans environ 63 % des cas."
+    - id: q9-7
+      enonce: "Prices follow a random walk with constant drift and volatility. You switch from daily to hourly prices over the same three years. What becomes much more precise?"
+      choix: ["the estimated drift", "both estimates", "the estimated volatility", "neither estimate"]
+      bonne: 2
+      explication: "La dérive ne dépend que du premier et du dernier prix, donc de la durée. La volatilité profite du nombre d'observations."
+    - id: q9-8
+      enonce: "A coin shows 7 heads in 10 tosses. How many times more likely was this result if the probability of heads is $0.7$ than if it is $0.5$?"
+      choix: ["about $1.4$", "about $2.3$", "about $5.4$", "about $10$"]
+      bonne: 1
+      explication: "$\\frac{0{,}7^7 \\times 0{,}3^3}{0{,}5^{10}} \\approx 2{,}28$. C'est l'avantage maximal qu'une valeur de $p$ peut avoir sur la pièce équilibrée : l'indice est faible."
+    - id: q9-9
+      enonce: "Daily returns of a strategy are positively autocorrelated. You bootstrap the mean by drawing single days with replacement. The standard error you obtain is"
+      choix: ["too small", "too large", "correct if you use enough bootstrap samples", "correct if the returns are normal"]
+      bonne: 0
+      explication: "Le tirage jour par jour détruit la dépendance, qui augmente la vraie variance de la moyenne. Il faut tirer des blocs."
+    - id: q9-10
+      enonce: "None of 50 similar, independent loans defaulted. Which is closest to the 95% upper confidence bound for the default probability?"
+      choix: ["$0\\%$", "$2\\%$", "$6\\%$", "$20\\%$"]
+      bonne: 2
+      explication: "Règle des trois : $\\frac{3}{50} = 6\\,\\%$. Le calcul exact donne $5{,}8\\,\\%$."
+
+cartes:
+  - { id: c9-1, recto: "Erreur quadratique moyenne d'un estimateur ?", verso: "Biais² + variance." }
+  - { id: c9-2, recto: "Qu'est-ce que le maximum de vraisemblance ?", verso: "La valeur du paramètre qui rendait les données observées les plus probables. Ce n'est pas la valeur la plus probable du paramètre." }
+  - { id: c9-3, recto: "Maximum de vraisemblance pour une loi uniforme sur $[0, \\theta]$ ?", verso: "La plus grande observation. Ne pas dériver : le support dépend de $\\theta$." }
+  - { id: c9-4, recto: "Maximum de vraisemblance de $g(\\theta)$ ?", verso: "$g(\\hat\\theta)$ : c'est l'invariance. Le biais, lui, ne se conserve pas." }
+  - { id: c9-5, recto: "Taux exponentiel avec des observations censurées ?", verso: "Nombre d'événements observés divisé par le temps total d'exposition, censurées comprises." }
+  - { id: c9-6, recto: "Information de Fisher d'une observation ?", verso: "$I(\\theta) = E\\big[(\\partial_\\theta \\ln f)^2\\big] = -E\\big[\\partial_\\theta^2 \\ln f\\big]$, si le support ne dépend pas de $\\theta$ et si $f$ est régulière." }
+  - { id: c9-7, recto: "Erreur type du maximum de vraisemblance, pour $n$ grand ?", verso: "$\\frac{1}{\\sqrt{nI(\\theta)}}$, si le modèle est juste et régulier." }
+  - { id: c9-8, recto: "Que dit la borne de Cramér-Rao ?", verso: "Sous des conditions de régularité, un estimateur sans biais a une variance d'au moins $\\frac{1}{nI(\\theta)}$." }
+  - { id: c9-9, recto: "Que garantit un intervalle de confiance à 95 % ?", verso: "La procédure : sur des échantillons répétés, au moins 95 % des intervalles contiennent la vraie valeur." }
+  - { id: c9-10, recto: "Aucun événement en $n$ essais : borne supérieure à 95 % pour $p$ ?", verso: "Environ $\\frac3n$, la règle des trois." }
+  - { id: c9-11, recto: "Les étapes du bootstrap ?", verso: "Tirer $n$ données avec remise, recalculer l'estimation, recommencer. L'écart type des résultats estime l'erreur type." }
+  - { id: c9-12, recto: "Quand le bootstrap simple échoue-t-il ?", verso: "Extrêmes, variance infinie, très petits échantillons, données dépendantes (utiliser alors des blocs)." }
+  - { id: c9-13, recto: "Des prix plus fréquents améliorent-ils l'estimation du rendement moyen ?", verso: "Non : son erreur type est $\\frac{\\sigma}{\\sqrt T}$, avec $T$ la durée. Ils améliorent seulement la volatilité." }
+  - { id: c9-14, recto: "Erreur type d'un ratio de Sharpe annuel mesuré sur $T$ années de rendements quotidiens i.i.d. ?", verso: "Environ $\\frac{1}{\\sqrt T}$. Sur 4 ans : $0{,}5$." }
+
+python:
+  - id: p9-1
+    titre: A small likelihood solver
+    enonce: |
+      Write `fit(loglik, lo, hi)`, where `loglik` is a log-likelihood with a single maximum inside `(lo, hi)`. Return the pair (estimate, standard error), with the standard error $1/\sqrt{-\ell''(\hat\theta)}$ computed numerically.
+    depart: |
+      def fit(loglik, lo, hi):
+          ...
+    tests: |
+      from math import log, sqrt
+      est, se = fit(lambda p: 3 * log(p) + 7 * log(1 - p), 1e-6, 1 - 1e-6)
+      assert abs(est - 0.3) < 1e-4, "exercice 9.2 : 0,3"
+      assert abs(se - sqrt(0.3 * 0.7 / 10)) < 1e-3, "erreur type d'une proportion"
+      est, se = fit(lambda r: 400 * log(r) - 100 * r, 0.01, 50)
+      assert abs(est - 4) < 1e-3 and abs(se - 0.2) < 1e-3, "exercice 9.9 : 4 et 0,2"
+      # Censored orders: 3 fills, 30 minutes of total waiting time
+      est, se = fit(lambda r: 3 * log(r) - 30 * r, 1e-4, 5)
+      assert abs(1 / est - 10) < 1e-2, "exercice 9.10 : 10 minutes"
+      assert abs(se - est / sqrt(3)) < 1e-3, "l'information vient des 3 exécutions"
+      # No closed form: Cauchy errors
+      data = [1.2, 0.4, 0.9, 1.5, 0.7, 25.0, 1.1]
+      est, se = fit(lambda m: -sum(log(1 + (x - m)**2) for x in data), 0, 3)
+      assert abs(est - 0.9813) < 1e-3, "la valeur 25 ne doit presque pas compter"
+      print(f"Centre estimé : {est:.3f}, erreur type : {se:.3f}, moyenne des données : {sum(data) / 7:.2f}")
+    solution: |
+      from math import sqrt
+
+      def fit(loglik, lo, hi):
+          a, b = lo, hi
+          for _ in range(200):          # ternary search
+              m1, m2 = a + (b - a) / 3, b - (b - a) / 3
+              if loglik(m1) < loglik(m2):
+                  a = m1
+              else:
+                  b = m2
+          t = (a + b) / 2
+          h = 1e-3 * min(t - lo, hi - t)
+          curvature = (loglik(t + h) - 2 * loglik(t) + loglik(t - h)) / h**2
+          return t, 1 / sqrt(-curvature)
+  - id: p9-2
+    titre: The bootstrap
+    enonce: |
+      Write `bootstrap(data, stat, B)`, which draws `B` bootstrap samples and returns the triple (standard error, 2.5% quantile, 97.5% quantile) of the values of `stat`.
+    depart: |
+      import random
+
+      def bootstrap(data, stat, B=2000):
+          ...
+    tests: |
+      from statistics import mean, median, pstdev
+      import random
+      se, lo, hi = bootstrap([0, 3, 6], median, 20_000)
+      assert abs(se - (14 / 3)**0.5) < 0.06, "exercice 9.21 : 2,16"
+      assert (lo, hi) == (0, 6), "centiles de la médiane"
+      data = [random.expovariate(1) for _ in range(80)]
+      se, lo, hi = bootstrap(data, mean, 4000)
+      assert abs(se / (pstdev(data) / 80**0.5) - 1) < 0.08, "moyenne : écart type des données / racine de n"
+      assert lo < mean(data) < hi and abs((hi - lo) / (3.92 * se) - 1) < 0.1, "l'intervalle doit contenir environ 95 % des valeurs"
+      se, lo, hi = bootstrap(data, max, 2000)
+      assert abs(hi - max(data)) < 1e-9, "le bootstrap ne dépasse jamais la plus grande donnée"
+      print(f"Maximum : intervalle bootstrap de {lo:.2f} à {hi:.2f}, alors que la loi n'est pas bornée")
+      returns = [random.gauss(0.0005, 0.01) for _ in range(500)]
+      sharpe = lambda x: mean(x) / pstdev(x) * 252**0.5
+      se, lo, hi = bootstrap(returns, sharpe, 400)
+      print(f"Ratio de Sharpe sur 2 ans : {sharpe(returns):.2f}, erreur type {se:.2f}, intervalle [{lo:.2f} ; {hi:.2f}]")
+      assert abs(se - (252 / 500)**0.5) < 0.12, "erreur type proche de 1 / racine de T"
+    solution: |
+      import random
+      from statistics import pstdev
+
+      def bootstrap(data, stat, B=2000):
+          n = len(data)
+          values = sorted(stat(random.choices(data, k=n)) for _ in range(B))
+          return pstdev(values), values[int(0.025 * B)], values[int(0.975 * B)]
+  - id: p9-3
+    titre: Keep the days together
+    enonce: |
+      Write `block_se(data, length, B)`, the standard error of the **mean** obtained by the block bootstrap. Draw blocks of `length` consecutive observations, with a uniformly random starting point among all possible ones, join them until you have `len(data)` values, and drop the excess.
+    depart: |
+      import random
+
+      def block_se(data, length, B=400):
+          ...
+    tests: |
+      from statistics import mean, pstdev
+      import random
+      assert block_se([1, 2, 3, 4], 4, 50) == 0, "un seul bloc possible : aucune variation"
+      assert abs(block_se([0, 1, 0, 1, 0, 1], 5, 20_000) - 1 / 72**0.5) < 0.005, "blocs de 5 : deux départs possibles, et on coupe à 6 valeurs"
+      assert abs(block_se([0, 0, 1], 2, 20_000) - 1 / 6) < 0.005, "un bloc ne repart pas du début après la fin"
+      def autocorrelated(n, rho):
+          x = [random.gauss(0, 1)]
+          for _ in range(n - 1):
+              x.append(rho * x[-1] + random.gauss(0, (1 - rho**2)**0.5))
+          return x
+      ratios, single = [], []
+      for _ in range(12):
+          days = autocorrelated(1500, 0.5)
+          naive = pstdev(days) / 1500**0.5
+          ratios.append(block_se(days, 25, 150) / naive)
+          single.append(block_se(days, 1, 150) / naive)
+      print(f"Erreur type divisée par la formule habituelle : {mean(single):.2f} jour par jour, {mean(ratios):.2f} par blocs, {3**0.5:.2f} en théorie")
+      assert abs(mean(single) - 1) < 0.07, "blocs de 1 : c'est le bootstrap simple"
+      assert 1.5 < mean(ratios) < 1.85, "exercice 9.19 : environ racine de 3"
+    solution: |
+      import random
+      from statistics import mean, pstdev
+
+      def block_se(data, length, B=400):
+          n, means = len(data), []
+          for _ in range(B):
+              sample = []
+              while len(sample) < n:
+                  start = random.randrange(n - length + 1)
+                  sample += data[start:start + length]
+              means.append(mean(sample[:n]))
+          return pstdev(means)

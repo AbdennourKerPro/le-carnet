@@ -1,0 +1,461 @@
+exercices:
+  - id: "19.1"
+    niveau: 1
+    titre: Flat the delta
+    enonce: "You buy 10 option contracts on a stock. Each contract is a call on 100 shares, with a delta of $0.6$ per share. How many shares must you sell to be delta-neutral?"
+    indices: ["Compte les options en actions : $10 \\times 100$."]
+    reponse: { valeur: "600", affichage: "$10 \\times 100 \\times 0{,}6 = 600$" }
+    solution: |
+      Tu détiens $1\,000 \times 0{,}6 = 600$ actions équivalentes. Il faut en vendre 600.
+
+      Le multiplicateur de 100 s'oublie facilement à l'oral. Dis-le à voix haute.
+  - id: "19.2"
+    niveau: 1
+    titre: The delta moves
+    enonce: "A call has a delta of $0.50$ and a gamma of $0.04$ per dollar. The stock rises by 2 dollars. Assuming a constant gamma, what is the new delta?"
+    indices: ["$\\Delta$ varie de $\\Gamma \\times dS$."]
+    reponse: { valeur: "0.58", affichage: "$0{,}50 + 0{,}04 \\times 2 = 0{,}58$" }
+    solution: |
+      $0{,}50 + 0{,}08 = 0{,}58$. Si tu étais couvert avec 50 actions vendues pour 100 options, il t'en manque maintenant 8 : tu en vends 8 **après** la hausse. L'acheteur d'options vend haut.
+  - id: "19.3"
+    niveau: 1
+    titre: Paid by the square
+    enonce: "You own a delta-neutral option position with a total gamma of $0.05$ per dollar. The stock suddenly jumps by 4 dollars. Assuming a constant gamma and ignoring time, what is your profit?"
+    indices: ["Le gain est $\\frac12\\Gamma(dS)^2$."]
+    reponse: { valeur: "0.4", affichage: "$\\frac12 \\times 0{,}05 \\times 16 = 0{,}4$" }
+    solution: |
+      $\frac12 \times 0{,}05 \times 4^2 = 0{,}4$. Une baisse de 4 rapporte autant. Un mouvement deux fois plus petit rapporterait quatre fois moins.
+  - id: "19.4"
+    niveau: 1
+    titre: The other delta
+    enonce: "A European call on a stock without dividends has a delta of $0.35$. What is the delta of the European put with the same strike and expiry?"
+    indices: ["Dérive la parité : $C - P = S - Ke^{-rT}$."]
+    reponse: { valeur: "-0.65", affichage: "$0{,}35 - 1 = -0{,}65$" }
+    solution: |
+      En dérivant la parité par rapport à $S$, $\Delta_C - \Delta_P = 1$, donc $\Delta_P = -0{,}65$. En dérivant encore, les deux gammas sont égaux.
+  - id: "19.5"
+    niveau: 1
+    titre: Volatility comes down
+    enonce: "You own an option with a vega of $0.2$ dollars per volatility point. Its implied volatility falls from 25% to 22%. Nothing else changes. By how much does the value of your option change, in dollars? Give a signed number."
+    indices: ["La volatilité perd 3 points."]
+    reponse: { valeur: "-0.6", affichage: "$-3 \\times 0{,}2 = -0{,}6$" }
+    solution: |
+      $-3 \times 0{,}2 = -0{,}6$. C'est typique du lendemain d'une annonce : l'incertitude disparaît et l'implicite tombe d'un coup, même si l'action a bougé dans ton sens.
+  - id: "19.6"
+    niveau: 1
+    titre: The rule of sixteen
+    enonce: "An option trades at an implied volatility of 32% per year. With 256 trading days per year, what daily standard deviation of the return does this correspond to, in percent?"
+    indices: ["$\\sqrt{256} = 16$."]
+    reponse: { valeur: "2", affichage: "$\\frac{32}{16} = 2$ %" }
+    solution: |
+      $\frac{32}{16} = 2$ %. Un jour normal, l'action bouge en moyenne de $0{,}8 \times 2 = 1{,}6$ % en valeur absolue. Un mouvement de 6 % serait à 3 écarts types.
+  - id: "19.7"
+    niveau: 1
+    titre: Earning the rent
+    enonce: "A delta-neutral option position has a theta of $-0.08$ dollars per day and a gamma of $0.04$ per dollar. By how many dollars must the stock move in one day for you to break even? Interest rates are zero."
+    indices: ["Résous $\\frac12\\Gamma x^2 = 0{,}08$."]
+    reponse: { valeur: "2", affichage: "$\\sqrt{\\frac{2 \\times 0{,}08}{0{,}04}} = 2$" }
+    solution: |
+      $\frac12 \times 0{,}04 \times x^2 = 0{,}08$ donne $x = 2$. C'est exactement un écart type quotidien selon la volatilité implicite.
+  - id: "19.8"
+    niveau: 1
+    titre: Selling gamma
+    enonce: "You own 100 options A, each with a gamma of $0.06$. Options B on the same stock have a gamma of $0.02$ each. How many options B must you sell to be gamma-neutral?"
+    indices: ["Les gammas s'additionnent."]
+    reponse: { valeur: "300", affichage: "$\\frac{100 \\times 0{,}06}{0{,}02} = 300$" }
+    solution: |
+      Ton gamma total est 6. Chaque option B vendue en retire $0{,}02$ : il en faut 300. Vendre des actions ne changerait rien, car leur gamma est nul.
+  - id: "19.9"
+    niveau: 2
+    titre: Gamma first, then delta
+    enonce: "You own 100 options A (delta $0.5$, gamma $0.06$ each). You sell options B (delta $0.2$, gamma $0.02$ each) until you are gamma-neutral, then trade the stock until you are delta-neutral. How many shares do you buy? Give a signed number, negative for a sale."
+    indices: ["Il faut 300 options B.", "Calcule le delta du portefeuille d'options."]
+    reponse: { valeur: "10", affichage: "$300 \\times 0{,}2 - 100 \\times 0{,}5 = 10$" }
+    solution: |
+      Après la vente de 300 options B, le delta est $100 \times 0{,}5 - 300 \times 0{,}2 = -10$. Tu **achètes** 10 actions.
+
+      Dans l'autre ordre, tu aurais vendu 50 actions, puis il aurait fallu recommencer après la vente des options.
+  - id: "19.10"
+    niveau: 2
+    titre: Realised against implied
+    enonce: "A stock trades at 100. You own a delta-hedged option with a gamma of $0.02$, bought at an implied volatility of 20% per year. The stock now realises a volatility of 30% per year. Interest rates are zero. What is your expected profit over one trading day, with 252 trading days per year?"
+    indices: ["$\\frac12\\Gamma S^2(\\sigma_r^2 - \\sigma_i^2)\\,dt$."]
+    reponse: { valeur: "5/252", affichage: "$\\frac{100 \\times 0{,}05}{252} \\approx 0{,}0198$" }
+    solution: |
+      $\frac12 \times 0{,}02 \times 100^2 = 100$ et $0{,}09 - 0{,}04 = 0{,}05$. Le gain moyen est de 5 par an, donc $\frac{5}{252} \approx 0{,}02$ par jour.
+
+      La différence des variances compte, pas celle des volatilités : passer de 40 à 50 % rapporterait presque deux fois plus que de 20 à 30 %, à gamma égal.
+  - id: "19.11"
+    niveau: 2
+    titre: Most of the year is gone
+    enonce: "Interest rates are zero, and at the end of the year a stock price is normal around its current value, with a variance proportional to the remaining time. An at-the-money call with one year to expiry is worth 8. The stock price and the volatility do not change. What is the call worth after 9 months?"
+    indices: ["À la monnaie, le prix est proportionnel à $\\sqrt T$."]
+    reponse: { valeur: "4", affichage: "$8\\sqrt{\\frac14} = 4$" }
+    solution: |
+      Il reste un quart du temps, donc $8 \times \frac12 = 4$. Les 9 premiers mois coûtent 4, et les 3 derniers coûtent 4 aussi : le loyer accélère près de l'échéance, comme le gamma.
+  - id: "19.12"
+    niveau: 2
+    titre: The value of one point
+    enonce: "In the Black-Scholes model, a stock without dividends trades at 100, its volatility is 20% per year and interest rates are zero. By how much does a 3-month call with strike 100 rise if its implied volatility rises by one point (from 20% to 21%)? An error of 1% is accepted."
+    indices: ["À la monnaie, $C \\approx 0{,}4\\,S\\sigma\\sqrt T$."]
+    reponse: { valeur: "0.199221957", affichage: "$0{,}4 \\times 100 \\times 0{,}5 \\times 0{,}01 = 0{,}20$", tolerance: 0.01 }
+    solution: |
+      $0{,}4 \times 100 \times \sqrt{0{,}25} \times 0{,}01 = 0{,}20$. L'option vaut environ 4 : un point de volatilité représente 5 % de son prix. À la monnaie, le prix est presque linéaire en volatilité.
+  - id: "19.13"
+    niveau: 2
+    titre: What the second quarter costs
+    enonce: "At-the-money implied volatility is 20% for a 3-month expiry and 25% for a 6-month expiry, in annual terms. What annual volatility does this imply for the period between month 3 and month 6, in percent?"
+    indices: ["Les variances s'additionnent, pas les volatilités.", "$\\frac{0{,}5 \\times 25^2 - 0{,}25 \\times 20^2}{0{,}25}$."]
+    reponse: { valeur: "sqrt(850)", affichage: "$\\sqrt{850} \\approx 29{,}2$ %" }
+    solution: |
+      $\frac{312{,}5 - 100}{0{,}25} = 850$, donc $\sqrt{850} \approx 29{,}2$ %.
+
+      La réponse « 30 % », avec la moyenne des volatilités, est proche mais fausse. Demande-toi ensuite ce qui se passe au deuxième trimestre : une élection, un procès, un résultat ?
+  - id: "19.14"
+    niveau: 2
+    titre: The earnings day
+    enonce: "On ordinary days, a stock has a daily return with standard deviation 1%. An option expires in 16 trading days, one of which is an earnings day. It trades at an implied volatility of 32% per year, with 256 trading days per year. What standard deviation does the market expect for the earnings day alone, in percent?"
+    indices: ["L'implicite donne 2 % par jour en moyenne sur 16 jours.", "Retire la variance des 15 jours ordinaires."]
+    reponse: { valeur: "7", affichage: "$\\sqrt{16 \\times 4 - 15 \\times 1} = 7$ %" }
+    solution: |
+      Variance totale : $16 \times 2^2 = 64$. Jours ordinaires : 15. Il reste 49 pour l'annonce, soit 7 %.
+
+      En moyenne, le marché attend un mouvement absolu d'environ $0{,}8 \times 7 = 5{,}6$ %. Compare avec les annonces passées avant d'acheter ou de vendre.
+  - id: "19.15"
+    niveau: 2
+    titre: The hedge with a skew
+    enonce: "A call has a Black-Scholes delta of $0.50$ and a vega of $0.30$ dollars per volatility point. Each time the stock falls by 1 dollar, the implied volatility of this call rises by $0.2$ points, and the reverse when it rises. How many shares per call should you sell to hedge small moves of the stock?"
+    indices: ["Dérivée totale : $\\Delta + \\text{vega} \\times \\frac{d\\sigma}{dS}$."]
+    reponse: { valeur: "0.44", affichage: "$0{,}50 - 0{,}30 \\times 0{,}2 = 0{,}44$" }
+    solution: |
+      Une hausse de 1 rapporte $0{,}50$ par le delta et coûte $0{,}06$ par la baisse de volatilité. Le bon ratio est $0{,}44$.
+
+      Avec $0{,}50$, tu serais vendeur de $0{,}06$ action par option, sans le savoir. Sur un gros portefeuille d'indices, c'est une vraie position.
+  - id: "19.16"
+    niveau: 2
+    titre: Gamma on the last day
+    enonce: "In the Black-Scholes model, an at-the-money option has 64 days left. Later, with one day left, it is still at the money and its volatility has not changed. By what factor has its gamma been multiplied, approximately? (Ignore the drift terms in $d_1$.)"
+    indices: ["À la monnaie, $\\Gamma \\approx \\frac{0{,}4}{S\\sigma\\sqrt T}$."]
+    reponse: { valeur: "8", affichage: "$\\sqrt{64} = 8$" }
+    solution: |
+      Le gamma varie comme $\frac{1}{\sqrt T}$ : il est 8 fois plus grand. Le vega, lui, est 8 fois plus petit.
+
+      Le dernier jour, une option à la monnaie passe d'un delta de 0 à 1 en un petit mouvement. C'est là que les couvertures sont les plus difficiles.
+  - id: "19.17"
+    niveau: 2
+    titre: Points and points squared
+    enonce: "You buy a variance swap with a strike of 20 volatility points. Its payoff is $N\\,(\\sigma_r^2 - 20^2)$, where $\\sigma_r$ is the realised volatility in points. $N$ is chosen so that, close to 20, one more point of realised volatility earns 100,000 dollars. The realised volatility is 26 points. What is the payoff, in dollars?"
+    indices: ["La dérivée en 20 est $2 \\times 20 \\times N$."]
+    reponse: { valeur: "690000", affichage: "$2\\,500 \\times (676 - 400) = 690\\,000$" }
+    solution: |
+      $40N = 100\,000$, donc $N = 2\,500$. Le paiement est $2\,500 \times 276 = 690\,000$.
+
+      Un contrat linéaire en volatilité paierait 600 000. Les 90 000 de plus viennent de la convexité : c'est pourquoi un vendeur de variance souffre autant dans une crise.
+  - id: "19.18"
+    niveau: 2
+    titre: Down by half, up by half
+    enonce: "A listed product promises, each day, minus one times the daily return of a volatility future. It starts at 100. On the first day, the future rises from 20 to 30. On the second day, it falls from 30 back to 20. What is the product worth, ignoring fees?"
+    indices: ["Premier jour : $-50$ %. Second jour : plus un tiers."]
+    reponse: { valeur: "200/3", affichage: "$100 \\times \\frac12 \\times \\frac43 \\approx 66{,}7$" }
+    solution: |
+      Le premier jour, le produit perd 50 % : il vaut 50. Le second, le contrat baisse d'un tiers, et le produit gagne un tiers : $66{,}7$.
+
+      Le contrat est revenu à son départ, et un tiers de la valeur a disparu. Un produit à levier rééquilibré chaque jour est vendeur de gamma. Le jour où le contrat double, il est à zéro.
+  - id: "19.19"
+    niveau: 3
+    titre: Fair price, many losing days
+    enonce: "Interest rates are zero. You own a delta-hedged option bought at exactly the right volatility: the daily moves of the stock are normal, with mean 0 and with the standard deviation implied by the option price. You hedge once a day. Using the second-order approximation of your daily profit, on what fraction of the days do you make money? An error of 1% is accepted."
+    indices: ["Le gain quotidien est proportionnel à $Z^2 - 1$."]
+    reponse: { valeur: "0.3173105", affichage: "$P(|Z| > 1) \\approx 0{,}317$", tolerance: 0.01 }
+    solution: |
+      Le gain est $\frac12\Gamma S^2\sigma^2dt\,(Z^2 - 1)$, positif si $|Z| > 1$ : 31,7 % des jours. La moyenne est pourtant nulle.
+
+      Le vendeur d'options gagne donc plus de deux jours sur trois, même sans aucun avantage. Une longue série de petits gains ne prouve rien : regarde toujours la taille des pertes.
+  - id: "19.20"
+    niveau: 3
+    titre: All or nothing, with a skew
+    enonce: "Interest rates are zero. For an option with strike 100 on a stock, $N(d_2) = 0.46$ and the vega of the call is 40 per unit of volatility (so $0.40$ per point). Around this strike, the implied volatility falls by $0.2$ points each time the strike rises by 1 dollar. What is the price of a contract that pays 1 dollar if the stock finishes above 100?"
+    indices: ["C'est $-\\frac{dC}{dK}$, où $C(K)$ utilise l'implicite de chaque strike.", "$\\frac{d\\sigma}{dK} = -0{,}002$ par dollar."]
+    reponse: { valeur: "0.54", affichage: "$0{,}46 + 40 \\times 0{,}002 = 0{,}54$" }
+    solution: |
+      $-\frac{dC}{dK} = N(d_2) - \text{vega}\,\frac{d\sigma}{dK} = 0{,}46 + 0{,}08 = 0{,}54$.
+
+      Vérifie par un écart de calls : le call de strike 101 a une implicite plus basse, donc il vaut encore moins, et l'écart 100/101 coûte plus cher. Un vendeur qui oublie la pente donne 8 centimes par dollar.
+  - id: "19.21"
+    niveau: 3
+    titre: Two possible volatilities
+    enonce: "Interest rates are zero. Tomorrow morning, the volatility of a stock for the next year will be announced: 10% or 30%, with probability $1/2$ each, independently of the stock price. Prices are risk-neutral expectations. Assume that at-the-money option prices are exactly proportional to volatility. By how many volatility points does the fair strike of a 1-year variance swap (quoted as the square root of the variance) exceed the at-the-money implied volatility today?"
+    indices: ["L'implicite à la monnaie est la **moyenne** des volatilités.", "Le swap utilise la moyenne des **variances**."]
+    reponse: { valeur: "10*sqrt(5) - 20", affichage: "$\\sqrt{500} - 20 \\approx 2{,}36$ points" }
+    solution: |
+      À la monnaie : $\frac{10 + 30}{2} = 20$ points. Swap : $\sqrt{\frac{100 + 900}{2}} = \sqrt{500} \approx 22{,}36$ points.
+
+      L'écart vient seulement de l'incertitude sur la volatilité. Loin du strike, les options valent aussi plus qu'à 20 % : une volatilité aléatoire fabrique un **sourire**.
+  - id: "19.22"
+    niveau: 3
+    titre: Locked by hedging
+    enonce: "Interest rates are zero. A stock price follows $100 + 12\\,W_t$, where $W$ is a standard Brownian motion and time is in years. The market prices options as if the 12 were a 10. You buy one 1-year call with strike 100 at the market price, and hedge continuously with the delta of the **true** model. What is your profit at expiry?"
+    indices: ["Avec le bon delta, la couverture réplique exactement le call.", "Un call à la monnaie vaut $\\frac{\\sigma\\sqrt T}{\\sqrt{2\\pi}}$ dans ce modèle."]
+    reponse: { valeur: "2/sqrt(2*pi)", affichage: "$\\frac{12 - 10}{\\sqrt{2\\pi}} \\approx 0{,}798$" }
+    solution: |
+      La couverture fabrique le call pour son vrai prix, $\frac{12}{\sqrt{2\pi}}$. Tu l'as payé $\frac{10}{\sqrt{2\pi}}$ : le gain final est $\frac{2}{\sqrt{2\pi}} \approx 0{,}80$, sans aucun aléa.
+
+      En chemin, le résultat affiché avec les prix du marché oscille beaucoup. Si tu te couvres avec le delta du marché, c'est l'inverse : un gain régulier chaque jour, mais un total qui dépend du chemin.
+  - id: "19.23"
+    niveau: 3
+    titre: Charging for the spread
+    enonce: "You sell options on a stock with a volatility of 20% per year and hedge once a day, with 256 trading days per year. Each hedging trade costs $0.05\\%$ of the amount traded. To cover the expected hedging cost, which constant volatility should you put in the Black-Scholes equation to price the options, in percent? Use $E|Z| = \\sqrt{2/\\pi}$ for a standard normal $Z$."
+    indices: ["À chaque ajustement, tu échanges environ $\\Gamma|\\Delta S|$ actions.", "Coût moyen : $0{,}0005\\,S \\times \\Gamma S\\sigma\\sqrt{\\Delta t}\\sqrt{\\frac2\\pi}$. Compare à $\\frac12\\Gamma S^2(\\hat\\sigma^2 - \\sigma^2)\\Delta t$."]
+    reponse: { valeur: "20*sqrt(1 + 0.08*sqrt(2/pi))", affichage: "$20\\sqrt{1 + 0{,}08\\sqrt{\\frac2\\pi}} \\approx 20{,}63$ %" }
+    solution: |
+      $\sigma\sqrt{\Delta t} = \frac{0{,}20}{16} = 0{,}0125$. L'égalité donne $\hat\sigma^2 = \sigma^2\left(1 + \frac{2 \times 0{,}0005}{0{,}0125}\sqrt{\frac2\pi}\right) = \sigma^2(1 + 0{,}0638)$, donc $\hat\sigma \approx 20{,}63$ %.
+
+      Un acheteur d'options, qui paie les mêmes frais, devrait payer $19{,}35$ %. L'écart entre les deux est une fourchette naturelle en volatilité.
+  - id: "19.24"
+    niveau: 3
+    titre: A wing or the center?
+    enonce: "Interest rates are zero, and a stock price at expiry is normal with mean 100 and standard deviation 10 under the market's pricing. You buy one call with strike 110 and sell $x$ calls with strike 100, so that your position does not react to a small change in the standard deviation. What is $x$?"
+    indices: ["Pour un call de strike $K$ dans ce modèle, la dérivée par rapport à l'écart type $s$ est $\\varphi\\left(\\frac{100 - K}{s}\\right)$."]
+    reponse: { valeur: "exp(-0.5)", affichage: "$\\frac{\\varphi(1)}{\\varphi(0)} = e^{-1/2} \\approx 0{,}607$" }
+    solution: |
+      Le call vaut $s\left[\varphi(u) + u\,\Phi(u)\right]$ avec $u = \frac{100 - K}{s}$, et sa dérivée en $s$ est $\varphi(u)$. Ici $x = \frac{\varphi(1)}{\varphi(0)} = e^{-1/2} \approx 0{,}61$.
+
+      La position n'est neutre qu'au premier ordre. Si la volatilité monte beaucoup, le vega de l'aile augmente tandis que celui du centre reste constant : tu gagnes. Tu détiens de la **volga**, et le marché te la fait payer par le smile.
+  - id: "19.25"
+    niveau: 3
+    titre: Right about volatility, wrong about money
+    enonce: |
+      A trader sells one-month at-the-money options at an implied volatility of 30% and delta-hedges every day. Over the month, the realised volatility is 22%. The trader has lost money.
+
+      How is this possible? Which numbers would you ask for?
+    indices: ["Le gain quotidien est pondéré par le gamma. Quand le gamma est-il grand ?", "Quels autres postes entrent dans le résultat ?"]
+    solution: |
+      Il n'y a pas de réponse unique. Une bonne réponse part de la formule, puis cherche **où** elle a pu tourner mal.
+
+      **Le chemin.** Le gain est la somme des $\frac12\Gamma S^2(\sigma_i^2dt - r^2)$. Si l'action est restée calme pendant qu'elle était loin du strike, puis a fait de grands mouvements près du strike dans les tout derniers jours, les bons jours ont compté peu et les mauvais beaucoup. Mais avec 8 points d'écart, le chemin seul explique **rarement** une perte.
+
+      **Un seul grand saut.** Une ouverture à 6 % d'écart dans les **deux derniers jours**, près du strike, peut suffire. En milieu de mois, non : les jours calmes la remboursent.
+
+      **La taille.** A-t-elle augmenté juste avant les mauvais jours ? C'est une cause fréquente, et elle ne se voit pas dans une moyenne.
+
+      **La couverture.** Une couverture par jour laisse un aléa important. Le delta utilisé tenait-il compte de la pente ? Quels frais à chaque ajustement ?
+
+      **L'évaluation.** Si une partie de la position est encore ouverte, l'implicite a peut-être monté : la perte est un vega, pas du gamma.
+
+      **Ce que je demande.** Le résultat jour par jour, avec le gamma et le mouvement de l'action à chaque date. La décomposition en gamma, theta, vega, delta et frais. La taille de la position au cours du temps.
+
+      **Ce qui fait la différence.** Donner un ordre de grandeur : pour un vendeur, combien de jours de loyer un mouvement de 4 écarts types efface-t-il ? Quinze, puisque $4^2 - 1 = 15$.
+
+quiz:
+  minutes: 14
+  questions:
+    - id: q19-1
+      enonce: "You own a delta-hedged at-the-money straddle. Interest rates are zero. You make money today if"
+      choix: ["the stock rises", "implied volatility falls", "the stock moves a lot, in any direction", "nothing happens"]
+      bonne: 2
+      explication: "Gamma positif : le gain dépend du carré du mouvement."
+    - id: q19-2
+      enonce: "Which option has the largest gamma, all on the same stock with the same volatility?"
+      choix: ["at the money, one week to expiry", "at the money, one year to expiry", "far out of the money, one week to expiry", "deep in the money, one year to expiry"]
+      bonne: 0
+      explication: "À la monnaie, le gamma varie comme $\\frac{1}{\\sqrt T}$."
+    - id: q19-3
+      enonce: "A European call and put have the same strike and expiry. Which greek is the same for both?"
+      choix: ["delta", "rho", "none of them", "vega"]
+      bonne: 3
+      explication: "Leur différence est un forward, sans gamma ni vega."
+    - id: q19-4
+      enonce: "An option costs 0.05 per day in theta. The stock's breakeven move is 1 dollar. On a day with a 3-dollar move, the hedged owner earns about"
+      choix: ["0.10", "0.40", "0.15", "0.45"]
+      bonne: 1
+      explication: "$0{,}05 \\times (3^2 - 1) = 0{,}40$."
+    - id: q19-5
+      enonce: "Implied volatility on a stock index usually"
+      choix: ["is the same at all strikes", "is higher for low strikes than for high strikes", "is higher for high strikes than for low strikes", "is lowest for the lowest strikes"]
+      bonne: 1
+      explication: "La pente des indices : la protection contre les baisses est chère."
+    - id: q19-6
+      enonce: "You want to reduce the gamma of an option book. You can do it by trading"
+      choix: ["other options", "the stock", "futures on the stock", "zero-coupon bonds"]
+      bonne: 0
+      explication: "Seul un produit convexe a du gamma."
+    - id: q19-7
+      enonce: "A volatility of 24% per year is a daily standard deviation of about"
+      choix: ["$0.1\\%$", "$0.75\\%$", "$2.4\\%$", "$1.5\\%$"]
+      bonne: 3
+      explication: "$\\frac{24}{16} = 1{,}5$ %."
+    - id: q19-8
+      enonce: "You hedge an option 4 times more often. The standard deviation of the hedging error is multiplied by about"
+      choix: ["$1/4$", "2", "$1/2$", "1"]
+      bonne: 2
+      explication: "Elle varie comme $\\frac{1}{\\sqrt n}$."
+    - id: q19-9
+      enonce: "Implied variance for 1 year is $0.04$, in annual terms. For 2 years it is $0.03$. In these units, the variance expected in the second year is"
+      choix: ["$0.035$", "$0.01$", "$0.02$", "negative, so there is an arbitrage"]
+      bonne: 2
+      explication: "$2 \\times 0{,}03 - 0{,}04 = 0{,}02$, positif."
+    - id: q19-10
+      enonce: "A seller of options has made money on 65% of the days this year. This alone shows that"
+      choix: ["options were overpriced", "almost nothing: even at fair prices, about 68% of days would be winners", "the seller hedges well", "volatility was low"]
+      bonne: 1
+      explication: "Le gain est positif si $|Z| < 1$, dans 68 % des cas, même sans avantage."
+
+cartes:
+  - { id: c19-1, recto: "Gain d'une option couverte pendant $dt$, à taux nul ?", verso: "$\\frac12\\Gamma S^2\\left[\\left(\\frac{dS}{S}\\right)^2 - \\sigma_i^2dt\\right]$." }
+  - { id: c19-2, recto: "Delta, gamma et vega d'un call de Black-Scholes, sans dividende ?", verso: "$N(d_1)$, $\\frac{\\varphi(d_1)}{S\\sigma\\sqrt T}$, $S\\sqrt T\\,\\varphi(d_1)$." }
+  - { id: c19-3, recto: "Lien entre vega et gamma ?", verso: "$\\text{vega} = \\Gamma S^2\\sigma T$." }
+  - { id: c19-4, recto: "À la monnaie, comment gamma et vega varient-ils avec $T$ ?", verso: "Gamma comme $\\frac{1}{\\sqrt T}$, vega comme $\\sqrt T$." }
+  - { id: c19-5, recto: "Put et call de mêmes strike et échéance : grecques communes ?", verso: "Gamma et vega. Les deltas diffèrent de 1, sans dividende." }
+  - { id: c19-6, recto: "Règle de 16 ?", verso: "Volatilité annuelle divisée par 16 : écart type d'un jour. Mouvement absolu moyen : $0{,}8$ fois cela." }
+  - { id: c19-7, recto: "Theta positif : que cache-t-il ?", verso: "Un gamma négatif, si la position est couverte en delta et le taux nul : des pertes les jours agités." }
+  - { id: c19-8, recto: "Volatilité forward entre $T_1$ et $T_2$ ?", verso: "$\\sqrt{\\frac{\\sigma_2^2T_2 - \\sigma_1^2T_1}{T_2 - T_1}}$." }
+  - { id: c19-9, recto: "Pente des indices actions ?", verso: "Implicite plus haute aux strikes bas : krachs, volatilité qui monte à la baisse, demande d'assurance." }
+  - { id: c19-10, recto: "Option numérique avec une pente ?", verso: "$N(d_2) - \\text{vega} \\times \\frac{d\\sigma}{dK}$ à taux nul : plus chère que $N(d_2)$ si l'implicite baisse avec le strike." }
+  - { id: c19-11, recto: "Réplication d'un swap de variance ?", verso: "Des options de tous les strikes, en quantité proportionnelle à $\\frac{1}{K^2}$, et une position dynamique en actions." }
+  - { id: c19-12, recto: "Erreur de couverture avec $n$ ajustements ?", verso: "Moyenne presque nulle, écart type en $\\frac{1}{\\sqrt n}$. Les frais augmentent comme $\\sqrt n$." }
+  - { id: c19-13, recto: "Dans quel ordre neutraliser un portefeuille ?", verso: "Gamma et vega avec d'autres options, puis delta avec l'action." }
+  - { id: c19-14, recto: "Que mesure le VIX ?", verso: "La racine de la variance à 30 jours tirée des options sur le S&P 500, en points annuels." }
+
+python:
+  - id: p19-1
+    titre: From price to volatility
+    enonce: |
+      Interest rates are zero and the stock pays no dividend. Write `implied_vol(price, S, K, T, kind)`, where `kind` is `"call"` or `"put"`. Return the Black-Scholes volatility that gives this price, with an error below `1e-6`, or `None` if no positive volatility can give it.
+    depart: |
+      from math import log, sqrt, erfc
+
+      def implied_vol(price, S, K, T, kind):
+          ...
+    tests: |
+      from math import log, sqrt, erfc
+      import random
+      N = lambda x: erfc(-x / sqrt(2)) / 2
+      def bs(S, K, T, v, kind):
+          d1 = log(S / K) / (v * sqrt(T)) + v * sqrt(T) / 2
+          c = S * N(d1) - K * N(d1 - v * sqrt(T))
+          return c if kind == "call" else c - S + K
+      assert abs(implied_vol(bs(100, 100, 0.25, 0.2, "call"), 100, 100, 0.25, "call") - 0.2) < 1e-6
+      assert implied_vol(9.9, 100, 90, 1, "call") is None, "sous la valeur intrinsèque"
+      assert implied_vol(100, 100, 90, 1, "call") is None, "un call vaut moins que l'action"
+      assert implied_vol(90.5, 100, 90, 1, "put") is None, "un put vaut moins que son strike"
+      assert implied_vol(0, 100, 120, 1, "call") is None
+      assert implied_vol(15, 100, 120, 1, "put") is None, "sous la valeur intrinsèque"
+      for _ in range(200):
+          K, T, v, kind = random.uniform(70, 140), random.uniform(0.1, 3), random.uniform(0.15, 2.5), random.choice(["call", "put"])
+          r = implied_vol(bs(100, K, T, v, kind), 100, K, T, kind)
+          assert r is not None and abs(r - v) < 1e-6, (K, T, v, kind)
+      print("Put 80 à 1,20 et call 120 à 0,60, à six mois :", [round(100 * implied_vol(p, 100, k, 0.5, t), 1) for p, k, t in ((1.2, 80, "put"), (0.6, 120, "call"))], "%")
+    solution: |
+      from math import log, sqrt, erfc
+
+      def implied_vol(price, S, K, T, kind):
+          N = lambda x: erfc(-x / sqrt(2)) / 2
+          call = price if kind == "call" else price + S - K
+          if not max(0, S - K) < call < S:
+              return None
+
+          def value(w):   # w = volatility times sqrt(T)
+              d1 = log(S / K) / w + w / 2
+              return S * N(d1) - K * N(d1 - w)
+
+          low, high = 1e-9, 1.0
+          while value(high) < call:
+              high *= 2
+              if high > 1e3:
+                  return None
+          for _ in range(200):
+              mid = (low + high) / 2
+              if value(mid) < call:
+                  low = mid
+              else:
+                  high = mid
+          return (low + high) / 2 / sqrt(T)
+  - id: p19-2
+    titre: Explain today's profit
+    enonce: |
+      `book` is a list of `(qty, K, T)`: calls with strike `K` and `T` years to expiry (`qty` can be negative). Interest rates are zero, and all options have the same volatility. Write `explain(book, S0, v0, S1, v1, dt)` that returns `(delta, gamma, theta, vega, other)`, the profit of the book between a first date (price `S0`, volatility `v0`) and a second date `dt` years later (`S1`, `v1`):
+
+      - the first four are the usual terms computed with the greeks of the first date: $\Delta\,dS$, $\frac12\Gamma\,dS^2$, $\Theta\,dt$ and vega times $d\sigma$;
+      - `other` is what is left of the exact profit.
+    depart: |
+      from math import log, sqrt, exp, erfc, pi
+
+      def explain(book, S0, v0, S1, v1, dt):
+          ...
+    tests: |
+      from math import log, sqrt, exp, erfc, pi
+      N = lambda x: erfc(-x / sqrt(2)) / 2
+      def call(S, K, T, v):
+          d1 = log(S / K) / (v * sqrt(T)) + v * sqrt(T) / 2
+          return S * N(d1) - K * N(d1 - v * sqrt(T))
+      r = explain([(1, 100, 0.25)], 100, 0.2, 101, 0.21, 1 / 256)
+      assert len(r) == 5 and abs(sum(r) - (call(101, 100, 0.25 - 1 / 256, 0.21) - call(100, 100, 0.25, 0.2))) < 1e-9, "le total doit être exact"
+      assert abs(r[0] - N(0.05)) < 1e-9 and abs(r[3] - 0.19921) < 1e-4, "delta, et vega de l'exercice 19.12"
+      g = exp(-0.05 ** 2 / 2) / sqrt(2 * pi) / (100 * 0.2 * 0.5)
+      assert abs(r[1] - g / 2) < 1e-9 and abs(r[2] + g * 100 ** 2 * 0.04 / 2 / 256) < 1e-9
+      assert abs(r[4]) < 0.02, "ce qui reste est petit pour un petit mouvement"
+      assert all(abs(x) < 1e-12 for x in explain([(5, 100, 1), (-5, 100, 1)], 100, 0.2, 90, 0.4, 0.1))
+      a, b = explain([(2, 90, 1), (-3, 110, 0.5)], 100, 0.25, 104, 0.23, 0.01), [explain([x], 100, 0.25, 104, 0.23, 0.01) for x in ((2, 90, 1), (-3, 110, 0.5))]
+      assert all(abs(x - y - z) < 1e-9 for x, y, z in zip(a, *b)), "les grecques s'additionnent"
+      big = explain([(-100, 80, 0.1)], 100, 0.2, 80, 0.5, 1 / 256)
+      print("Vente de 100 calls 80, chute de 20 % : expliqué", round(sum(big[:4])), "et non expliqué", round(big[4]))
+    solution: |
+      from math import log, sqrt, exp, erfc, pi
+
+      def explain(book, S0, v0, S1, v1, dt):
+          N = lambda x: erfc(-x / sqrt(2)) / 2
+
+          def d1(S, K, T, v):
+              return log(S / K) / (v * sqrt(T)) + v * sqrt(T) / 2
+
+          def call(S, K, T, v):
+              d = d1(S, K, T, v)
+              return S * N(d) - K * N(d - v * sqrt(T))
+
+          delta = gamma = theta = vega = total = 0
+          dS = S1 - S0
+          for q, K, T in book:
+              d = d1(S0, K, T, v0)
+              density = exp(-d * d / 2) / sqrt(2 * pi)
+              g = density / (S0 * v0 * sqrt(T))
+              delta += q * N(d) * dS
+              gamma += q * g * dS ** 2 / 2
+              theta -= q * g * S0 ** 2 * v0 ** 2 / 2 * dt
+              vega += q * S0 * sqrt(T) * density * (v1 - v0)
+              total += q * (call(S1, K, T - dt, v1) - call(S0, K, T, v0))
+          return delta, gamma, theta, vega, total - delta - gamma - theta - vega
+  - id: p19-3
+    titre: A variance from option prices
+    enonce: |
+      Interest rates are zero and the stock trades at `F`. `strikes` is an increasing list and `prices` gives, for each strike, the price of the out-of-the-money option: a put if $K < F$, a call if $K > F$, and the average of both if $K = F$. Write `fair_variance(F, T, strikes, prices)` that approximates the annual variance
+
+      $$
+      \frac2T\sum_i \frac{w_i}{K_i^2}\,Q_i
+      $$
+
+      where $Q_i$ is the price and $w_i$ is half the distance between the two neighbouring strikes. For the first and the last strike, $w_i$ is the distance to the only neighbour.
+    depart: |
+      def fair_variance(F, T, strikes, prices):
+          ...
+    tests: |
+      from math import log, sqrt, erfc
+      N = lambda x: erfc(-x / sqrt(2)) / 2
+      def otm(F, K, T, v):
+          d1 = log(F / K) / (v * sqrt(T)) + v * sqrt(T) / 2
+          c = F * N(d1) - K * N(d1 - v * sqrt(T))
+          return c if K >= F else c - F + K
+      assert abs(fair_variance(100, 0.5, [90, 100, 120], [1, 2, 3]) - 4 * (10 / 8100 + 15 * 2 / 10000 + 20 * 3 / 14400)) < 1e-12, "strikes irréguliers"
+      ks = [20 + k for k in range(400)]
+      for v, T in ((0.2, 1 / 12), (0.3, 1), (0.15, 0.5)):
+          assert abs(sqrt(fair_variance(100, T, ks, [otm(100, k, T, v) for k in ks])) - v) < 0.002, "volatilité constante"
+      mix = sqrt(fair_variance(100, 0.25, ks, [(otm(100, k, 0.25, 0.1) + otm(100, k, 0.25, 0.3)) / 2 for k in ks]))
+      assert abs(mix - sqrt(0.05)) < 0.003, "exercice 19.21"
+      print(f"Volatilité de 10 % ou 30 % : le swap de variance se négocie à {100 * mix:.1f} points, l'option à la monnaie à 20")
+    solution: |
+      def fair_variance(F, T, strikes, prices):
+          n, total = len(strikes), 0
+          for i, (k, q) in enumerate(zip(strikes, prices)):
+              low, high = max(i - 1, 0), min(i + 1, n - 1)
+              w = (strikes[high] - strikes[low]) / (high - low)
+              total += w / k ** 2 * q
+          return 2 / T * total

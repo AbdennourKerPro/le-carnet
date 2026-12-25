@@ -1,0 +1,126 @@
+---
+import type { Question } from '../lib/donnees';
+import { md, mdLigne } from '../lib/md';
+interface Props { id: string; minutes: number; questions: Question[]; themes?: boolean }
+const { id, minutes, questions, themes = false } = Astro.props;
+---
+<quiz-carnet data-id={id} data-minutes={minutes} data-themes={themes ? '1' : undefined}>
+  <div class="depart">
+    <p>{questions.length} questions, {minutes} minutes. Les réponses s’affichent à la fin.</p>
+    <button type="button" class="plein lancer">Lancer le chronomètre</button>
+    <p class="precedent discret ui"></p>
+  </div>
+  <form hidden>
+    <p class="chrono chiffres"><span class="temps" role="timer"></span></p>
+    <ol>
+      {questions.map((q) => (
+        <li data-bonne={q.bonne} data-theme={q.theme}>
+          <fieldset>
+            <legend lang="en" set:html={mdLigne(q.enonce)} />
+            {q.choix.map((c, i) => (
+              <label><input type="radio" name={q.id} value={i} /> <span lang="en" set:html={mdLigne(c)} /></label>
+            ))}
+          </fieldset>
+          <div class="explication" hidden set:html={md(q.explication)} />
+        </li>
+      ))}
+    </ol>
+    <button class="plein valider">Terminer et corriger</button>
+  </form>
+  <div class="bilan" role="status" hidden></div>
+</quiz-carnet>
+
+<style>
+  quiz-carnet { display: block; }
+  ol { padding: 0; list-style: none; counter-reset: q; }
+  li { margin: 0; padding: 1.5rem 0; border-top: 1px solid var(--filet); counter-increment: q; }
+  legend::before { content: counter(q) '. '; font: 600 1rem var(--ui); color: var(--discret); }
+  fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  legend { padding: 0; margin-bottom: .6rem; }
+  .depart { padding: 1rem 1.25rem; border: 1px solid var(--filet); border-radius: 6px; } .depart p:last-child:empty { display: none; } .depart .precedent { margin: .8rem 0 0; font-size: .95rem; }
+  label { display: flex; gap: .6rem; align-items: baseline; padding: .45rem .7rem; margin-inline: -.7rem; border-radius: 5px; cursor: pointer; }
+  label:hover { background: color-mix(in srgb, var(--filet) 30%, transparent); }
+  label:global(.juste) { background: var(--achat-fond); } label:global(.erreur) { background: var(--vente-fond); }
+  .chrono { position: sticky; top: var(--haut); background: var(--feuille); padding: .6rem 0; margin: 0; font-weight: 650; font-size: 1.2rem; border-bottom: 1px solid var(--filet); z-index: 2; }
+  .explication { margin-top: .6rem; padding: .7rem 1rem; background: var(--page); border-radius: 6px; font-size: 1.0625rem; } .explication :global(p:last-child) { margin-bottom: 0; }
+  .bilan { border: 1.5px solid var(--encre); border-radius: 6px; padding: 1rem 1.2rem; margin-top: 1.5rem; }
+</style>
+
+<script>
+  import { ajouterResultat, lire, mmss, resultats } from '../scripts/carnet';
+  // Tests de départ et final : conseil affiché par thème sous 60 % de bonnes réponses.
+  const conseils: Record<string, string> = {
+    'Dénombrement': 'chapitre 1', 'Conditionnement': 'chapitre 2', 'Espérance': 'chapitre 3', 'Lois continues': 'chapitres 4 à 6',
+    'Processus': 'chapitres 7 et 8', 'Statistiques': 'chapitres 9 à 13',
+    'Marchés et options': 'chapitres 14, 15, 18 et 19', 'Décision et market making': 'chapitres 16 et 17', 'Portefeuille et backtest': 'chapitres 20 et 21',
+  };
+  customElements.define('quiz-carnet', class extends HTMLElement {
+    connectedCallback() {
+      const id = this.dataset.id!;
+      const duree = Number(this.dataset.minutes) * 60;
+      const form = this.querySelector('form')!;
+      const depart = this.querySelector<HTMLElement>('.depart')!;
+      const bilan = this.querySelector<HTMLElement>('.bilan')!;
+      const temps = this.querySelector('.temps')!;
+      let debut = 0, minuterie = 0;
+      const precedent = () => {
+        const r = resultats(lire(), id).at(-1);
+        if (r) this.querySelector('.precedent')!.textContent = `Dernier résultat : ${r.bon} sur ${r.total} en ${mmss(r.secondes)}, le ${new Date(r.t).toLocaleDateString('fr-FR')}.`;
+      };
+      precedent();
+      this.querySelector('.lancer')!.addEventListener('click', () => {
+        form.reset(); bilan.hidden = true; form.hidden = false; depart.hidden = true;
+        form.querySelector<HTMLElement>('.valider')!.hidden = false;
+        form.querySelectorAll('.juste,.erreur').forEach((e) => e.classList.remove('juste', 'erreur'));
+        form.querySelectorAll<HTMLElement>('.explication').forEach((e) => (e.hidden = true));
+        form.querySelectorAll('input').forEach((i) => (i.disabled = false));
+        debut = performance.now();
+        const battre = () => {
+          const reste = duree - (performance.now() - debut) / 1000;
+          temps.textContent = `Temps restant : ${mmss(Math.max(0, Math.ceil(reste)))}`;
+          if (reste <= 0) corriger();
+        };
+        battre(); minuterie = window.setInterval(battre, 250);
+      });
+      const corriger = () => {
+        clearInterval(minuterie);
+        const secondes = Math.min(duree, (performance.now() - debut) / 1000);
+        const lis = [...form.querySelectorAll<HTMLElement>('li')];
+        const detail: Record<string, [number, number]> = {};
+        let bon = 0;
+        for (const li of lis) {
+          const radios = [...li.querySelectorAll('input')];
+          const choisi = radios.findIndex((r) => r.checked), bonne = Number(li.dataset.bonne);
+          radios[bonne].closest('label')!.classList.add('juste');
+          if (choisi >= 0 && choisi !== bonne) radios[choisi].closest('label')!.classList.add('erreur');
+          radios.forEach((r) => (r.disabled = true));
+          li.querySelector<HTMLElement>('.explication')!.hidden = false;
+          const d = (detail[li.dataset.theme ?? ''] ??= [0, 0]);
+          d[1]++; if (choisi === bonne) { bon++; d[0]++; }
+        }
+        ajouterResultat(id, { bon, total: lis.length, secondes: Math.round(secondes), ...(this.dataset.themes ? { detail } : {}) });
+        temps.textContent = 'Terminé'; form.querySelector<HTMLElement>('.valider')!.hidden = true;
+        bilan.replaceChildren();
+        const p = document.createElement('p'); p.className = 'ui';
+        p.textContent = `${bon} sur ${lis.length} en ${mmss(secondes)}. Relis les explications ci-dessus, même quand la réponse était juste.`;
+        bilan.append(p);
+        if (this.dataset.themes) {
+          const final = id !== 'ch0', avant = final ? resultats(lire(), 'ch0')[0]?.detail : undefined;
+          const ul = document.createElement('ul');
+          for (const [theme, [b, n]] of Object.entries(detail)) {
+            const li = document.createElement('li');
+            const a = avant?.[theme];
+            li.textContent = `${theme} : ${b} sur ${n}` + (a ? ` (test de départ : ${a[0]} sur ${a[1]}). ` : '. ') +
+              (b / n < 0.6 ? `À travailler en priorité : ${conseils[theme]}.` : final ? 'Entretiens-le avec les cartes.' : 'Bonne base : passe vite sur le cours et vise les exercices de niveaux 2 et 3.');
+            ul.append(li);
+          }
+          bilan.append(ul);
+        }
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Refaire';
+        b.onclick = () => { depart.hidden = false; form.hidden = true; bilan.hidden = true; precedent(); depart.scrollIntoView({ block: 'center' }); };
+        bilan.append(b); bilan.hidden = false; bilan.scrollIntoView({ block: 'center' });
+      };
+      form.addEventListener('submit', (e) => { e.preventDefault(); corriger(); });
+    }
+  });
+</script>

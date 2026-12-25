@@ -1,0 +1,69 @@
+---
+const reglages = [
+  { nom: 'n', texte: 'Nombre de points n', min: 1, max: 30, val: 5 },
+  { nom: 'k', texte: 'Rang k', min: 1, max: 30, val: 4 },
+];
+---
+<ordre-carnet class="ui">
+  <p class="res" role="status"></p>
+  <svg viewBox="0 0 640 260" role="img" aria-label="Densité de la k-ième plus petite de n uniformes, avec un échantillon tiré au hasard"></svg>
+  <p class="detail"></p>
+  <div class="reglages">
+    {reglages.map((r) => (
+      <label><span>{r.texte} : <output class="chiffres" name={`o-${r.nom}`}></output></span>
+        <input type="range" name={r.nom} min={r.min} max={r.max} step="1" value={r.val} /></label>
+    ))}
+  </div>
+  <button type="button" class="tirer">Tirer un échantillon</button>
+</ordre-carnet>
+<style>
+  ordre-carnet { display: block; margin: 1.5rem 0 2rem; }
+  .res { font-weight: 600; margin-bottom: .6rem; }
+  svg { width: 100%; height: auto; display: block; }
+  svg :global(.courbe) { fill: none; stroke: var(--achat); stroke-width: 3; }
+  svg :global(.moyenne) { stroke: var(--vente); stroke-width: 2; stroke-dasharray: 6 5; }
+  svg :global(.axe) { stroke: var(--filet); }
+  svg :global(circle) { fill: currentColor; opacity: .45; }
+  svg :global(.choisi) { fill: var(--vente); opacity: 1; }
+  svg :global(text) { fill: currentColor; font-size: 17px; text-anchor: middle; }
+  @media (max-width: 600px) { svg :global(text) { font-size: 25px; } }
+  .detail { margin: .4rem 0 1rem; font-size: 1rem; }
+  .reglages { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .8rem 1.6rem; margin-bottom: 1rem; }
+  input { padding: 0; width: 100%; display: block; }
+</style>
+<script>
+  import { lnFact } from '../lib/lois';
+  customElements.define('ordre-carnet', class extends HTMLElement {
+    connectedCallback() {
+      const champ = (n: string) => this.querySelector<HTMLInputElement>(`[name=${n}]`)!;
+      const f = (x: number, d = 3) => x.toLocaleString('fr-FR', { maximumFractionDigits: d });
+      let points: number[] = [];
+      const tirer = () => { points = Array.from({ length: Number(champ('n').value) }, () => Math.random()).sort((a, b) => a - b); };
+      const tracer = () => {
+        const n = Number(champ('n').value);
+        champ('k').max = String(n);
+        if (Number(champ('k').value) > n) champ('k').value = String(n);
+        const k = Number(champ('k').value), x = (u: number) => 12 + u * 616;
+        this.querySelector('[name=o-n]')!.textContent = String(n);
+        this.querySelector('[name=o-k]')!.textContent = String(k);
+        const c = lnFact(n) - lnFact(k - 1) - lnFact(n - k);
+        const dens = (u: number) => Math.exp(c) * u ** (k - 1) * (1 - u) ** (n - k);
+        const us = Array.from({ length: 201 }, (_, i) => i / 200), ds = us.map(dens), haut = Math.max(...ds, 1.2);
+        const y = (d: number) => 190 - (d / haut) * 180, m = k / (n + 1);
+        const et = Math.sqrt((k * (n + 1 - k)) / ((n + 1) ** 2 * (n + 2)));
+        this.querySelector('svg')!.innerHTML =
+          '<line class="axe" x1="12" x2="628" y1="190" y2="190" />' +
+          `<line class="moyenne" x1="${x(m)}" x2="${x(m)}" y1="10" y2="222" />` +
+          `<path class="courbe" d="${us.map((u, i) => `${i ? 'L' : 'M'}${x(u).toFixed(1)} ${y(ds[i]).toFixed(1)}`).join('')}" />` +
+          points.map((p, i) => `<circle${i === k - 1 ? ' class="choisi"' : ''} cx="${x(p)}" cy="210" r="${i === k - 1 ? 8 : 6}" />`).join('') +
+          [0, 0.5, 1].map((u) => `<text x="${u === 0 ? 16 : u === 1 ? 624 : x(u)}" y="252">${f(u)}</text>`).join('');
+        this.querySelector('.res')!.textContent = `En moyenne, la ${k === 1 ? '' : `${k}e `}plus petite valeur parmi ${n} vaut ${f(m)}, avec un écart type de ${f(et)}.`;
+        this.querySelector('.detail')!.textContent = `Dans cet échantillon, elle vaut ${f(points[k - 1])} (point rouge). La courbe est sa densité, le trait pointillé sa moyenne.`;
+      };
+      champ('n').addEventListener('input', () => { tirer(); tracer(); });
+      champ('k').addEventListener('input', tracer);
+      this.querySelector('.tirer')!.addEventListener('click', () => { tirer(); tracer(); });
+      tirer(); tracer();
+    }
+  });
+</script>

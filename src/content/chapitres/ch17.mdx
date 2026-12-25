@@ -1,0 +1,265 @@
+---
+numero: 17
+duree: environ 7 heures avec les exercices
+objectifs:
+  - Dire d’où vient le gain d’un teneur de marché, et ce qui le mange
+  - Calculer un prix d’achat et un prix de vente face à des clients informés
+  - Déplacer ses prix selon sa position
+  - Choisir une fourchette quand les ordres se raréfient avec la distance
+  - Mesurer le gain après échange, pour savoir si l’on gagne vraiment
+  - Coter une quantité inconnue en entretien, et réagir à chaque échange
+sources:
+  - titre: Glosten et Milgrom (1985), Bid, ask and transaction prices in a specialist market with heterogeneously informed traders
+    detail: Journal of Financial Economics, volume 14, pages 71 à 100. L’origine du modèle à clients informés.
+    url: https://doi.org/10.1016/0304-405X(85)90044-3
+  - titre: Kyle (1985), Continuous Auctions and Insider Trading
+    detail: Econometrica, volume 53, pages 1315 à 1335. L’origine du coefficient lambda.
+    url: https://doi.org/10.2307/1913210
+  - titre: Avellaneda et Stoikov (2008), High-frequency trading in a limit order book
+    detail: Quantitative Finance, volume 8, pages 217 à 224. Huit pages, à lire en entier. Version libre sur le site d’un des auteurs.
+    url: https://math.nyu.edu/~avellane/HighFrequencyTrading.pdf
+  - titre: Jane Street, Probability & Markets
+    detail: Treize pages gratuites, écrites pour les candidats. Lis « Making Markets » et « Adverse Selection ».
+    url: https://www.janestreet.com/static/pdfs/trading-interview.pdf
+  - titre: Harris (2003), Trading and Exchanges
+    detail: Oxford University Press. Le métier expliqué sans formules. Lis les chapitres sur les dealers et sur la fourchette.
+  - titre: Cartea, Jaimungal et Penalva (2015), Algorithmic and High-Frequency Trading
+    detail: Cambridge University Press, chapitre 10, « Market Making ». La version complète, en contrôle stochastique. En approfondissement.
+    url: https://www.cambridge.org/9781107091146
+---
+import Cotation from '../../components/Cotation.astro';
+
+« Cote-moi la somme de deux dés. » Tu réponds « 6,5 à 7,5 ». L’interviewer achète à 7,5. Que vaut la somme, maintenant ? Si l’interviewer a joué au hasard, toujours 7. S’il a vu un des dés, beaucoup plus. Tout le métier tient dans cette question : **qui vient de traiter avec moi, et pourquoi ?**
+
+## D’où vient le gain
+
+Un teneur de marché (*market maker*) affiche en permanence un prix d’achat, le **bid**, et un prix de vente, l’**ask**. S’il achète à 99,98 à un client et revend à 100,02 à un autre, il gagne 4 centimes sans avoir prévu quoi que ce soit.
+
+Rien ne garantit que le second client arrive, ni que le prix attende. Sur chaque échange, le résultat se décompose ainsi :
+
+$$
+\begin{aligned}\text{gain} ={}& \text{demi-fourchette} - \text{antisélection}\\ &\pm \text{position} - \text{frais}.\end{aligned}
+$$
+
+- La **demi-fourchette** (*half-spread*) est gagnée au moment de l’échange, par rapport au milieu.
+- L’**antisélection** (*adverse selection*) est le mouvement moyen du prix **contre** toi après l’échange, parce que certains clients en savent plus que toi.
+- La **position** (*inventory*) est ce qui reste entre tes mains. Son gain moyen est nul si le prix est une martingale, mais elle ajoute du risque.
+
+<Bloc genre="definition" titre="Le gain après échange">
+Le ***markout*** à l’horizon $h$ compare le prix de l’échange au milieu de la fourchette, un temps $h$ plus tard. Pour un achat au prix $p$, c’est $m_{t+h} - p$ ; pour une vente, $p - m_{t+h}$.
+</Bloc>
+
+C’est la mesure la plus utile du métier. Tu achètes à 99,98 quand le milieu est à 100. À l’instant de l’échange, tu « gagnes » 2 centimes. Si, une minute après, le milieu est en moyenne à 99,97, ton *markout* est de $-1$ centime : tu paies pour travailler. On le calcule par client, par heure et par produit, afin de savoir **qui** coûte cher.
+
+### Le prix juste avant tout
+
+Le milieu n’est qu’une première estimation. Si 900 actions sont demandées à 99,98 et seulement 100 offertes à 100,02, le prochain mouvement sera plus souvent une hausse. Le **prix pondéré par les quantités** (*microprice*) en tient compte, en croisant les poids :
+
+$$
+\frac{100 \times 99{,}98 + 900 \times 100{,}02}{1\,000} = 100{,}016.
+$$
+
+On y ajoute ce que disent les produits voisins : contrat à terme, ETF, actions du même secteur.
+
+## Coter face à des clients informés
+
+Reprenons le modèle du chapitre 2, en général. Un actif vaudra $V_H$ avec probabilité $p$, ou $V_L$. Une fraction $\mu$ des clients connaît la valeur, et traite dans le bon sens. Les autres achètent ou vendent à pile ou face, pour des raisons à eux : un besoin de liquidités, une couverture.
+
+<Bloc genre="theoreme" titre="Glosten et Milgrom">
+Si la concurrence ramène le gain moyen à zéro, chaque prix est la valeur moyenne **sachant l’échange** :
+
+$$
+\begin{aligned}\text{ask} &= E[V \mid \text{achat}],\\ \text{bid} &= E[V \mid \text{vente}].\end{aligned}
+$$
+
+Avec $p = \frac12$, la fourchette vaut $\mu\,(V_H - V_L)$.
+</Bloc>
+
+<Preuve>
+$P(\text{achat} \mid V_H) = \mu + \frac{1 - \mu}{2} = \frac{1 + \mu}{2}$ et $P(\text{achat} \mid V_L) = \frac{1 - \mu}{2}$. Si $p = \frac12$, la probabilité de $V_H$ sachant un achat est $\frac{1 + \mu}{2}$. L’ask dépasse donc le milieu de $\frac\mu2(V_H - V_L)$, et le bid est en dessous d’autant.
+</Preuve>
+
+Trois conséquences à savoir dire :
+
+- **La fourchette existe sans aucun coût ni aucune peur du risque.** Elle fait payer aux clients non informés ce que les autres te prennent.
+- **Chaque échange déplace les prix.** Un achat multiplie par $\frac{1 + \mu}{1 - \mu}$ la cote de $V_H$, au sens des paris (chapitre 2) : $\frac{P(V_H)}{P(V_L)}$. Une vente la divise par autant. L’ask d’aujourd’hui est l’estimation de demain, si le client achète.
+- **La suite des prix de transaction est une martingale**, car ce sont des espérances conditionnelles successives (chapitre 8).
+
+Quand la valeur peut prendre beaucoup de valeurs, un client informé n’achète que si elle dépasse ton ask. L’ask apparaît alors des deux côtés de l’équation $a = E[V \mid \text{achat à } a]$ : on cherche un **point fixe**.
+
+<Bloc genre="exemple" titre="Un dé vu par la moitié des clients">
+La valeur est le résultat d’un dé. La moitié des clients l’a vu. Supposons l’ask entre 4 et 5 : les informés achètent sur 5 et 6. Un achat vient d’un non-informé avec un poids $\frac14$ pour chaque face, et d’un informé avec un poids $\frac12$ pour 5 et 6 :
+
+$$
+a = \frac{\frac14 \times 21 + \frac12 \times 11}{\frac14 \times 6 + \frac12 \times 2} = 4{,}3.
+$$
+
+Le résultat est bien entre 4 et 5. On vérifie que les autres intervalles ne marchent pas.
+</Bloc>
+
+<Bloc genre="piege" titre="Le marché peut fermer">
+Si presque tous les clients sont informés, il faut une fourchette si large que les autres renoncent, et il ne reste que les informés. Aucun prix ne convient plus. On voit un effet voisin juste avant une annonce : les prix s’écartent et les tailles affichées fondent.
+</Bloc>
+
+### La taille aussi informe
+
+Un gros ordre d’achat en dit plus qu’un petit. Kyle modélise la situation ainsi : la valeur $v$ est normale, de moyenne $p_0$ et d’écart type $s_v$. Un seul client informé la connaît. Les autres envoient au total une quantité normale $u$, d’écart type $s_u$, **indépendante de $v$**. Tu ne vois que la **somme** des ordres, $y$. La concurrence ramène ton gain moyen à zéro : tu fixes $P = E[v \mid y]$.
+
+<Bloc genre="theoreme" titre="Lambda de Kyle">
+Il existe un équilibre où le prix est linéaire dans la quantité :
+
+$$
+P = p_0 + \lambda y, \qquad \lambda = \frac{s_v}{2 s_u}.
+$$
+</Bloc>
+
+<Preuve>
+Face à ce prix, l’informé qui achète $x$ gagne en moyenne $x(v - p_0 - \lambda x)$ : il choisit $x = \beta(v - p_0)$ avec $\beta = \frac{1}{2\lambda}$. De ton côté, $P = E[v \mid y]$ est la droite de régression de $v$ sur $y = \beta(v - p_0) + u$, de pente $\lambda = \frac{\beta s_v^2}{\beta^2 s_v^2 + s_u^2}$. En reportant $\beta = \frac{1}{2\lambda}$, on trouve $\lambda^2 = \frac{s_v^2}{4 s_u^2}$.
+</Preuve>
+
+$\lambda$ mesure l’**impact** : de combien le prix monte par unité achetée. Il est faible quand beaucoup de clients non informés cachent l’informé. Celui-ci se retient volontairement, et la moitié de la variance de $v$ reste inconnue après l’échange.
+
+## Gérer sa position
+
+Même sans client informé, les achats et les ventes ne s’équilibrent pas exactement. Après $n$ échanges au hasard, la position a un écart type de $\sqrt n$ échanges : c’est une marche aléatoire, et rien ne la ramène à zéro. Il faut donc la ramener soi-même.
+
+<Bloc genre="definition" titre="Prix de réserve">
+Le **prix de réserve** (*reservation price*) est ta valeur personnelle pour une unité de plus ou de moins, compte tenu de ce que tu possèdes déjà.
+</Bloc>
+
+Supposons que tu juges une position par sa moyenne moins $\frac\gamma2$ fois sa variance, où $\gamma$ mesure ton aversion au risque. Le prix final a pour moyenne $m$, le milieu actuel, et pour variance $\sigma^2\tau$, où $\tau$ est le temps restant. Ici, $\sigma$ est en euros, pas en pourcentage du prix. Posséder $q$ unités vaut alors
+
+$$
+q\,m - \frac\gamma2\, q^2 \sigma^2 \tau.
+$$
+
+Acheter une unité de plus vaut $m - \frac{2q + 1}{2}\gamma\sigma^2\tau$, en vendre une vaut $m - \frac{2q - 1}{2}\gamma\sigma^2\tau$. Le milieu de ces deux valeurs est
+
+$$
+r = m - q\,\gamma\,\sigma^2\tau.
+$$
+
+Si tu possèdes déjà beaucoup d’actions, tu en veux moins : tu **baisses tes deux prix**. Ton ask devient attirant et ton bid ne l’est plus. Décaler ses prix ainsi se dit *to skew*, et cela suffit souvent à revenir vers zéro sans payer la fourchette de quelqu’un d’autre.
+
+### Quelle largeur ?
+
+Plus tu cotes loin du milieu, plus chaque échange rapporte, et moins il y en a. Un modèle simple suppose que les ordres arrivent à un rythme $A e^{-k\delta}$, où $\delta$ est la distance entre ton prix et le milieu.
+
+Sans risque ni client informé, on maximise $\delta\, e^{-k\delta}$, d’où $\delta = \frac1k$. Si le prix bouge en moyenne de $a$ contre toi après chaque échange, on maximise $(\delta - a)e^{-k\delta}$ :
+
+$$
+\delta = a + \frac1k.
+$$
+
+La règle est facile à retenir : **ce que l’échange te coûte, plus une marge qui dépend de la concurrence**. Le coût est répercuté en entier à cause de l’exponentielle. Avec une autre forme de demande, il ne l’est qu’en partie.
+
+<Bloc genre="theoreme" titre="Avellaneda et Stoikov">
+Avec une aversion au risque $\gamma$, leur solution approchée est de coter autour du prix de réserve $r$, avec une fourchette totale
+
+$$
+\gamma\sigma^2\tau + \frac2\gamma \ln\left(1 + \frac\gamma k\right).
+$$
+</Bloc>
+
+Ce résultat est admis. Quand $\gamma$ tend vers 0, on retrouve $\frac2k$. Dans leurs simulations, avec $\gamma = 0{,}1$ et la même fourchette moyenne, décaler ses prix rapporte 65,0 avec un écart type de 6,6. Garder des prix symétriques rapporte un peu plus, 68,4, mais avec un écart type de 12,7. Un peu de gain contre deux fois moins de risque : c’est un excellent échange.
+
+Essaie par toi-même :
+
+<Cotation />
+
+### Dans un vrai carnet
+
+Tu ne choisis pas $\delta$ librement : les prix avancent par **pas de cotation** (*tick*, chapitre 14). Quand la fourchette vaut un seul pas, on ne se bat plus sur le prix mais sur la **place dans la file** : le premier arrivé est servi le premier. Être devant vaut cher, car on traite aussi avec les petits ordres sans information. Être au bout de la file, c’est surtout être servi quand un gros ordre traverse tout, donc quand le prix part contre toi.
+
+Certains marchés paient celui qui affiche et font payer celui qui traverse. Ces quelques fractions de centime entrent dans le calcul de $\delta$.
+
+### Quelle taille ?
+
+La taille se décide avec le **pire cas** : combien perds-tu si tout l’ordre est exécuté juste avant une mauvaise nouvelle ? Fixe une limite par produit et une limite pour l’ensemble, avant de commencer. C’est la logique de Kelly (chapitre 16) : un avantage minuscule et incertain n’autorise qu’une petite mise.
+
+### Se couvrir ailleurs
+
+Quand un produit très lié est plus liquide, on peut couvrir au lieu d’attendre. Un teneur de marché sur un ETF qui vient d’acheter vend aussitôt le contrat à terme sur l’indice. Il garde le risque de l’écart entre les deux, bien plus petit, et paie une demi-fourchette sur le second.
+
+Compare toujours les trois issues : **attendre** un client de l’autre côté, **couvrir** avec un produit voisin, ou **traverser** la fourchette. La première est gratuite et risquée, la dernière est sûre et chère.
+
+### Être lent coûte cher
+
+Une nouvelle arrive, le prix juste saute, et ton ancien prix est encore affiché. Le premier qui le voit te prend l’échange. Tes prix affichés sont donc des **options offertes** aux autres : plus tu mets de temps à les retirer, plus elles valent cher. C’est la raison de la course à la vitesse, et la raison d’afficher de petites tailles quand on est lent.
+
+## Vérifier que l’on gagne
+
+Un gain moyen de 0,01 par échange avec un écart type de 0,10 paraît dérisoire. Sur $n$ échanges indépendants, le ratio entre moyenne et écart type est $0{,}1\sqrt n$ : 2 pour 400 échanges, 10 pour 10 000. C’est la loi des grands nombres au travail, à condition que les échanges soient à peu près indépendants. Une position qui s’accumule les rend tous dépendants du même mouvement.
+
+<Bloc genre="methode" titre="Lire un compte de résultat">
+1. **Sépare** le gain à l’instant de l’échange, le mouvement du milieu juste après, et le gain de position. Les deux premiers, additionnés, font le *markout*.
+2. **Trie** par client, par produit, par heure et par taille.
+3. Si le gain vient de la **position**, demande-toi si tu fais encore du market making.
+4. Si le *markout* est nul ou négatif, **élargis**, réduis la taille ou cesse de coter à ceux qui te coûtent.
+</Bloc>
+
+## Le jeu « make me a market »
+
+C’est l’exercice le plus fréquent des entretiens de trading. On te demande un prix d’achat et un prix de vente pour une quantité : un nombre d’escaliers, un tirage de cartes, une population. Puis l’interviewer traite avec toi, plusieurs fois.
+
+<Bloc genre="methode" titre="Coter, puis réagir">
+1. **Estime** la valeur moyenne à voix haute, avec un ordre d’incertitude.
+2. **Choisis une largeur** liée à cette incertitude et à ce que l’autre peut savoir. Sur un dé que personne n’a vu, sois serré. Sur la surface d’un pays, sois large.
+3. **Annonce** « 48 à 54, pour 10 ». Vérifie que tu serais content des deux côtés.
+4. **Après un achat, monte tes deux prix.** L’autre te dit que la valeur est plus haute, et tu es maintenant vendeur : les deux raisons vont dans le même sens.
+5. **Suis ta position et ton pire cas** à voix haute.
+6. **Resserre** quand l’autre alterne achats et ventes : la valeur est sans doute entre les deux.
+</Bloc>
+
+<Bloc genre="exemple" titre="Une partie complète">
+« Cote-moi la somme de trois dés, pour une unité. » La moyenne est 10,5, l’écart type environ 3.
+
+1. **9,5 à 11,5.** L’autre achète : tu es à $-1$, avec 11,5 encaissés. « Vous voyez peut-être un dé. Je monte. »
+2. **11 à 13.** Il achète encore : $-2$, et 24,5 encaissés. « Je suis vendeur de deux, je monte de nouveau. »
+3. **12,5 à 14,5.** Il vend : $-1$, et il te reste 12. « Vous vendez à 12,5 : la valeur est sans doute vers 12 ou 13. »
+
+On retourne un dé : c’est un 6. La somme vaut maintenant $6 + 7 = 13$ en moyenne. Il te reste une unité vendue, et 12 encaissés : tu perds 1 en moyenne, et $18 - 12 = 6$ au pire. Tu le dis avant qu’on te le demande, puis tu cotes autour de 13, un peu plus haut pour racheter.
+</Bloc>
+
+La question à se poser avant d’afficher un prix : **si l’on me prend à ce prix, serai-je encore content ?** C’est l’espérance conditionnelle à l’échange, encore.
+
+Vérifie aussi que tes prix sont **cohérents entre eux**. Si tu cotes A « 10 à 11 », B « 20 à 21 » et la somme « 33 à 34 », on t’achète A et B pour 32 et on te les revend ensemble à 33. Ce sont les arbitrages du chapitre 14, dirigés contre toi.
+
+<Bloc genre="piege" titre="Trois réflexes qui coûtent">
+- **Défendre son prix.** Vendre cinq fois de suite à 105, parce que « ça vaut 100 », c’est ignorer cinq informations.
+- **Bouger trop peu ou trop.** Un échange avec quelqu’un d’aussi ignorant que toi mérite un petit mouvement. Avec quelqu’un qui a vu la réponse, il faut un grand saut.
+- **Coter infiniment large.** « 0 à 1 000 » ne risque rien et ne montre rien. L’interviewer veut te voir prendre un risque mesuré.
+</Bloc>
+
+## La méthode à l’oral
+
+<Bloc genre="methode" titre="Face à une question de market making">
+1. **Qui est en face** ? Donne une probabilité que l’autre soit informé.
+2. **Prix conditionnels** : ask $= E[V \mid \text{on m’achète}]$, bid $= E[V \mid \text{on me vend}]$.
+3. **Décalage** : ma position change-t-elle ce que je veux ?
+4. **Largeur** : coût de l’échange, plus une marge selon la concurrence.
+5. **Mise à jour** après chaque échange, dans le sens de l’échange.
+6. **Pire cas** : combien puis-je perdre, et est-ce supportable ?
+</Bloc>
+
+## Lexique
+
+<div class="defile">
+
+| Français | Anglais |
+|---|---|
+| Teneur de marché | Market maker |
+| Demi-fourchette | Half-spread |
+| Antisélection | Adverse selection |
+| Flux informé | Informed flow, toxic flow |
+| Gain après échange | Markout |
+| Prix pondéré par les quantités | Microprice |
+| Priorité dans la file | Queue priority |
+| Position | Inventory |
+| Prix de réserve | Reservation price |
+| Décaler ses prix | To skew |
+| Se faire prendre un vieux prix | To get picked off |
+| Prendre le bid, prendre l’ask | To hit the bid, to lift the offer |
+| Demande de prix | Request for quote (RFQ) |
+
+</div>

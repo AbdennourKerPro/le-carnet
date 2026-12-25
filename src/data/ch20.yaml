@@ -1,0 +1,446 @@
+exercices:
+  - id: "20.1"
+    niveau: 1
+    titre: Skill times breadth
+    enonce: "A signal has an information coefficient of $0.03$. It gives 400 independent bets per year. According to the fundamental law, what is the best annual information ratio?"
+    indices: ["$\\text{IR} \\approx \\text{IC}\\sqrt N$."]
+    reponse: { valeur: "0.6", affichage: "$0{,}03 \\times \\sqrt{400} = 0{,}6$" }
+    solution: |
+      $0{,}03 \times 20 = 0{,}6$. Pour doubler ce ratio, il faut deux fois plus de précision, ou **quatre fois** plus de paris indépendants.
+  - id: "20.2"
+    niveau: 1
+    titre: From scores to weights
+    enonce: "Four stocks have signal values 5, 2, 1 and 0. You take positions proportional to the signal minus its average, scaled so that the absolute values of the weights sum to 1. What is the weight of the first stock?"
+    indices: ["La moyenne est 2."]
+    reponse: { valeur: "0.5", affichage: "$\\frac{3}{3 + 0 + 1 + 2} = 0{,}5$" }
+    solution: |
+      Les écarts sont 3, 0, $-1$ et $-2$, de valeur absolue totale 6. Les poids sont $0{,}5$, 0, $-\frac16$ et $-\frac13$.
+
+      La somme des poids est nulle : le portefeuille est neutre en argent. La moitié de la taille est dans un seul titre. Avec des rangs, ce serait plus réparti.
+  - id: "20.3"
+    niveau: 1
+    titre: A forecast in percent
+    enonce: "A signal has an information coefficient of $0.05$ with annual residual returns. A stock has a residual volatility of 20% per year and a score of 2 (its signal is two standard deviations above average). What residual return does the linear forecast give, in percent per year?"
+    indices: ["$\\alpha = \\text{IC} \\times \\sigma \\times z$."]
+    reponse: { valeur: "2", affichage: "$0{,}05 \\times 20 \\times 2 = 2$ %" }
+    solution: |
+      $0{,}05 \times 20\,\% \times 2 = 2$ %. L'écart type du résultat reste presque de 20 % : même un signal extrême ne donne qu'un léger avantage sur un titre.
+  - id: "20.4"
+    niveau: 1
+    titre: The calmest mix
+    enonce: "Two assets are uncorrelated, with volatilities of 10% and 20%. You invest all your money in them, with weights that sum to 1. What weight of the first asset gives the smallest variance?"
+    indices: ["Poids proportionnels à $\\frac{1}{\\sigma^2}$."]
+    reponse: { valeur: "0.8", affichage: "$\\frac{1/100}{1/100 + 1/400} = 0{,}8$" }
+    solution: |
+      $\frac{400}{400 + 100} = 0{,}8$. La volatilité obtenue est $\sqrt{0{,}8^2 \times 100 + 0{,}2^2 \times 400} \approx 8{,}9$ %, moins que celle du meilleur actif seul.
+  - id: "20.5"
+    niveau: 1
+    titre: Equal shares of risk
+    enonce: "Two assets are uncorrelated, with volatilities of 10% and 20%. You hold both, with positive weights that sum to 1, so that each one contributes the same amount to the variance. What is the weight of the first asset?"
+    indices: ["Il faut $w_1\\sigma_1 = w_2\\sigma_2$."]
+    reponse: { valeur: "2/3", affichage: "$\\frac{1/10}{1/10 + 1/20} = \\frac23$" }
+    solution: |
+      $w_1 \times 10 = w_2 \times 20$, donc $w_1 = \frac23$. Les poids sont proportionnels à $\frac1\sigma$, et non à $\frac{1}{\sigma^2}$ comme pour la variance minimale.
+  - id: "20.6"
+    niveau: 1
+    titre: Two good strategies
+    enonce: "Two strategies have uncorrelated returns and annual Sharpe ratios of $1.2$ and $0.5$. What is the highest Sharpe ratio that you can reach by combining them?"
+    indices: ["Les carrés s'additionnent."]
+    reponse: { valeur: "1.3", affichage: "$\\sqrt{1{,}44 + 0{,}25} = 1{,}3$" }
+    solution: |
+      $\sqrt{1{,}69} = 1{,}3$. La seconde n'ajoute que $0{,}1$. Dix stratégies non corrélées de Sharpe $0{,}5$ donneraient $1{,}58$.
+  - id: "20.7"
+    niveau: 1
+    titre: The cost of being busy
+    enonce: "Every trading day, a strategy trades an amount equal to 40% of its capital. Each euro traded costs $0.05\\%$. With 250 trading days per year, how much does trading cost per year, in percent of the capital?"
+    indices: ["$0{,}40 \\times 0{,}05 \\times 250$."]
+    reponse: { valeur: "5", affichage: "$0{,}40 \\times 0{,}05 \\times 250 = 5$ %" }
+    solution: |
+      $0{,}02$ % par jour, soit 5 % par an. Avec une volatilité de 5 %, il faudrait un Sharpe de 1 avant frais seulement pour ne rien gagner.
+  - id: "20.8"
+    niveau: 1
+    titre: Not neutral yet
+    enonce: "You are long 10 million of stocks with an average beta of $1.2$, and short 10 million of other stocks with an average beta of $0.7$. How many millions of index futures, which have a beta of 1, must you sell to have a beta of zero?"
+    indices: ["Additionne les bêtas en argent."]
+    reponse: { valeur: "5", affichage: "$10 \\times 1{,}2 - 10 \\times 0{,}7 = 5$ millions" }
+    solution: |
+      $12 - 7 = 5$ millions. Le portefeuille était neutre en argent, et perdait pourtant 1 million si le marché baissait de 20 %.
+  - id: "20.9"
+    niveau: 2
+    titre: Correlated and unequal
+    enonce: "Two assets have the same volatility, a correlation of $0.5$, and expected excess returns of 6% and 4%. In the portfolio with the highest Sharpe ratio, with weights that sum to 1, what is the weight of the first asset?"
+    indices: ["$w \\propto \\Sigma^{-1}\\mu$.", "L'inverse de $\\begin{pmatrix}1 & \\frac12\\\\ \\frac12 & 1\\end{pmatrix}$ est proportionnel à $\\begin{pmatrix}1 & -\\frac12\\\\ -\\frac12 & 1\\end{pmatrix}$."]
+    reponse: { valeur: "0.8", affichage: "$\\frac{6 - 2}{(6 - 2) + (4 - 3)} = 0{,}8$" }
+    solution: |
+      $w_1 \propto 6 - \frac12 \times 4 = 4$ et $w_2 \propto 4 - \frac12 \times 6 = 1$ : 80 % et 20 %.
+
+      Avec un second rendement de 3 %, le second poids serait nul, et négatif en dessous. Un point d'erreur sur la prévision change tout : c'est la fragilité de l'optimum.
+  - id: "20.10"
+    niveau: 2
+    titre: Twins are less useful
+    enonce: "Two strategies each have a Sharpe ratio of 1, and their returns have a correlation of $0.5$. What is the highest Sharpe ratio of a combination?"
+    indices: ["Par symétrie, prends des poids égaux après avoir égalisé les volatilités."]
+    reponse: { valeur: "2/sqrt(3)", affichage: "$\\frac{2}{\\sqrt{2 + 2 \\times 0{,}5}} = \\frac{2}{\\sqrt3} \\approx 1{,}155$" }
+    solution: |
+      À volatilité 1, la somme a une moyenne de 2 et une variance de $2 + 2\rho = 3$. Le Sharpe est $\frac{2}{\sqrt3} \approx 1{,}15$, contre $1{,}41$ sans corrélation.
+
+      Avec un très grand nombre de telles stratégies, la limite serait $\frac{1}{\sqrt{0{,}5}} = 1{,}41$ : la corrélation plafonne la diversification.
+  - id: "20.11"
+    niveau: 2
+    titre: Is it worth adding?
+    enonce: "Your portfolio has a Sharpe ratio of $1.5$. A new strategy has a correlation of $0.4$ with it. Above which Sharpe ratio of the new strategy does a small long position in it, financed at the risk-free rate, improve your Sharpe ratio?"
+    indices: ["Régresse la nouvelle stratégie sur ton portefeuille : la constante doit être positive."]
+    reponse: { valeur: "0.6", affichage: "$0{,}4 \\times 1{,}5 = 0{,}6$" }
+    solution: |
+      La part expliquée par ton portefeuille a un Sharpe de $\rho \times 1{,}5 = 0{,}6$ par unité de risque de la nouvelle stratégie. Seul ce qui dépasse est nouveau.
+
+      Avec une corrélation nulle, tout Sharpe positif aide. Avec une corrélation négative, même un Sharpe légèrement négatif peut aider : c'est une assurance.
+  - id: "20.12"
+    niveau: 2
+    titre: Two weak signals
+    enonce: "Two standardised signals each have a correlation of $0.04$ with next-day returns, and a correlation of $0.28$ with each other. What is the correlation of their average with next-day returns?"
+    indices: ["Calcule la covariance et la variance de la somme."]
+    reponse: { valeur: "0.05", affichage: "$\\frac{0{,}08}{\\sqrt{2{,}56}} = 0{,}05$" }
+    solution: |
+      La somme a une covariance de $0{,}08$ avec le rendement normalisé et une variance de $2 + 0{,}56 = 2{,}56$ : $\frac{0{,}08}{1{,}6} = 0{,}05$.
+
+      L'IC augmente de 25 %, et donc l'IR aussi. Deux signaux faibles et différents valent souvent mieux qu'un seul, mieux réglé.
+  - id: "20.13"
+    niveau: 2
+    titre: Two days late
+    enonce: "The information coefficient of a signal with the next day's return is halved for every 5 days of delay. Your execution uses the signal 2 days late. What fraction of the information ratio do you lose, according to the fundamental law?"
+    indices: ["Il reste $2^{-2/5}$."]
+    reponse: { valeur: "1 - 2^(-0.4)", affichage: "$1 - 2^{-0{,}4} \\approx 0{,}242$" }
+    solution: |
+      Il reste $2^{-0{,}4} \approx 0{,}758$ : on perd 24 %. Pour un signal dont la demi-vie serait d'un jour, on perdrait 75 %.
+
+      Mesurer la décroissance permet de décider si une exécution plus rapide vaut son prix.
+  - id: "20.14"
+    niveau: 2
+    titre: Tied hands
+    enonce: "A long-only fund can only implement half of its ideas: its transfer coefficient is $0.5$. Its information coefficient is $0.04$. How many independent bets per year does it need for an information ratio of $0.8$?"
+    indices: ["$\\text{IR} = \\text{TC} \\times \\text{IC} \\times \\sqrt N$."]
+    reponse: { valeur: "1600", affichage: "$\\left(\\frac{0{,}8}{0{,}02}\\right)^2 = 1\\,600$" }
+    solution: |
+      $\sqrt N = \frac{0{,}8}{0{,}5 \times 0{,}04} = 40$, donc $N = 1\,600$. Un fonds sans contrainte n'aurait besoin que de 400 paris.
+
+      Un fonds sans vente à découvert ne peut pas profiter pleinement de ses mauvaises notes : au pire, il ne détient pas le titre.
+  - id: "20.15"
+    niveau: 2
+    titre: The market and your opinion
+    enonce: "The market equilibrium suggests an expected return of 4% for an asset, with an uncertainty (standard deviation) of 2% on this number. Your own independent view is 10%, with an uncertainty of 4%. Both are normal. Which expected return should you use, in percent?"
+    indices: ["Moyenne pondérée par les précisions $\\frac{1}{s^2}$."]
+    reponse: { valeur: "5.2", affichage: "$\\frac{4/4 + 10/16}{1/4 + 1/16} = 5{,}2$ %" }
+    solution: |
+      Le poids de ton opinion est $\frac{1/16}{5/16} = 0{,}2$ : $4 + 0{,}2 \times 6 = 5{,}2$ %.
+
+      C'est Black-Litterman avec un seul actif. La difficulté réelle est de chiffrer honnêtement ton incertitude de 4 %.
+  - id: "20.16"
+    niveau: 2
+    titre: What the market must believe
+    enonce: "The market consists of two uncorrelated assets, with weights 60% and 40% and volatilities 20% and 10%. An investor with risk aversion $\\gamma = 2.5$ maximises $w^\\top\\mu - \\frac{\\gamma}{2} w^\\top\\Sigma w$ and chooses exactly these weights. Which expected excess return does this investor assign to the first asset, in percent?"
+    indices: ["$\\mu = \\gamma\\Sigma w$."]
+    reponse: { valeur: "6", affichage: "$2{,}5 \\times 0{,}04 \\times 0{,}6 = 6$ %" }
+    solution: |
+      $\mu_1 = 2{,}5 \times 0{,}20^2 \times 0{,}6 = 6$ %, et $\mu_2 = 2{,}5 \times 0{,}01 \times 0{,}4 = 1$ %.
+
+      On lit l'optimisation à l'envers : le portefeuille est connu, les prévisions sont déduites. Fais-le avec ton propre portefeuille : crois-tu vraiment aux rendements qu'il suppose ?
+  - id: "20.17"
+    niveau: 2
+    titre: Is the trade worth its cost?
+    enonce: "You hold nothing. A position of size $x$ earns, on average and after a penalty for risk, $0.03x - 0.05x^2$. Trading costs $0.01\\,|x|$. What is the best $x$?"
+    indices: ["Pour $x > 0$, maximise $0{,}02x - 0{,}05x^2$."]
+    reponse: { valeur: "0.2", affichage: "$\\frac{0{,}03 - 0{,}01}{2 \\times 0{,}05} = 0{,}2$" }
+    solution: |
+      $\frac{0{,}02}{0{,}10} = 0{,}2$, au lieu de $0{,}3$ sans coût. Si tu détenais déjà $0{,}3$, tu ne ferais rien. Tant que ta position est entre $0{,}2$ et $0{,}4$, le meilleur ordre est de ne pas traiter.
+  - id: "20.18"
+    niveau: 2
+    titre: Leverage to a target
+    enonce: "Four assets each have a volatility of 20%, and each pair has a correlation of $0.25$. You hold them in equal amounts and want a portfolio volatility of 10%. What must the total amount invested be, as a fraction of your capital?"
+    indices: ["Variance de la moyenne : $\\sigma^2\\left(\\frac14 + \\frac34 \\times 0{,}25\\right)$."]
+    reponse: { valeur: "0.5/sqrt(0.4375)", affichage: "$\\frac{0{,}10}{0{,}20\\sqrt{0{,}4375}} \\approx 0{,}756$" }
+    solution: |
+      Pleinement investi, la volatilité est $20 \times \sqrt{0{,}4375} \approx 13{,}2$ %. Il faut investir $\frac{10}{13{,}2} \approx 76$ % du capital.
+
+      Si les corrélations montent à 1 dans une crise, la volatilité devient $0{,}756 \times 20 \approx 15$ % au lieu de 10 : prévois cette marge.
+  - id: "20.19"
+    niveau: 3
+    titre: The spread between twins
+    enonce: "Two stocks have the same volatility and a correlation of $0.9$. You forecast an annual Sharpe ratio of $+0.1$ for the first one and $-0.1$ for the second one. What is the highest annual Sharpe ratio that you can reach with the two?"
+    indices: ["Achète le premier et vends le second, en montants égaux."]
+    reponse: { valeur: "0.2/sqrt(0.2)", affichage: "$\\frac{0{,}2}{\\sqrt{2 - 1{,}8}} \\approx 0{,}447$" }
+    solution: |
+      À volatilité 1, l'écart a une moyenne de $0{,}2$ et une variance de $2 - 2 \times 0{,}9 = 0{,}2$. Le Sharpe est $\frac{0{,}2}{\sqrt{0{,}2}} \approx 0{,}45$, contre $0{,}14$ sans corrélation.
+
+      La corrélation élevée est ici une **chance** : elle permet d'éliminer le risque commun. C'est aussi un piège, car si la vraie corrélation est de $0{,}8$, la variance de l'écart double.
+  - id: "20.20"
+    niveau: 3
+    titre: How many years of data?
+    enonce: "25 assets have independent annual returns with variance 1 and unknown expected excess returns $\\mu$, with $|\\mu| = 1$. You observe $T$ years of normal returns and hold the weights $w = \\hat\\mu$, the vector of sample averages. Your satisfaction is $w^\\top\\mu - \\frac12|w|^2$. Above which $T$ is it positive on average?"
+    indices: ["$E|\\hat\\mu|^2 = |\\mu|^2 + \\frac{25}{T}$."]
+    reponse: { valeur: "25", affichage: "$\\frac12\\left(1 - \\frac{25}{T}\\right) > 0$, donc $T > 25$" }
+    solution: |
+      $E[\hat\mu^\top\mu] = 1$ et $E|\hat\mu|^2 = 1 + \frac{25}{T}$. La satisfaction moyenne est $\frac12\left(1 - \frac{25}{T}\right)$.
+
+      Le meilleur Sharpe est de 1, excellent, et il faut plus de 25 ans pour faire mieux que rien avec cette méthode naïve. Rétrécir $\hat\mu$ d'un facteur $\frac{1}{1 + 25/T}$ rendrait le résultat positif pour tout $T$.
+  - id: "20.21"
+    niveau: 3
+    titre: The best blend
+    enonce: "Two standardised signals have correlations of $0.05$ and $0.03$ with next-day returns, and a correlation of $0.5$ with each other. What is the highest correlation with next-day returns that a linear combination can reach?"
+    indices: ["Corrélation multiple : $\\sqrt{c^\\top C^{-1}c}$.", "$c^\\top C^{-1}c = \\frac{c_1^2 + c_2^2 - 2\\rho c_1c_2}{1 - \\rho^2}$."]
+    reponse: { valeur: "sqrt(0.0019/0.75)", affichage: "$\\sqrt{\\frac{0{,}0034 - 0{,}0015}{0{,}75}} \\approx 0{,}0503$" }
+    solution: |
+      $\frac{0{,}0025 + 0{,}0009 - 0{,}0015}{0{,}75} \approx 0{,}00253$, donc $0{,}0503$.
+
+      Le second signal n'apporte presque rien : son IC de $0{,}03$ est à peine au-dessus de $\rho \times 0{,}05 = 0{,}025$. La moyenne simple des deux donnerait $0{,}0462$, **moins** que le premier seul.
+  - id: "20.22"
+    niveau: 3
+    titre: Forced to sell
+    enonce: "A fund has 20 of capital and holds 100 of assets, with 80 of debt. The assets lose 4% of their value. The fund then sells assets at the new price and repays debt until its assets are again 5 times its capital. What fraction of its original quantity of assets does it sell?"
+    indices: ["Le capital tombe à 16, les actifs valent 96."]
+    reponse: { valeur: "1/6", affichage: "$\\frac{96 - 80}{96} = \\frac16$" }
+    solution: |
+      Le capital est $96 - 80 = 16$, donc les actifs doivent revenir à 80. Il faut vendre 16 sur 96 : **un sixième** des titres.
+
+      Une baisse de 4 % force à vendre 17 % des positions. Si plusieurs fonds détiennent les mêmes titres, ces ventes font baisser le prix, et la boucle recommence. C'est le scénario proposé pour août 2007.
+  - id: "20.23"
+    niveau: 3
+    titre: Only the top tenth
+    enonce: "Among a very large number of stocks, a signal and next month's residual return are jointly normal, with a correlation of $0.05$. The residual return has mean 0 and standard deviation 10%. You buy, in equal amounts, the 10% of stocks with the highest signal. What average residual return do you expect, in percent? An error of 1% is accepted. (The top tenth of a standard normal starts at $1.2816$, where the density is $0.17550$.)"
+    indices: ["La moyenne d'une normale au-dessus de $a$ est $\\frac{\\varphi(a)}{P(Z > a)}$."]
+    reponse: { valeur: "0.877492", affichage: "$0{,}05 \\times 10 \\times \\frac{0{,}1755}{0{,}1} \\approx 0{,}877$ %", tolerance: 0.01 }
+    solution: |
+      Le score moyen du premier dixième est $\frac{0{,}1755}{0{,}1} = 1{,}755$. Le rendement attendu est $0{,}05 \times 10 \times 1{,}755 \approx 0{,}88$ % par mois.
+
+      C'est plus de 10 % par an, avant frais. Mais la moitié du portefeuille change peut-être chaque mois, et les titres extrêmes sont souvent les moins liquides.
+  - id: "20.24"
+    niveau: 3
+    titre: How much a signal trades
+    enonce: "For each stock, the daily position is equal to a signal that is a stationary Gaussian AR(1) process, with mean 0, standard deviation 1 and a one-day autocorrelation of $0.98$. What is the average absolute daily trade, divided by the average absolute position?"
+    indices: ["La variation quotidienne a pour variance $2(1 - 0{,}98)$.", "Pour deux normales centrées, le rapport des $E|\\cdot|$ est le rapport des écarts types."]
+    reponse: { valeur: "0.2", affichage: "$\\sqrt{2 \\times 0{,}02} = 0{,}2$" }
+    solution: |
+      $\operatorname{Var}(x_{t+1} - x_t) = 2 - 2 \times 0{,}98 = 0{,}04$, d'écart type $0{,}2$. On échange 20 % de la position moyenne par jour.
+
+      Pourtant le signal paraît lent : sa demi-vie est de 34 jours. Une grande partie de ces échanges sont des allers-retours inutiles, et une zone sans échange en évite beaucoup.
+  - id: "20.25"
+    niveau: 3
+    titre: A promising signal
+    enonce: |
+      You have built a new signal on 2,000 liquid US stocks. Over 10 years, its average daily information coefficient is $0.015$, and the t-statistic of this average is 6.
+
+      Your manager asks: "How much money can it make?" What do you check, and how do you answer?
+    indices: ["Que devient l'IC après neutralisation, et à un horizon plus long ?", "Quel est le nombre de paris vraiment indépendants ?"]
+    solution: |
+      Il n'y a pas de réponse unique. Une bonne réponse va de la **statistique** à l'**argent**, et donne des ordres de grandeur.
+
+      **Est-il réel ?** Un t de 6 résiste à une recherche raisonnable. Je vérifie quand même les dates de disponibilité, les titres disparus, et la stabilité année par année et par secteur.
+
+      **Est-il nouveau ?** Je le régresse sur les facteurs connus et sur les signaux de la maison. Un IC de $0{,}015$ qui tombe à $0{,}004$ après neutralisation, c'est surtout un facteur connu.
+
+      **Quel ratio ?** Naïvement, $0{,}015 \times \sqrt{2\,000 \times 252} \approx 10{,}6$. Ce chiffre est absurde, et c'est le moment de le dire : les paris ne sont pas indépendants. Le t de 6 sur 10 ans donne une meilleure idée : $\frac{6}{\sqrt{10}} \approx 1{,}9$ par an, avant frais.
+
+      **À quelle vitesse ?** Je regarde la décroissance. Si l'IC disparaît en un jour, il faut tourner très vite. Je calcule la rotation et la compare au gain : avec 5 points de base par euro échangé, reste-t-il quelque chose ?
+
+      **Quelle taille ?** L'impact augmente avec la taille. J'estime la part du volume quotidien utilisée, et je donne une fourchette de capital, pas un nombre.
+
+      **Ce qui fait la différence.** Conclure par une décision : par exemple, l'ajouter avec un petit poids aux signaux existants, car sa valeur dépend surtout de sa corrélation avec eux.
+
+quiz:
+  minutes: 14
+  questions:
+    - id: q20-1
+      enonce: "The information coefficient of a signal is"
+      choix: ["its average return divided by its volatility", "the share of days with a profit", "its correlation with later returns", "its correlation with the market"]
+      bonne: 2
+      explication: "Corrélation entre le signal et le rendement de la période suivante."
+    - id: q20-2
+      enonce: "Your IC is unchanged and you make 4 times as many independent bets. Your information ratio is multiplied by"
+      choix: ["2", "4", "16", "1"]
+      bonne: 0
+      explication: "$\\sqrt4 = 2$."
+    - id: q20-3
+      enonce: "A long-short portfolio with equal amounts of longs and shorts is always"
+      choix: ["beta-neutral", "sector-neutral", "free of market risk", "dollar-neutral"]
+      bonne: 3
+      explication: "Seulement neutre en argent. Les bêtas des deux côtés peuvent différer."
+    - id: q20-4
+      enonce: "Mean-variance optimisation with estimated returns often performs badly out of sample mainly because it"
+      choix: ["ignores correlations", "takes its largest bets where the estimation errors are largest", "always holds too few assets", "assumes that returns are independent"]
+      bonne: 1
+      explication: "L'optimiseur choisit les rendements surestimés et les risques sous-estimés."
+    - id: q20-5
+      enonce: "A strategy with Sharpe $0.4$ is uncorrelated with your portfolio of Sharpe 2. Adding a well-sized position in it, without costs,"
+      choix: ["lowers your Sharpe ratio, since $0.4 < 2$", "changes nothing", "raises your Sharpe ratio slightly", "raises your Sharpe ratio to $2.4$"]
+      bonne: 2
+      explication: "$\\sqrt{4 + 0{,}16} \\approx 2{,}04$."
+    - id: q20-6
+      enonce: "You hold 50% of asset A (volatility 30%) and 50% of asset B (volatility 10%), uncorrelated. The share of the variance that comes from A is"
+      choix: ["90%", "75%", "50%", "60%"]
+      bonne: 0
+      explication: "$\\frac{9}{9 + 1} = 90$ %."
+    - id: q20-7
+      enonce: "In the Black-Litterman approach, an investor with no views holds"
+      choix: ["cash", "the equal-weight portfolio", "the minimum-variance portfolio", "the market portfolio"]
+      bonne: 3
+      explication: "Les rendements d'équilibre sont ceux qui rendent le portefeuille de marché optimal."
+    - id: q20-8
+      enonce: "You estimate the covariance matrix of 500 stocks from 250 daily returns. The sample matrix"
+      choix: ["is accurate, since there are 125,000 numbers", "cannot be inverted", "is diagonal", "has only positive entries"]
+      bonne: 1
+      explication: "Son rang est au plus 249, inférieur à 500 : il faut un rétrécissement ou un modèle à facteurs."
+    - id: q20-9
+      enonce: "With proportional trading costs, the best rule for a position close to its target is to"
+      choix: ["trade halfway to the target", "trade exactly to the target", "do nothing", "close the position"]
+      bonne: 2
+      explication: "Dans la zone sans échange, le gain marginal est plus petit que le coût."
+    - id: q20-10
+      enonce: "Smoothing a noisy signal over several days usually"
+      choix: ["reduces turnover, at the price of a delay", "increases turnover", "doubles the number of independent bets", "removes its exposure to the market"]
+      bonne: 0
+      explication: "On échange moins, mais on réagit plus tard."
+
+cartes:
+  - { id: c20-1, recto: "Loi fondamentale ?", verso: "$\\text{IR} \\approx \\text{TC} \\times \\text{IC} \\times \\sqrt N$, avec $N$ paris **indépendants** par an." }
+  - { id: c20-2, recto: "Ordre de grandeur d'un bon IC sur actions ?", verso: "0,01 à 0,05 par jour, jusqu'à 0,10 par mois. Vers 0,2 ou 0,3, chercher une erreur." }
+  - { id: c20-3, recto: "Du score à la prévision ?", verso: "$\\alpha = \\text{IC} \\times \\sigma \\times z$." }
+  - { id: c20-4, recto: "Quatre étapes pour préparer un signal ?", verso: "Aligner les dates, limiter les extrêmes, normaliser par date, neutraliser." }
+  - { id: c20-5, recto: "Portefeuille de meilleur Sharpe ?", verso: "$w \\propto \\Sigma^{-1}\\mu$, de Sharpe $\\sqrt{\\mu^\\top\\Sigma^{-1}\\mu}$." }
+  - { id: c20-6, recto: "Portefeuille de variance minimale ?", verso: "$w \\propto \\Sigma^{-1}\\mathbf 1$." }
+  - { id: c20-7, recto: "Sharpe maximal de deux stratégies de corrélation $\\rho$ ?", verso: "$\\sqrt{\\frac{S_1^2 + S_2^2 - 2\\rho S_1S_2}{1 - \\rho^2}}$." }
+  - { id: c20-8, recto: "Quand une nouvelle stratégie améliore-t-elle le portefeuille ?", verso: "Si son Sharpe dépasse $\\rho$ fois celui du portefeuille." }
+  - { id: c20-9, recto: "Pourquoi Markowitz échoue-t-il avec des estimations ?", verso: "Il amplifie les erreurs : gros paris là où les rendements sont surestimés." }
+  - { id: c20-10, recto: "Cinq remèdes à l'erreur d'estimation ?", verso: "Rétrécir la covariance, modèle à facteurs, rétrécir les rendements, contraintes, parité de risque." }
+  - { id: c20-11, recto: "Black-Litterman en une phrase ?", verso: "Partir des rendements d'équilibre $\\gamma\\Sigma w_{marché}$ et les mettre à jour avec ses opinions, selon leur incertitude." }
+  - { id: c20-12, recto: "Contribution de l'actif $i$ à la variance ?", verso: "$\\frac{w_i(\\Sigma w)_i}{w^\\top\\Sigma w}$." }
+  - { id: c20-13, recto: "Volume échangé par un signal d'autocorrélation $\\phi$ ?", verso: "Proportionnel à $\\sqrt{2(1 - \\phi)}$ par période." }
+  - { id: c20-14, recto: "Leçon d'août 2007 ?", verso: "Des portefeuilles semblables et du levier : la liquidation de l'un force les autres à vendre." }
+
+python:
+  - id: p20-1
+    titre: A clean signal
+    enonce: |
+      For one date, `raw` is a list of signal values and `sector` a list of sector names. Write `clean(raw, sector)` that returns the list of scores:
+
+      1. replace each value by its rank: 1 for the smallest, `n` for the largest; equal values all get the average of their ranks;
+      2. subtract from each rank the average rank of its sector;
+      3. divide by the standard deviation of all these numbers (with divisor `n`). If it is 0, return a list of zeros.
+    depart: |
+      def clean(raw, sector):
+          ...
+    tests: |
+      import random
+      close = lambda a, b: len(a) == len(b) and all(abs(x - y) < 1e-9 for x, y in zip(a, b))
+      assert close(clean([10, 30, 20, 1000], list("aaaa")), [x / 1.25 ** 0.5 for x in (-1.5, 0.5, -0.5, 1.5)]), "un extrême n'est qu'un rang"
+      assert close(clean([1, 2, 10, 20], list("aabb")), [-1, 1, -1, 1]), "neutre par secteur"
+      assert close(clean([5, 5, 7], list("aaa")), [-0.5 ** 0.5, -0.5 ** 0.5, 2 ** 0.5]), "valeurs égales : rang moyen"
+      assert close(clean([5, 5, 7, 9], list("aaaa")), [x / 1.125 ** 0.5 for x in (-1, -1, 0.5, 1.5)]), "valeurs égales : rang moyen"
+      assert close(clean([1, 3, 2, 4, 5], list("aabbb")), [-0.75 ** 0.5, 0.75 ** 0.5, -(25 / 12) ** 0.5, (1 / 12) ** 0.5, (4 / 3) ** 0.5]), "rangs sur tous les titres"
+      assert clean([3, 3, 3], list("aab")) == [0, 0, 0] and clean([4, 9], list("ab")) == [0, 0]
+      for _ in range(50):
+          n = random.randint(5, 40)
+          raw, sec = [random.choice([random.gauss(0, 1), random.randint(-3, 3)]) for _ in range(n)], [random.choice("abc") for _ in range(n)]
+          z = clean(raw, sec)
+          for s in set(sec):
+              assert abs(sum(x for x, y in zip(z, sec) if y == s)) < 1e-9, "chaque secteur doit avoir une somme nulle"
+          assert abs(sum(x * x for x in z) / n - 1) < 1e-9
+          assert close(z, clean([x ** 3 + 5 for x in raw], sec)), "seul l'ordre compte"
+      print(clean([0.1, 0.3, 0.2, 5.0], ["tech", "tech", "bank", "bank"]))
+    solution: |
+      def clean(raw, sector):
+          n = len(raw)
+          rank = [sum(y < x for y in raw) + (sum(y == x for y in raw) + 1) / 2 for x in raw]
+          groups = {}
+          for r, s in zip(rank, sector):
+              groups.setdefault(s, []).append(r)
+          score = [r - sum(groups[s]) / len(groups[s]) for r, s in zip(rank, sector)]
+          sd = (sum(x * x for x in score) / n) ** 0.5
+          return [x / sd for x in score] if sd > 1e-12 else [0] * n
+  - id: p20-2
+    titre: The optimal weights, and their honest value
+    enonce: |
+      `mu` is a list of expected returns and `cov` a covariance matrix (list of lists, invertible). Write `best_weights(mu, cov)` that returns the weights proportional to $\Sigma^{-1}\mu$, scaled so that the portfolio variance is 1, by solving the linear system yourself (no library). Do not modify `mu` or `cov`. If `mu` is all zeros, return zeros.
+    depart: |
+      def best_weights(mu, cov):
+          ...
+    tests: |
+      import random
+      def stats(w, mu, cov):
+          n = len(w)
+          return sum(a * b for a, b in zip(w, mu)), sum(w[i] * cov[i][j] * w[j] for i in range(n) for j in range(n))
+      w = best_weights([0.06, 0.04], [[0.04, 0.02], [0.02, 0.04]])
+      assert abs(w[0] / sum(w) - 0.8) < 1e-9, "exercice 20.9"
+      w = best_weights([1, 1], [[1, 0.5], [0.5, 1]])
+      assert abs(stats(w, [1, 1], [[1, 0.5], [0.5, 1]])[0] - 2 / 3 ** 0.5) < 1e-9, "exercice 20.10 : Sharpe"
+      assert best_weights([0, 0], [[1, 0], [0, 1]]) == [0, 0]
+      for _ in range(60):
+          n = random.randint(1, 7)
+          A = [[random.gauss(0, 1) for _ in range(n + 3)] for _ in range(n)]
+          cov = [[sum(x * y for x, y in zip(a, b)) for b in A] for a in A]
+          mu = [random.gauss(0, 1) for _ in range(n)]
+          keep = ([*mu], [row[:] for row in cov])
+          w = best_weights(mu, cov)
+          assert (mu, cov) == keep, "ne modifie pas les données"
+          sharpe, var = stats(w, mu, cov)
+          assert abs(var - 1) < 1e-7, "variance 1"
+          for _ in range(30):
+              v = [x + random.gauss(0, 0.3) for x in w]
+              a, b = stats(v, mu, cov)
+              assert a / b ** 0.5 <= sharpe + 1e-7, "un autre portefeuille fait mieux"
+      T, true = 10, [0.2] * 20
+      eye = [[float(i == j) for j in range(20)] for i in range(20)]
+      out = [sum(a * b for a, b in zip(best_weights([m + random.gauss(0, T ** -0.5) for m in true], eye), true)) for _ in range(300)]
+      print(f"Sharpe possible : {0.2 * 20 ** 0.5:.2f}. Obtenu avec 10 ans de données : {sum(out) / 300:.2f}")
+    solution: |
+      def best_weights(mu, cov):
+          n = len(mu)
+          if not any(mu):
+              return [0] * n
+          A = [list(map(float, row)) + [float(m)] for row, m in zip(cov, mu)]
+          for i in range(n):
+              p = max(range(i, n), key=lambda r: abs(A[r][i]))
+              A[i], A[p] = A[p], A[i]
+              for r in range(n):
+                  if r != i:
+                      k = A[r][i] / A[i][i]
+                      A[r] = [x - k * y for x, y in zip(A[r], A[i])]
+          x = [A[i][n] / A[i][i] for i in range(n)]
+          scale = sum(a * b for a, b in zip(x, mu)) ** 0.5   # x' cov x = x' mu
+          return [a / scale for a in x]
+  - id: p20-3
+    titre: Trade only when it pays
+    enonce: |
+      Each day, a position $x$ earns, on average, `alpha[t] * x - risk * x**2 / 2`, and changing the position from $x_0$ to $x$ costs `cost * abs(x - x0)`. You choose each day's position looking only at that day (not at the future), starting from 0. Write `positions(alpha, risk, cost)` that returns the list of positions.
+    depart: |
+      def positions(alpha, risk, cost):
+          ...
+    tests: |
+      import random
+      close = lambda a, b: len(a) == len(b) and all(abs(x - y) < 1e-9 for x, y in zip(a, b))
+      assert close(positions([0.03], 0.1, 0.01), [0.2]), "exercice 20.17"
+      assert close(positions([0.03, 0.025, 0.005], 0.1, 0.01), [0.2, 0.2, 0.15]), "ne rien faire, puis réduire un peu"
+      assert close(positions([-0.03, 0.03], 0.1, 0), [-0.3, 0.3]), "sans coût, on suit la cible"
+      assert close(positions([0.005, -0.005], 0.1, 0.01), [0, 0]), "signal trop faible"
+      def value(x, x0, a, r, c):
+          return a * x - r * x * x / 2 - c * abs(x - x0)
+      for _ in range(100):
+          a, r, c = [random.gauss(0, 1) for _ in range(5)], random.uniform(0.2, 3), random.uniform(0, 1)
+          x0 = 0
+          for t, x in enumerate(positions(a, r, c)):
+              for d in (-0.5, -0.01, -1e-4, 1e-4, 0.01, 0.5):
+                  assert value(x, x0, a[t], r, c) >= value(x + d, x0, a[t], r, c) - 1e-9
+              x0 = x
+      x, sig = 0, []
+      for _ in range(2000):
+          x = 0.95 * x + (1 - 0.95 ** 2) ** 0.5 * random.gauss(0, 1)
+          sig.append(x)
+      volume = lambda p: sum(abs(b - a) for a, b in zip([0] + p, p))
+      print("Volume échangé, sans coût puis avec :", round(volume(positions(sig, 1, 0))), round(volume(positions(sig, 1, 0.3))))
+    solution: |
+      def positions(alpha, risk, cost):
+          x, out = 0, []
+          for a in alpha:
+              low, high = (a - cost) / risk, (a + cost) / risk   # no-trade zone
+              x = min(max(x, low), high)
+              out.append(x)
+          return out

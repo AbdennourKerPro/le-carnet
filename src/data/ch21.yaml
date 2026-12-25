@@ -1,0 +1,445 @@
+exercices:
+  - id: "21.1"
+    niveau: 1
+    titre: From days to years
+    enonce: "A strategy has a mean daily excess return of $0.05\\%$ and a daily standard deviation of 1%. Daily returns are independent. With 256 trading days per year, what is its annual Sharpe ratio?"
+    indices: ["Multiplie le ratio quotidien par $\\sqrt{256}$."]
+    reponse: { valeur: "0.8", affichage: "$0{,}05 \\times 16 = 0{,}8$" }
+    solution: |
+      Le ratio quotidien est $0{,}05$, et $0{,}05 \times 16 = 0{,}8$. Un avantage de 5 points de base par jour paraît minuscule face à un écart type de 1 %, et c'est pourtant une stratégie correcte.
+  - id: "21.2"
+    niveau: 1
+    titre: Four good years
+    enonce: "A strategy, chosen before seeing the data, has an annual Sharpe ratio of $1.2$ measured over 4 years of daily returns. What is the approximate t-statistic of its mean return?"
+    indices: ["$t \\approx S\\sqrt T$."]
+    reponse: { valeur: "2.4", affichage: "$1{,}2 \\times \\sqrt4 = 2{,}4$" }
+    solution: |
+      $1{,}2 \times 2 = 2{,}4$ : significatif pour **un** essai. S'il s'agit de la meilleure de 50 variantes, c'est à peu près ce que le hasard produit ($2{,}25$ en moyenne).
+  - id: "21.3"
+    niveau: 1
+    titre: The worst fall
+    enonce: "The value of a fund at the end of each month is 100, 120, 90, 110, 130, 117. What is its maximum drawdown, as a fraction of the previous peak?"
+    indices: ["À chaque date, compare au plus haut déjà atteint."]
+    reponse: { valeur: "0.25", affichage: "$\\frac{120 - 90}{120} = 25$ %" }
+    solution: |
+      De 120 à 90, la baisse est de 25 %. De 130 à 117, elle n'est que de 10 %. Avec des valeurs quotidiennes, le chiffre serait sans doute plus élevé : la fréquence d'observation compte.
+  - id: "21.4"
+    niveau: 1
+    titre: Climbing back
+    enonce: "A fund loses 40% from its peak. What return, as a fraction or a percentage of what is left, does it need from there to get back to its peak?"
+    indices: ["Il reste $0{,}6$ : par combien faut-il multiplier ?"]
+    reponse: { valeur: "2/3", affichage: "$\\frac{1}{0{,}6} - 1 = \\frac23 \\approx 66{,}7$ %" }
+    solution: |
+      $\frac{1}{0{,}6} - 1 = \frac23$. Pour une perte de 10 %, il suffit de 11 %. Pour 80 %, il faut 400 %. Le gain nécessaire pour se refaire augmente bien plus vite que la perte.
+  - id: "21.5"
+    niveau: 1
+    titre: The cost it can bear
+    enonce: "Before costs, a strategy earns 12% of its capital per year. Each month, it trades an amount equal to 4 times its capital. Above which cost per euro traded, in basis points (one basis point is $0.01\\%$), does it lose money?"
+    indices: ["Il échange 48 fois son capital par an."]
+    reponse: { valeur: "25", affichage: "$\\frac{12\\,\\%}{48} = 0{,}25\\,\\% = 25$ points de base" }
+    solution: |
+      $\frac{1\,200}{48} = 25$ points de base. Calcule toujours ce **coût d'équilibre** : il dit immédiatement si la stratégie est réaliste sur des actions liquides (quelques points de base) ou sur des petites valeurs (beaucoup plus).
+  - id: "21.6"
+    niveau: 1
+    titre: The missing ones
+    enonce: "Of 100 stocks bought at the start of the year in equal amounts, 10 went bankrupt and lost everything. The others returned 10% on average. A database contains only the survivors. By how many percentage points does it overstate the average return?"
+    indices: ["Calcule la vraie moyenne sur les 100 titres."]
+    reponse: { valeur: "11", affichage: "$10 - (0{,}9 \\times 10 - 0{,}1 \\times 100) = 11$ points" }
+    solution: |
+      La vraie moyenne est $9 - 10 = -1$ %, et la base annonce $+10$ %. L'erreur est de 11 points.
+
+      Une stratégie qui achète des entreprises en difficulté serait la plus embellie : ce sont justement ses pires choix qui manquent.
+  - id: "21.7"
+    niveau: 1
+    titre: What is left after costs
+    enonce: "Before costs, a strategy has a Sharpe ratio of 2 and a volatility of 10% per year. Its costs are 8% of the capital per year and do not change its volatility. What is its Sharpe ratio after costs?"
+    indices: ["Le rendement avant frais est de 20 %."]
+    reponse: { valeur: "1.2", affichage: "$\\frac{20 - 8}{10} = 1{,}2$" }
+    solution: |
+      $\frac{20 - 8}{10} = 1{,}2$. Si les coûts sont sous-estimés de moitié dans le modèle, le vrai Sharpe tombe à $0{,}4$. Pour une stratégie rapide, l'hypothèse de coût est le paramètre le plus important du backtest.
+  - id: "21.8"
+    niveau: 1
+    titre: How many days to purge?
+    enonce: "The label of day $t$ is the total return of days $t+1$ to $t+5$. The test period is days 501 to 600, and the model is trained on days 1 to 500. How many of these training days have a label that shares at least one daily return with the label of a test day?"
+    indices: ["L'étiquette du jour 501 commence au rendement du jour 502.", "Pour quels $t \\le 500$ a-t-on $t + 5 \\ge 502$ ?"]
+    reponse: { valeur: "4", affichage: "$t = 497, 498, 499, 500$" }
+    solution: |
+      Les étiquettes de test utilisent les rendements à partir du jour 502. Un jour d'entraînement $t$ les chevauche si $t + 5 \ge 502$, donc $t \ge 497$ : il y en a 4.
+
+      En général, pour une étiquette de $h$ jours, on retire au moins $h - 1$ jours. Beaucoup en retirent $h$ : ainsi, toutes les étiquettes d'entraînement sont connues à la clôture du jour 500, avant le début du test.
+  - id: "21.9"
+    niveau: 2
+    titre: The best of a hundred
+    enonce: "You backtest 100 independent strategies over 4 years. None has any value: their true Sharpe ratio is 0. What annual Sharpe ratio do you expect for the best one? An error of 1% is accepted. (The expected maximum of 100 independent standard normals is about $2.508$.)"
+    indices: ["L'erreur type du Sharpe annuel est $\\frac{1}{\\sqrt T}$."]
+    reponse: { valeur: "1.25379682", affichage: "$\\frac{2{,}508}{\\sqrt4} \\approx 1{,}25$", tolerance: 0.01 }
+    solution: |
+      $\frac{2{,}508}{2} \approx 1{,}25$. Sur un an, ce serait $2{,}5$. Sur 10 ans, $0{,}79$.
+
+      Avant d'admirer un Sharpe, demande la durée et le nombre d'essais. Les deux réponses suffisent à calculer ce que le hasard aurait donné.
+  - id: "21.10"
+    niveau: 2
+    titre: The right size
+    enonce: "With a capital of $A$ million dollars, a strategy returns $0.20 - 0.02\\sqrt A$ per year, because of market impact. Which capital, in millions, maximises the profit in dollars?"
+    indices: ["Maximise $0{,}20A - 0{,}02A^{3/2}$."]
+    reponse: { valeur: "400/9", affichage: "$\\sqrt A = \\frac{0{,}20}{0{,}03}$, donc $A = \\frac{400}{9} \\approx 44{,}4$" }
+    solution: |
+      La dérivée $0{,}20 - 0{,}03\sqrt A$ s'annule en $\sqrt A = \frac{20}{3}$. À cette taille, le rendement est $6{,}7$ %, un tiers de celui d'un petit capital, et le gain est d'environ 3 millions.
+
+      Dès 44 millions, chaque euro de plus réduit le gain total. À 100 millions, il ne reste rien, et au-delà on perd.
+  - id: "21.11"
+    niveau: 2
+    titre: Smooth is suspicious
+    enonce: "Monthly returns of a fund have a Sharpe ratio of $0.3$. Two consecutive months have a correlation of $0.2$; there is no correlation at longer lags. What is the annual Sharpe ratio (12 months, simple sums of returns)?"
+    indices: ["Variance de la somme de 12 mois : $12 + 2 \\times 11 \\times 0{,}2$."]
+    reponse: { valeur: "3.6/sqrt(16.4)", affichage: "$\\frac{0{,}3 \\times 12}{\\sqrt{16{,}4}} \\approx 0{,}889$" }
+    solution: |
+      La variance annuelle est $12 + 4{,}4 = 16{,}4$ fois la variance mensuelle. Le Sharpe est $\frac{3{,}6}{\sqrt{16{,}4}} \approx 0{,}89$, et non $0{,}3\sqrt{12} \approx 1{,}04$.
+
+      Une autocorrélation positive indique souvent des prix peu fréquents ou lissés. Le risque affiché mois par mois est alors trop petit.
+  - id: "21.12"
+    niveau: 2
+    titre: Sell now or later?
+    enonce: "You must sell 100 shares in two trades, one now and one later. Selling $n$ shares in one trade costs $n^2$. Holding $x$ shares between the two trades costs $0.5\\,x^2$, for the risk. How many shares do you sell now?"
+    indices: ["Si tu gardes $x$, le coût est $(100 - x)^2 + x^2 + 0{,}5x^2$."]
+    reponse: { valeur: "60", affichage: "$x = \\frac{100}{2{,}5} = 40$, donc 60" }
+    solution: |
+      La dérivée $-2(100 - x) + 3x$ s'annule en $x = 40$. Tu vends 60 maintenant et 40 ensuite.
+
+      Sans risque, on couperait en deux parts égales, parce que le coût est convexe. L'aversion au risque avance les ventes.
+  - id: "21.13"
+    niveau: 2
+    titre: The real cost of an order
+    enonce: "You decide to buy 1,000 shares when the price is $50.00$. You buy 800 at an average price of $50.10$. The price then rises to $50.50$ and you give up on the rest. Ignoring fees, what is the implementation shortfall, in dollars?"
+    indices: ["Compte aussi le gain manqué sur les 200 titres."]
+    reponse: { valeur: "180", affichage: "$800 \\times 0{,}10 + 200 \\times 0{,}50 = 180$" }
+    solution: |
+      Le portefeuille papier gagne $1\,000 \times 0{,}50 = 500$. Le tien gagne $800 \times 0{,}40 = 320$. L'écart est de 180.
+
+      Plus de la moitié vient des titres **non** achetés. Un trader jugé seulement sur ses prix d'achat paraîtrait bon : il suffit de renoncer quand le prix part.
+  - id: "21.14"
+    niveau: 2
+    titre: What should you believe?
+    enonce: "In your experience, the true annual Sharpe ratios of ideas like this one are normal with mean 0 and standard deviation $0.5$. A backtest over 4 years gives $1.5$, with a standard error of $1/\\sqrt{4}$. What is your best estimate of the true Sharpe ratio?"
+    indices: ["Rétrécis vers 0 : $\\frac{s^2}{s^2 + 1/T}$."]
+    reponse: { valeur: "0.75", affichage: "$1{,}5 \\times \\frac{0{,}25}{0{,}25 + 0{,}25} = 0{,}75$" }
+    solution: |
+      L'a priori et la mesure ont la même précision : on fait la moyenne de 0 et de $1{,}5$. Il reste une incertitude de $\sqrt{0{,}125} \approx 0{,}35$.
+
+      Diviser par deux le Sharpe d'un backtest est une vieille habitude du métier. Ce calcul montre quand elle est raisonnable.
+  - id: "21.15"
+    niveau: 2
+    titre: Tomorrow's newspaper
+    enonce: "Daily returns are independent and normal, with mean 0 and standard deviation 1%. A buggy backtest holds the stock during each day whose own return is positive, and nothing on the other days. What average return per day does it report, over all days, in percent?"
+    indices: ["$E[\\max(R, 0)]$ pour une normale centrée."]
+    reponse: { valeur: "1/sqrt(2*pi)", affichage: "$\\frac{1}{\\sqrt{2\\pi}} \\approx 0{,}399$ %" }
+    solution: |
+      $E[R^+] = \frac{\sigma}{\sqrt{2\pi}} \approx 0{,}40$ % par jour, soit environ 100 % par an, avec un Sharpe annuel proche de 11.
+
+      Le bug est fréquent : le signal utilise le cours de clôture, et le rendement compté est celui du même jour. Pour une stratégie quotidienne, un Sharpe à deux chiffres est presque toujours une erreur d'une ligne.
+  - id: "21.16"
+    niveau: 2
+    titre: Picking the wrong one
+    enonce: "Two strategies have true annual Sharpe ratios of 1 and $0.5$. You measure each one over the same 4 years; the errors are independent and normal, with standard deviation $1/\\sqrt4$. What is the probability that the worse strategy looks better? An error of 1% is accepted."
+    indices: ["La différence mesurée est normale, de moyenne $0{,}5$ et de variance $\\frac14 + \\frac14$."]
+    reponse: { valeur: "0.2397501", affichage: "$N\\left(-\\frac{0{,}5}{\\sqrt{0{,}5}}\\right) \\approx 0{,}240$", tolerance: 0.01 }
+    solution: |
+      $\frac{0{,}5}{\sqrt{0{,}5}} \approx 0{,}707$ et $N(-0{,}707) \approx 0{,}24$. Une fois sur quatre, on choisit la moins bonne, alors que l'une est **deux fois** meilleure que l'autre.
+
+      Partager le capital entre les deux est souvent plus sage que de choisir.
+  - id: "21.17"
+    niveau: 2
+    titre: Meeting in the middle
+    enonce: "Two teams in the same firm trade the same stock every day. Their daily orders are independent, normal, with mean 0 and the same standard deviation. The cost is proportional to the absolute size of what is sent to the market. If the firm adds the two orders and sends only the net order, what fraction of the average cost does it save?"
+    indices: ["$E|X + Y|$ comparé à $E|X| + E|Y|$."]
+    reponse: { valeur: "1 - 1/sqrt(2)", affichage: "$1 - \\frac{\\sqrt2}{2} \\approx 0{,}293$" }
+    solution: |
+      $E|X + Y| = \sqrt2\,E|X|$, contre $2E|X|$ séparément. L'économie est de 29 %. Avec dix équipes indépendantes, elle serait de 68 %.
+
+      C'est un des avantages des grandes maisons multi-équipes, et l'on peut le citer quand on te demande pourquoi elles existent.
+  - id: "21.18"
+    niveau: 2
+    titre: How often to rebalance?
+    enonce: "A signal earns 10 basis points per day when it is fresh, and one basis point per day less for each day of age, continuously. If you refresh the portfolio every $H$ days, each refresh costs 8 basis points. Which $H$ maximises the average net profit per day?"
+    indices: ["Gain moyen par jour : $10 - \\frac H2$. Coût moyen par jour : $\\frac8H$."]
+    reponse: { valeur: "4", affichage: "$\\frac12 = \\frac{8}{H^2}$, donc $H = 4$" }
+    solution: |
+      On maximise $10 - \frac H2 - \frac8H$ : $H = \sqrt{16} = 4$ jours, pour un gain net de 6 points de base par jour.
+
+      Traiter chaque jour ne rapporterait que $1{,}5$. Avec un coût quatre fois plus grand, on attendrait deux fois plus longtemps.
+  - id: "21.19"
+    niveau: 3
+    titre: Normally under water
+    enonce: "A strategy has a constant size, a volatility of 10% of the capital per year and a true Sharpe ratio of 1. Model its cumulative profit, in percent of the capital, by $10t + 10W_t$, with $W$ a standard Brownian motion and $t$ in years. In the long run, what is its average distance below its previous peak, in percent?"
+    indices: ["La baisse depuis le plus haut est une exponentielle de taux $\\frac{2\\mu}{\\sigma^2}$ à long terme."]
+    reponse: { valeur: "5", affichage: "$\\frac{\\sigma^2}{2\\mu} = \\frac{100}{20} = 5$ %" }
+    solution: |
+      En regardant vers le passé, la baisse à une date lointaine a la même loi que $\max_s(-\mu s - \sigma W_s)$, dont la queue est $e^{-2\mu x/\sigma^2}$. La moyenne est $\frac{\sigma^2}{2\mu} = 5$ %.
+
+      Une bonne stratégie passe presque toute sa vie sous son plus haut. Elle est à plus de 15 % au-dessous avec probabilité $e^{-3} \approx 5$ %.
+  - id: "21.20"
+    niveau: 3
+    titre: Halfway through the day
+    enonce: "You sell 1,000 shares over one day, from $t = 0$ to $t = 1$. The amount left is the function $x(t)$ that minimises $\\int_0^1 (\\dot x^2 + 4x^2)\\,dt$ with $x(0) = 1000$ and $x(1) = 0$. How many shares are left at $t = 1/2$?"
+    indices: ["$\\ddot x = 4x$, donc $x(t) = 1\\,000\\,\\frac{\\sinh(2(1 - t))}{\\sinh 2}$.", "$\\sinh 2 = 2\\sinh 1\\cosh 1$."]
+    reponse: { valeur: "1000/(exp(1) + exp(-1))", affichage: "$\\frac{1\\,000}{2\\cosh 1} \\approx 324$" }
+    solution: |
+      $x\left(\frac12\right) = 1\,000\,\frac{\sinh 1}{\sinh 2} = \frac{1\,000}{2\cosh 1} \approx 324$. Une vente à vitesse constante en aurait laissé 500.
+
+      À mi-journée, les deux tiers sont vendus. Le programme est connu d'avance : dans ce modèle, regarder le prix en chemin ne change rien.
+  - id: "21.21"
+    niveau: 3
+    titre: The winner's true value
+    enonce: "Two strategies have independent true annual Sharpe ratios, normal with mean 0 and standard deviation $0.5$. You measure each one over 4 years, with independent normal errors of standard deviation $0.5$, and keep the one that looks better. What is its expected **true** Sharpe ratio? (The expected maximum of two independent standard normals is $1/\\sqrt\\pi$.)"
+    indices: ["Les mesures ont un écart type de $\\sqrt{0{,}5}$.", "Le vrai Sharpe vaut en moyenne la moitié du Sharpe mesuré."]
+    reponse: { valeur: "0.5*sqrt(0.5)/sqrt(pi)", affichage: "$\\frac12 \\times \\sqrt{\\frac{0{,}5}{\\pi}} \\approx 0{,}199$" }
+    solution: |
+      Le meilleur Sharpe mesuré vaut en moyenne $\frac{\sqrt{0{,}5}}{\sqrt\pi} \approx 0{,}40$. Sachant la mesure, le vrai en vaut la moitié : $0{,}20$.
+
+      Choisir sert donc à quelque chose, puisque la moyenne était 0. Mais on n'obtient que la moitié de ce que l'on a vu.
+  - id: "21.22"
+    niveau: 3
+    titre: The same days, counted again
+    enonce: "Daily returns are independent with the same variance. You compute the total return of 9 days, starting on each day, over a very long history, and test whether the mean is zero as if these overlapping returns were independent. By what factor is the t-statistic inflated?"
+    indices: ["Combien de fois chaque rendement quotidien est-il compté ?", "Compare la vraie variance de la moyenne à la variance naïve."]
+    reponse: { valeur: "3", affichage: "$\\sqrt9 = 3$" }
+    solution: |
+      Avec $n$ jours, la moyenne des sommes est environ $\frac{9}{n}\sum r_t$, de variance $\frac{81\sigma^2}{n}$. La formule naïve donne $\frac{9\sigma^2}{n}$. Le rapport des écarts types est 3.
+
+      Un t affiché de $4{,}5$ vaut en réalité $1{,}5$. Il faut des erreurs types adaptées (Newey-West) ou des rendements qui ne se chevauchent pas.
+  - id: "21.23"
+    niveau: 3
+    titre: Two bad years out of five
+    enonce: "A strategy has a true annual Sharpe ratio of 1. Its yearly returns are independent and normal. What is the probability that at least two of the next five years are losing years? An error of 1% is accepted."
+    indices: ["Une année est perdante avec probabilité $N(-1) \\approx 0{,}1587$."]
+    reponse: { valeur: "0.180945075", affichage: "$1 - 0{,}8413^5 - 5 \\times 0{,}1587 \\times 0{,}8413^4 \\approx 0{,}181$", tolerance: 0.01 }
+    solution: |
+      Aucune année perdante : $0{,}4215$. Une seule : $0{,}3975$. Il reste $0{,}181$.
+
+      Une excellente stratégie a donc près d'une chance sur cinq de décevoir deux fois en cinq ans. Celui qui l'arrête à la seconde perte prend souvent une mauvaise décision.
+  - id: "21.24"
+    niveau: 3
+    titre: It passed the final test
+    enonce: "In a research team, 5% of the strategies have a true annual Sharpe ratio of 1, and the others are worthless (true Sharpe ratio 0). Each one is run on one untouched year of data, where the measured Sharpe ratio is normal around the true value with standard deviation 1. A strategy passes if it measures more than 1. What is the probability that a strategy that passes is a real one? An error of 1% is accepted."
+    indices: ["Une vraie passe avec probabilité $\\frac12$, une fausse avec probabilité $0{,}1587$."]
+    reponse: { valeur: "0.142269779", affichage: "$\\frac{0{,}05 \\times 0{,}5}{0{,}05 \\times 0{,}5 + 0{,}95 \\times 0{,}1587} \\approx 0{,}142$", tolerance: 0.01 }
+    solution: |
+      Bayes : $\frac{0{,}025}{0{,}025 + 0{,}1507} \approx 0{,}142$. Six stratégies acceptées sur sept ne valent rien, alors que le test était parfaitement honnête.
+
+      Un an est trop court. Pour faire mieux, il faut un test plus long, ou de meilleures idées au départ : une bonne raison économique augmente les 5 %.
+  - id: "21.25"
+    niveau: 3
+    titre: The perfect intern
+    enonce: |
+      An intern shows you a backtest: long-short US stocks, daily trading, 2015 to 2024, Sharpe ratio 3.2, maximum drawdown 4%. "It also works out of sample," they say.
+
+      You have ten minutes. What do you ask, in which order, and why in this order?
+    indices: ["Quelles questions peuvent tuer le résultat le plus vite ?", "Que veut dire « hors échantillon » ici ?"]
+    solution: |
+      Il n'y a pas de réponse unique. L'ordre doit commencer par ce qui est à la fois **probable** et **rapide** à vérifier.
+
+      **D'abord, un calcul de tête.** $t \approx 3{,}2 \times \sqrt{10} \approx 10$. Même après des milliers d'essais, le hasard ne suffit pas à l'expliquer. Je cherche donc en premier un bug, un coût oublié ou un univers biaisé.
+
+      **1. À quel moment le signal est-il connu, et à quel prix traites-tu ?** Traitement au cours de clôture avec un signal calculé à la clôture ? Je demande de décaler d'un jour, tout de suite. C'est l'erreur la plus fréquente.
+
+      **2. Avant ou après frais ?** Quelle rotation, quel coût par euro échangé ? Je calcule de tête : avec 100 % du capital échangé par jour et 3 points de base, les frais sont de $7{,}5$ % par an.
+
+      **3. Quel univers ?** Les entreprises disparues sont-elles présentes ? Les membres de l'indice sont-ils ceux de l'époque ? Peut-on emprunter les titres vendus ?
+
+      **4. Combien de versions as-tu essayées ?** Et le « hors échantillon », combien de fois l'as-tu regardé ? S'il a servi à choisir, ce n'est plus un test. Cette question vient seulement maintenant, car les essais n'expliquent pas $t = 10$. Mais ils gonflent le chiffre.
+
+      **5. D'où vient le gain ?** Par année, par secteur, côté achat et côté vente, avec et sans les dix meilleures journées, et après retrait des facteurs connus.
+
+      **6. Quelle taille ?** Quelle part du volume quotidien ? Un résultat porté par des petites valeurs n'a pas de capacité.
+
+      **7. Pourquoi cela marche-t-il ?** Et qui perd l'argent que tu gagnes ?
+
+      **Ce qui fait la différence.** Rester constructif : terminer par un test précis à faire d'ici demain, et par le résultat qui te ferait changer d'avis.
+
+quiz:
+  minutes: 14
+  questions:
+    - id: q21-1
+      enonce: "A backtest standardises each signal value with the mean and standard deviation of the whole 10-year sample. This is"
+      choix: ["look-ahead bias", "survivorship bias", "a harmless simplification", "a transaction cost error"]
+      bonne: 0
+      explication: "Au début de l'échantillon, on ne connaissait pas la moyenne des dix ans."
+    - id: q21-2
+      enonce: "You test more and more worthless strategies on the same data. The Sharpe ratio of the best one"
+      choix: ["tends to 0", "stays around its standard error", "decreases, because of averaging", "keeps growing, slowly"]
+      bonne: 3
+      explication: "Il croît à peu près comme $\\sqrt{2\\ln N}$."
+    - id: q21-3
+      enonce: "Why do we purge the training days just before a test period?"
+      choix: ["to save computing time", "because recent days are more volatile", "because their labels overlap with the test period", "to balance the two samples"]
+      bonne: 2
+      explication: "Une étiquette sur plusieurs jours contient des rendements de la période de test."
+    - id: q21-4
+      enonce: "After looking at the test result, you change one parameter and run the test again. The new test result is"
+      choix: ["still unbiased", "optimistic, since the test set was used to choose", "pessimistic", "valid if the change is small"]
+      bonne: 1
+      explication: "Le test est devenu une validation : il a servi à choisir."
+    - id: q21-5
+      enonce: "Returns are positively autocorrelated. Multiplying the daily Sharpe ratio by $\\sqrt{252}$"
+      choix: ["overstates the annual Sharpe ratio", "understates it", "gives the exact value", "gives the exact value only for normal returns"]
+      bonne: 0
+      explication: "La variance annuelle est plus grande que 252 fois la variance quotidienne."
+    - id: q21-6
+      enonce: "In McLean and Pontiff's study of 97 published predictors, average returns after publication were"
+      choix: ["about the same as before", "a little higher", "close to 10% lower", "more than half lower"]
+      bonne: 3
+      explication: "58 % plus faibles après publication, et 26 % après la fin de l'échantillon d'origine."
+    - id: q21-7
+      enonce: "In the Almgren-Chriss model, a more risk-averse seller"
+      choix: ["sells at a constant speed", "sells more slowly at the start", "sells faster at the start", "waits for a better price"]
+      bonne: 2
+      explication: "Garder moins longtemps le risque, quitte à payer plus d'impact."
+    - id: q21-8
+      enonce: "A strategy with a true Sharpe ratio of 1 and normal returns has a losing year about"
+      choix: ["one year in two", "one year in six", "one year in twenty", "one year in forty"]
+      bonne: 1
+      explication: "$N(-1) \\approx 16$ %."
+    - id: q21-9
+      enonce: "You replace the signal by random numbers in the backtest of a dollar-neutral strategy, before costs, and still find a large average profit over many runs. The most likely explanation is"
+      choix: ["the backtest contains a bug", "the market was rising during the backtest", "random numbers can be good signals", "costs are too high"]
+      bonne: 0
+      explication: "Avec autant d'achats que de ventes, un signal aléatoire ne gagne rien en moyenne, même si le marché monte : le gain vient du code ou des données."
+    - id: q21-10
+      enonce: "A strategy's return falls as its capital grows, mainly because of"
+      choix: ["higher exchange fees", "fewer trading days", "a higher tax rate", "market impact"]
+      bonne: 3
+      explication: "Des ordres plus gros déplacent davantage le prix."
+
+cartes:
+  - { id: c21-1, recto: "Biais d'anticipation ?", verso: "Utiliser à la date $t$ une information disponible seulement après. Test rapide : décaler le signal d'un jour." }
+  - { id: c21-2, recto: "Biais du survivant ?", verso: "Une base sans les entreprises disparues. Il embellit surtout l'achat de titres en difficulté." }
+  - { id: c21-3, recto: "Meilleur Sharpe de $N$ stratégies sans valeur sur $T$ années ?", verso: "$\\frac{E[\\max Z_i]}{\\sqrt T}$, avec $E[\\max] \\approx 1{,}54$ ; $2{,}51$ ; $3{,}24$ pour 10, 100 et 1 000 essais." }
+  - { id: c21-4, recto: "Que corrige le Deflated Sharpe Ratio ?", verso: "Le nombre d'essais, la durée, l'asymétrie et les queues épaisses." }
+  - { id: c21-5, recto: "Sharpe observé $\\hat S$ : que croire avec un a priori d'écart type $s$ ?", verso: "$\\hat S \\times \\frac{s^2}{s^2 + 1/T}$." }
+  - { id: c21-6, recto: "Purge et embargo ?", verso: "Retirer de l'entraînement les étiquettes qui chevauchent le test, puis quelques jours après le test." }
+  - { id: c21-7, recto: "Annualiser un Sharpe avec autocorrélation ?", verso: "$S\\,\\frac{q}{\\sqrt{q + 2\\sum_k(q - k)\\rho_k}}$ : plus petit que $S\\sqrt q$ si elle est positive." }
+  - { id: c21-8, recto: "Implementation shortfall ?", verso: "Gain au prix de décision moins gain réel, titres non achetés compris." }
+  - { id: c21-9, recto: "Exécution optimale d'Almgren et Chriss ?", verso: "Reste $X\\frac{\\sinh(\\kappa(T - t))}{\\sinh(\\kappa T)}$, avec $\\kappa = \\sqrt{\\lambda\\sigma^2/\\eta}$. $\\kappa = 0$ : vitesse constante." }
+  - { id: c21-10, recto: "Baisse moyenne depuis le plus haut, à long terme ?", verso: "$\\frac{\\sigma^2}{2\\mu} = \\frac{\\sigma}{2S}$. À 10 % de volatilité et Sharpe 1 : 5 %." }
+  - { id: c21-11, recto: "Fréquence des années perdantes avec un Sharpe de 1 ?", verso: "Environ une sur six." }
+  - { id: c21-12, recto: "Que deviennent les signaux publiés ?", verso: "Selon McLean et Pontiff : 26 % de rendement en moins après l'échantillon, 58 % après publication." }
+  - { id: c21-13, recto: "Coût d'équilibre d'une stratégie ?", verso: "Rendement brut divisé par le montant échangé, tous deux par an et en part du capital." }
+  - { id: c21-14, recto: "Première question face à un backtest trop beau ?", verso: "Quand le signal est-il connu, et à quel prix traites-tu ?" }
+
+python:
+  - id: p21-1
+    titre: Splits without leaks
+    enonce: |
+      Days are numbered 0 to `n - 1`. The label of day `t` is the return from the end of day `t` to the end of day `t + h` (days `t + 1` to `t + h`). Write `walk_forward(n, train, test, h)` that returns a list of `(train_days, test_days)`, both as `range` or lists:
+
+      - test periods follow each other: they have `test` days, the first one starts at day `train`, and the last one is dropped if it is incomplete;
+      - the training period uses the `train` days before the test period, minus those whose label shares a daily return with the label of a test day.
+    depart: |
+      def walk_forward(n, train, test, h):
+          ...
+    tests: |
+      import random
+      s = walk_forward(20, 10, 5, 3)
+      assert [list(b) for a, b in s] == [list(range(10, 15)), list(range(15, 20))]
+      assert list(s[0][0]) == list(range(0, 8)) and list(s[1][0]) == list(range(5, 13)), "retire h - 1 jours"
+      assert list(walk_forward(601, 501, 100, 5)[0][0])[-1] == 496, "exercice 21.8"
+      assert list(walk_forward(12, 10, 2, 1)[0][0]) == list(range(10)), "h = 1 : rien à retirer"
+      assert walk_forward(14, 10, 5, 1) == [], "période incomplète"
+      for _ in range(100):
+          n, tr, te, h = random.randint(20, 80), random.randint(8, 20), random.randint(1, 10), random.randint(1, 6)
+          s = walk_forward(n, tr, te, h)
+          assert len(s) == max(0, (n - tr) // te)
+          for k, (a, b) in enumerate(s):
+              a, b = list(a), list(b)
+              assert b == list(range(tr + k * te, tr + (k + 1) * te))
+              used = {d for t in b for d in range(t + 1, t + h + 1)}
+              keep = [t for t in range(b[0] - tr, b[0]) if not used & set(range(t + 1, t + h + 1))]
+              assert a == keep, "fuite, ou jours retirés pour rien"
+      print("Premier découpage : entraînement jusqu'au jour", list(walk_forward(1000, 500, 100, 5)[0][0])[-1], "et test à partir du jour 500")
+    solution: |
+      def walk_forward(n, train, test, h):
+          out, start = [], train
+          while start + test <= n:
+              out.append((range(start - train, start - h + 1), range(start, start + test)))
+              start += test
+          return out
+  - id: p21-2
+    titre: From signal to honest profit
+    enonce: |
+      `prices` is a list of closing prices and `signal[t]` a number known just **after** the close of day `t`. You trade at the close of the next day, so the position decided with `signal[t]` is held from the close of day `t + 1` to the close of day `t + 2`. The position is `+1`, `-1` or `0`: the sign of the signal. Write `backtest(prices, signal, cost)` that returns the list of net returns for days `2` to `n - 1`: position times the return of the day, minus `cost` times the absolute change of position made at the previous close. The position before the first trade is 0; the last position is not closed.
+    depart: |
+      def backtest(prices, signal, cost):
+          ...
+    tests: |
+      import random
+      close = lambda a, b: len(a) == len(b) and all(abs(x - y) < 1e-12 for x, y in zip(a, b))
+      p = [100, 110, 99, 108.9, 98.01]
+      assert close(backtest(p, [1, 1, 1, 1, 1], 0), [-0.1, 0.1, -0.1]), "le premier rendement utilisable est celui du jour 2"
+      assert close(backtest(p, [1, -5, 0, 9, 9], 0), [-0.1, -0.1, 0]), "seul le signe compte"
+      assert close(backtest(p, [1, -5, 0, 9, 9], 0.01), [-0.11, -0.12, -0.01]), "passer de +1 à -1 coûte deux fois"
+      assert backtest([1, 2], [1, 1], 0.1) == []
+      rng = [100.0]
+      for _ in range(20000):
+          rng.append(rng[-1] * (1 + random.gauss(0, 0.01)))
+      cheat = [0] + [b / a - 1 for a, b in zip(rng, rng[1:])]
+      r = backtest(rng, cheat, 0)
+      m = sum(r) / len(r)
+      assert abs(m) < 0.0004, "un signal égal au rendement du jour ne prédit pas la suite"
+      leak = cheat[2:] + [0, 0]
+      r = backtest(rng, leak, 0)
+      assert abs(sum(r) / len(r) - 0.00798) < 0.0004
+      print("Signal du jour :", round(1e4 * m, 1), "pb par jour. Avec une fuite de deux jours :", round(1e4 * sum(r) / len(r), 1))
+    solution: |
+      def backtest(prices, signal, cost):
+          out, held = [], 0
+          for t in range(2, len(prices)):
+              s = signal[t - 2]
+              position = (s > 0) - (s < 0)
+              out.append(position * (prices[t] / prices[t - 1] - 1) - cost * abs(position - held))
+              held = position
+          return out
+  - id: p21-3
+    titre: Is the best one good?
+    enonce: |
+      `returns` is a list of strategies; each one is a list of daily returns over the same days. Write `luck(returns, draws)` that returns the p-value of the best mean return, taking the search into account:
+
+      1. compute the mean of each strategy, and subtract it from its returns;
+      2. `draws` times, draw as many days as in the data, with replacement, the **same** days for all strategies, and compute the largest mean among the centred strategies;
+      3. return the share of draws whose largest mean is at least the largest observed mean.
+    depart: |
+      import random
+
+      def luck(returns, draws):
+          ...
+    tests: |
+      import random
+      def noise(n, days, edge=0):
+          return [[random.gauss(edge if i == 0 else 0, 1) for _ in range(days)] for i in range(n)]
+      ps = [luck(noise(10, 40), 60) for _ in range(60)]
+      assert 0.33 < sum(ps) / 60 < 0.67, "sans valeur, la p-value doit être uniforme"
+      assert sum(luck(noise(10, 60, 1.0), 60) for _ in range(5)) / 5 < 0.05, "une vraie stratégie doit ressortir"
+      one = noise(1, 60)[0]
+      one = [x - sum(one) / 60 + 0.07 for x in one]   # a mean that luck often gives
+      a, b = luck([one], 400), luck([one] * 15, 400)
+      assert abs(a - b) < 0.16, "quinze copies ne font qu'un essai : tire les mêmes jours pour toutes"
+      base = [random.gauss(0, 1) for _ in range(50)]
+      shift = 0.35 - sum(base) / 50
+      single = [x + shift for x in base]
+      others = noise(25, 50)
+      others = [[x - sum(s) / 50 for x in s] for s in others]
+      print("Seule :", luck([single], 300), " Meilleure de 26 :", luck([single] + others, 300))
+      assert luck([single] + others, 300) > luck([single], 300)
+      assert single == [x + shift for x in base], "ne modifie pas les données"
+    solution: |
+      import random
+
+      def luck(returns, draws):
+          days = len(returns[0])
+          means = [sum(s) / days for s in returns]
+          best = max(means)
+          centred = [[x - m for x in s] for s, m in zip(returns, means)]
+          count = 0
+          for _ in range(draws):
+              pick = [random.randrange(days) for _ in range(days)]
+              count += max(sum(s[d] for d in pick) for s in centred) / days >= best
+          return count / draws

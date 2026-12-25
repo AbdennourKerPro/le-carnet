@@ -1,0 +1,335 @@
+---
+numero: 13
+duree: environ 8 heures avec les exercices
+objectifs:
+  - Dire si une série est stationnaire, et pourquoi c’est important
+  - Calculer moyennes, variances et autocorrélations des modèles AR et MA
+  - Prévoir, avec une incertitude honnête
+  - Modéliser une volatilité qui change, avec EWMA et GARCH
+  - Distinguer une régression trompeuse d’une vraie cointégration
+  - Raisonner sur un pari de retour à l’équilibre entre deux titres
+sources:
+  - titre: Hyndman et Athanasopoulos, Forecasting. Principles and Practice, 3e édition
+    detail: Chapitre 9, « ARIMA models », et chapitre 5 pour l’évaluation des prévisions. Le plus accessible, en accès libre.
+    url: https://otexts.com/fpp3/
+  - titre: Tsay, Analysis of Financial Time Series, 3e édition
+    detail: Chapitre 2 sur les séries linéaires, chapitre 3 sur la volatilité et chapitre 8 sur les séries multiples et la cointégration. La référence côté finance.
+    url: https://doi.org/10.1002/9780470644560
+  - titre: MIT 18.S096, Topics in Mathematics with Applications in Finance, automne 2013
+    detail: Notes « Time Series Analysis » I à III et « Volatility Modeling ». Denses et gratuites.
+    url: https://ocw.mit.edu/courses/18-s096-topics-in-mathematics-with-applications-in-finance-fall-2013/pages/lecture-notes/
+  - titre: Granger et Newbold (1974), Spurious Regressions in Econometrics
+    detail: Journal of Econometrics, volume 2, pages 111 à 120. En approfondissement.
+    url: https://doi.org/10.1016/0304-4076(74)90034-7
+  - titre: Dickey et Fuller (1979), Distribution of the Estimators for Autoregressive Time Series with a Unit Root
+    detail: Journal of the American Statistical Association, volume 74, pages 427 à 431. En approfondissement.
+    url: https://doi.org/10.1080/01621459.1979.10482531
+  - titre: Engle (1982), Autoregressive Conditional Heteroscedasticity, et Bollerslev (1986), Generalized Autoregressive Conditional Heteroskedasticity
+    detail: Econometrica, volume 50, à partir de la page 987, et Journal of Econometrics, volume 31, pages 307 à 327. Les articles d’origine d’ARCH et de GARCH. En approfondissement.
+    url: https://doi.org/10.1016/0304-4076(86)90063-1
+  - titre: Engle et Granger (1987), Co-Integration and Error Correction
+    detail: Econometrica, volume 55, à partir de la page 251. En approfondissement.
+    url: https://doi.org/10.2307/1913236
+  - titre: Gatev, Goetzmann et Rouwenhorst (2006), Pairs Trading. Performance of a Relative-Value Arbitrage Rule
+    detail: Review of Financial Studies, volume 19, pages 797 à 827. En approfondissement.
+    url: https://doi.org/10.1093/rfs/hhj020
+---
+import Serie from '../../components/Serie.astro';
+
+Deux actions du même secteur montent et descendent ensemble depuis cinq ans. Aujourd’hui, leur écart est inhabituel. Va-t-il se refermer ? Répondre demande de savoir ce qu’est un écart « habituel », et si le passé d’une série renseigne sur son avenir. C’est l’objet de ce chapitre : des observations dans le temps, donc **dépendantes**.
+
+## Avant tout modèle
+
+### Prix et rendements
+
+Un prix $P_t$ se comporte à peu près comme une marche aléatoire : son niveau d’aujourd’hui contient presque tout ce que l’on sait de demain. On travaille donc sur les **rendements logarithmiques** $r_t = \ln\frac{P_t}{P_{t-1}}$, qui s’additionnent dans le temps.
+
+<Bloc genre="definition" titre="Série stationnaire">
+Une série $X_t$ est **stationnaire** (au second ordre) si sa moyenne et sa variance sont finies et ne dépendent pas de $t$, et si $\operatorname{Cov}(X_t, X_{t+h})$ ne dépend que du décalage $h$.
+</Bloc>
+
+Sans stationnarité, une moyenne calculée sur le passé n’estime rien de stable. C’est la première question à poser devant une série.
+
+### L’autocorrélation
+
+L’**autocorrélation** de décalage $h$ est $\rho_h = \operatorname{Corr}(X_t, X_{t+h})$. On l’estime par
+
+$$
+\hat\rho_h = \frac{\sum_{t=1}^{n-h} (x_t - \bar x)(x_{t+h} - \bar x)}{\sum_{t=1}^{n} (x_t - \bar x)^2}.
+$$
+
+Un **bruit blanc** est une série de moyenne nulle, de variance constante et sans autocorrélation. Si les valeurs sont indépendantes et de même loi, de variance finie, $\hat\rho_h$ suit à peu près $\mathcal N\left(0, \frac1n\right)$ pour $n$ grand. D’où la bande habituelle $\pm\frac{1{,}96}{\sqrt n}$.
+
+Trois précautions :
+
+- Avec 20 décalages, une barre dépasse en moyenne la bande par hasard. Le test de **Ljung-Box** les regarde ensemble : $n(n+2)\sum_{h=1}^{m}\frac{\hat\rho_h^2}{n - h}$ suit à peu près une loi du chi-deux à $m$ degrés de liberté si la série est un bruit indépendant. Sur les résidus d’un modèle ARMA(p, q), on compte $m - p - q$ degrés de liberté.
+- Quand la volatilité varie, comme pour les rendements, la bande est trop étroite.
+- **Non corrélé ne veut pas dire indépendant.** Les rendements quotidiens d’un indice ont une autocorrélation faible, mais leurs **carrés** sont nettement autocorrélés.
+
+## Les modèles linéaires
+
+### Autorégressif d’ordre 1
+
+<Bloc genre="definition" titre="AR(1)">
+$X_t = c + \varphi X_{t-1} + \varepsilon_t$, où $\varepsilon_t$ est un bruit blanc de variance $\sigma^2$, non corrélé au passé de $X$.
+</Bloc>
+
+<Bloc genre="theoreme" titre="AR(1) stationnaire">
+Si $\lvert\varphi\rvert < 1$, il existe une solution stationnaire, avec
+
+$$
+\begin{gathered}
+\mu = \frac{c}{1 - \varphi}, \qquad \operatorname{Var}(X_t) = \frac{\sigma^2}{1 - \varphi^2}, \\[.4em]
+\rho_h = \varphi^{\lvert h \rvert}.
+\end{gathered}
+$$
+</Bloc>
+
+<Preuve>
+En remontant dans le passé, $X_t - \mu = \varepsilon_t + \varphi\varepsilon_{t-1} + \varphi^2\varepsilon_{t-2} + \dots$ La variance est $\sigma^2(1 + \varphi^2 + \varphi^4 + \dots)$. Pour la covariance, $X_{t+h} - \mu = \varphi^h (X_t - \mu) + \text{bruit postérieur à } t$.
+</Preuve>
+
+Écrire $X_t - \mu = \varphi(X_{t-1} - \mu) + \varepsilon_t$ montre le mécanisme : à chaque pas, l’écart à la moyenne est multiplié par $\varphi$, puis un choc s’ajoute. Pour $0 < \varphi < 1$, c’est un **retour à la moyenne**. Sa vitesse se lit dans la **demi-vie**, le temps nécessaire pour que l’écart attendu soit divisé par deux :
+
+$$
+\frac{\ln 2}{-\ln \varphi} \approx \frac{0{,}69}{1 - \varphi} \ \text{ si } \varphi \text{ est proche de 1.}
+$$
+
+**Prévoir.** À $h$ pas, la meilleure prévision linéaire est $\mu + \varphi^h(X_t - \mu)$. La variance de l’erreur est
+
+$$
+\sigma^2\left(1 + \varphi^2 + \dots + \varphi^{2(h-1)}\right).
+$$
+
+Elle augmente avec $h$, sans dépasser la variance de la série. À long terme, on ne sait plus que la moyenne.
+
+<Bloc genre="piege" titre="Moins de données que de jours">
+Pour $n$ grand, la moyenne de $n$ valeurs d’un AR(1) a la précision de $n\,\frac{1 - \varphi}{1 + \varphi}$ valeurs indépendantes. Avec $\varphi = 0{,}9$, 1 000 jours en valent environ 53.
+</Bloc>
+
+### Ordres supérieurs
+
+Un **AR(p)** utilise les $p$ dernières valeurs : $X_t = c + \varphi_1 X_{t-1} + \dots + \varphi_p X_{t-p} + \varepsilon_t$. Il a une solution stationnaire, fonction des chocs passés, si toutes les racines $z$, réelles ou complexes, de
+
+$$
+1 - \varphi_1 z - \dots - \varphi_p z^p = 0
+$$
+
+vérifient $\lvert z \rvert > 1$. Ses autocorrélations suivent la même récurrence, dite de **Yule-Walker** : $\rho_h = \varphi_1\rho_{h-1} + \dots + \varphi_p\rho_{h-p}$ pour $h \ge 1$. Pour un AR(2), $\rho_1 = \varphi_1 + \varphi_2\rho_1$, donc $\rho_1 = \frac{\varphi_1}{1 - \varphi_2}$. Des racines complexes donnent des cycles amortis.
+
+### Moyenne mobile
+
+<Bloc genre="definition" titre="MA(1)">
+$X_t = \mu + \varepsilon_t + \theta\varepsilon_{t-1}$. Cette série est toujours stationnaire, avec
+
+$$
+\rho_1 = \frac{\theta}{1 + \theta^2}, \qquad \rho_h = 0 \text{ pour } h \ge 2.
+$$
+</Bloc>
+
+Donc $\lvert\rho_1\rvert \le \frac12$. Les valeurs $\theta$ et $\frac1\theta$ donnent les mêmes autocorrélations : on choisit $\lvert\theta\rvert < 1$, le cas **inversible**, où les chocs se retrouvent à partir du passé observé.
+
+Ce modèle apparaît souvent sans qu’on le demande. Si un prix observé est une marche aléatoire plus un bruit de mesure, ses variations sont un MA(1) avec $\rho_1 < 0$. C’est l’effet du rebond entre prix d’achat et prix de vente, que le chapitre 14 utilisera. Et si l’on prend la différence d’un bruit blanc, on crée une autocorrélation de $-\frac12$ : ne différencie pas une série déjà stationnaire.
+
+### Choisir et vérifier
+
+Un **ARMA(p, q)** combine les deux. Un **ARIMA(p, d, q)** est un ARMA sur la série différenciée $d$ fois.
+
+<div class="defile">
+
+| Modèle | Autocorrélations | Autocorrélations partielles |
+|---|---|---|
+| AR(p) | Décroissent peu à peu | Nulles après $p$ |
+| MA(q) | Nulles après $q$ | Décroissent peu à peu |
+| ARMA | Décroissent peu à peu | Décroissent peu à peu |
+
+</div>
+
+L’**autocorrélation partielle** de décalage $h$ est le dernier coefficient de la régression de $X_t$ sur ses $h$ dernières valeurs.
+
+<Bloc genre="methode" titre="Construire un modèle">
+1. **Regarde la série** : tendance, saison, ruptures, valeurs aberrantes.
+2. **Rends-la stationnaire** : rendements, différence, retrait de la saison.
+3. **Choisis un petit modèle** avec les autocorrélations et l’AIC ou le BIC (chapitre 12).
+4. **Vérifie les résidus** : ils doivent ressembler à un bruit blanc.
+5. **Compare hors échantillon** à une prévision naïve : zéro, la dernière valeur ou la moyenne.
+</Bloc>
+
+En intrajournalier, la saison compte beaucoup : volumes et volatilité sont en général plus élevés à l’ouverture et à la clôture. Il faut la retirer avant de parler d’anomalie.
+
+## La marche aléatoire et la racine unitaire
+
+Si $\varphi = 1$ et $c = 0$, l’AR(1) devient une marche aléatoire. La variance augmente comme $t$, un choc ne s’efface jamais, et la meilleure prévision est la dernière valeur. Si $c \neq 0$, il y a une dérive : on ajoute $hc$ à l’horizon $h$. On parle de **racine unitaire**, et de série **intégrée d’ordre 1**, notée I(1), si ses différences sont stationnaires et qu’elle ne l’est pas elle-même, même après avoir retiré une droite. Une droite plus un bruit stationnaire n’est donc pas I(1) : on retire la tendance, on ne différencie pas.
+
+<Bloc genre="methode" titre="Test de Dickey-Fuller">
+On écrit $\Delta X_t = c + \gamma X_{t-1} + \varepsilon_t$, avec $\gamma = \varphi - 1$. L’hypothèse nulle est $\gamma = 0$ : la marche aléatoire. On calcule la statistique $t$ de $\gamma$ et on la compare à $-2{,}86$, et non à $-1{,}65$, au niveau de 5 % pour un grand échantillon. Si la série a une tendance visible, on l’ajoute à la régression, et le seuil descend à environ $-3{,}41$.
+</Bloc>
+
+Le seuil est différent car, sous l’hypothèse nulle, $X_{t-1}$ n’est pas stationnaire : $t$ ne suit pas une loi normale, même avec beaucoup de données (admis). La version **augmentée** (ADF) ajoute des $\Delta X$ passés pour absorber l’autocorrélation des erreurs. Si l’on ajoute aussi une tendance, le seuil change encore.
+
+Essaie : fais varier $\varphi$ près de 1, et change de tirage.
+
+<Serie />
+
+Avec 250 points, soit un an de données, une série de coefficient $0{,}97$ ressemble beaucoup à une marche aléatoire : le test ne les distingue qu’environ une fois sur cinq. **Ne pas rejeter ne prouve pas la marche aléatoire.**
+
+De plus, l’estimation de $\varphi$ est biaisée vers le bas, d’environ $\frac{1 + 3\varphi}{n}$ pour un AR(1) stationnaire dont la moyenne est estimée (admis). Près de 1, on croit donc le retour à la moyenne plus rapide qu’il n’est.
+
+### Le rapport de variances
+
+Pour des rendements sans autocorrélation, la variance sur $k$ jours vaut $k$ fois celle d’un jour. Sinon,
+
+$$
+\begin{gathered}
+\frac{\operatorname{Var}(r_1 + \dots + r_k)}{k\operatorname{Var}(r_1)} \\[.4em]
+= 1 + 2\sum_{h=1}^{k-1}\left(1 - \frac hk\right)\rho_h.
+\end{gathered}
+$$
+
+Un rapport supérieur à 1 indique une tendance à continuer (*momentum*), inférieur à 1 un retour. Il corrige aussi la règle $\sqrt{252}$ du chapitre 6 : pour un AR(1), la variance à long terme est multipliée par $\frac{1 + \varphi}{1 - \varphi}$.
+
+### La régression trompeuse
+
+<Bloc genre="piege" titre="Deux marches indépendantes">
+Régresse une marche aléatoire sur une autre, sans aucun lien. Avec 250 points, la statistique $t$ habituelle dépasse 1,96 en valeur absolue environ 85 fois sur 100, et $R^2$ vaut en moyenne 24 %. Pire : plus il y a de données, plus $\lvert t \rvert$ est grand. C’est la **régression trompeuse** (*spurious regression*) de Granger et Newbold (1974).
+</Bloc>
+
+L’explication est simple : les résidus sont eux-mêmes proches d’une marche aléatoire, donc très loin d’être indépendants. Le signe d’alerte est une forte autocorrélation des résidus. Le remède est de régresser des variations, sauf dans un cas : la cointégration.
+
+## La volatilité qui change
+
+Les grands mouvements arrivent par grappes. On écrit $r_t = \sigma_t z_t$, où les $z_t$ sont indépendants, de moyenne nulle et de variance 1, et où $\sigma_t$ est connue la veille.
+
+**EWMA.** La variance est une moyenne exponentielle des carrés passés :
+
+$$
+\sigma_{t+1}^2 = \lambda\sigma_t^2 + (1 - \lambda)r_t^2.
+$$
+
+Un choix répandu pour des données quotidiennes est $\lambda = 0{,}94$, celui de la méthode RiskMetrics. Ce modèle n’a pas de niveau de long terme : la prévision est la même à tous les horizons.
+
+<Bloc genre="definition" titre="GARCH(1,1)">
+$$
+\sigma_{t+1}^2 = \omega + \alpha r_t^2 + \beta\sigma_t^2,
+$$
+
+avec $\omega > 0$ et $\alpha, \beta \ge 0$. Le cas $\beta = 0$ est le modèle ARCH(1).
+</Bloc>
+
+<Bloc genre="theoreme" titre="Niveau de long terme et prévision">
+Si $\alpha + \beta < 1$, la série est stationnaire et sa variance vaut $V = \frac{\omega}{1 - \alpha - \beta}$. La variance attendue $h$ jours après demain est
+
+$$
+\begin{gathered}
+E_t\left[\sigma_{t+1+h}^2\right] \\
+= V + (\alpha + \beta)^h\left(\sigma_{t+1}^2 - V\right).
+\end{gathered}
+$$
+</Bloc>
+
+<Preuve titre="Preuve de la prévision">
+Sachant le passé, $E[r_{t+1}^2] = \sigma_{t+1}^2$. Donc $E_t[\sigma_{t+2}^2] = \omega + (\alpha + \beta)\sigma_{t+1}^2$, soit $V + (\alpha + \beta)(\sigma_{t+1}^2 - V)$. On recommence $h$ fois.
+</Preuve>
+
+La variance revient donc vers son niveau de long terme, comme un AR(1) de coefficient $\alpha + \beta$. Ce coefficient s’appelle la **persistance** ; il est souvent très proche de 1 pour des rendements quotidiens. Pour la variance d’une période de plusieurs jours, on additionne les prévisions de chaque jour.
+
+Trois propriétés à retenir :
+
+- Les rendements restent **non autocorrélés**, mais leurs carrés le sont.
+- Même si les $z_t$ sont normaux, les rendements ont des **queues épaisses**. Le quatrième moment, quand il existe, donne un kurtosis de
+
+$$
+3\,\frac{1 - (\alpha + \beta)^2}{1 - (\alpha + \beta)^2 - 2\alpha^2} > 3 \quad \text{si } \alpha > 0.
+$$
+
+- Hausses et baisses de même taille ont ici le même effet. Or, sur les actions, une baisse augmente souvent davantage la volatilité. Des variantes, comme GJR ou EGARCH, ajoutent cette asymétrie.
+
+**Estimer.** Si les $z_t$ sont normaux, chaque rendement est normal sachant le passé, de variance $\sigma_t^2$ : on maximise $-\frac12\sum_t\left(\ln\sigma_t^2 + \frac{r_t^2}{\sigma_t^2}\right)$ par ordinateur. **Vérifier.** Les résidus réduits $\frac{r_t}{\sigma_t}$ ne doivent plus avoir de carrés autocorrélés. Ils gardent souvent des queues épaisses : on prend alors des $z_t$ de loi de Student, ce qui compte pour le risque extrême.
+
+La volatilité ne s’observe pas : comparer une prévision au carré du rendement du jour est très bruité. Avec des données intrajournalières, la somme des carrés des rendements courts, ou **variance réalisée**, donne une mesure bien plus précise. À très haute fréquence, le bruit de cotation la gonfle.
+
+## La cointégration
+
+<Bloc genre="definition" titre="Séries cointégrées">
+Deux séries I(1), $X_t$ et $Y_t$, sont **cointégrées** s’il existe $\beta \neq 0$ tel que $Y_t - \beta X_t$ soit stationnaire.
+</Bloc>
+
+Chacune se promène au hasard, mais $Y_t$ ne s’éloigne pas durablement de $\beta X_t$, à une constante près. L’image classique est celle d’un promeneur et de son chien en laisse.
+
+<Bloc genre="piege" titre="Corrélation et cointégration sont deux choses différentes">
+Deux actions peuvent avoir des rendements corrélés à 90 % et des prix qui s’écartent sans limite, si la différence des rendements s’accumule. Inversement, deux séries peuvent être cointégrées avec des variations quotidiennes peu corrélées. La corrélation porte sur les **mouvements**, la cointégration sur les **niveaux**.
+</Bloc>
+
+On retrouve l’idée dans des liens économiques : le même titre coté à deux endroits, un indice et son contrat à terme, deux classes d’actions d’une société. Un lien purement statistique est beaucoup plus fragile.
+
+<Bloc genre="methode" titre="Engle-Granger, en deux étapes">
+1. Vérifie que chaque série est I(1), puis régresse $Y_t$ sur $X_t$, avec une constante. Si elles sont cointégrées, $\hat\beta$ converge vite, avec une erreur de l’ordre de $\frac1n$.
+2. Teste la racine unitaire sur les résidus. Comme $\hat\beta$ a été choisi pour les rendre aussi calmes que possible, le seuil est plus sévère : environ $-3{,}34$ à 5 %, pour deux séries et un grand échantillon.
+
+Régresser $X$ sur $Y$ donne un autre ratio, et parfois une autre conclusion. Avec plus de deux séries, il peut y avoir plusieurs relations : c’est le rôle du test de **Johansen**.
+</Bloc>
+
+Si deux séries sont cointégrées, l’une au moins doit réagir à l’écart $z_t = Y_t - \beta X_t - \mu$. C’est le **modèle à correction d’erreur** :
+
+$$
+\begin{aligned}
+\Delta Y_t &= -a_Y z_{t-1} + \dots + \varepsilon_t, \\
+\Delta X_t &= a_X z_{t-1} + \dots + \eta_t.
+\end{aligned}
+$$
+
+Celle qui ne réagit pas mène la danse. Entre deux séries de rendements, on cherche de même si le passé de l’une améliore la prévision de l’autre, au-delà de son propre passé : c’est la **causalité de Granger**, qui parle de prévision et non de cause. Attention aux horaires de cotation, qui en fabriquent de fausses. Sans autres termes retardés, l’écart vérifie $z_t = (1 - a_Y - \beta a_X)z_{t-1} + \text{bruit}$ : c’est un AR(1), dont on connaît la demi-vie.
+
+### Du modèle au pari
+
+Le **pairs trading** achète le titre en retard et vend l’autre quand l’écart est grand, puis attend. Supposons que l’écart $z_t$ soit un AR(1) stationnaire, de coefficient $\varphi$ et d’écart type $s$. Une position de $-z_t$ unités gagne en moyenne, par période et sans coûts, $E[-z_t(z_{t+1} - z_t)] = (1 - \varphi)s^2$.
+
+Mais le modèle suppose connu ce qui ne l’est pas :
+
+- **Le choix de la paire.** Parmi 1 000 paires sans lien, un test à 5 % en retient une cinquantaine. C’est le problème du chapitre 10.
+- **La rupture.** Une fusion, un scandale ou un changement d’indice casse la relation. L’écart le plus tentant est souvent celui qui ne reviendra pas.
+- **La demi-vie.** Si elle dure des mois, le coût d’emprunt des titres et le capital immobilisé absorbent le gain.
+- **Les coûts.** Il y a deux titres à acheter et à vendre, donc quatre transactions : quatre demi-fourchettes, soit deux fourchettes entières, pour un aller-retour.
+
+Si le modèle est vrai, un écart plus grand rend le pari plus attirant. Mais la perte a aussi réduit le capital : même avec le bon modèle, celui qui suit le critère de Kelly (chapitre 16) finit par **réduire** sa position au-delà d’un certain écart. Et si le modèle est faux, doubler est ruineux. Il faut donc fixer d’avance ce qui ferait abandonner le modèle : une durée, une perte ou un événement.
+
+## Évaluer une prévision
+
+- **Avance dans le temps.** Réestime sur le passé, prévois la suite, recommence (chapitre 12).
+- **Aligne les dates.** Une valeur connue à 18 heures ne peut pas servir à traiter à la clôture de 17 h 30. Beaucoup de belles autocorrélations viennent d’horaires de cotation différents.
+- **Compare au naïf.** Pour un prix, la dernière valeur est très difficile à battre. Un graphique où la prévision « suit » le prix avec un jour de retard ne montre rien.
+- **Juge aussi l’incertitude.** Un intervalle à 90 % doit contenir la réalisation 9 fois sur 10, dans le calme comme dans l’agitation.
+
+## La méthode à l’oral
+
+<Bloc genre="methode" titre="Face à une série">
+1. **Niveau ou variation ?** Demande ce qui est stationnaire.
+2. **Écris une équation à un pas**, avec le choc non corrélé au passé.
+3. **Prends la variance ou la covariance** des deux côtés : la plupart des réponses viennent de là.
+4. **Pense en demi-vie** plutôt qu’en coefficient.
+5. **Sépare la moyenne et la variance** : on prévoit mal le rendement, mieux la volatilité.
+6. **Demande pourquoi l’écart se refermerait**, et ce qui prouverait le contraire.
+</Bloc>
+
+## Lexique
+
+<div class="defile">
+
+| Français | Anglais |
+|---|---|
+| Série temporelle | Time series |
+| Stationnaire | Stationary |
+| Bruit blanc | White noise |
+| Autocorrélation partielle | Partial autocorrelation (PACF) |
+| Retour à la moyenne | Mean reversion |
+| Demi-vie | Half-life |
+| Racine unitaire | Unit root |
+| Série intégrée | Integrated series |
+| Régression trompeuse | Spurious regression |
+| Grappes de volatilité | Volatility clustering |
+| Variance réalisée | Realised variance |
+| Rapport de variances | Variance ratio |
+| Modèle à correction d’erreur | Error correction model (ECM) |
+| Écart entre deux titres | Spread |
+
+</div>

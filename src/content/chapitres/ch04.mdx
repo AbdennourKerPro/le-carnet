@@ -1,0 +1,371 @@
+---
+numero: 4
+duree: environ 7 heures avec les exercices
+objectifs:
+  - Manipuler densités, répartitions et quantiles sans confondre densité et probabilité
+  - Reconnaître les lois uniforme, normale, exponentielle, gamma et bêta à leur histoire
+  - Changer de variable, et simuler une loi à partir d’une uniforme
+  - Résoudre un problème à deux variables par une aire ou par la symétrie
+  - Trouver la loi et la moyenne d’un maximum ou du k-ième plus petit
+  - Reconnaître la malédiction du vainqueur dans une question d’enchère
+sources:
+  - titre: Blitzstein et Hwang, Introduction to Probability, 2e édition
+    detail: Chapitre 5, « Continuous Random Variables », chapitre 7 pour les lois jointes et la multinomiale, et chapitre 8, « Transformations ». Les références principales.
+    url: http://probabilitybook.net
+  - titre: Harvard Stat 110, cours filmé de Joe Blitzstein
+    detail: Vidéos 12 à 14, 16, 19, 20 et 22 à 25, dont « Transformations and Convolutions » et « Order Statistics and Conditional Expectation ».
+    url: https://www.youtube.com/playlist?list=PL2SOU6wwxB0uwwH80KTQ6ht66KWxbzTIo
+  - titre: MIT 6.041SC, Lecture 8, Continuous Random Variables
+    detail: Cours et exercices corrigés. Les « Lectures » 9 à 11 traitent les lois jointes, Bayes continu et la convolution.
+    url: https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/pages/unit-ii/lecture-8/
+  - titre: Cont (2001), Empirical properties of asset returns, stylized facts and statistical issues
+    detail: Quantitative Finance, volume 1, pages 223 à 236. Pourquoi les rendements ne sont pas gaussiens. En approfondissement.
+    url: https://doi.org/10.1080/713665670
+  - titre: Capen, Clapp et Campbell (1971), Competitive Bidding in High-Risk Situations
+    detail: Journal of Petroleum Technology, volume 23, pages 641 à 653. L’article classique sur la malédiction du vainqueur. En approfondissement.
+    url: https://doi.org/10.2118/2993-PA
+  - titre: Zhou, A Practical Guide to Quantitative Finance Interviews
+    detail: Chapitre 4, « Probability Theory », pour d’autres exercices d’entretien.
+---
+import Ordre from '../../components/Ordre.astro';
+
+Un prix, un temps d’attente, un rendement : beaucoup de grandeurs de marché se modélisent par des variables continues. Les règles du chapitre 3 restent valables, avec des intégrales à la place des sommes. Mais en entretien, on intègre peu : on dessine une aire, on utilise une symétrie, ou l’on passe par la répartition.
+
+## Densité et répartition
+
+<Bloc genre="definition" titre="Variable à densité">
+Une variable $X$ a pour **densité** (*probability density function*, PDF) la fonction $f \ge 0$ si, pour tous $a \le b$,
+
+$$
+P(a \le X \le b) = \int_a^b f(x)\, dx, \qquad \text{avec} \quad \int_{-\infty}^{+\infty} f(x)\, dx = 1.
+$$
+</Bloc>
+
+Sa répartition est $F(x) = \int_{-\infty}^x f(t)\, dt$, et $f(x) = F'(x)$ là où $f$ est continue. Chaque valeur, prise isolément, a une probabilité nulle : $P(X = x) = 0$. On peut donc remplacer $\le$ par $<$ sans rien changer.
+
+<Bloc genre="piege" titre="Une densité n’est pas une probabilité">
+$f(x)$ peut dépasser 1 : une uniforme sur $[0, \frac12]$ a une densité égale à 2. C’est $f(x)\,dx$ qui se lit comme une probabilité, celle de tomber dans un petit intervalle de largeur $dx$ autour de $x$, si $f$ y est continue. Une densité a d’ailleurs une unité, l’inverse de celle de $X$.
+</Bloc>
+
+L’espérance et la formule de transfert se transposent, si les intégrales convergent absolument :
+
+$$
+E[X] = \int_{-\infty}^{+\infty} x f(x)\, dx, \qquad E[g(X)] = \int_{-\infty}^{+\infty} g(x) f(x)\, dx.
+$$
+
+La linéarité et les règles sur la variance sont inchangées. La formule des queues devient, pour $X \ge 0$,
+
+$$
+E[X] = \int_0^{+\infty} P(X > x)\, dx.
+$$
+
+Le **quantile** d’ordre $u \in \,]0, 1[$ est la valeur $x$ telle que $F(x) = u$, si $F$ est continue et strictement croissante là où elle est comprise entre 0 et 1. La **médiane** est le quantile d’ordre $\frac12$.
+
+## Trois lois à connaître par cœur
+
+### L’uniforme
+
+Sur $[a, b]$, la densité vaut $\frac{1}{b-a}$. La moyenne est $\frac{a+b}{2}$ et la variance $\frac{(b-a)^2}{12}$. La probabilité d’un intervalle est simplement sa **proportion de longueur**.
+
+Son importance vient surtout du résultat suivant.
+
+<Bloc genre="theoreme" titre="Universalité de l’uniforme">
+Soit $F$ une répartition continue et strictement croissante sur l’intervalle où $0 < F < 1$, et $F^{-1}$ sa réciproque.
+
+1. Si $U$ est uniforme sur $]0, 1[$, alors $F^{-1}(U)$ a pour répartition $F$.
+2. Si $X$ a pour répartition $F$, alors $F(X)$ est uniforme sur $]0, 1[$.
+</Bloc>
+
+<Preuve>
+Pour le premier point, $P(F^{-1}(U) \le x) = P(U \le F(x)) = F(x)$, car $F$ est croissante. Pour le second, si $0 < u < 1$, $P(F(X) \le u) = P(X \le F^{-1}(u)) = F(F^{-1}(u)) = u$.
+</Preuve>
+
+Le premier point permet de **simuler** n’importe laquelle de ces lois avec un générateur uniforme. Le second permet de **tester** un modèle : si tes répartitions prévues sont bonnes, les valeurs $F(X)$ observées doivent ressembler à des uniformes.
+
+### La normale
+
+<Bloc genre="definition" titre="Loi normale">
+$X$ suit la loi $\mathcal N(\mu, \sigma^2)$, avec $\sigma > 0$, si sa densité est
+
+$$
+f(x) = \frac{1}{\sigma \sqrt{2\pi}}\, \exp\left(-\frac{(x - \mu)^2}{2\sigma^2}\right).
+$$
+
+Sa moyenne est $\mu$ et sa variance $\sigma^2$. La variable $Z = \frac{X - \mu}{\sigma}$ suit la loi $\mathcal N(0, 1)$, de répartition notée $\Phi$.
+</Bloc>
+
+Tout calcul se ramène à $\Phi$ en **standardisant**. Les repères à connaître :
+
+<div class="defile">
+
+| Événement | Probabilité |
+|---|---|
+| $\lvert Z \rvert > 1$ | 31,7 % |
+| $\lvert Z \rvert > 2$ | 4,6 % |
+| $\lvert Z \rvert > 3$ | 0,27 % |
+| $Z > 1{,}28$ | 10 % |
+| $Z > 1{,}645$ | 5 % |
+| $Z > 2{,}33$ | 1 % |
+
+</div>
+
+**Somme.** Si $X$ et $Y$ sont normales et **indépendantes**, $X + Y$ est normale : les moyennes et les variances s’ajoutent. On l’admet ici. Conséquence directe : si les rendements quotidiens sont indépendants et ont le même écart type $\sigma$, celui de la somme sur 252 jours de bourse est $\sigma\sqrt{252} \approx 16\,\sigma$. La **volatilité** d’un actif est l’écart type de ses rendements : 1 % par jour correspond donc à environ 16 % par an. Cette règle du 16 ne demande pas la normalité, seulement des rendements de même variance et non corrélés (de covariance nulle, chapitre 5), ce qui est le cas s’ils sont indépendants.
+
+**Partie positive.** Si $X$ suit $\mathcal N(0, \sigma^2)$, une intégration directe donne
+
+$$
+E[\max(X, 0)] = \int_0^{+\infty} x\, \frac{e^{-x^2/(2\sigma^2)}}{\sigma\sqrt{2\pi}}\, dx = \frac{\sigma}{\sqrt{2\pi}} \approx 0{,}4\,\sigma.
+$$
+
+C’est la valeur moyenne d’un contrat qui paie la hausse et rien en cas de baisse, si la variation du prix est normale et centrée. On en déduit $E[\lvert X \rvert] = \sigma\sqrt{2/\pi} \approx 0{,}8\,\sigma$.
+
+<Bloc genre="piege" titre="Les marchés ne sont pas gaussiens">
+Dans le modèle normal, une variation de plus de 5 écarts types a une probabilité d’environ $6 \times 10^{-7}$ par jour, soit moins d’une fois en 6 000 ans. Les rendements observés ont des **queues bien plus épaisses** (Cont, 2001) : de tels écarts arrivent beaucoup plus souvent. La normale reste un point de départ commode, pas une description des extrêmes.
+</Bloc>
+
+### L’exponentielle
+
+<Bloc genre="definition" titre="Loi exponentielle">
+$T$ suit la loi exponentielle de taux $\lambda > 0$ si $P(T > t) = e^{-\lambda t}$ pour tout $t \ge 0$. Sa densité est $\lambda e^{-\lambda t}$ sur $[0, +\infty[$, sa moyenne $\frac1\lambda$ et sa variance $\frac{1}{\lambda^2}$.
+</Bloc>
+
+C’est la version continue de la géométrique. Comme elle, elle est **sans mémoire** : $P(T > s + t \mid T > s) = P(T > t)$. C’est même la seule loi à densité sur $[0, +\infty[$ qui possède cette propriété.
+
+<Bloc genre="theoreme" titre="Course entre exponentielles">
+Soit $T_1, \dots, T_n$ indépendantes, exponentielles de taux $\lambda_1, \dots, \lambda_n$, et $\lambda = \lambda_1 + \dots + \lambda_n$. Alors $M = \min_i T_i$ est exponentielle de taux $\lambda$, et $P(T_i = M) = \frac{\lambda_i}{\lambda}$. De plus, l’identité du gagnant est indépendante de $M$.
+</Bloc>
+
+<Preuve>
+La probabilité que $T_i$ soit le minimum et dépasse $t$ est
+
+$$
+\int_t^{+\infty} \lambda_i e^{-\lambda_i s} \prod_{j \ne i} e^{-\lambda_j s}\, ds = \int_t^{+\infty} \lambda_i e^{-\lambda s}\, ds = \frac{\lambda_i}{\lambda}\, e^{-\lambda t}.
+$$
+
+Cette probabilité est un produit d’une fonction de $i$ et d’une fonction de $t$ : on y lit les deux lois et leur indépendance.
+</Preuve>
+
+<Bloc genre="exemple" titre="Le dernier de trois">
+Trois ordres seront exécutés après des temps indépendants, exponentiels de moyenne 1 minute. Quand le dernier l’est-il, en moyenne ? Le premier arrive après $\frac13$ de minute. Par absence de mémoire, il reste une course à deux, qui dure $\frac12$, puis un seul ordre, qui prend 1. Total : $\frac13 + \frac12 + 1 = \frac{11}{6}$ de minute.
+</Bloc>
+
+En général, le maximum de $n$ exponentielles i.i.d. de moyenne $m$ a pour espérance $m\left(1 + \frac12 + \dots + \frac1n\right)$.
+
+### Le processus de Poisson
+
+<Bloc genre="definition" titre="Processus de Poisson">
+Des arrivées forment un processus de Poisson de taux $\lambda$ si le nombre d’arrivées dans un intervalle de longueur $t$ suit une loi de Poisson$(\lambda t)$, et si les nombres d’arrivées dans des intervalles disjoints sont indépendants.
+</Bloc>
+
+L’événement « aucune arrivée avant $t$ » a pour probabilité $e^{-\lambda t}$ : la première attente est donc exponentielle de taux $\lambda$. Les attentes successives sont en fait des exponentielles **indépendantes** de même taux. On l’admet, comme les deux résultats suivants. Compter les arrivées et mesurer les attentes sont deux vues du même objet : la $a$-ième arrivée survient après $t$ si et seulement s’il y a eu moins de $a$ arrivées jusqu’à $t$.
+
+Sachant qu’il y a eu exactement $n$ arrivées dans $[0, t]$, leurs positions, sans tenir compte de l’ordre, sont celles de $n$ points uniformes indépendants. Enfin, le tri du chapitre 3 s’étend aux processus. **Réunir** deux processus de Poisson indépendants de taux $\lambda$ et $\mu$ donne un processus de taux $\lambda + \mu$. **Trier** chaque arrivée avec probabilité $p$, indépendamment, donne deux processus indépendants, de taux $\lambda p$ et $\lambda (1 - p)$.
+
+L’hypothèse d’un taux constant est forte : l’activité réelle d’un marché varie au cours de la journée.
+
+## Changer de variable
+
+<Bloc genre="methode" titre="Passer par la répartition">
+Pour trouver la densité de $Y = g(X)$ :
+
+1. Écris $P(Y \le y)$ et traduis l’événement en une condition sur $X$.
+2. Exprime-la avec $F_X$.
+3. Dérive par rapport à $y$.
+</Bloc>
+
+<Bloc genre="theoreme" titre="Formule du changement de variable">
+Si $g$ est dérivable et strictement monotone, de dérivée non nulle, sur un intervalle ouvert portant toutes les valeurs de $X$, alors pour $y$ dans l’image de $g$
+
+$$
+f_Y(y) = f_X(x) \left| \frac{dx}{dy} \right|, \qquad \text{où } x = g^{-1}(y),
+$$
+
+et $f_Y(y) = 0$ ailleurs.
+</Bloc>
+
+Moyen de t’en souvenir : $f_Y(y)\,\lvert dy \rvert = f_X(x)\,\lvert dx \rvert$, la même probabilité vue dans deux unités. À plusieurs dimensions, $\left|\frac{dx}{dy}\right|$ devient la valeur absolue du **jacobien** de la transformation inverse.
+
+<Bloc genre="exemple" titre="Le logarithme d’une uniforme">
+Soit $U$ uniforme sur $]0, 1[$ et $T = -\ln U$. Alors $P(T > t) = P(U < e^{-t}) = e^{-t}$ : $T$ est exponentielle de taux 1. L’universalité donne $F^{-1}(U) = -\ln(1 - U)$, qui a la même loi, car $1 - U$ est aussi uniforme. C’est la façon la plus simple de simuler une exponentielle.
+</Bloc>
+
+### La loi log-normale
+
+Si $X$ suit $\mathcal N(\mu, \sigma^2)$, la variable $S = e^X$ suit une loi **log-normale**. Elle sert souvent de premier modèle pour un prix, car elle reste positive. Sa médiane est $e^\mu$, mais sa moyenne est plus grande :
+
+$$
+E[e^X] = e^{\mu + \sigma^2/2}.
+$$
+
+<Preuve>
+Il suffit de traiter $\mu = 0$. On complète le carré : $x - \frac{x^2}{2\sigma^2} = \frac{\sigma^2}{2} - \frac{(x - \sigma^2)^2}{2\sigma^2}$. L’intégrale de $e^x f(x)$ vaut donc $e^{\sigma^2/2}$ fois l’intégrale de la densité $\mathcal N(\sigma^2, \sigma^2)$, qui est 1.
+</Preuve>
+
+Ici, la médiane est $e^{E[X]}$ : l’écart avec la moyenne est donc celui de l’inégalité de Jensen. On a vu le même effet au chapitre 3, avec le placement à $+50\,\%$ ou $-40\,\%$. Ce terme $\sigma^2/2$ reviendra partout au chapitre 18.
+
+## Deux variables à la fois
+
+<Bloc genre="definition" titre="Densité jointe">
+Le couple $(X, Y)$ a pour densité jointe $f \ge 0$ si $P((X, Y) \in A) = \iint_A f(x, y)\, dx\, dy$ pour toute région $A$ du plan (mesurable). Alors :
+
+- la densité **marginale** de $X$ est $f_X(x) = \int f(x, y)\, dy$ ;
+- la densité **conditionnelle** de $Y$ sachant $X = x$ est $f_{Y \mid X}(y \mid x) = \frac{f(x, y)}{f_X(x)}$, si $f_X(x) > 0$ ;
+- $X$ et $Y$ sont **indépendantes** si et seulement si l’on peut prendre $f(x, y) = f_X(x)\, f_Y(y)$.
+</Bloc>
+
+<Bloc genre="piege" titre="Regarde la forme du domaine">
+Une densité constante ne signifie pas l’indépendance. Prends un point uniforme dans le triangle $0 < y < x < 1$, de densité 2. Si $X = 0{,}1$, alors $Y < 0{,}1$ : apprendre $X$ renseigne sur $Y$. Pour que $X$ et $Y$ soient indépendantes, la région où la densité est strictement positive doit être un **produit** (un rectangle, si c’est une région d’un seul tenant), à un ensemble de probabilité nulle près. C’est nécessaire, pas suffisant.
+</Bloc>
+
+### Dessiner une aire
+
+Si $X$ et $Y$ sont uniformes et indépendantes sur $[0, 1]$, le point $(X, Y)$ est uniforme dans le carré unité, et **toute probabilité est une aire**.
+
+<Bloc genre="exemple" titre="Écart entre deux points">
+Quelle est la probabilité que $\lvert X - Y \rvert > d$, pour $0 \le d \le 1$ ? La région est faite de deux triangles rectangles de côté $1 - d$, soit une aire totale de $(1-d)^2$. Avec la formule des queues, l’écart moyen vaut $\int_0^1 (1 - t)^2\, dt = \frac13$.
+</Bloc>
+
+La formule de transfert à deux dimensions donne le même résultat : $E[g(X, Y)] = \iint g(x, y) f(x, y)\, dx\, dy$, si l’intégrale converge absolument.
+
+Une identité utile relie écart et maximum : $\max(x, y) = \frac{x + y + \lvert x - y \rvert}{2}$. Pour deux normales centrées réduites indépendantes, $X - Y$ suit $\mathcal N(0, 2)$, donc $E[\lvert X - Y \rvert] = \sqrt2 \sqrt{2/\pi} = \frac{2}{\sqrt\pi}$, et le plus grand des deux vaut en moyenne $\frac{1}{\sqrt\pi} \approx 0{,}56$.
+
+### Bayes en continu
+
+La formule de Bayes garde la même forme, avec des densités :
+
+$$
+f_{X \mid Y}(x \mid y) = \frac{f_{Y \mid X}(y \mid x)\, f_X(x)}{f_Y(y)}.
+$$
+
+On peut aussi mélanger une variable discrète et une continue. Prends une pièce dont la probabilité $p$ de donner face est inconnue, avec un a priori uniforme sur $[0, 1]$. Après 10 faces en 10 lancers, la densité a posteriori est proportionnelle à $p^{10}$ : c’est $11 p^{10}$. La probabilité d’un onzième face est donc
+
+$$
+\int_0^1 p \cdot 11 p^{10}\, dp = \frac{11}{12}.
+$$
+
+C’est une réponse chiffrée à l’exercice 2.25, pour cet a priori. Plus généralement, après $k$ faces en $n$ lancers, on trouve $\frac{k+1}{n+2}$ : c’est la **règle de succession** de Laplace.
+
+### Au-delà de deux résultats possibles
+
+La loi **multinomiale** généralise la binomiale. Chacun des $n$ essais indépendants tombe dans l’une de $k$ catégories, de probabilités $p_1, \dots, p_k$ de somme 1. Pour des effectifs $n_1 + \dots + n_k = n$,
+
+$$
+P(N_1 = n_1, \dots, N_k = n_k) = \frac{n!}{n_1! \cdots n_k!}\, p_1^{n_1} \cdots p_k^{n_k}.
+$$
+
+Chaque $N_i$ est une binomiale$(n, p_i)$, mais les $N_i$ sont dépendants : leur somme est fixée.
+
+## Additionner des variables indépendantes
+
+<Bloc genre="theoreme" titre="Convolution">
+Si $X$ et $Y$ sont indépendantes et à densité, $S = X + Y$ a pour densité $f_S(s) = \int f_X(x)\, f_Y(s - x)\, dx$.
+</Bloc>
+
+Avec deux uniformes sur $[0, 1]$, le produit $f_X(x) f_Y(s - x)$ vaut 1 si $0 \le x \le 1$ et $s - 1 \le x \le s$. La longueur de cet intervalle donne une densité **triangulaire** : $s$ sur $[0, 1]$, puis $2 - s$ sur $[1, 2]$. C’est la version continue de la somme de deux dés.
+
+<Bloc genre="definition" titre="Loi gamma">
+La loi gamma de paramètres $a > 0$ et $\lambda > 0$ a pour densité $\frac{\lambda^a}{\Gamma(a)}\, x^{a-1} e^{-\lambda x}$ sur $]0, +\infty[$, où $\Gamma(a) = \int_0^{+\infty} x^{a-1} e^{-x}\, dx$, et $\Gamma(n) = (n-1)!$ pour un entier $n \ge 1$. Sa moyenne est $\frac a\lambda$ et sa variance $\frac{a}{\lambda^2}$.
+</Bloc>
+
+Son histoire, quand $a$ est entier : c’est la somme de $a$ exponentielles indépendantes de taux $\lambda$, donc l’attente de la $a$-ième arrivée d’un processus de Poisson. La gamma est à l’exponentielle ce que la binomiale négative est à la géométrique.
+
+## Les statistiques d’ordre
+
+On range $n$ variables i.i.d. à densité par ordre croissant : $X_{(1)} \le X_{(2)} \le \dots \le X_{(n)}$. La variable $X_{(k)}$, la $k$-ième plus petite, est la **$k$-ième statistique d’ordre**.
+
+### Commencer par la symétrie
+
+Des variables i.i.d. à densité sont presque sûrement toutes différentes, et leurs $n!$ classements possibles sont **équiprobables**, quelle que soit la densité. Beaucoup de questions s’arrêtent là : la probabilité que $X_n$ soit le plus grand est $\frac1n$, sans aucun calcul.
+
+### La loi
+
+<Bloc genre="theoreme" titre="Loi de la k-ième statistique d’ordre">
+Pour des variables i.i.d. de densité $f$ et de répartition $F$,
+
+$$
+P(X_{(k)} \le x) = \sum_{j=k}^n \binom nj F(x)^j (1 - F(x))^{n-j},
+$$
+
+$$
+f_{(k)}(x) = \frac{n!}{(k-1)!\,(n-k)!}\, f(x)\, F(x)^{k-1} (1 - F(x))^{n-k}.
+$$
+</Bloc>
+
+La première formule compte les variables inférieures à $x$ : il en faut au moins $k$, et leur nombre est binomial. La seconde se lit comme un dénombrement : $k-1$ variables sous $x$, une autour de $x$, et $n - k$ au-dessus. Retiens surtout les deux extrêmes :
+
+$$
+P(\max \le x) = F(x)^n, \qquad P(\min > x) = (1 - F(x))^n.
+$$
+
+### Le cas uniforme
+
+Pour des uniformes sur $[0, 1]$, la densité de $U_{(k)}$ est proportionnelle à $x^{k-1}(1-x)^{n-k}$. C’est une loi **bêta** de paramètres $k$ et $n - k + 1$.
+
+<Bloc genre="definition" titre="Loi bêta">
+La loi bêta de paramètres $a, b > 0$ a pour densité $\frac{\Gamma(a+b)}{\Gamma(a)\Gamma(b)}\, x^{a-1}(1-x)^{b-1}$ sur $]0, 1[$. Sa moyenne est $\frac{a}{a+b}$ et sa variance $\frac{ab}{(a+b)^2(a+b+1)}$.
+</Bloc>
+
+<Bloc genre="theoreme" titre="n points au hasard sur [0, 1]">
+Pour $n$ uniformes indépendantes sur $[0, 1]$, $E[U_{(k)}] = \frac{k}{n+1}$. Les $n + 1$ intervalles qu’elles découpent ont tous la même loi, donc la même longueur moyenne $\frac{1}{n+1}$.
+</Bloc>
+
+<Preuve>
+Place $n + 1$ points uniformes et indépendants sur un cercle de circonférence 1. Par symétrie, les $n + 1$ arcs ont la même loi. Coupe le cercle au premier point : les $n$ autres sont alors des uniformes indépendantes sur un segment de longueur 1, et les arcs deviennent les $n + 1$ intervalles. Leurs longueurs ont pour somme 1, donc chacune vaut $\frac{1}{n+1}$ en moyenne, et $U_{(k)}$ est la somme des $k$ premières.
+</Preuve>
+
+Le maximum de $n$ uniformes vaut donc $\frac{n}{n+1}$ en moyenne, le minimum $\frac{1}{n+1}$, et l’étendue $\frac{n-1}{n+1}$. Choisis $n$ et $k$ ci-dessous, puis tire des échantillons.
+
+<Ordre />
+
+Un dernier lien, admis mais utile à reconnaître : si $X$ et $Y$ sont des gammas indépendantes de paramètres $(a, \lambda)$ et $(b, \lambda)$, alors $\frac{X}{X+Y}$ suit une bêta$(a, b)$ et est indépendante de $X + Y$, qui suit une gamma$(a + b, \lambda)$.
+
+## Gagner une enchère est une information
+
+Dix acheteurs veulent le même actif, de valeur $v$ inconnue. Chacun l’estime sans biais : son estimation vaut $v$ plus une erreur uniforme sur $[-10, 10]$, et les erreurs sont indépendantes. Si chacun propose son estimation, le gagnant est celui qui s’est **le plus trompé vers le haut**. Son erreur est le maximum de 10 uniformes, et vaut en moyenne
+
+$$
+-10 + 20 \times \frac{10}{11} \approx 8{,}2.
+$$
+
+Chaque estimation est juste en moyenne, et pourtant le gagnant paie en moyenne environ 8,2 de trop. C’est la **malédiction du vainqueur** (*winner’s curse*), décrite en 1971 à propos d’enchères pétrolières. Un trader rencontre le même mécanisme : si ton prix était le meilleur de tous et que ton ordre a été exécuté, demande-toi pourquoi personne n’a proposé mieux. C’est un proche parent de l’antisélection du chapitre 2. Là, certains clients en savaient plus que toi. Ici, personne n’est mieux informé : c’est le fait de retenir l’estimation la plus haute qui crée le biais.
+
+## Quatre pièges
+
+**« Au hasard » ne suffit pas.** Tire une corde « au hasard » dans un cercle. Selon que tu choisis ses deux extrémités, son milieu sur un rayon au hasard, ou son milieu dans le disque, la probabilité qu’elle soit plus longue que le côté du triangle équilatéral inscrit vaut $\frac13$, $\frac12$ ou $\frac14$. C’est le **paradoxe de Bertrand**. Demande toujours quelle quantité est uniforme.
+
+**$X + X$ n’est pas $X + Y$.** Si $X$ et $Y$ sont i.i.d. de variance $\sigma^2$, $2X$ a une variance de $4\sigma^2$ et $X + Y$ de $2\sigma^2$. Multiplier une position par 2 n’est pas diversifier.
+
+**Une moyenne peut ne pas exister.** Le quotient de deux normales centrées réduites indépendantes suit une loi de **Cauchy**, de densité $\frac{1}{\pi(1 + x^2)}$. Elle est symétrique, mais $E[\lvert X \rvert] = +\infty$ : elle n’a pas d’espérance, et la moyenne de $n$ observations indépendantes a la même loi qu’une seule. Attention aux ratios dont le dénominateur peut approcher zéro.
+
+**Un quantile se transforme, une moyenne non.** Si $g$ est strictement croissante et continue, la médiane de $g(X)$ est $g(\text{médiane de } X)$. Pour la moyenne, c’est faux en général.
+
+## La méthode à l’oral
+
+<Bloc genre="methode" titre="Face à un problème continu">
+1. **Symétrie d’abord** : variables i.i.d. à densité, donc tous les ordres sont équiprobables.
+2. **Deux uniformes ?** Dessine le carré et calcule une aire.
+3. **Maximum ou minimum ?** Passe par la répartition.
+4. **Attentes exponentielles ?** Course entre taux, puis absence de mémoire.
+5. **Normales indépendantes ?** Standardise, et additionne les variances, pas les écarts types.
+6. **Contrôle** : cas extrêmes, unités, et ordre de grandeur.
+</Bloc>
+
+## Lexique
+
+<div class="defile">
+
+| Français | Anglais |
+|---|---|
+| Densité | Probability density function (PDF) |
+| Quantile, médiane | Quantile, median |
+| Loi normale centrée réduite | Standard normal distribution |
+| Taux | Rate |
+| Loi jointe, marginale, conditionnelle | Joint, marginal, conditional distribution |
+| Convolution | Convolution |
+| Statistique d’ordre | Order statistic |
+| Étendue | Range |
+| Queues épaisses | Fat tails, heavy tails |
+| Malédiction du vainqueur | Winner’s curse |
+| Règle de succession | Rule of succession |
+
+</div>

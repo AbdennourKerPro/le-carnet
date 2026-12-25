@@ -1,0 +1,288 @@
+---
+numero: 18
+duree: environ 8 heures avec les exercices
+objectifs:
+  - Évaluer une option dans un arbre, et la répliquer
+  - Expliquer pourquoi la tendance de l’action n’entre pas dans le prix
+  - Calculer avec le mouvement brownien, y compris son maximum
+  - Appliquer la formule d’Itô sans se tromper sur le terme de variance
+  - Retrouver l’équation et la formule de Black-Scholes
+  - Dire ce que la formule suppose, et ce qui casse en premier
+sources:
+  - titre: Shreve (2004), Stochastic Calculus for Finance I et II
+    detail: Springer. Volume I, chapitre 1 pour l’arbre. Volume II, chapitres 3 à 5 pour le brownien, Itô et l’évaluation risque-neutre. La référence pour quelqu’un de ton niveau en mathématiques.
+  - titre: Hull (2021), Options, Futures, and Other Derivatives, 11e édition
+    detail: Pearson, chapitres 13 à 15. Plus intuitif, avec beaucoup d’exemples chiffrés.
+  - titre: MIT 18.S096, Topics in Mathematics with Applications in Finance
+    detail: Notes et vidéos gratuites. Séances sur les processus stochastiques, la formule d’Itô et Black-Scholes.
+    url: https://ocw.mit.edu/courses/18-s096-topics-in-mathematics-with-applications-in-finance-fall-2013/pages/lecture-notes/
+  - titre: Cox, Ross et Rubinstein (1979), Option pricing, A simplified approach
+    detail: Journal of Financial Economics, volume 7, pages 229 à 263. L’arbre binomial, par ses auteurs.
+    url: https://doi.org/10.1016/0304-405X(79)90015-1
+  - titre: Black et Scholes (1973), The Pricing of Options and Corporate Liabilities
+    detail: Journal of Political Economy, volume 81, pages 637 à 654.
+    url: https://doi.org/10.1086/260062
+  - titre: Harrison et Pliska (1981), Martingales and stochastic integrals in the theory of continuous trading
+    detail: Stochastic Processes and their Applications, volume 11, pages 215 à 260. En approfondissement.
+    url: https://doi.org/10.1016/0304-4149(81)90026-0
+---
+import Arbre from '../../components/Arbre.astro';
+
+Deux actions valent 100 et ont la même volatilité. L’une monte de 20 % par an en moyenne, l’autre de 2 %. Laquelle a le call le plus cher ? La réponse de Black, Scholes et Merton est : **aucune**, leurs prix sont égaux. Ce chapitre explique ce résultat trois fois, dans un arbre, avec une équation, puis avec une probabilité. Si tu peux raconter les trois, tu es prêt pour la plupart des questions.
+
+## Un pas d’arbre
+
+Une action vaut $S$. À la prochaine date, elle vaudra $uS$ ou $dS$, avec $d < u$. Un placement sans risque multiplie l’argent par $R$ sur la période. L’option paiera $V_u$ ou $V_d$.
+
+Achète $\Delta$ actions et place $B$ sans risque. Pour obtenir exactement $V_u$ ou $V_d$, il faut résoudre deux équations à deux inconnues :
+
+$$
+\Delta = \frac{V_u - V_d}{(u - d)S}, \qquad B = \frac{V_u - \Delta u S}{R}.
+$$
+
+Ce portefeuille **réplique** l’option. Il a donc le même prix, sinon il y a un arbitrage.
+
+<Bloc genre="theoreme" titre="Prix dans un arbre">
+Si $d < R < u$, le prix de l’option est
+
+$$
+V = \frac{q V_u + (1 - q)V_d}{R}, \quad q = \frac{R - d}{u - d}.
+$$
+</Bloc>
+
+<Preuve>
+En remplaçant, $V = \Delta S + B = \Delta S\left(1 - \frac uR\right) + \frac{V_u}{R}$. En reportant $\Delta$, le coefficient de $V_u$ est $\frac1R \cdot \frac{R - d}{u - d}$ et celui de $V_d$ est $\frac1R \cdot \frac{u - R}{u - d}$.
+</Preuve>
+
+Le nombre $q$ est entre 0 et 1, et sous cette probabilité l’action rapporte en moyenne le taux sans risque. On l’appelle la probabilité **risque-neutre**. Ce n’est pas une prévision : la vraie probabilité de hausse n’a **jamais servi**, car la réplication marche dans les deux cas.
+
+<Bloc genre="exemple" titre="Un call en un pas">
+L’action vaut 100, puis 125 ou 80, avec un taux nul. $q = \frac{20}{45} = \frac49$. Le call de strike 100 vaut $\frac49 \times 25 \approx 11{,}11$. On le réplique avec $\frac{25}{45} = \frac59$ d’action et un emprunt de $44{,}44$.
+
+Quelqu’un te dit que l’action montera 9 fois sur 10 ? Le call vaut toujours $11{,}11$. Si le marché le vend 15, tu le vends, tu achètes $\frac59$ d’action, et tu gagnes $3{,}89$ dans tous les cas.
+</Bloc>
+
+### Plusieurs pas
+
+On répète le calcul **depuis la fin**. À chaque nœud, on connaît les deux valeurs suivantes, donc le prix et la couverture. La quantité d’actions change à chaque pas : c’est la **couverture dynamique**. Elle ne demande aucun argent en cours de route.
+
+Pour une option **américaine**, on compare à chaque nœud la valeur de continuer et celle d’exercer, et l’on garde la plus grande. C’est l’arrêt optimal du chapitre 3.
+
+Pour représenter une volatilité $\sigma$ avec des pas de durée $h$, Cox, Ross et Rubinstein prennent
+
+$$
+u = e^{\sigma\sqrt h}, \qquad d = \frac1u.
+$$
+
+Quand le nombre de pas augmente, le logarithme du prix devient normal (chapitre 6), et le prix de l’option tend vers la formule de Black-Scholes :
+
+<Arbre />
+
+La convergence se fait en zigzag, parce que le strike tombe tantôt sur un nœud final, tantôt entre deux. En pratique, on fait la moyenne de deux tailles d’arbre consécutives.
+
+## Le mouvement brownien
+
+<Bloc genre="definition" titre="Mouvement brownien">
+$W$ est un mouvement brownien standard si :
+
+- $W_0 = 0$ et ses trajectoires sont continues ;
+- ses accroissements sur des intervalles disjoints sont indépendants ;
+- $W_t - W_s$ est normal, de moyenne 0 et de variance $t - s$, pour $s < t$.
+</Bloc>
+
+C’est la limite d’une marche aléatoire dont les pas sont de plus en plus petits et fréquents. Presque toutes les questions sur $W$ se règlent avec quatre faits :
+
+- **Covariance** : $\operatorname{Cov}(W_s, W_t) = \min(s, t)$. Écris $W_t = W_s + (W_t - W_s)$.
+- **Échelle** : $W_{ct}$ a la même loi que $\sqrt c\,W_t$, pour tout le processus.
+- **Martingales** : $W_t$, $W_t^2 - t$ et $e^{aW_t - a^2t/2}$ en sont. Avec le théorème d’arrêt, elles donnent les probabilités et les durées de sortie du chapitre 8.
+- **Conditionnement** : sachant $W_T = x$ et pour $t < T$, $W_t$ est normal de moyenne $\frac tT x$ et de variance $\frac{t(T - t)}{T}$. C’est le **pont brownien**.
+
+<Bloc genre="theoreme" titre="Maximum">
+Soit $M_t = \max_{s \le t} W_s$. Pour $a \ge 0$,
+
+$$
+P(M_t \ge a) = 2P(W_t \ge a).
+$$
+</Bloc>
+
+<Preuve>
+C’est le principe de réflexion du chapitre 1. Après le premier passage en $a$, la trajectoire et son image par symétrie autour de $a$ sont aussi probables. Donc, parmi les trajectoires qui ont touché $a$, la moitié finit au-dessus.
+</Preuve>
+
+$M_t$ a donc la même loi que $|W_t|$, et $E[M_t] = \sqrt{\frac{2t}{\pi}}$.
+
+La même formule donne la loi du **premier passage** $\tau_a$ au niveau $a > 0$, car $\tau_a \le t$ équivaut à $M_t \ge a$ :
+
+$$
+P(\tau_a \le t) = 2N\left(-\frac{a}{\sqrt t}\right).
+$$
+
+Quand $t$ grandit, elle tend vers 1 : le niveau est atteint **à coup sûr**. Mais $P(\tau_a > t)$ décroît seulement comme $\frac{1}{\sqrt t}$, donc $E[\tau_a] = \infty$. La médiane, elle, vaut environ $2{,}2\,a^2$. C’est une question d’entretien très fréquente.
+
+Avec une **pente** $\mu$ et une volatilité $\sigma$, le processus $X_t = \mu t + \sigma W_t$ touche $+a$ avant $-b$, avec $a, b > 0$, avec probabilité
+
+$$
+\frac{1 - e^{2\mu b/\sigma^2}}{e^{-2\mu a/\sigma^2} - e^{2\mu b/\sigma^2}} \qquad (\mu \ne 0).
+$$
+
+C’est la ruine du joueur, en continu. Pour $a = b$, cela se simplifie en $\frac{1}{1 + e^{-2\mu a/\sigma^2}}$.
+
+### Une trajectoire rugueuse
+
+Découpe $[0, t]$ en $n$ morceaux et additionne les **carrés** des accroissements. La somme a pour moyenne $t$ et pour variance $\frac{2t^2}{n}$, qui tend vers 0.
+
+<Bloc genre="theoreme" titre="Variation quadratique">
+$\sum (W_{t_{i+1}} - W_{t_i})^2 \to t$ en moyenne quadratique, quand le découpage devient fin.
+</Bloc>
+
+Pour une fonction de dérivée continue, cette somme tendrait vers 0. Ici, elle ne disparaît pas. On le note $(dW)^2 = dt$. C’est aussi ce qui permet de **mesurer** une volatilité sur une courte période, alors que la tendance reste invisible (chapitre 9).
+
+## La formule d’Itô
+
+Un processus d’Itô s’écrit $dX = a\,dt + b\,dW$ : une tendance et un aléa, qui peuvent dépendre du temps et du passé.
+
+<Bloc genre="theoreme" titre="Formule d’Itô">
+Si $f(t, x)$ est assez régulière,
+
+$$
+\begin{aligned}df ={}& \Big(\partial_t f + a\,\partial_x f + \tfrac12 b^2\,\partial_{xx} f\Big)dt\\ &+ b\,\partial_x f\,dW.\end{aligned}
+$$
+</Bloc>
+
+<Preuve titre="Idée de la preuve">
+Développe $f$ à l’ordre 2. D’habitude, $(dX)^2$ est négligeable devant $dt$. Ici, $(dX)^2 = b^2(dW)^2 = b^2dt$ est du même ordre, à cause de la variation quadratique. Il faut donc garder le terme $\frac12\partial_{xx}f\,(dX)^2$. Les termes $dt\,dW$ et $(dt)^2$ disparaissent.
+</Preuve>
+
+C’est la règle de dérivation habituelle, plus un terme de **convexité**. L’inégalité de Jensen se retrouve à chaque instant.
+
+Trois calculs à refaire jusqu’à ne plus hésiter :
+
+**Le carré.** $d(W^2) = dt + 2W\,dW$, donc $\int_0^t W\,dW = \frac{W_t^2 - t}{2}$. Le $-t$ n’existe pas en calcul ordinaire.
+
+**Le logarithme.** Si $dS = \mu S\,dt + \sigma S\,dW$, alors
+
+$$
+d(\ln S) = \Big(\mu - \frac{\sigma^2}{2}\Big)dt + \sigma\,dW.
+$$
+
+Donc $S_T = S_0\, e^{(\mu - \sigma^2/2)T + \sigma W_T}$ : c’est le **mouvement brownien géométrique**. Sa moyenne est $S_0e^{\mu T}$, sa médiane $S_0e^{(\mu - \sigma^2/2)T}$.
+
+**Le produit.** $d(XY) = X\,dY + Y\,dX + dX\,dY$, avec un dernier terme égal à $b_Xb_Y\rho\,dt$ si les deux browniens ont une corrélation $\rho$.
+
+<Bloc genre="methode" titre="Reconnaître une martingale">
+Applique Itô et regarde le terme en $dt$. S’il est nul, tu as une martingale locale, et une vraie martingale sous une condition d’intégrabilité, remplie dans les cas usuels. $W^3 - 3tW$ en est une : $d(W^3) = 3W\,dt + 3W^2dW$ et $d(tW) = W\,dt + t\,dW$.
+</Bloc>
+
+Si $f$ ne dépend pas du futur et si $E\left[\int_0^T f^2dt\right]$ est finie, l’intégrale $\int_0^T f\,dW$ a une moyenne nulle, et cette quantité est sa variance : c’est l’**isométrie d’Itô**. Si $f$ est de plus non aléatoire, l’intégrale est normale.
+
+<Bloc genre="exemple" titre="Un processus de retour à la moyenne">
+$dX = -\kappa X\,dt + \sigma\,dW$ est la version continue de l’AR(1) du chapitre 13 (*Ornstein-Uhlenbeck*). En dérivant $e^{\kappa t}X$, on trouve $X_t = e^{-\kappa t}X_0 + \sigma\int_0^t e^{-\kappa(t - s)}dW_s$. À long terme, sa variance est $\frac{\sigma^2}{2\kappa}$, et sa demi-vie $\frac{\ln 2}{\kappa}$.
+</Bloc>
+
+## Black-Scholes
+
+On suppose que l’action suit un mouvement brownien géométrique de volatilité $\sigma$ constante, sans dividende, avec un taux continu $r$. On peut traiter sans cesse et sans frais.
+
+### Par la couverture
+
+Soit $V(t, S)$ le prix de l’option. Achète l’option et vends $\Delta$ actions. Selon Itô, le terme aléatoire du portefeuille est $\sigma S(\partial_SV - \Delta)dW$. Avec $\Delta = \partial_SV$, il **disparaît**. Le portefeuille est sans risque à cet instant, et doit donc rapporter le taux $r$ :
+
+$$
+\partial_tV + \tfrac12\sigma^2S^2\,\partial_{SS}V + rS\,\partial_SV - rV = 0.
+$$
+
+La tendance $\mu$ a disparu en même temps que l’aléa. C’est l’argument à savoir donner en deux phrases : **on élimine le risque en se couvrant ; ce qui reste ne dépend plus de la tendance**. Le contrat n’intervient que par sa valeur à l’échéance.
+
+### Par l’espérance
+
+L’autre lecture est celle de l’arbre. Il existe une probabilité $Q$ sous laquelle l’action rapporte en moyenne $r$, et
+
+$$
+V_0 = e^{-rT}\,E^Q[\text{paiement}].
+$$
+
+Passer à $Q$ remplace $\mu$ par $r$ et garde $\sigma$ : c’est le théorème de **Girsanov** (admis). Le lien entre l’équation et l’espérance s’appelle la formule de **Feynman-Kac** (admise elle aussi).
+
+<Bloc genre="theoreme" titre="Formule de Black-Scholes">
+Le call européen de strike $K$ vaut
+
+$$
+C = S\,N(d_1) - Ke^{-rT}N(d_2),
+$$
+
+$$
+\begin{aligned}d_1 &= \frac{\ln(S/K) + (r + \sigma^2/2)T}{\sigma\sqrt T},\\ d_2 &= d_1 - \sigma\sqrt T,\end{aligned}
+$$
+
+où $N$ est la fonction de répartition de la normale.
+</Bloc>
+
+<Preuve>
+Sous $Q$, $S_T = Se^{(r - \sigma^2/2)T + \sigma\sqrt T Z}$, et $S_T > K$ équivaut à $Z > -d_2$. Donc $e^{-rT}K\,Q(S_T > K) = Ke^{-rT}N(d_2)$. Pour l’autre terme, $e^{-rT}E^Q[S_T\mathbf 1_{Z > -d_2}] = S\int_{-d_2}^\infty e^{\sigma\sqrt Tz - \sigma^2T/2}\varphi(z)dz$. En complétant le carré, c’est $S\,P(Z > -d_2 - \sigma\sqrt T) = S\,N(d_1)$.
+</Preuve>
+
+Chaque morceau a un sens :
+
+- $N(d_2)$ est la probabilité **risque-neutre** d’exercer. Un contrat qui paie 1 si $S_T > K$, une **option numérique**, vaut $e^{-rT}N(d_2)$.
+- $N(d_1)$ est le **delta** : le nombre d’actions à détenir. Un contrat qui paie l’action si $S_T > K$ vaut $S\,N(d_1)$. C’est aussi une probabilité d’exercer, mais quand on compte tout **en actions** plutôt qu’en euros : on parle de changement de **numéraire** (chapitre 22).
+- Le put s’obtient par la parité du chapitre 15 : $P = Ke^{-rT}N(-d_2) - S\,N(-d_1)$.
+
+Il est souvent plus simple d’écrire la formule avec le prix à terme $F = Se^{rT}$ : $C = e^{-rT}\left(F N(d_1) - K N(d_2)\right)$, avec $d_1 = \frac{\ln(F/K)}{\sigma\sqrt T} + \frac{\sigma\sqrt T}{2}$. Avec un dividende continu $\delta$, il suffit de prendre $F = Se^{(r - \delta)T}$, et le delta devient $e^{-\delta T}N(d_1)$.
+
+<Bloc genre="methode" titre="À la monnaie, de tête">
+Pour $K = F$, $C = e^{-rT}F\left(2N\left(\frac{\sigma\sqrt T}{2}\right) - 1\right) \approx 0{,}4\,F\sigma\sqrt T$ si le taux est faible. Pour $F = 100$, $\sigma = 20\,\%$ et trois mois : $0{,}4 \times 100 \times 0{,}2 \times 0{,}5 = 4$. La valeur exacte est $3{,}99$.
+</Bloc>
+
+### Ce que la formule suppose
+
+<div class="defile">
+
+| Hypothèse | Dans la réalité |
+|---|---|
+| Volatilité constante | Elle change, et monte souvent quand le prix baisse |
+| Trajectoire continue | Le prix saute, surtout à l’ouverture et aux annonces |
+| Couverture permanente | On se couvre quelques fois par jour, avec des erreurs |
+| Aucun coût | Chaque ajustement paie une demi-fourchette |
+| Vente à découvert libre | Emprunter le titre coûte, et peut être impossible |
+
+</div>
+
+Les **sauts** cassent le plus profondément l’argument : aucune quantité d’actions ne couvre à la fois les petits mouvements et un grand. Une volatilité elle-même **aléatoire** empêche aussi la réplication avec l’action seule : il faut une seconde option. Une volatilité qui varie de façon connue, $\sigma(t, S)$, ne pose pas ce problème. Quand l’option n’est plus réplicable, son prix contient une rémunération du risque. En pratique, la formule sert de **langage** : on ne croit pas à sa volatilité constante, on s’en sert pour traduire un prix en volatilité (chapitre 19).
+
+<Bloc genre="piege" titre="Trois confusions fréquentes">
+- **« $N(d_2)$ est la probabilité que l’option finisse dans la monnaie. »** Seulement sous $Q$. La vraie probabilité utilise $\mu$.
+- **« La tendance ne compte pas. »** Elle ne compte pas pour le prix **sachant $S$**. Elle compte beaucoup pour le gain de celui qui achète le call sans le couvrir.
+- **« Le rendement moyen est $\mu - \sigma^2/2$. »** C’est le rendement logarithmique moyen. Le prix moyen, lui, croît au taux $\mu$.
+</Bloc>
+
+## La méthode à l’oral
+
+<Bloc genre="methode" titre="Face à une question de calcul stochastique">
+1. **Un prix** : quel portefeuille réplique le contrat ? Sinon, espérance risque-neutre actualisée.
+2. **Un brownien** : écris les accroissements indépendants.
+3. **Un maximum ou une barrière** (un niveau qui active ou annule le contrat) : principe de réflexion.
+4. **Une probabilité ou une durée de sortie** : trouve une martingale, puis le théorème d’arrêt.
+5. **Une fonction d’un processus** : Itô, et regarde le terme en $dt$.
+6. **Vérifie** un cas limite : $\sigma \to 0$, $T \to 0$, $K \to 0$.
+</Bloc>
+
+## Lexique
+
+<div class="defile">
+
+| Français | Anglais |
+|---|---|
+| Arbre binomial | Binomial tree |
+| Réplication | Replication |
+| Probabilité risque-neutre | Risk-neutral probability |
+| Couverture dynamique | Dynamic hedging |
+| Mouvement brownien | Brownian motion |
+| Variation quadratique | Quadratic variation |
+| Tendance | Drift |
+| Brownien géométrique | Geometric Brownian motion |
+| Changement de probabilité | Change of measure |
+| À la monnaie | At the money |
+| Option numérique | Digital option, binary option |
+| Barrière | Barrier |
+
+</div>

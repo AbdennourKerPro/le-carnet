@@ -1,0 +1,57 @@
+---
+const reglages = [
+  { nom: 't', texte: 'Années de données', min: 1, max: 100, pas: 1, val: 10 },
+  { nom: 'n', texte: 'Nombre d’actifs', min: 2, max: 50, pas: 1, val: 20 },
+  { nom: 'd', texte: 'Écart entre les actifs', min: 0, max: 60, pas: 5, val: 10 },
+];
+---
+<estimation-carnet class="ui">
+  <p class="res" role="status"></p>
+  <svg viewBox="0 0 640 210" role="img" aria-label="Ratio de Sharpe réel de trois portefeuilles"></svg>
+  <p class="detail"></p>
+  <div class="reglages">
+    {reglages.map((r) => (
+      <label><span>{r.texte} : <output class="chiffres" name={`o-${r.nom}`}></output></span>
+        <input type="range" name={r.nom} min={r.min} max={r.max} step={r.pas} value={r.val} /></label>
+    ))}
+  </div>
+</estimation-carnet>
+<style>
+  .res { font-weight: 600; margin-bottom: .6rem; }
+  svg { width: 100%; height: auto; display: block; }
+  svg :global(.a) { fill: var(--encre); }
+  svg :global(.b) { fill: var(--achat); }
+  svg :global(.c) { fill: var(--vente); }
+  svg :global(text) { fill: currentColor; font-size: 17px; }
+  @media (max-width: 600px) { svg :global(text) { font-size: 24px; } }
+  .detail { margin: .4rem 0 1rem; }
+  .reglages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: .8rem 1.6rem; }
+  @media (max-width: 40rem) { .reglages { grid-template-columns: 1fr; } }
+  input { padding: 0; width: 100%; display: block; }
+</style>
+<script>
+  import { normales } from '../lib/lois';
+  customElements.define('estimation-carnet', class extends HTMLElement {
+    connectedCallback() {
+      const v = (n: string) => Number(this.querySelector<HTMLInputElement>(`[name=${n}]`)!.value);
+      const f = (x: number, d = 2) => x.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '\u2212');
+      const tracer = () => {
+        const T = v('t'), N = v('n'), d = v('d') / 100, z = normales(5), R = 400;
+        this.querySelector('[name=o-t]')!.textContent = String(T); this.querySelector('[name=o-n]')!.textContent = String(N); this.querySelector('[name=o-d]')!.textContent = f(d);
+        // Actifs non corrélés de variance 1 : le vrai Sharpe de chacun est 0,2 + d × normale. Moyennes sur R univers.
+        let opt = 0, est = 0, egal = 0;
+        for (let k = 0; k < R; k++) {
+          let ss = 0, sh = 0, hh = 0, s1 = 0;
+          for (let i = 0; i < N; i++) { const s = 0.2 + d * z(), h = s + z() / Math.sqrt(T); ss += s * s; sh += s * h; hh += h * h; s1 += s; }
+          opt += Math.sqrt(ss) / R; est += sh / Math.sqrt(hh) / R; egal += s1 / Math.sqrt(N) / R;
+        }
+        const L = 560 / Math.max(opt, 0.1), bar = (c: string, nom: string, x: number, y: number) => `<text x="10" y="${y}">${nom} : ${f(x)}</text><rect class="${c}" x="10" y="${y + 10}" width="${Math.max(1, x * L).toFixed(1)}" height="22" />`;
+        this.querySelector('svg')!.innerHTML = bar('a', 'Optimum, si l’on savait tout', opt, 26) + bar('b', 'Optimum avec moyennes estimées', est, 94) + bar('c', 'Poids égaux', egal, 162);
+        this.querySelector('.res')!.textContent = est > egal ? 'Estimer les rendements bat les poids égaux.' : 'Les poids égaux battent l’optimum estimé.';
+        this.querySelector('.detail')!.textContent = `Vrai ratio de Sharpe annuel, en moyenne sur ${R} univers simulés. Actifs non corrélés, de Sharpe moyen 0,20 ; l’écart est l’écart type de leurs Sharpe. Les risques sont connus : en vrai, c’est pire.`;
+      };
+      this.querySelectorAll('input').forEach((e) => e.addEventListener('input', tracer));
+      tracer();
+    }
+  });
+</script>

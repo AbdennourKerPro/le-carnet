@@ -1,0 +1,463 @@
+exercices:
+  - id: "18.1"
+    niveau: 1
+    titre: One step
+    enonce: "A stock trades at 80. In one period, it will be worth either 100 or 70. Interest rates are zero. What is the no-arbitrage price of a call with strike 88, expiring at the end of the period?"
+    indices: ["Cherche $q$ tel que $100q + 70(1 - q) = 80$."]
+    reponse: { valeur: "4", affichage: "$\\frac13 \\times 12 = 4$" }
+    solution: |
+      $q = \frac{80 - 70}{100 - 70} = \frac13$. Le call paie 12 ou 0 : il vaut $\frac{12}{3} = 4$.
+
+      Vérifie par la réplication : $\frac{12}{30} = 0{,}4$ action coûte 32, financée par un emprunt de 28. À la fin, $40 - 28 = 12$ ou $28 - 28 = 0$.
+  - id: "18.2"
+    niveau: 1
+    titre: How many shares?
+    enonce: "A stock trades at 100. In one period, it will be worth either 125 or 80. You sell one call with strike 110, expiring at the end of the period. How many shares do you buy to remove all risk?"
+    indices: ["$\\Delta = \\frac{V_u - V_d}{S_u - S_d}$."]
+    reponse: { valeur: "1/3", affichage: "$\\frac{15 - 0}{125 - 80} = \\frac13$" }
+    solution: |
+      Le call paie 15 ou 0. Il faut $\Delta = \frac{15}{45} = \frac13$ d'action. À la fin, tu possèdes $\frac{125}{3} - 15 \approx 26{,}67$ ou $\frac{80}{3} \approx 26{,}67$ : la même somme.
+  - id: "18.3"
+    niveau: 1
+    titre: A sum of the same motion
+    enonce: "$W$ is a standard Brownian motion. What is the variance of $W_2 + W_5$?"
+    indices: ["$\\operatorname{Cov}(W_2, W_5) = \\min(2, 5)$."]
+    reponse: { valeur: "11", affichage: "$2 + 5 + 2 \\times 2 = 11$" }
+    solution: |
+      $\operatorname{Var}(W_2) + \operatorname{Var}(W_5) + 2\operatorname{Cov}(W_2, W_5) = 2 + 5 + 4 = 11$.
+
+      Autre voie : $W_2 + W_5 = 2W_2 + (W_5 - W_2)$, de variance $4 \times 2 + 3 = 11$.
+  - id: "18.4"
+    niveau: 1
+    titre: Keeping the martingale
+    enonce: "$W$ is a standard Brownian motion. For which constant $c$ is $W_t^3 - c\\,t\\,W_t$ a martingale?"
+    indices: ["$d(W^3) = 3W^2dW + 3W\\,dt$ et $d(tW) = W\\,dt + t\\,dW$."]
+    reponse: { valeur: "3", affichage: "$c = 3$" }
+    solution: |
+      Le terme en $dt$ est $3W - cW$. Il s'annule pour $c = 3$.
+
+      Vérifie : $E[W_t^3 \mid W_s] = W_s^3 + 3W_s(t - s)$, et $3tW_s$ compense exactement.
+  - id: "18.5"
+    niveau: 1
+    titre: Growth and its logarithm
+    enonce: "A stock follows $dS = 0.08\\,S\\,dt + 0.2\\,S\\,dW$, with time in years. What is the expected value of $\\ln(S_1/S_0)$?"
+    indices: ["Itô : $d(\\ln S) = (\\mu - \\frac{\\sigma^2}{2})dt + \\sigma\\,dW$."]
+    reponse: { valeur: "0.06", affichage: "$0{,}08 - \\frac{0{,}04}{2} = 0{,}06$" }
+    solution: |
+      $0{,}08 - 0{,}02 = 0{,}06$. Le prix moyen croît au taux de 8 %, le prix médian au taux de 6 %.
+  - id: "18.6"
+    niveau: 1
+    titre: At the money, three months
+    enonce: "In the Black-Scholes model, a stock without dividends trades at 100, its volatility is 20% per year and interest rates are zero. What is the price of a 3-month call with strike 100? An error of 1% is accepted."
+    indices: ["$C \\approx 0{,}4\\,S\\sigma\\sqrt T$."]
+    reponse: { valeur: "3.98776", affichage: "$0{,}4 \\times 100 \\times 0{,}2 \\times 0{,}5 = 4$ (exactement $3{,}988$)", tolerance: 0.01 }
+    solution: |
+      $0{,}4 \times 100 \times 0{,}2 \times \sqrt{0{,}25} = 4$. La valeur exacte est $100(2N(0{,}05) - 1) \approx 3{,}988$.
+
+      Le coefficient est $\frac{1}{\sqrt{2\pi}} \approx 0{,}399$.
+  - id: "18.7"
+    niveau: 1
+    titre: Interest in the tree
+    enonce: "A stock trades at 100. In one period, it rises by 10% or falls by 5%. The interest rate is 2% per period. What is the risk-neutral probability of a rise?"
+    indices: ["$q = \\frac{R - d}{u - d}$ avec $R = 1{,}02$."]
+    reponse: { valeur: "7/15", affichage: "$\\frac{1{,}02 - 0{,}95}{1{,}10 - 0{,}95} = \\frac{7}{15}$" }
+    solution: |
+      $\frac{0{,}07}{0{,}15} = \frac7{15} \approx 0{,}467$. On vérifie : $10 \times \frac7{15} - 5 \times \frac8{15} = 2$. Sous $q$, l'action rapporte 2 %, comme le placement sans risque.
+  - id: "18.8"
+    niveau: 1
+    titre: Longer than a day
+    enonce: "$W$ is a standard Brownian motion. What is $P(W_4 > 2)$? An error of 1% is accepted."
+    indices: ["$W_4$ a un écart type de 2."]
+    reponse: { valeur: "0.15865525", affichage: "$1 - N(1) \\approx 0{,}159$", tolerance: 0.01 }
+    solution: |
+      $W_4 = 2Z$, donc on cherche $P(Z > 1) \approx 0{,}159$. La variance de $W_4$ est 4, pas son écart type : c'est l'erreur la plus courante.
+  - id: "18.9"
+    niveau: 2
+    titre: Exercise or wait?
+    enonce: "A stock without dividends trades at 100. In each of two periods, it is multiplied by $1.2$ or by $0.8$. The interest rate is 5% per period. What is the price of an **American** put with strike 100 that expires after the two periods?"
+    indices: ["$q = \\frac{1{,}05 - 0{,}8}{0{,}4} = 0{,}625$. Pars de la fin.", "Au nœud 80, compare 20 à la valeur de l'attente."]
+    reponse: { valeur: "(0.625*(0.375*4/1.05) + 0.375*20)/1.05", affichage: "$\\approx 7{,}99$" }
+    solution: |
+      À la fin, l'action vaut 144, 96 ou 64, et le put paie 0, 4 ou 36.
+
+      - Au nœud 120 : $\frac{0{,}375 \times 4}{1{,}05} \approx 1{,}43$. Exercer ne donne rien.
+      - Au nœud 80 : attendre vaut $\frac{0{,}625 \times 4 + 0{,}375 \times 36}{1{,}05} \approx 15{,}24$, exercer donne 20. On **exerce**.
+      - Au départ : $\frac{0{,}625 \times 1{,}43 + 0{,}375 \times 20}{1{,}05} \approx 7{,}99$.
+
+      Le put européen ne vaudrait que $6{,}29$. Recevoir 100 une période plus tôt rapporte des intérêts.
+  - id: "18.10"
+    niveau: 2
+    titre: Touching one
+    enonce: "$W$ is a standard Brownian motion. What is the probability that it reaches the level 1 at some time before time 1? An error of 1% is accepted."
+    indices: ["Principe de réflexion : $P(M_t \\ge a) = 2P(W_t \\ge a)$."]
+    reponse: { valeur: "0.3173105", affichage: "$2(1 - N(1)) \\approx 0{,}317$", tolerance: 0.01 }
+    solution: |
+      $2P(W_1 \ge 1) = 2 \times 0{,}1587 \approx 0{,}317$. Un contrat qui paie dès que le niveau est **touché** vaut deux fois celui qui paie s'il est dépassé **à la fin**. C'est exact pour un brownien sans tendance et un taux nul, et seulement approché dans Black-Scholes.
+  - id: "18.11"
+    niveau: 2
+    titre: The help of a small drift
+    enonce: "$X_t = 0.5\\,t + W_t$, where $W$ is a standard Brownian motion. What is the probability that $X$ reaches $+1$ before $-1$?"
+    indices: ["$e^{-2\\mu X_t/\\sigma^2}$ est une martingale, ici $e^{-X_t}$.", "Applique le théorème d'arrêt : $1 = p\\,e^{-1} + (1 - p)\\,e$."]
+    reponse: { valeur: "1/(1 + exp(-1))", affichage: "$\\frac{1}{1 + e^{-1}} \\approx 0{,}731$" }
+    solution: |
+      $d(e^{-X}) = e^{-X}\left(-dX + \frac12dt\right) = -e^{-X}dW$ : c'est une martingale. À la sortie, $1 = pe^{-1} + (1 - p)e$, donc $p = \frac{e - 1}{e - e^{-1}} = \frac{1}{1 + e^{-1}}$.
+  - id: "18.12"
+    niveau: 2
+    titre: Paid the square
+    enonce: "In the Black-Scholes model, a stock without dividends trades at 10, its volatility is 30% per year and interest rates are zero. A contract pays $S_1^2$ in one year, where $S_1$ is the stock price then. What is its price?"
+    indices: ["Sous la probabilité risque-neutre, $S_1^2 = 100\\,e^{-\\sigma^2 + 2\\sigma Z}$.", "$E[e^{aZ}] = e^{a^2/2}$."]
+    reponse: { valeur: "100*exp(0.09)", affichage: "$100\\,e^{0{,}09} \\approx 109{,}42$" }
+    solution: |
+      $E[S_1^2] = 100\,e^{-\sigma^2}e^{2\sigma^2} = 100\,e^{\sigma^2} = 100\,e^{0{,}09}$.
+
+      Le contrat vaut plus que $10^2$ : le carré est convexe. Plus la volatilité est forte, plus il est cher, sans aucun strike.
+  - id: "18.13"
+    niveau: 2
+    titre: All or nothing
+    enonce: "In the Black-Scholes model, a stock without dividends trades at 100, its volatility is 40% per year and interest rates are zero. A contract pays 1 in one year if the stock is then above 100. What is its price? An error of 1% is accepted."
+    indices: ["C'est $N(d_2)$, avec $d_2 = -\\frac{\\sigma\\sqrt T}{2}$ ici."]
+    reponse: { valeur: "0.4207403", affichage: "$N(-0{,}2) \\approx 0{,}421$", tolerance: 0.01 }
+    solution: |
+      $d_2 = \frac{0 - 0{,}08}{0{,}4} = -0{,}2$, donc $N(-0{,}2) \approx 0{,}421$.
+
+      Le prix moyen est 100, mais la loi est asymétrique : la médiane, $100e^{-0{,}08} \approx 92$, est sous le strike.
+  - id: "18.14"
+    niveau: 2
+    titre: Area under the path
+    enonce: "$W$ is a standard Brownian motion. What is the variance of $\\int_0^1 W_t\\,dt$?"
+    indices: ["Intègre $\\min(s, t)$ sur le carré unité.", "Ou écris $\\int_0^1 W_t\\,dt = \\int_0^1 (1 - t)\\,dW_t$."]
+    reponse: { valeur: "1/3", affichage: "$\\frac13$" }
+    solution: |
+      Par parties, $\int_0^1W_t\,dt = W_1 - \int_0^1t\,dW_t = \int_0^1(1 - t)\,dW_t$. L'isométrie donne $\int_0^1(1 - t)^2dt = \frac13$.
+
+      L'écart type est $\frac{1}{\sqrt3} \approx 0{,}58$ : c'est pourquoi une option sur la **moyenne** d'un prix coûte à peu près 58 % d'une option ordinaire, à la monnaie.
+  - id: "18.15"
+    niveau: 2
+    titre: Knowing the end
+    enonce: "$W$ is a standard Brownian motion, and you learn that $W_4 = 2$. What is now the variance of $W_1$?"
+    indices: ["Pont brownien : $\\frac{t(T - t)}{T}$."]
+    reponse: { valeur: "0.75", affichage: "$\\frac{1 \\times 3}{4} = \\frac34$" }
+    solution: |
+      $\operatorname{Var}(W_1) - \frac{\operatorname{Cov}(W_1, W_4)^2}{\operatorname{Var}(W_4)} = 1 - \frac14 = \frac34$. La moyenne devient $\frac14 \times 2 = \frac12$.
+
+      La valeur 2 ne change que la moyenne, pas la variance : c'est toujours vrai pour un vecteur gaussien (chapitre 5), mais pas en général.
+  - id: "18.16"
+    niveau: 2
+    titre: Good on average, often bad
+    enonce: "A stock follows $dS = 0.1\\,S\\,dt + 0.5\\,S\\,dW$, with time in years. What is the probability that it is higher in one year than today? An error of 1% is accepted."
+    indices: ["$\\ln(S_1/S_0)$ a pour moyenne $0{,}1 - 0{,}125$."]
+    reponse: { valeur: "0.4800612", affichage: "$N(-0{,}05) \\approx 0{,}480$", tolerance: 0.01 }
+    solution: |
+      $\ln\frac{S_1}{S_0}$ est normal, de moyenne $-0{,}025$ et d'écart type $0{,}5$. La probabilité est $N(-0{,}05) \approx 0{,}48$.
+
+      L'action rapporte 10 % par an en moyenne, et perd de l'argent plus d'une fois sur deux. Quelques très grandes hausses font la moyenne.
+  - id: "18.17"
+    niveau: 2
+    titre: The other side of the exchange rate
+    enonce: "The value of one euro in dollars follows $dX = 0.03\\,X\\,dt + 0.2\\,X\\,dW$. Let $Y = 1/X$ be the value of one dollar in euros. It follows $dY = m\\,Y\\,dt + s\\,Y\\,dB$, for some Brownian motion $B$ and a constant $s > 0$. What is $m$?"
+    indices: ["Applique Itô à $f(x) = \\frac1x$ : $f'' = \\frac{2}{x^3}$."]
+    reponse: { valeur: "0.01", affichage: "$-0{,}03 + 0{,}04 = 0{,}01$" }
+    solution: |
+      $dY = -\frac{dX}{X^2} + \frac{(dX)^2}{X^3} = Y\left((-0{,}03 + 0{,}04)dt - 0{,}2\,dW\right)$. Donc $m = 0{,}01$.
+
+      Les deux monnaies montent **en moyenne** l'une contre l'autre. Ce n'est pas un gain gratuit : c'est la convexité de $\frac1x$. On l'appelle le paradoxe de Siegel.
+  - id: "18.18"
+    niveau: 2
+    titre: The size of the wanderings
+    enonce: "A spread follows $dX = -2X\\,dt + 3\\,dW$. What is its variance in the long run?"
+    indices: ["Applique Itô à $X^2$ et prends l'espérance.", "En régime stationnaire, $0 = -4E[X^2] + 9$."]
+    reponse: { valeur: "2.25", affichage: "$\\frac{3^2}{2 \\times 2} = \\frac94$" }
+    solution: |
+      $d(X^2) = (-4X^2 + 9)dt + 6X\,dW$. À long terme, $E[X^2]$ ne bouge plus : $E[X^2] = \frac94$, soit un écart type de $1{,}5$.
+
+      Le retour est rapide : la demi-vie est $\frac{\ln 2}{2} \approx 0{,}35$.
+  - id: "18.19"
+    niveau: 3
+    titre: The best moment of the day
+    enonce: "The price of an asset, in dollars, moves during a day like $S_0 + 2W_t$, where $W$ is a standard Brownian motion and the day lasts from $t = 0$ to $t = 1$. On average, how far above $S_0$ is the highest price of the day?"
+    indices: ["Le maximum $M_1$ a la même loi que $|W_1|$."]
+    reponse: { valeur: "2*sqrt(2/pi)", affichage: "$2\\sqrt{\\frac2\\pi} \\approx 1{,}60$" }
+    solution: |
+      $P(M_1 \ge a) = 2P(W_1 \ge a) = P(|W_1| \ge a)$, donc $E[M_1] = E|W_1| = \sqrt{\frac2\pi} \approx 0{,}798$. On multiplie par 2.
+
+      Par symétrie, le plus bas est à $-1{,}60$ : l'écart moyen entre le plus haut et le plus bas est $3{,}19$, soit 1,6 fois l'écart type. Il donne une mesure de la volatilité.
+  - id: "18.20"
+    niveau: 3
+    titre: Paid when it halves
+    enonce: "In the Black-Scholes model, a stock without dividends trades at 100, its volatility is 20% per year and the continuously compounded interest rate is 4%. A contract with no expiry pays 1, in the currency of the stock, the first time the stock reaches 50. What is its price?"
+    indices: ["Cherche une solution de l'équation de la forme $V(S) = cS^{a}$, sans dépendance en temps.", "$\\frac12\\sigma^2a(a - 1) + ra - r = 0$ a deux racines : 1 et $-\\frac{2r}{\\sigma^2}$."]
+    reponse: { valeur: "0.25", affichage: "$\\left(\\frac{100}{50}\\right)^{-2} = \\frac14$" }
+    solution: |
+      L'équation de Black-Scholes sans terme en temps a pour solutions $S$ et $S^{-2r/\sigma^2} = S^{-2}$. Le prix doit tendre vers 0 quand $S$ est grand et valoir 1 en $S = 50$ : $V = \left(\frac{S}{50}\right)^{-2}$. En 100, c'est $\frac14$.
+
+      Pour un contrat qui paie 1 quand l'action **monte** à 200, la bonne solution est $\frac{S}{200} = \frac12$ : on détient $\frac1{200}$ d'action, et cela ne dépend ni du taux ni de la volatilité.
+  - id: "18.21"
+    niveau: 3
+    titre: Out at the barrier
+    enonce: "Interest rates are zero. An asset's price is $100 + 10W_t$, where $W$ is a standard Brownian motion and time is in years. A 1-year call with strike 100 is cancelled if the price reaches 90 before expiry. What is its price? An error of 1% is accepted. (If $Z$ is standard normal, $E[(Z - 2)^+] \\approx 0.00849$.)"
+    indices: ["Un chemin qui touche 90 et finit à $x$ a la même probabilité que son image, partie de 80.", "Prix = call ordinaire partant de 100, moins call ordinaire partant de 80."]
+    reponse: { valeur: "3.904516", affichage: "$3{,}989 - 0{,}085 \\approx 3{,}90$", tolerance: 0.01 }
+    solution: |
+      Par réflexion autour de 90, les chemins partis de 100 qui touchent 90 et finissent au-dessus de 100 sont aussi probables que ceux partis de 80 qui finissent au même endroit. On soustrait donc un call qui partirait de 80.
+
+      $E[(10Z)^+] = \frac{10}{\sqrt{2\pi}} \approx 3{,}989$ et $E[(10Z - 20)^+] \approx 0{,}085$. La différence est $3{,}90$.
+
+      La barrière coûte à peine 2 % du prix : rares sont les chemins qui descendent de 10 puis remontent au-dessus de 100.
+  - id: "18.22"
+    niveau: 3
+    titre: Back to zero, in the second hour
+    enonce: "$W$ is a standard Brownian motion. What is the probability that it is equal to 0 at least once between time 1 and time 2?"
+    indices: ["Sachant $W_1 = x$, la probabilité est $2P(W_1' \\ge |x|)$ avec un nouveau brownien $W'$.", "C'est $P(|Z'| \\ge |Z|)$ pour deux normales indépendantes de même loi."]
+    reponse: { valeur: "1/2", affichage: "$\\frac12$" }
+    solution: |
+      Depuis $W_1 = x$, le brownien doit parcourir $|x|$ en une heure. Par réflexion, la probabilité est $P(|Z'| \ge |x|)$. En moyenne sur $x$, c'est $P(|Z'| \ge |Z|)$, avec deux normales de même loi : $\frac12$.
+
+      En général, entre $s$ et $t$, on trouve $\frac2\pi\arccos\sqrt{\frac st}$. C'est la loi de l'arc sinus du chapitre 7.
+  - id: "18.23"
+    niveau: 3
+    titre: Ever three times higher
+    enonce: "Interest rates are zero, and under the pricing probability a stock follows $dS = \\sigma S\\,dW$ with $\\sigma > 0$. What is the probability, under this same probability, that the stock ever reaches three times its current price?"
+    indices: ["$S$ est une martingale positive. Vers quoi tend-elle ?", "Théorème d'arrêt au premier passage, en vérifiant que la martingale arrêtée est bornée."]
+    reponse: { valeur: "1/3", affichage: "$\\frac13$" }
+    solution: |
+      $S_t = S_0e^{\sigma W_t - \sigma^2t/2}$ tend vers 0 presque sûrement. Arrêtée au niveau $3S_0$, elle est bornée, donc $S_0 = p \times 3S_0 + (1 - p) \times 0$ et $p = \frac13$.
+
+      La volatilité n'intervient pas : elle change seulement la vitesse. L'espérance reste constante alors que presque toutes les trajectoires finissent à zéro.
+  - id: "18.24"
+    niveau: 3
+    titre: Measuring from squares
+    enonce: "The logarithm of a price is $\\sigma W_t$, where $W$ is a standard Brownian motion and $\\sigma$ is unknown. You observe it at 201 equally spaced times between 0 and 1, and estimate $\\sigma^2$ by the sum of the 200 squared increments. What is the standard deviation of this estimator, divided by $\\sigma^2$?"
+    indices: ["Chaque accroissement au carré est $\\frac{\\sigma^2}{200}Z_i^2$, et $\\operatorname{Var}(Z^2) = 2$."]
+    reponse: { valeur: "0.1", affichage: "$\\sqrt{\\frac{2}{200}} = 0{,}1$" }
+    solution: |
+      La somme a pour variance $200 \times \frac{2\sigma^4}{200^2} = \frac{\sigma^4}{100}$ : un écart type relatif de 10 %, soit environ 5 % sur $\sigma$.
+
+      Observer plus souvent améliore la mesure sans allonger la période : c'est la variation quadratique au travail. Pour la tendance, aucune fréquence n'aide. En réalité, le bruit de la fourchette limite le procédé.
+  - id: "18.25"
+    niveau: 3
+    titre: Where did the drift go?
+    enonce: |
+      Two stocks trade at 100 and have the same volatility. You are certain that the first one will return 20% per year on average, and the second one 2%. The Black-Scholes price of a 1-year call with strike 100 is the same for both.
+
+      Explain this to someone who thinks that it is absurd. When would your explanation stop being true?
+    indices: ["Que ferais-tu si le premier call était plus cher ?", "Quelles hypothèses permettent de se couvrir parfaitement ?"]
+    solution: |
+      Il n'y a pas de réponse unique. Une bonne réponse part d'un **portefeuille**, pas d'une formule.
+
+      **L'argument.** Celui qui vend le call peut acheter $\Delta$ actions et ajuster en permanence. Son résultat ne dépend alors plus de la direction de l'action. Il lui est donc égal que l'action monte de 20 % ou de 2 % en moyenne : son coût de fabrication est le même. Si le premier call se vendait plus cher, on le vendrait, on le répliquerait, et on garderait la différence.
+
+      **L'intuition à corriger.** « Le premier call paiera plus souvent. » C'est vrai. Mais l'action aussi rapportera plus, et cette information est déjà dans ton intérêt à acheter **l'action**. Si tu es sûr des 20 %, achète l'action : le call n'est qu'une façon d'en détenir avec un levier.
+
+      **Un exemple sans calcul.** Dans un arbre à un pas, le call vaut $\Delta S + B$. La probabilité de hausse n'apparaît nulle part.
+
+      **Quand cela cesse d'être vrai.** Avec des sauts, une volatilité aléatoire, des coûts, ou une action que l'on ne peut pas vendre à découvert, la couverture laisse un risque. Le prix dépend alors de ce que l'on demande pour porter ce risque.
+
+      **Un piège à citer.** La tendance peut fausser la **mesure** de la volatilité sur des rendements longs. Et un marché qui connaîtrait les 20 % ferait monter l'action aujourd'hui.
+
+      **Ce qui fait la différence.** Dire d'abord « je le vends et je me couvre », puis seulement ensuite « probabilité risque-neutre ».
+
+quiz:
+  minutes: 14
+  questions:
+    - id: q18-1
+      enonce: "In a one-step binomial tree, the real probability of a rise increases from 50% to 90%, while today's stock price stays the same. The price of the call"
+      choix: ["increases by 80%", "increases, but less than proportionally", "decreases", "does not change"]
+      bonne: 3
+      explication: "La réplication marche dans les deux états. La vraie probabilité n'intervient pas."
+    - id: q18-2
+      enonce: "$W$ is a standard Brownian motion. The covariance of $W_3$ and $W_7$ is"
+      choix: ["$3$", "$4$", "$7$", "$\\sqrt{21}$"]
+      bonne: 0
+      explication: "$\\min(3, 7) = 3$."
+    - id: q18-3
+      enonce: "Itô's formula gives $d(W_t^2) = $"
+      choix: ["$2W_t\\,dW_t$", "$dt$", "$2W_t\\,dW_t + dt$", "$2W_t\\,dW_t + 2\\,dt$"]
+      bonne: 2
+      explication: "Le terme $\\frac12 f''(dW)^2$ vaut $\\frac12 \\times 2\\,dt = dt$."
+    - id: q18-4
+      enonce: "In the Black-Scholes formula, the number of shares that hedges one call is"
+      choix: ["$N(d_2)$", "$N(d_1)$", "$K\\,N(d_2)$", "$1 - N(d_1)$"]
+      bonne: 1
+      explication: "$N(d_1)$ est le delta. $N(d_2)$ est la probabilité risque-neutre d'exercice."
+    - id: q18-5
+      enonce: "Interest rates are zero. The volatility and the time to expiry of an at-the-money option are such that $\\sigma\\sqrt T$ doubles, and stays small. Its price is multiplied by about"
+      choix: ["$\\sqrt 2$", "4", "1.5", "2"]
+      bonne: 3
+      explication: "$C \\approx 0{,}4\\,S\\sigma\\sqrt T$ est proportionnel à $\\sigma\\sqrt T$."
+    - id: q18-6
+      enonce: "A stock follows a geometric Brownian motion with drift $\\mu$ and volatility $\\sigma > 0$. Its median price at time $T$ is"
+      choix: ["below its mean price", "equal to its mean price", "above its mean price", "below or above, depending on $\\mu$"]
+      bonne: 0
+      explication: "Médiane $S_0e^{(\\mu - \\sigma^2/2)T}$, moyenne $S_0e^{\\mu T}$."
+    - id: q18-7
+      enonce: "A standard Brownian motion $W$ reaches level $a > 0$ before time $t$ with probability"
+      choix: ["$P(W_t \\ge a)$", "$2P(W_t \\ge a)$", "$P(W_t \\ge a)^2$", "$1 - P(W_t \\ge a)$"]
+      bonne: 1
+      explication: "Principe de réflexion : parmi les chemins qui ont touché $a$, la moitié finit au-dessus."
+    - id: q18-8
+      enonce: "Which of these breaks the Black-Scholes hedging argument most fundamentally?"
+      choix: ["a positive interest rate", "a known continuous dividend yield", "sudden jumps of unknown size in the price", "a drift that changes over time"]
+      bonne: 2
+      explication: "Avec des sauts, aucune quantité d'actions ne couvre tous les mouvements. Les trois autres cas se traitent."
+    - id: q18-9
+      enonce: "$W$ is a standard Brownian motion. Which process is a martingale?"
+      choix: ["$W_t^2$", "$e^{W_t}$", "$e^{W_t - t/2}$", "$W_t + t$"]
+      bonne: 2
+      explication: "$E[e^{W_t}] = e^{t/2}$ : il faut diviser par cette croissance."
+    - id: q18-10
+      enonce: "An American call and a European call on a stock without dividends have the same strike and expiry, with a positive interest rate. In a binomial tree, the American call is worth"
+      choix: ["the same", "more, because of the right to exercise early", "less", "more, only when it is deep in the money"]
+      bonne: 0
+      explication: "À chaque nœud, attendre vaut au moins autant qu'exercer (chapitre 15). Pour un put, le droit d'exercer tôt a une valeur."
+
+cartes:
+  - { id: c18-1, recto: "Un pas d'arbre : probabilité risque-neutre ?", verso: "$q = \\frac{R - d}{u - d}$, où $R$ est le facteur sans risque." }
+  - { id: c18-2, recto: "Un pas d'arbre : couverture ?", verso: "$\\Delta = \\frac{V_u - V_d}{S_u - S_d}$." }
+  - { id: c18-3, recto: "Pourquoi la tendance de l'action n'entre-t-elle pas dans le prix ?", verso: "On vend l'option, on se couvre, et le risque disparaît. Ce qui reste rapporte le taux sans risque, quelle que soit la tendance." }
+  - { id: c18-4, recto: "$\\operatorname{Cov}(W_s, W_t)$ ?", verso: "$\\min(s, t)$." }
+  - { id: c18-5, recto: "Loi du maximum $M_t$ du brownien ?", verso: "Celle de $|W_t|$ : $P(M_t \\ge a) = 2P(W_t \\ge a)$ et $E[M_t] = \\sqrt{\\frac{2t}{\\pi}}$." }
+  - { id: c18-6, recto: "$W_t$ sachant $W_T = x$, pour $t < T$ ?", verso: "Normal, de moyenne $\\frac tT x$ et de variance $\\frac{t(T - t)}{T}$." }
+  - { id: c18-7, recto: "Formule d'Itô pour $f(t, X)$, avec $dX = a\\,dt + b\\,dW$ ?", verso: "$df = \\left(\\partial_tf + a\\,\\partial_xf + \\frac12b^2\\partial_{xx}f\\right)dt + b\\,\\partial_xf\\,dW$." }
+  - { id: c18-8, recto: "$d(\\ln S)$ si $dS = \\mu S\\,dt + \\sigma S\\,dW$ ?", verso: "$\\left(\\mu - \\frac{\\sigma^2}{2}\\right)dt + \\sigma\\,dW$." }
+  - { id: c18-9, recto: "Variance de $\\int_0^T f(t)\\,dW_t$ ?", verso: "$\\int_0^T f(t)^2dt$ : isométrie d'Itô." }
+  - { id: c18-10, recto: "Équation de Black-Scholes ?", verso: "$\\partial_tV + \\frac12\\sigma^2S^2\\partial_{SS}V + rS\\,\\partial_SV - rV = 0$." }
+  - { id: c18-11, recto: "Call de Black-Scholes, avec le prix à terme $F$ ?", verso: "$e^{-rT}\\left(F N(d_1) - K N(d_2)\\right)$, $d_1 = \\frac{\\ln(F/K)}{\\sigma\\sqrt T} + \\frac{\\sigma\\sqrt T}{2}$, $d_2 = d_1 - \\sigma\\sqrt T$." }
+  - { id: c18-12, recto: "Sens de $N(d_1)$ et de $N(d_2)$ ?", verso: "Le delta, et la probabilité risque-neutre d'exercer." }
+  - { id: c18-13, recto: "Processus d'Ornstein-Uhlenbeck $dX = -\\kappa X\\,dt + \\sigma\\,dW$ : variance et demi-vie ?", verso: "$\\frac{\\sigma^2}{2\\kappa}$ à long terme, et $\\frac{\\ln 2}{\\kappa}$." }
+  - { id: c18-14, recto: "Hypothèse de Black-Scholes la plus grave à perdre ?", verso: "La continuité : avec des sauts, l'option n'est plus réplicable. Une volatilité aléatoire empêche aussi de répliquer avec l'action seule." }
+
+python:
+  - id: p18-1
+    titre: A tree for any option
+    enonce: |
+      Write `tree_price(S, K, T, r, sigma, n, kind, american)` with a Cox-Ross-Rubinstein tree of `n` steps: $u = e^{\sigma\sqrt h}$, $d = 1/u$, $h = T/n$, and a continuously compounded rate `r`. `kind` is `"call"` or `"put"`, `american` is `True` or `False`. The stock pays no dividend.
+    depart: |
+      from math import exp, sqrt
+
+      def tree_price(S, K, T, r, sigma, n, kind, american):
+          ...
+    tests: |
+      from math import exp, sqrt, log, erfc
+      import random
+      N = lambda x: erfc(-x / sqrt(2)) / 2
+      def bs(S, K, T, r, v):
+          d1 = (log(S / K) + (r + v * v / 2) * T) / (v * sqrt(T))
+          return S * N(d1) - K * exp(-r * T) * N(d1 - v * sqrt(T))
+      u = exp(0.2)
+      q = (1 - 1 / u) / (u - 1 / u)
+      assert abs(tree_price(100, 100, 1, 0, 0.2, 1, "call", False) - q * (100 * u - 100)) < 1e-9, "un seul pas"
+      assert abs(tree_price(100, 105, 0.5, 0.03, 0.25, 400, "call", False) - bs(100, 105, 0.5, 0.03, 0.25)) < 0.03, "proche de Black-Scholes"
+      assert abs(tree_price(100, 100, 1, 0.05, 0.3, 200, "call", True) - tree_price(100, 100, 1, 0.05, 0.3, 200, "call", False)) < 1e-9, "sans dividende, un call ne s'exerce pas tôt"
+      assert tree_price(100, 100, 1, 0.08, 0.2, 200, "put", True) > tree_price(100, 100, 1, 0.08, 0.2, 200, "put", False) + 0.5
+      assert abs(tree_price(50, 100, 1, 0.1, 0.2, 100, "put", True) - 50) < 1e-9, "à exercer tout de suite"
+      assert abs(tree_price(100, 100, 1, 0.08, 0.2, 200, "put", True) - 5.27038) < 1e-4, "exercice possible à chaque nœud"
+      assert abs(tree_price(100, 100, 2, 0.05, 0.2, 2, "put", True) - 7.28523) < 1e-4, "exercice possible à chaque nœud"
+      for _ in range(20):
+          S, K, T, r, v = random.uniform(80, 120), random.uniform(80, 120), random.uniform(0.1, 2), random.uniform(0, 0.08), random.uniform(0.15, 0.5)
+          c, p = [tree_price(S, K, T, r, v, 60, k, False) for k in ("call", "put")]
+          assert abs(c - p - S + K * exp(-r * T)) < 1e-9, "parité"
+      print("Put américain et européen :", [round(tree_price(100, 100, 1, 0.05, 0.2, 300, "put", a), 3) for a in (True, False)])
+    solution: |
+      from math import exp, sqrt
+
+      def tree_price(S, K, T, r, sigma, n, kind, american):
+          h = T / n
+          u = exp(sigma * sqrt(h))
+          d, disc = 1 / u, exp(-r * h)
+          q = (1 / disc - d) / (u - d)
+          sign = 1 if kind == "call" else -1
+          pay = lambda step, ups: max(0.0, sign * (S * u ** (2 * ups - step) - K))
+          v = [pay(n, i) for i in range(n + 1)]
+          for step in range(n - 1, -1, -1):
+              v = [disc * (q * v[i + 1] + (1 - q) * v[i]) for i in range(step + 1)]
+              if american:
+                  v = [max(x, pay(step, i)) for i, x in enumerate(v)]
+          return v[0]
+  - id: p18-2
+    titre: Hedging, one path at a time
+    enonce: |
+      You sell a call at price `premium` and hedge it. Interest rates are zero. `path` is the list of stock prices at equally spaced dates, from today to the expiry `T`. At each date except the last, you adjust your holding to the Black-Scholes delta $N(d_1)$ computed with volatility `sigma` and the remaining time. Write `hedge_pnl(path, K, T, sigma, premium)` that returns your final profit, after paying the call.
+    depart: |
+      from math import log, sqrt, erfc
+
+      def hedge_pnl(path, K, T, sigma, premium):
+          ...
+    tests: |
+      from math import log, sqrt, exp, erfc
+      import random
+      N = lambda x: erfc(-x / sqrt(2)) / 2
+      d = N(0.1)
+      assert abs(hedge_pnl([100, 110], 100, 1, 0.2, 8) - (8 + 10 * d - 10)) < 1e-9, "un seul ajustement"
+      assert abs(hedge_pnl([100, 90], 100, 1, 0.2, 8) - (8 - 10 * d)) < 1e-9
+      d2 = N(log(1.1) / (0.2 * sqrt(0.5)) + 0.1 * sqrt(0.5))
+      assert abs(hedge_pnl([100, 110, 105], 100, 1, 0.2, 8) - (8 + 10 * d - 5 * d2 - 5)) < 1e-9, "le temps restant diminue"
+      def simulate(n, drift, v=0.2):
+          S, out = 100.0, [100.0]
+          for _ in range(n):
+              S *= exp((drift - v * v / 2) / n + v * sqrt(1 / n) * random.gauss(0, 1))
+              out.append(S)
+          return out
+      fair = 100 * (2 * N(0.1) - 1)
+      for drift in (-0.2, 0.3):
+          res = [hedge_pnl(simulate(100, drift), 100, 1, 0.2, fair) for _ in range(300)]
+          assert abs(sum(res) / 300) < 0.35, "la tendance ne doit pas compter"
+          assert (sum(x * x for x in res) / 300) ** 0.5 < 1.3, "la couverture doit enlever presque tout le risque"
+      a, b = [(sum(hedge_pnl(simulate(n, 0), 100, 1, 0.2, fair) ** 2 for _ in range(300)) / 300) ** 0.5 for n in (10, 160)]
+      print(f"Écart type du résultat : {a:.2f} avec 10 ajustements, {b:.2f} avec 160. Sans couverture, environ 13.")
+    solution: |
+      from math import log, sqrt, erfc
+
+      def hedge_pnl(path, K, T, sigma, premium):
+          n = len(path) - 1
+          pnl = premium
+          for i in range(n):
+              left = sigma * sqrt(T * (n - i) / n)
+              d1 = log(path[i] / K) / left + left / 2
+              pnl += erfc(-d1 / sqrt(2)) / 2 * (path[i + 1] - path[i])
+          return pnl - max(0, path[-1] - K)
+  - id: p18-3
+    titre: Did it touch in between?
+    enonce: |
+      A path $S_0 + \sigma W_t$ is observed only at equally spaced dates, `dt` apart, in the list `path`. Between two observed values $x$ and $y$, both above a barrier $b$, the path went below $b$ with probability $e^{-2(x - b)(y - b)/(\sigma^2 dt)}$, independently for each interval. Write `survival(path, b, sigma, dt)` that returns the probability that the path never reached `b`, given the observed values (0 if one of them is at or below `b`).
+    depart: |
+      from math import exp
+
+      def survival(path, b, sigma, dt):
+          ...
+    tests: |
+      from math import exp, sqrt, erfc
+      import random
+      assert survival([100, 95, 89, 100], 90, 10, 0.1) == 0
+      assert survival([100, 90, 101], 90, 10, 0.1) == 0, "toucher suffit"
+      assert abs(survival([100, 100], 90, 10, 1) - (1 - exp(-2))) < 1e-12
+      assert abs(survival([100, 105, 95], 90, 10, 0.5) - (1 - exp(-2 * 10 * 15 / 50)) * (1 - exp(-2 * 15 * 5 / 50))) < 1e-12
+      assert abs(survival([1000, 1000], 0, 1, 0.001) - 1) < 1e-12
+      # Knock-out call of exercise 18.21, with only 4 dates per path, then with a barrier at 97
+      total, naive, m = 0, 0, 20000
+      for _ in range(m):
+          p = [100.0]
+          for _ in range(4):
+              p.append(p[-1] + 5 * random.gauss(0, 1))
+          pay = max(0, p[-1] - 100)
+          total += pay * survival(p, 90, 10, 0.25)
+          naive += pay * (min(p) > 90)
+      assert abs(total / m - 3.9045) < 0.2, "exercice 18.21"
+      total, naive = 0, 0
+      for _ in range(m):
+          p = [100.0]
+          for _ in range(4):
+              p.append(p[-1] + 5 * random.gauss(0, 1))
+          pay = max(0, p[-1] - 100)
+          total += pay * survival(p, 97, 10, 0.25)
+          naive += pay * (min(p) > 97)
+      print(f"Barrière à 97, 4 dates : {total / m:.2f} avec la correction, {naive / m:.2f} sans, valeur exacte 2.30")
+    solution: |
+      from math import exp
+
+      def survival(path, b, sigma, dt):
+          if min(path) <= b:
+              return 0
+          p = 1.0
+          for x, y in zip(path, path[1:]):
+              p *= 1 - exp(-2 * (x - b) * (y - b) / (sigma ** 2 * dt))
+          return p

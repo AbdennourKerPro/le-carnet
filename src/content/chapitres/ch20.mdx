@@ -1,0 +1,242 @@
+---
+numero: 20
+duree: environ 8 heures avec les exercices
+objectifs:
+  - Transformer une idée en signal propre et comparable
+  - Mesurer un signal, et estimer ce qu’il peut rapporter
+  - Combiner des signaux et des stratégies sans se tromper sur les corrélations
+  - Construire un portefeuille, et savoir pourquoi l’optimum théorique échoue
+  - Retirer les paris que l’on ne veut pas faire
+  - Tenir compte des coûts avant de choisir les positions
+sources:
+  - titre: Grinold et Kahn (1999), Active Portfolio Management, 2e édition
+    detail: McGraw-Hill, chapitre 6 pour la loi fondamentale, 14 pour la construction du portefeuille et 16 pour les coûts. La référence du métier.
+  - titre: Grinold (1989), The fundamental law of active management
+    detail: Journal of Portfolio Management, volume 15, pages 30 à 37.
+    url: https://doi.org/10.3905/jpm.1989.409211
+  - titre: Markowitz (1952), Portfolio Selection
+    detail: Journal of Finance, volume 7, pages 77 à 91.
+    url: https://doi.org/10.1111/j.1540-6261.1952.tb01525.x
+  - titre: DeMiguel, Garlappi et Uppal (2009), Optimal Versus Naive Diversification
+    detail: Review of Financial Studies, volume 22, pages 1915 à 1953. Quand le portefeuille à poids égaux résiste aux méthodes savantes.
+    url: https://doi.org/10.1093/rfs/hhm075
+  - titre: Ledoit et Wolf (2004), Honey, I Shrunk the Sample Covariance Matrix
+    detail: Journal of Portfolio Management, volume 30, pages 110 à 119.
+    url: https://doi.org/10.3905/jpm.2004.110
+  - titre: Black et Litterman (1992), Global Portfolio Optimization
+    detail: Financial Analysts Journal, volume 48, pages 28 à 43.
+    url: https://doi.org/10.2469/faj.v48.n5.28
+  - titre: Khandani et Lo (2011), What happened to the quants in August 2007? Evidence from factors and transactions data
+    detail: Journal of Financial Markets, volume 14, pages 1 à 46.
+    url: https://doi.org/10.1016/j.finmar.2010.07.005
+---
+import Estimation from '../../components/Estimation.astro';
+
+Une prévision dont la corrélation avec le rendement futur est de 0,02 explique 0,04 % de sa variance. En cours de statistiques, on la jetterait. Dans un fonds systématique, elle peut être excellente, à condition de l’appliquer à des milliers de paris assez différents. Ce chapitre suit le chemin complet : de l’idée au signal, du signal au portefeuille, et du portefeuille aux ordres.
+
+## De l’idée au signal
+
+Un **signal** (*alpha*, *feature*) est un nombre par titre et par date, calculé avec ce que l’on savait **à cette date**. Les grandes familles :
+
+- **Prix** : tendance sur plusieurs mois (*momentum*), retour après un excès de quelques jours.
+- **Valeur** : prix comparé aux bénéfices ou à l’actif de l’entreprise.
+- **Qualité, révisions, flux** : rentabilité, changements de prévisions des analystes, déséquilibre des ordres.
+- **Données alternatives** : textes, cartes bancaires, images.
+
+Demande toujours **pourquoi** le signal rapporterait. Une rémunération d’un risque ? L’erreur ou la contrainte de quelqu’un d’autre ? Un service rendu, comme la liquidité ? Sans réponse, la prudence du chapitre 21 s’impose encore plus.
+
+<Bloc genre="methode" titre="Préparer un signal">
+1. **Aligner les dates** : la valeur utilisée était-elle publiée à ce moment ?
+2. **Limiter les extrêmes**, en les ramenant à un seuil (*winsorizing*) ou en passant aux rangs.
+3. **Normaliser par date** : soustraire la moyenne et diviser par l’écart type des titres du jour. On obtient un **score** (*z-score*).
+4. **Neutraliser** : retirer la part expliquée par le marché, le secteur, la taille. C’est le résidu d’une régression (chapitre 12). Divise ensuite de nouveau par l’écart type.
+</Bloc>
+
+La troisième étape rend le signal **relatif** : il dit quels titres préférer aux autres, pas si le marché va monter.
+
+## Mesurer un signal
+
+<Bloc genre="definition" titre="Coefficient d’information">
+L’**IC** (*information coefficient*) est la corrélation entre le signal aujourd’hui et le rendement de la période suivante, calculée entre les titres d’une même date, puis moyennée sur les dates.
+</Bloc>
+
+Pour un horizon d’un jour, des valeurs de 0,01 à 0,05 sont déjà intéressantes ; pour un mois, on peut monter vers 0,10. Un IC de 0,3 sur des actions liquides doit te faire chercher une erreur. On la calcule souvent avec les **rangs**, moins sensibles aux extrêmes. Trois compléments :
+
+- Sa **régularité** : la moyenne des IC quotidiennes divisée par leur écart type.
+- Sa **décroissance** (*decay*) : l’IC avec le rendement **d’un seul jour**, 1, 5 ou 20 jours plus tard. Elle dit à quelle vitesse il faut traiter.
+- Sa **forme** : le rendement moyen de chaque dixième des titres. Si tout vient du dernier dixième, demande-toi si ces titres se vendent vraiment à découvert.
+
+Pour un score $z$, la prévision linéaire du rendement résiduel d’un titre de volatilité résiduelle $\sigma$ est
+
+$$
+\alpha = \text{IC} \times \sigma \times z.
+$$
+
+C’est la droite de régression du chapitre 5, avec des noms différents.
+
+### La loi fondamentale
+
+Le **ratio d’information** (IR) est le Sharpe de la part du rendement que le marché n’explique pas : rendement résiduel moyen divisé par sa volatilité, annualisé.
+
+<Bloc genre="theoreme" titre="Loi fondamentale (Grinold)">
+Avec $N$ paris **indépendants** par an, tous de coefficient IC petit, on peut atteindre un ratio d’information annuel de
+
+$$
+\text{IR} \approx \text{IC} \times \sqrt N.
+$$
+</Bloc>
+
+<Preuve>
+Prends une position proportionnelle à $\frac{z_i}{\sigma_i}$. Le gain du pari $i$ est $z_i\frac{r_i}{\sigma_i}$, de moyenne IC et de variance proche de 1. La somme de $N$ paris a pour moyenne $N \times \text{IC}$ et pour écart type $\sqrt N$.
+</Preuve>
+
+Avec un IC de 0,02 et 10 000 paris indépendants, l’IR est de 2. C’est la raison d’être des fonds systématiques. Mais lis bien **indépendants** : 500 actions suivies chaque jour ne font pas $500 \times 252$ paris si le signal change une fois par mois, ou si tous les paris reviennent à « acheter le secteur technologique ».
+
+Les contraintes (pas de vente à découvert, limites par titre) réduisent la correspondance entre le portefeuille idéal et le vrai. On l’exprime par un **coefficient de transfert** TC, entre 0 et 1 : $\text{IR} \approx \text{TC} \times \text{IC} \times \sqrt N$.
+
+## Combiner
+
+Pour deux signaux normalisés d’IC $c_1$ et $c_2$, de corrélation $\rho$ entre eux, la meilleure combinaison linéaire atteint
+
+$$
+\text{IC}^2 = \frac{c_1^2 + c_2^2 - 2\rho c_1c_2}{1 - \rho^2}.
+$$
+
+La même formule vaut pour les **ratios de Sharpe** de deux stratégies, avec $\rho$ la corrélation de leurs rendements. Trois cas à retenir :
+
+- **Non corrélés** : les carrés s’additionnent. Des Sharpe de 1,2 et 0,5 donnent 1,3.
+- **Une nouvelle stratégie améliore l’ensemble** si son Sharpe dépasse $\rho$ fois le Sharpe existant. Même un Sharpe modeste aide, s’il est peu corrélé.
+- **Très corrélés**, avec un Sharpe inférieur à $\rho$ fois l’autre : la formule propose d’acheter l’une et de vendre l’autre. Ce résultat dépend d’une corrélation estimée au centième. Ne le crois pas.
+
+En pratique, on pondère souvent à parts égales, ou avec des poids fortement rétrécis vers l’égalité. Cela perd un peu si l’on connaissait la vérité, et protège beaucoup quand on ne la connaît pas.
+
+## Construire le portefeuille
+
+Soit $\mu$ les rendements attendus en excès du taux sans risque, et $\Sigma$ leur covariance.
+
+<Bloc genre="theoreme" titre="Moyenne-variance (Markowitz)">
+Le portefeuille qui maximise $w^\top\mu - \frac\gamma2w^\top\Sigma w$ est
+
+$$
+w = \frac1\gamma\,\Sigma^{-1}\mu,
+$$
+
+et son ratio de Sharpe est $\sqrt{\mu^\top\Sigma^{-1}\mu}$, le plus grand possible.
+</Bloc>
+
+<Preuve>
+La dérivée $\mu - \gamma\Sigma w$ s’annule en ce point, et la fonction est concave. Le Sharpe de $w$ est $\frac{\mu^\top\Sigma^{-1}\mu}{\sqrt{\mu^\top\Sigma^{-1}\mu}}$. L’inégalité de Cauchy-Schwarz montre qu’on ne peut pas faire mieux.
+</Preuve>
+
+Avec $\gamma = 1$, c’est Kelly en dimension quelconque (chapitre 16) ; $\gamma = 2$ donne un demi-Kelly. Remarque aussi que $\gamma$ ne change que la **taille** : tous les investisseurs qui partagent ces estimations détiennent le même mélange risqué, le **portefeuille tangent**, plus ou moins dilué avec du placement sans risque. Autres cas simples :
+
+- **Variance minimale**, avec une somme des poids égale à 1 : $w \propto \Sigma^{-1}\mathbf 1$.
+- **Couvrir un actif 1 avec un actif 2** : la quantité vendue qui minimise la variance est $\rho\frac{\sigma_1}{\sigma_2}$, la pente du chapitre 5.
+- **Actifs non corrélés** : $w_i \propto \frac{\mu_i}{\sigma_i^2}$.
+- **Mêmes Sharpe et mêmes corrélations** : $w_i \propto \frac{1}{\sigma_i}$.
+
+### Pourquoi l’optimum échoue
+
+$\Sigma^{-1}\mu$ amplifie les erreurs. L’optimiseur choisit les titres dont le rendement est le plus **surestimé** et le risque le plus **sous-estimé**. Il parie énormément sur de petites différences entre titres très corrélés.
+
+<Bloc genre="exemple" titre="Le prix de l’ignorance">
+$N$ actifs non corrélés, de variance 1, et de rendements moyens inconnus $\mu$. On utilise les moyennes de $T$ années : $w = \hat\mu$. L’utilité moyenne obtenue est
+
+$$
+E\left[\mu^\top\hat\mu - \tfrac12|\hat\mu|^2\right] = \tfrac12\left(|\mu|^2 - \frac NT\right).
+$$
+
+Avec 25 actifs et un meilleur Sharpe annuel de 1, il faut **plus de 25 ans** de données pour battre une position nulle.
+</Bloc>
+
+C’est aussi ce qu’ont observé DeMiguel, Garlappi et Uppal sur données réelles : aucune des 14 méthodes d’optimisation testées ne battait régulièrement les poids égaux en dehors de l’échantillon. Compare par toi-même :
+
+<Estimation />
+
+<Bloc genre="exemple" titre="Du risque inventé par le hasard">
+Prends 500 actions **sans aucune corrélation**, de variance 1, et 1 000 jours. Toutes les vraies valeurs propres de la covariance valent 1. Celles de la matrice empirique s’étalent, avec $q = \frac NT = 0{,}5$, entre
+
+$$
+\begin{aligned}(1 - \sqrt q)^2 &\approx 0{,}09\\ \text{et}\quad (1 + \sqrt q)^2 &\approx 2{,}9.\end{aligned}
+$$
+
+C’est la loi de **Marchenko-Pastur** (admise). L’optimiseur divise par ces valeurs : il croit avoir trouvé des portefeuilles dont la variance est onze fois plus petite, et y met tout.
+</Bloc>
+
+### Les remèdes
+
+1. **Rétrécir la covariance.** Avec presque autant de titres que de dates, la matrice empirique est mauvaise, et n’est même plus inversible au-delà. Ledoit et Wolf la mélangent avec une matrice simple : $\hat\Sigma = (1 - \delta)S + \delta F$.
+2. **Un modèle à facteurs.** $\Sigma = B\,\Omega\,B^\top + D$ : quelques facteurs communs et des risques propres. On estime bien moins de nombres, et l’on sait expliquer chaque risque.
+3. **Rétrécir les rendements.** Black et Litterman partent des rendements **d’équilibre** $\Pi = \gamma\Sigma w_{marché}$, ceux qui rendraient le portefeuille de marché optimal. On y ajoute des opinions avec leur incertitude. C’est la mise à jour bayésienne du chapitre 11 : sans opinion, on détient le marché.
+4. **Ajouter des contraintes.** Limiter les poids agit comme un rétrécissement, et protège des pires erreurs.
+5. **Renoncer aux rendements.** La **parité de risque** (*risk parity*) égalise les contributions au risque.
+
+<Bloc genre="definition" titre="Contribution au risque">
+La part de la variance due à l’actif $i$ est $\frac{w_i(\Sigma w)_i}{w^\top\Sigma w}$. Ces parts ont une somme égale à 1.
+</Bloc>
+
+Un portefeuille de 60 % d’actions à 16 % de volatilité et 40 % d’obligations à 5 %, sans corrélation, a **96 %** de sa variance dans les actions. Il a l’air équilibré en argent, et ne l’est pas du tout en risque.
+
+## Retirer les paris involontaires
+
+Un portefeuille long-short peut avoir une valeur nette nulle et un gros pari de marché. Être **neutre en argent** (autant d’achats que de ventes) n’est pas être **neutre en bêta** ($\sum w_i\beta_i = 0$), ni neutre par secteur ou par style.
+
+Pour chaque facteur $f$ indésirable, ajoute la contrainte $B_f^\top w = 0$, ou retire du signal sa part expliquée par ce facteur. Le second moyen ne suffit que si les poids sont proportionnels au signal : après une division par le risque, vérifie $B_f^\top w$. Ce qui reste est plus petit, et plus proche de paris indépendants : c’est là que la racine de $N$ travaille.
+
+<Bloc genre="exemple" titre="Août 2007">
+Pendant quelques jours d’août 2007, beaucoup de fonds quantitatifs neutres au marché ont perdu ensemble, alors que les indices bougeaient peu. L’hypothèse de Khandani et Lo : un grand portefeuille a été liquidé rapidement, ce qui a fait bouger contre eux tous ceux qui détenaient des positions **semblables**, et les a forcés à réduire aussi. Un facteur manquait au modèle de risque : le fait que d’autres ont le même portefeuille.
+</Bloc>
+
+Le levier accélère ce mécanisme. Avec un levier de 5, une perte de 4 % sur les actifs coûte 20 % du capital. Pour revenir au même levier, il faut vendre un sixième de ses titres, au pire moment (exercice 20.22).
+
+## Tenir compte des coûts
+
+Le **taux de rotation** (*turnover*) est le montant échangé, rapporté au capital. Avec 40 % échangés par jour et 5 points de base de coût par euro échangé, on paie 5 % du capital par an.
+
+Un signal qui a une autocorrélation $\phi$ d’un jour à l’autre impose un volume proportionnel à $\sqrt{2(1 - \phi)}$. Lisser un signal réduit donc ses coûts, et retarde ses paris. Le bon compromis dépend de sa vitesse de décroissance.
+
+<Bloc genre="methode" titre="Décider de traiter">
+Maximise $\alpha^\top w - \frac\gamma2w^\top\Sigma w - \text{coût}(w - w_0)$, où $w_0$ est ta position actuelle. Avec un coût proportionnel, il existe une **zone sans échange** : si le gain marginal est inférieur au coût, ne fais rien. Avec un coût d’impact, avance **en partie** vers la cible.
+</Bloc>
+
+Deux équipes qui traitent en sens inverse peuvent **compenser** leurs ordres avant d’aller au marché. C’est une bonne raison de réunir plusieurs stratégies dans un même portefeuille.
+
+<Bloc genre="piege" titre="Quatre erreurs fréquentes">
+- **Compter des paris corrélés comme indépendants.** Le $\sqrt N$ est la partie la plus fragile de la loi fondamentale.
+- **Optimiser d’abord, regarder les coûts ensuite.** Un bon signal rapide peut être inutilisable.
+- **Croire la covariance dans une crise.** Les corrélations montent quand tout baisse.
+- **Confondre alpha et facteur connu.** Un gain expliqué par la valeur ou la tendance s’achète à bas prix.
+</Bloc>
+
+## La méthode à l’oral
+
+<Bloc genre="methode" titre="« Tu as un signal. Que fais-tu ? »">
+1. **Pourquoi** rapporterait-il, et qui est de l’autre côté ?
+2. **Propreté** : dates, extrêmes, normalisation, neutralisation.
+3. **Mesure** : IC, régularité, décroissance, résultat par sous-période.
+4. **Nouveauté** : corrélation avec les signaux et facteurs déjà connus.
+5. **Portefeuille** : risque, contraintes, rétrécissement.
+6. **Coûts et capacité** : rotation, impact, taille maximale.
+7. **Validation** : c’est le chapitre 21.
+</Bloc>
+
+## Lexique
+
+<div class="defile">
+
+| Français | Anglais |
+|---|---|
+| Coefficient d’information | Information coefficient (IC) |
+| Ratio d’information | Information ratio (IR) |
+| Nombre de paris indépendants | Breadth |
+| Décroissance du signal | Signal decay |
+| Neutraliser | To neutralise |
+| Rétrécissement | Shrinkage |
+| Modèle à facteurs | Factor model |
+| Contribution au risque | Risk contribution |
+| Parité de risque | Risk parity |
+| Taux de rotation | Turnover |
+| Portefeuille tangent | Tangency portfolio |
+| Stratégie encombrée | Crowded trade |
+
+</div>

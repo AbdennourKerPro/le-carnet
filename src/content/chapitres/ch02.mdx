@@ -1,0 +1,293 @@
+---
+numero: 2
+duree: environ 6 heures avec les exercices
+objectifs:
+  - Réviser une probabilité quand une information arrive
+  - Appliquer Bayes de tête grâce aux cotes
+  - Découper un problème avec les probabilités totales
+  - Distinguer indépendance, incompatibilité et indépendance conditionnelle
+  - Résoudre un jeu en conditionnant sur la première étape
+  - Repérer les pièges classiques, de Monty Hall à Simpson
+sources:
+  - titre: Blitzstein et Hwang, Introduction to Probability, 2e édition
+    detail: Chapitre 2, « Conditional Probability ». La référence principale de ce chapitre.
+    url: http://probabilitybook.net
+  - titre: Harvard Stat 110, cours filmé de Joe Blitzstein
+    detail: Vidéos 4 à 7, dont « Monty Hall, Simpson’s Paradox » et « Gambler’s Ruin and Random Variables ».
+    url: https://www.youtube.com/playlist?list=PL2SOU6wwxB0uwwH80KTQ6ht66KWxbzTIo
+  - titre: MIT 6.041SC, Lecture 2, Conditioning and Bayes’ Rule
+    detail: Cours et exercices corrigés. La « Lecture 3 » traite de l’indépendance.
+    url: https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/pages/unit-i/lecture-2/
+  - titre: Jane Street, Probability and Markets
+    detail: Sections « Independence », « Conditional Probability » et « Adverse Selection ».
+    url: https://www.janestreet.com/static/pdfs/trading-interview.pdf
+  - titre: Glosten et Milgrom (1985), Bid, ask and transaction prices in a specialist market with heterogeneously informed traders
+    detail: Journal of Financial Economics, volume 14, pages 71 à 100. L’article à l’origine de l’exemple sur les ordres informés. En approfondissement.
+    url: https://doi.org/10.1016/0304-405X(85)90044-3
+  - titre: Zhou, A Practical Guide to Quantitative Finance Interviews
+    detail: Chapitre 4, « Probability Theory », pour d’autres exercices d’entretien.
+---
+import Depistage from '../../components/Depistage.astro';
+
+Un trader passe sa journée à réviser des probabilités : un ordre arrive, une nouvelle tombe, un prix bouge. Conditionner, c’est faire cette révision proprement. C’est aussi l’un des outils les plus utiles en entretien, car il découpe un problème difficile en morceaux faciles.
+
+## Réviser une probabilité
+
+<Bloc genre="definition" titre="Probabilité conditionnelle">
+Si $P(B) > 0$, la probabilité de $A$ sachant $B$ est
+
+$$
+P(A \mid B) = \frac{P(A \cap B)}{P(B)}.
+$$
+</Bloc>
+
+L’idée tient en deux gestes. On **restreint** l’univers aux issues de $B$, puis on **renormalise** pour que le total fasse 1. Si les issues étaient équiprobables avant, elles le restent à l’intérieur de $B$ : il suffit de recompter.
+
+<Bloc genre="exemple" titre="Une somme connue">
+On lance deux dés et l’on apprend que la somme vaut 8. Il reste 5 couples équiprobables : $(2,6), (3,5), (4,4), (5,3), (6,2)$. La probabilité qu’un des dés montre un 6 est donc $2/5$, contre $11/36$ avant l’information.
+</Bloc>
+
+<Bloc genre="piege" titre="Le sens du conditionnement">
+$P(A \mid B)$ et $P(B \mid A)$ répondent à deux questions différentes. Tire une carte : sachant que c’est l’as de pique, c’est un as à coup sûr. Sachant que c’est un as, c’est l’as de pique une fois sur quatre. Les deux probabilités ne sont égales que si $P(A) = P(B)$, ou si $P(A \cap B) = 0$ (elles sont alors nulles).
+</Bloc>
+
+En isolant l’intersection, on obtient la **règle du produit**, valable sans hypothèse d’indépendance, dès que $P(A_1 \cap \dots \cap A_{n-1}) > 0$ :
+
+$$
+P(A_1 \cap \dots \cap A_n) = P(A_1)\, P(A_2 \mid A_1)\, P(A_3 \mid A_1 \cap A_2) \cdots P(A_n \mid A_1 \cap \dots \cap A_{n-1}).
+$$
+
+L’ordre des événements est libre : choisis celui qui rend chaque facteur évident. C’est ce que tu faisais déjà au chapitre 1 en tirant des cartes une par une.
+
+## Découper avec les probabilités totales
+
+<Bloc genre="theoreme" titre="Formule des probabilités totales">
+Si $B_1, \dots, B_n$ forment une partition de $\Omega$ et ont tous une probabilité non nulle, alors
+
+$$
+P(A) = \sum_{i=1}^n P(A \mid B_i)\, P(B_i).
+$$
+</Bloc>
+
+$P(A)$ est donc une **moyenne pondérée** des $P(A \mid B_i)$. Elle se trouve toujours entre la plus petite et la plus grande : c’est un contrôle immédiat.
+
+Tout l’art est de choisir la partition. Demande-toi : « Quelle information, si je l’avais, rendrait le problème facile ? » Puis conditionne sur elle.
+
+## La formule de Bayes
+
+<Bloc genre="theoreme" titre="Formule de Bayes">
+Avec la même partition, et si $P(A) > 0$,
+
+$$
+P(B_i \mid A) = \frac{P(A \mid B_i)\, P(B_i)}{\sum_j P(A \mid B_j)\, P(B_j)}.
+$$
+</Bloc>
+
+Le vocabulaire est à connaître : $P(B_i)$ est la probabilité **a priori** (*prior*), $P(A \mid B_i)$ la **vraisemblance** (*likelihood*) et $P(B_i \mid A)$ la probabilité **a posteriori** (*posterior*).
+
+### Compter des personnes plutôt que des probabilités
+
+Une maladie touche 1 % de la population. Un test détecte 99 % des malades, mais il est aussi positif chez 5 % des personnes saines. Tu es positif. Es-tu malade ?
+
+Imagine 10 000 personnes. Parmi les 100 malades, 99 sont positives. Parmi les 9 900 saines, 495 le sont aussi. Sur 594 positifs, 99 sont malades : $99/594 = 1/6 \approx 17\,\%$. Le test est bon, mais les personnes saines sont tellement plus nombreuses que leurs faux positifs dominent.
+
+<Depistage />
+
+### Les cotes, pour aller vite
+
+La **cote** (*odds*) d’un événement est $\frac{P(H)}{P(H^c)}$. Une probabilité de $1/5$ correspond à une cote de $1$ contre $4$. En divisant Bayes pour $H$ par Bayes pour $H^c$, le dénominateur disparaît :
+
+$$
+\underbrace{\frac{P(H \mid E)}{P(H^c \mid E)}}_{\text{cote a posteriori}} = \underbrace{\frac{P(H)}{P(H^c)}}_{\text{cote a priori}} \times \underbrace{\frac{P(E \mid H)}{P(E \mid H^c)}}_{\text{rapport de vraisemblance}}
+$$
+
+C’est la forme à utiliser à l’oral. Pour le test médical : cote a priori de $1$ contre $99$, rapport de vraisemblance $0{,}99 / 0{,}05 = 19{,}8$, donc cote a posteriori de $19{,}8$ contre $99$, soit $1$ contre $5$ et une probabilité de $1/6$.
+
+<Bloc genre="piege" titre="Le sens d’une cote">
+Ici, la cote est « en faveur » : $3$ contre $1$ signifie une probabilité de $3/4$. Dans le monde des paris, *3 to 1* désigne en général une cote **contre** : on gagne 3 pour 1 misé, ce qui correspond à une probabilité d’équilibre de $1/4$. Fais préciser.
+</Bloc>
+
+<Bloc genre="methode" titre="Bayes en 20 secondes">
+1. Écris la cote a priori, par exemple $1 : 99$.
+2. Multiplie par le rapport de vraisemblance.
+3. Reviens à une probabilité : une cote $a : b$ donne $\frac{a}{a+b}$.
+</Bloc>
+
+Si plusieurs indices sont indépendants **sachant $H$ et sachant $H^c$**, leurs rapports de vraisemblance se multiplient, et l’ordre d’arrivée ne change rien.
+
+Sans cette indépendance, Bayes reste **cohérent** : réviser en deux fois ou en une seule donne le même résultat, à condition d’utiliser $P(E_2 \mid H, E_1)$ à la seconde étape, et non $P(E_2 \mid H)$. Compter deux fois la même information est l’erreur à éviter.
+
+<Bloc genre="exemple" titre="La pièce à deux faces">
+Une pièce sur 1 000 a deux côtés face, les autres sont équilibrées. Tu en prends une au hasard et obtiens 10 fois face. Le rapport de vraisemblance vaut $2^{10} = 1\,024$, et la cote a posteriori $1\,024$ contre $999$. La probabilité d’avoir la pièce truquée est donc d’environ 51 % : dix lancers compensent tout juste un a priori d’un millième.
+</Bloc>
+
+### Tout reste vrai sous condition
+
+Pour $B$ fixé, $P(\,\cdot \mid B)$ est une probabilité comme une autre. Toutes les formules s’appliquent donc encore si l’on ajoute la même condition partout, tant que les conditionnements ont un sens (on omet les termes de poids nul) :
+
+$$
+P(A \mid E, C) = \frac{P(E \mid A, C)\, P(A \mid C)}{P(E \mid C)}, \qquad
+P(A \mid C) = \sum_i P(A \mid B_i, C)\, P(B_i \mid C).
+$$
+
+Dans la seconde formule, le poids est bien $P(B_i \mid C)$, et non $P(B_i)$. L’oublier est une erreur courante : après avoir observé $C$, les poids aussi ont changé.
+
+## L’indépendance
+
+<Bloc genre="definition" titre="Indépendance">
+Deux événements $A$ et $B$ sont indépendants si $P(A \cap B) = P(A)\,P(B)$. Lorsque $P(B) > 0$, cela équivaut à $P(A \mid B) = P(A)$ : apprendre $B$ ne change rien pour $A$.
+
+Des événements $A_1, \dots, A_n$ sont **mutuellement** indépendants si $P\big(\bigcap_{i \in I} A_i\big) = \prod_{i \in I} P(A_i)$ pour **toute** partie $I$ non vide de $\{1, \dots, n\}$.
+</Bloc>
+
+L’indépendance passe aux complémentaires : si $A$ et $B$ sont indépendants, $A$ et $B^c$ aussi, car $P(A \cap B^c) = P(A) - P(A)P(B) = P(A)\,P(B^c)$.
+
+Trois confusions à éliminer :
+
+- **Incompatibles n’est pas indépendants.** Si $A \cap B = \varnothing$ et que les deux ont une probabilité non nulle, apprendre $B$ rend $A$ impossible : ils sont donc dépendants.
+- **Deux à deux n’est pas mutuellement.** Lance deux pièces équilibrées. Soit $A$ : « la première est face », $B$ : « la seconde est face », $C$ : « les deux sont pareilles ». Chaque paire est indépendante, mais $A$ et $B$ ensemble déterminent $C$.
+- **Indépendance conditionnelle et indépendance ne s’impliquent pas.** Voir ci-dessous.
+
+<Bloc genre="definition" titre="Indépendance conditionnelle">
+$A$ et $B$ sont indépendants sachant $C$, avec $P(C) > 0$, si $P(A \cap B \mid C) = P(A \mid C)\, P(B \mid C)$.
+</Bloc>
+
+**Une cause commune crée de la dépendance.** Reprends une pièce au hasard, équilibrée ou à deux faces. Sachant son type, les lancers sont indépendants. Sans le connaître, ils ne le sont plus : chaque face rend la pièce truquée plus probable, donc un face au lancer suivant aussi. De même, deux actifs indépendants *à régime de marché donné* peuvent être fortement liés quand le régime est inconnu.
+
+**Observer un effet commun crée en général de la dépendance.** Suppose qu’une alarme sonne si un vol **ou** un séisme se produit, et que ces deux causes sont indépendantes. L’alarme sonne. Si tu apprends qu’il y a eu un séisme, le vol devient moins probable : le séisme suffit à expliquer l’alarme. C’est l’un des mécanismes du biais de sélection (paradoxe de Berkson) : ne regarder que les fonds qui ont survécu peut créer des liens qui n’existent pas dans la population entière.
+
+## La façon dont tu l’as appris compte
+
+Conditionne toujours sur **ce que tu as observé, et par quel procédé**, pas seulement sur ce qui se trouve être vrai.
+
+### Monty Hall
+
+Une voiture est cachée au hasard derrière une porte parmi trois, une chèvre derrière chacune des deux autres. Tu choisis la porte 1. L’animateur, **qui sait où est la voiture**, ouvre toujours une autre porte cachant une chèvre, au hasard s’il a le choix. Il te propose de changer.
+
+Conditionne sur la position de la voiture. Si elle est derrière ta porte (probabilité $1/3$), changer perd. Sinon (probabilité $2/3$), l’animateur a dû te laisser la bonne porte, et changer gagne. Il faut donc changer, et l’on gagne avec probabilité $2/3$.
+
+Modifie maintenant une seule chose : l’animateur **ne sait rien**, ouvre une des deux autres portes au hasard et tombe sur une chèvre. Le tableau donne, selon la position de la voiture, la probabilité qu’il ouvre la porte 3 et montre une chèvre.
+
+<div class="defile">
+
+| Voiture | Il sait | Il ouvre au hasard |
+|---|---|---|
+| Porte 1 (la tienne) | $1/2$ | $1/2$ |
+| Porte 2 | $1$ | $1/2$ |
+| Porte 3 | $0$ | $0$ |
+| **Gagner en changeant** | $\frac{1}{1 + 1/2} = 2/3$ | $\frac{1/2}{1/2 + 1/2} = 1/2$ |
+
+</div>
+
+Tu as vu la même chose dans les deux cas : une chèvre derrière la porte 3. Mais la vraisemblance de cette observation n’est pas la même. Demande toujours ce que sait l’animateur, et s’il ouvre une porte dans tous les cas.
+
+### Les deux enfants
+
+Chaque enfant est garçon ou fille avec probabilité $1/2$, indépendamment.
+
+- Parmi les familles de deux enfants ayant **au moins un garçon**, une sur trois a deux garçons.
+- Si tu croises **un des deux enfants pris au hasard** et que c’est un garçon, l’autre est un garçon avec probabilité $1/2$.
+
+Dans le second cas, une famille à deux garçons te montre un garçon à coup sûr, et une famille mixte une fois sur deux seulement. Le rapport de vraisemblance n’est donc plus le même.
+
+## Conditionner sur la première étape
+
+Quand un jeu se répète, regarde ce qui se passe au premier coup, puis constate que tu te retrouves dans la même situation, ou dans une situation voisine. Tu obtiens une équation.
+
+<Bloc genre="exemple" titre="Qui gagne le premier ?">
+À chaque tour, indépendamment des précédents, tu gagnes avec probabilité $a$, ton adversaire avec probabilité $b$ (avec $a + b > 0$), et sinon on recommence. Soit $x$ la probabilité que tu gagnes. En conditionnant sur le premier tour, $x = a + (1 - a - b)\,x$, d’où
+
+$$
+x = \frac{a}{a+b}.
+$$
+
+Les tours nuls ne comptent pas : on peut simplement les ignorer. C’est la clé de nombreuses questions, dont le craps (exercice 2.21).
+</Bloc>
+
+### La ruine du joueur
+
+Tu pars avec $i$ euros et tu mises 1 euro par coup. Tu gagnes chaque coup avec probabilité $p$, indépendamment des autres, et tu t’arrêtes à $0$ ou à $N$. Soit $u_i$ la probabilité d’atteindre $N$. Le premier coup donne
+
+$$
+u_i = p\, u_{i+1} + q\, u_{i-1}, \qquad q = 1 - p, \quad u_0 = 0, \quad u_N = 1.
+$$
+
+<Bloc genre="theoreme" titre="Ruine du joueur">
+Pour $0 < p < 1$,
+
+$$
+u_i = \frac{i}{N} \ \text{ si } p = \tfrac12, \qquad u_i = \frac{1 - (q/p)^i}{1 - (q/p)^N} \ \text{ si } p \ne \tfrac12.
+$$
+</Bloc>
+
+<Preuve>
+En écrivant $u_i = p u_i + q u_i$, la récurrence devient $p\,(u_{i+1} - u_i) = q\,(u_i - u_{i-1})$. Les accroissements forment donc une suite géométrique de raison $r = q/p$ : $u_{i+1} - u_i = r^i\, u_1$. En sommant, $u_i = u_1 (1 + r + \dots + r^{i-1})$, soit $u_i = i\,u_1$ si $r = 1$ et $u_i = u_1 \frac{1 - r^i}{1 - r}$ sinon. La condition $u_N = 1$ fixe $u_1$.
+
+Il reste à savoir que la partie se termine : depuis n’importe quel état, $N$ gains consécutifs suffisent à la finir, ce qui a une probabilité $p^N > 0$ à chaque bloc de $N$ coups. Elle s’arrête donc presque sûrement, et la probabilité de ruine est $1 - u_i$.
+</Preuve>
+
+La conséquence est brutale. Avec 100 euros, un objectif de 200 et des mises de 1 euro, un jeu équilibré réussit une fois sur deux. Si $p = 0{,}49$, la probabilité tombe à $\frac{1}{1 + (51/49)^{100}} \approx 1{,}8\,\%$. Répété assez longtemps, un petit désavantage mène très probablement à la ruine. Un petit avantage mène très probablement au gain, **à condition que le capital soit grand devant la mise** : avec $p = 0{,}51$, on atteint 200 dans 98 % des cas en partant de 100, mais dans 4 % des cas en partant de 1. C’est l’une des idées derrière le market making : beaucoup de petites opérations légèrement favorables, chacune petite devant le capital.
+
+## Un premier modèle de market making
+
+Un actif vaudra 110 ou 90, avec probabilité $1/2$ chacun. Trente pour cent des clients connaissent déjà la valeur : ils achètent si elle est de 110 et vendent si elle est de 90. Les autres achètent ou vendent au hasard, à pile ou face. **Un client t’achète l’actif.** Qu’as-tu appris ?
+
+$$
+P(\text{achat} \mid 110) = 0{,}3 + 0{,}7 \times \tfrac12 = 0{,}65, \qquad P(\text{achat} \mid 90) = 0{,}7 \times \tfrac12 = 0{,}35.
+$$
+
+La cote passe de $1:1$ à $65:35$. La valeur moyenne devient $0{,}65 \times 110 + 0{,}35 \times 90 = 103$. Si tu avais accepté de vendre à moins de 103, tu perdrais de l’argent en moyenne. Par symétrie, il ne faut pas acheter au-dessus de 97.
+
+L’écart entre 97 et 103 existe donc **même sans aucun coût** : il compense la perte moyenne subie face aux clients mieux informés. C’est l’**antisélection** (*adverse selection*), au cœur du modèle de Glosten et Milgrom. Le chapitre 17 la reprendra en détail.
+
+## Quatre pièges célèbres
+
+**L’oubli de la fréquence de base** (*base rate neglect*). C’est l’erreur du test médical : juger sur la vraisemblance en oubliant l’a priori. Un signal « fiable à 95 % » sur un événement très rare se trompe la plupart du temps quand il se déclenche.
+
+**Le sophisme du procureur** (*prosecutor’s fallacy*). « Un innocent n’avait qu’une chance sur un million de correspondre à cette trace, donc l’accusé est coupable à 99,9999 %. » On confond $P(\text{trace} \mid \text{innocent})$ et $P(\text{innocent} \mid \text{trace})$. Parmi 10 millions de suspects possibles, on attend une dizaine d’innocents qui correspondent. L’erreur inverse existe aussi, côté défense : dire que l’indice ne vaut rien puisque dix personnes correspondent, alors qu’il vient d’écarter presque tout le monde.
+
+**L’erreur du joueur** (*gambler’s fallacy*). Après 5 piles d’une pièce que l’on sait équilibrée, face n’est pas « en retard ». Et si l’on doute de la pièce, la série rend pile *plus* probable qu’avant, pas moins.
+
+**Le paradoxe de Simpson.** Un classement peut s’inverser lorsque l’on regroupe les données. Voici deux stratégies, avec leur nombre de jours gagnants :
+
+<div class="defile">
+
+| | Marché calme | Marché agité | Total |
+|---|---|---|---|
+| **Stratégie A** | 18 sur 20 (90 %) | 32 sur 80 (40 %) | 50 sur 100 |
+| **Stratégie B** | 64 sur 80 (80 %) | 6 sur 20 (30 %) | 70 sur 100 |
+
+</div>
+
+A est meilleure par temps calme **et** par temps agité, et pourtant B affiche un meilleur total, parce qu’elle a surtout été utilisée par temps calme. La formule des probabilités totales l’explique : les deux totaux sont des moyennes pondérées avec des **poids différents**. Avant de comparer deux performances globales, demande sur quelles périodes elles ont été obtenues.
+
+## La méthode à l’oral
+
+<Bloc genre="methode" titre="Face à une question conditionnelle">
+1. **Nomme les événements**, et écris ce qui est donné et ce qui est cherché, dans le bon sens.
+2. **Interroge le procédé** : comment cette information m’est-elle parvenue ?
+3. **Choisis l’outil** : recompter si tout est équiprobable, cotes pour comparer deux hypothèses, première étape si le jeu se répète.
+4. **Contrôle** : la réponse a-t-elle bougé dans le bon sens par rapport à l’a priori ?
+5. **Teste un cas extrême** : un test parfait, 100 portes au lieu de 3, un a priori nul.
+</Bloc>
+
+## Lexique
+
+<div class="defile">
+
+| Français | Anglais |
+|---|---|
+| Probabilité de A sachant B | Probability of A given B |
+| Formule des probabilités totales | Law of total probability |
+| A priori, a posteriori | Prior, posterior |
+| Vraisemblance, rapport de vraisemblance | Likelihood, likelihood ratio |
+| Cote en faveur, cote contre | Odds in favour, odds against |
+| Fréquence de base | Base rate |
+| Faux positif | False positive |
+| Événements incompatibles | Disjoint, mutually exclusive events |
+| Indépendance deux à deux, mutuelle | Pairwise, mutual independence |
+| Analyse de la première étape | First-step analysis |
+| Ruine du joueur | Gambler’s ruin |
+| Antisélection | Adverse selection |
+
+</div>

@@ -1,0 +1,405 @@
+---
+numero: 6
+duree: environ 7 heures avec les exercices
+objectifs:
+  - Borner une probabilité quand tu ne connais que la moyenne ou la variance
+  - Dire ce que la loi des grands nombres garantit, et ce qu’elle ne garantit pas
+  - Approcher la loi d’une somme par une normale, avec correction de continuité
+  - Reconnaître les cas où l’approximation normale échoue
+  - Calculer combien de données il faut pour distinguer un avantage de la chance
+  - Situer les lois du chi-deux et de Student
+sources:
+  - titre: Blitzstein et Hwang, Introduction to Probability, 2e édition
+    detail: Chapitre 10, « Inequalities and Limit Theorems ». La référence principale.
+    url: http://probabilitybook.net
+  - titre: Harvard Stat 110, cours filmé de Joe Blitzstein
+    detail: Vidéos 28 à 30, « Inequalities », « Law of Large Numbers and Central Limit Theorem » et « Chi-Square, Student-t, Multivariate Normal ».
+    url: https://www.youtube.com/playlist?list=PL2SOU6wwxB0uwwH80KTQ6ht66KWxbzTIo
+  - titre: MIT 6.041SC, Lecture 20, Central Limit Theorem
+    detail: Cours et exercices corrigés. La « Lecture 19 » traite de la loi faible des grands nombres.
+    url: https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/pages/unit-iv/lecture-20/
+  - titre: Hoeffding (1963), Probability Inequalities for Sums of Bounded Random Variables
+    detail: Journal of the American Statistical Association, volume 58, pages 13 à 30. L’inégalité exponentielle du cours. En approfondissement.
+    url: https://doi.org/10.1080/01621459.1963.10500830
+  - titre: Shevtsova (2011), On the absolute constants in the Berry-Esseen type inequalities
+    detail: arXiv 1111.6554. La constante 0,4748 de l’inégalité de Berry-Esseen. En approfondissement.
+    url: https://arxiv.org/abs/1111.6554
+  - titre: Cont (2001), Empirical properties of asset returns
+    detail: Quantitative Finance, volume 1, pages 223 à 236. Les queues épaisses, et leur atténuation quand l’horizon s’allonge.
+    url: https://doi.org/10.1080/713665670
+  - titre: Zhou, A Practical Guide to Quantitative Finance Interviews
+    detail: Chapitre 4, « Probability Theory », pour d’autres exercices d’entretien.
+---
+import Somme from '../../components/Somme.astro';
+
+Une stratégie a gagné de l’argent pendant un an. Talent ou chance ? Pour répondre, il faut savoir comment se comporte une **moyenne** de nombreux résultats aléatoires. Ce chapitre donne trois réponses, de la plus prudente à la plus précise : une **borne** valable pour toutes les lois, une **limite** (la loi des grands nombres), puis la **forme** des écarts autour de cette limite (le théorème central limite, ou TCL).
+
+L’abréviation i.i.d. signifie « indépendantes et de même loi ». On note $S_n = X_1 + \dots + X_n$ la somme et $\bar X_n = \frac{S_n}{n}$ la moyenne.
+
+## Borner sans connaître la loi
+
+### Markov et Tchebychev
+
+<Bloc genre="theoreme" titre="Inégalité de Markov">
+Si $X \ge 0$ et $a > 0$, alors
+
+$$
+P(X \ge a) \le \frac{E[X]}{a}.
+$$
+</Bloc>
+
+<Preuve>
+On a toujours $a\, 1_{X \ge a} \le X$ : si $X \ge a$, c’est $a \le X$ ; sinon, c’est $0 \le X$. On prend l’espérance des deux côtés.
+</Preuve>
+
+Au plus un quart des gens gagnent au moins quatre fois le revenu moyen, quelle que soit la répartition des revenus. L’hypothèse $X \ge 0$ est indispensable : sans elle, des valeurs très négatives peuvent compenser des valeurs très grandes.
+
+En appliquant Markov à $(X - \mu)^2$, on obtient une borne sur l’écart à la moyenne.
+
+<Bloc genre="theoreme" titre="Inégalité de Tchebychev">
+Si $X$ a pour moyenne $\mu$ et pour écart type $\sigma > 0$, alors pour tout $k > 0$
+
+$$
+P(\lvert X - \mu \rvert \ge k\sigma) \le \frac{1}{k^2}.
+$$
+</Bloc>
+
+À 2 écarts types ou plus : au plus 25 %. À 3 : au plus 11 %. La loi normale donne 4,6 % et 0,27 %. Tchebychev est donc très pessimiste pour une loi « raisonnable », mais c’est la meilleure borne possible sans autre information. Pour $k \ge 1$, une loi l’atteint : $\mu \pm k\sigma$ avec probabilité $\frac{1}{2k^2}$ chacun, et $\mu$ sinon.
+
+Si un seul côté t’intéresse, par exemple les pertes, la borne s’améliore.
+
+<Bloc genre="theoreme" titre="Version d’un seul côté (Cantelli)">
+Pour tout $a > 0$,
+
+$$
+P(X - \mu \ge a) \le \frac{\sigma^2}{\sigma^2 + a^2}.
+$$
+</Bloc>
+
+<Preuve>
+Pour tout $t \ge 0$, l’événement $X - \mu \ge a$ entraîne $(X - \mu + t)^2 \ge (a + t)^2$. Par Markov, sa probabilité est au plus $\frac{\sigma^2 + t^2}{(a + t)^2}$. Le minimum est atteint en $t = \frac{\sigma^2}{a}$ et donne la borne annoncée.
+</Preuve>
+
+### Les bornes exponentielles
+
+Markov s’applique aussi à $e^{tX}$, qui est toujours positive. Pour tout $t > 0$,
+
+$$
+P(X \ge a) \le e^{-ta}\, E[e^{tX}].
+$$
+
+On choisit ensuite le $t$ qui rend la borne la plus petite : c’est la **borne de Chernoff**. La fonction $M(t) = E[e^{tX}]$ s’appelle la **fonction génératrice des moments**. Pour une somme de variables indépendantes, elle se factorise, et la borne devient exponentiellement petite.
+
+Si $M$ est finie près de 0, elle détermine la loi, et ses dérivées en 0 donnent les moments : $M'(0) = E[X]$ et $M''(0) = E[X^2]$. Pour une normale centrée réduite, $M(t) = e^{t^2/2}$ (chapitre 4), et la borne de Chernoff donne $P(Z \ge a) \le e^{-a^2/2}$ pour $a > 0$.
+
+<Bloc genre="theoreme" titre="Inégalité de Hoeffding">
+Si $X_1, \dots, X_n$ sont indépendantes, de même moyenne $\mu$ et à valeurs dans $[a, b]$, alors pour tout $\varepsilon > 0$
+
+$$
+P(\bar X_n - \mu \ge \varepsilon) \le \exp\left(-\frac{2n\varepsilon^2}{(b - a)^2}\right).
+$$
+</Bloc>
+
+<Preuve titre="Preuve pour des pas de ±1 équiprobables">
+Ici $E[e^{tX}] = \frac{e^t + e^{-t}}{2} = \sum_k \frac{t^{2k}}{(2k)!}$. Comme $(2k)! \ge 2^k k!$, cette somme est au plus $\sum_k \frac{(t^2/2)^k}{k!} = e^{t^2/2}$. Donc $P(S_n \ge s) \le e^{-ts + nt^2/2}$, et $t = \frac sn$ donne $e^{-s^2/(2n)}$. C’est bien le théorème avec $s = n\varepsilon$ et $b - a = 2$. Le cas général repose sur la même idée.
+</Preuve>
+
+Par symétrie, la même borne vaut pour l’écart vers le bas. Pour $\lvert \bar X_n - \mu \rvert$, on multiplie donc par 2.
+
+<Bloc genre="exemple" titre="Au moins 60 faces sur 100">
+La moyenne est 50 et l’écart type 5. Voici ce que donne chaque outil pour $P(X \ge 60)$ :
+
+<div class="defile">
+
+| Outil | Résultat |
+|---|---|
+| Markov | au plus 83 % |
+| Cantelli | au plus 20 % |
+| Hoeffding | au plus 13,5 % |
+| Approximation normale (plus bas) | environ 2,9 % |
+| Calcul exact | 2,8 % |
+
+</div>
+
+Plus on utilise d’information sur la loi, plus la réponse est précise. Les trois premières lignes sont des garanties, la quatrième une approximation.
+</Bloc>
+
+<Bloc genre="methode" titre="Beaucoup d’essais, un seul gagnant">
+La probabilité qu’au moins un événement se produise est au plus la **somme** de leurs probabilités, même s’ils sont dépendants. Si tu testes $m$ stratégies sans avantage, la probabilité que la meilleure dépasse $\varepsilon$ est donc au plus $m$ fois la borne d’une seule. Avec Hoeffding, le seuil à exiger ne croît que comme $\sqrt{\ln m}$. C’est la première défense contre les fausses découvertes, que le chapitre 10 développe.
+</Bloc>
+
+### Jensen et Cauchy-Schwarz
+
+Tu connais **Jensen** depuis le chapitre 3 : si $g$ est convexe, $E[g(X)] \ge g(E[X])$. Retiens le dessin plutôt que la formule : une fonction convexe est au-dessus de sa tangente au point $E[X]$, et il suffit de prendre l’espérance. Pour une fonction concave comme $\ln$, l’inégalité s’inverse.
+
+Une conséquence utile dans les paris : si les vraies probabilités des issues sont $p_i > 0$ et que tu raisonnes avec des probabilités $q_i > 0$, de somme 1 elles aussi, alors $\sum_i p_i \ln\frac{p_i}{q_i} \ge 0$, avec égalité seulement si $q = p$. Cette quantité, la **divergence de Kullback-Leibler**, mesure le coût d’un modèle faux. Elle reviendra avec le critère de Kelly au chapitre 16.
+
+<Bloc genre="theoreme" titre="Inégalité de Cauchy-Schwarz">
+Si $E[X^2]$ et $E[Y^2]$ sont finies,
+
+$$
+\lvert E[XY] \rvert \le \sqrt{E[X^2]\, E[Y^2]}.
+$$
+</Bloc>
+
+Appliquée aux variables centrées, elle redonne $\lvert \rho \rvert \le 1$ (chapitre 5). Appliquée à $X \ge 0$ et à l’indicatrice de $X > 0$, elle donne $E[X]^2 \le E[X^2]\, P(X > 0)$, donc une borne **inférieure** : pour $X \ge 0$ non nulle,
+
+$$
+P(X > 0) \ge \frac{E[X]^2}{E[X^2]}.
+$$
+
+Pour un comptage, Markov et cette inégalité se complètent. La première montre que $X$ vaut souvent 0 quand sa moyenne est petite. La seconde montre que $X$ est souvent non nulle quand sa moyenne est grande et sa dispersion modérée.
+
+## La loi des grands nombres
+
+<Bloc genre="theoreme" titre="Loi des grands nombres">
+Soit $X_1, X_2, \dots$ i.i.d. avec $E[\lvert X_1 \rvert] < \infty$ et $E[X_1] = \mu$.
+
+- **Loi faible** : pour tout $\varepsilon > 0$, $P(\lvert \bar X_n - \mu \rvert > \varepsilon) \to 0$.
+- **Loi forte** : avec probabilité 1, $\bar X_n \to \mu$.
+</Bloc>
+
+La loi faible dit qu’à une date lointaine **fixée**, un grand écart est improbable. La loi forte porte sur la trajectoire entière : presque sûrement, à partir d’un certain rang, les grands écarts ne reviennent plus. La loi forte implique la loi faible.
+
+<Preuve titre="Preuve de la loi faible, si la variance σ² est finie">
+Par indépendance, $\operatorname{Var}(\bar X_n) = \frac{\sigma^2}{n}$. Tchebychev donne $P(\lvert \bar X_n - \mu \rvert > \varepsilon) \le \frac{\sigma^2}{n\varepsilon^2}$, qui tend vers 0. La loi forte est admise.
+</Preuve>
+
+La loi des grands nombres justifie l’idée qu’une probabilité est une fréquence à long terme. Elle justifie aussi la méthode de **Monte-Carlo** : pour estimer $E[g(X)]$, on tire $X$ un grand nombre de fois et l’on fait la moyenne. L’erreur typique est $\frac{\sigma}{\sqrt n}$, où $\sigma$ est l’écart type de $g(X)$. Pour gagner une décimale, il faut **100 fois** plus de tirages.
+
+<Bloc genre="piege" titre="Le hasard ne compense pas, il dilue">
+Après 10 piles d’affilée avec une pièce équilibrée, face n’est pas « en retard ». La proportion revient vers $\frac12$ parce que ces 10 lancers pèseront peu parmi des milliers d’autres. L’écart en **nombre**, lui, n’est pas corrigé : après ces 10 piles, l’écart attendu reste de 10, quel que soit le nombre de lancers suivants. L’écart type de la différence entre faces et piles, $\sqrt n$, augmente même avec $n$. Cette différence repassera par 0 avec probabilité 1 (chapitre 7), mais par pur hasard, et après un temps d’attente de moyenne infinie.
+</Bloc>
+
+Trois situations où la moyenne ne se stabilise pas, ou pas où l’on croit :
+
+- **Pas d’espérance.** Pour des variables de Cauchy indépendantes (chapitre 4), $\bar X_n$ a la même loi que $X_1$, quel que soit $n$.
+- **Une dépendance persistante.** Avec une même corrélation $\rho > 0$ entre toutes les paires, la variance de $\bar X_n$ tend vers $\rho\sigma^2$, pas vers 0 (chapitre 5).
+- **Une loi qui change.** La moyenne du passé n’estime pas l’avenir si le marché n’est plus le même.
+
+### Moyenne des gains, croissance du capital
+
+Si ton capital est multiplié à chaque étape par un facteur $R_i > 0$, i.i.d., avec $E[\lvert \ln R \rvert] < \infty$, il vaut $W_n = W_0 R_1 \cdots R_n$. C’est un produit, donc on passe au logarithme, et la loi des grands nombres donne, avec probabilité 1,
+
+$$
+\frac1n \ln\frac{W_n}{W_0} \to E[\ln R].
+$$
+
+Reprends le placement du chapitre 3 : $R = 1{,}5$ ou $0{,}6$ à pile ou face. Son espérance est $1{,}05$, donc $E[W_n]$ augmente de 5 % par étape. Mais $E[\ln R] = \frac12 \ln 0{,}9 < 0$ : avec probabilité 1, ton capital tend vers **zéro**. La moyenne est portée par quelques trajectoires de plus en plus rares et de plus en plus riches. Jensen garantit que $E[\ln R] \le \ln E[R]$. L’écart entre les deux est ce que la variabilité te coûte quand tu réinvestis tout (*volatility drag*) : environ la moitié de la variance de $R$ par étape, pour de petites variations autour de 1.
+
+## Le théorème central limite
+
+La loi des grands nombres dit que $\bar X_n - \mu$ tend vers 0. Le TCL grossit cet écart d’un facteur $\sqrt n$ et décrit ce que l’on voit.
+
+<Bloc genre="theoreme" titre="Théorème central limite">
+Si $X_1, X_2, \dots$ sont i.i.d. de moyenne $\mu$ et de variance finie $\sigma^2 > 0$, alors pour tout $x$
+
+$$
+P\left(\frac{S_n - n\mu}{\sigma\sqrt n} \le x\right) \to \Phi(x).
+$$
+</Bloc>
+
+En pratique, pour $n$ grand, $S_n$ suit à peu près $\mathcal N(n\mu, n\sigma^2)$ et $\bar X_n$ à peu près $\mathcal N(\mu, \frac{\sigma^2}{n})$. La loi de départ n’intervient que par sa moyenne et sa variance.
+
+<Preuve titre="Idée de la preuve">
+On se ramène à $\mu = 0$ et $\sigma = 1$, et l’on suppose $M(t) = E[e^{tX}]$ finie près de 0. Un développement donne $M(t) = 1 + \frac{t^2}{2} + o(t^2)$. Par indépendance, la fonction génératrice de $\frac{S_n}{\sqrt n}$ est
+
+$$
+\begin{aligned}
+M\left(\tfrac{t}{\sqrt n}\right)^n &= \left(1 + \tfrac{t^2}{2n} + o(\tfrac1n)\right)^n \\
+&\to e^{t^2/2}.
+\end{aligned}
+$$
+
+C’est celle de $\mathcal N(0, 1)$, d’après la moyenne de la log-normale (chapitre 4). On admet que la convergence des fonctions génératrices entraîne celle des lois. Sans hypothèse sur $M$, on raisonne de même avec $E[e^{itX}]$, toujours finie.
+</Preuve>
+
+<Bloc genre="methode" titre="Approcher une somme par une normale">
+1. Calcule la moyenne et la variance d’**un** terme.
+2. Multiplie les deux par $n$. L’écart type est donc multiplié par $\sqrt n$.
+3. Si la somme avance par pas de 1 (nombre de faces, total de dés), décale d’un demi vers l’extérieur : $P(S_n \ge k)$ devient $P(S_n \ge k - \frac12)$, et $P(S_n \le k)$ devient $P(S_n \le k + \frac12)$. C’est la **correction de continuité**. En général, on décale de la moitié du pas : de 1 pour une somme de $\pm 1$, qui avance de 2 en 2.
+4. Standardise, puis lis $\Phi$.
+</Bloc>
+
+<Bloc genre="exemple" titre="Cent dés">
+Quelle est la probabilité que la somme de 100 dés atteigne 380 ? La moyenne est 350, la variance $100 \times \frac{35}{12} \approx 292$, l’écart type $17{,}1$. Avec la correction, on standardise $379{,}5$ : $\frac{29{,}5}{17{,}1} \approx 1{,}73$. La probabilité est d’environ $4{,}2\,\%$, comme le calcul exact.
+</Bloc>
+
+Le TCL sert aussi à encadrer une moyenne inconnue. Avec $S$ l’écart type mesuré sur les données et $n$ grand, l’intervalle $\bar X_n \pm 1{,}96\,\frac{S}{\sqrt n}$ contient $\mu$ environ 95 % du temps : c’est un **intervalle de confiance** à 95 %, que le chapitre 9 reprendra.
+
+Les lois qui s’écrivent comme des sommes héritent du résultat. La binomiale est proche d’une normale quand $np$ et $n(1-p)$ sont grands, la loi de Poisson quand $\lambda$ est grand, la loi gamma quand son premier paramètre $a$ est grand. Quand $n$ est grand mais que $np$ reste modéré, la bonne approximation est celle de Poisson (chapitre 3).
+
+Choisis une loi et fais varier $n$. Les barres montrent la loi exacte de la somme standardisée, la courbe la normale :
+
+<Somme />
+
+### À quelle vitesse ?
+
+<Bloc genre="theoreme" titre="Berry-Esseen">
+Si les $X_i$ sont i.i.d., de variance non nulle et de moment d’ordre 3 fini, l’erreur sur la répartition est, pour tout $x$ et tout $n$, au plus
+
+$$
+\frac{0{,}4748}{\sqrt n} \times \frac{E[\lvert X - \mu \rvert^3]}{\sigma^3}.
+$$
+</Bloc>
+
+L’erreur diminue donc au moins aussi vite que $\frac{1}{\sqrt n}$, et la borne est d’autant plus grande que la loi est asymétrique ou à queues épaisses. La règle « $n \ge 30$ suffit » n’a pas de valeur générale : elle est large pour un dé, et très insuffisante pour un gain qui tombe une fois sur mille.
+
+<Bloc genre="piege" titre="Les queues convergent en dernier">
+Une stratégie gagne 1 avec probabilité $0{,}95$ et perd 19 sinon. Son gain moyen est nul. Après 100 opérations indépendantes, compare la loi exacte à la normale :
+
+<div class="defile">
+
+| Perte d’au moins | Exact | Normale |
+|---|---|---|
+| 2 écarts types | 2,8 % | 2,3 % |
+| 3 écarts types | 0,43 % | 0,13 % |
+| 4 écarts types | 0,046 % | 0,003 % |
+
+</div>
+
+À 2 écarts types, l’ordre de grandeur est bon. À 4, la normale sous-estime le risque d’un facteur 15. Le centre n’est pas parfait non plus : la probabilité de ne pas perdre est de 62 %, pas de 50 %, car la loi est asymétrique et avance par pas de 20. Mais c’est dans les queues que l’erreur **relative** explose. Le TCL ne contrôle que l’erreur **absolue** : une probabilité minuscule peut être fausse d’un ordre de grandeur. N’utilise pas la normale pour chiffrer un événement extrême.
+</Bloc>
+
+Le TCL demande aussi une **variance finie** et des termes **indépendants**, ou du moins peu dépendants. Il existe des versions pour des variables de lois différentes, à condition qu’aucune ne domine la somme, et pour des dépendances qui s’oublient vite.
+
+Sur les marchés, les rendements quotidiens ont des queues épaisses. Quand l’horizon s’allonge, leur loi se rapproche de la normale (Cont, 2001). Mais les périodes agitées se suivent, donc les rendements ne sont pas indépendants, et la convergence est lente.
+
+### Les produits et les fonctions d’une moyenne
+
+**Produits.** Le logarithme transforme un produit en somme. Un prix qui subit un grand nombre de petites variations relatives indépendantes est donc à peu près **log-normal**. C’est la justification habituelle du modèle du chapitre 4.
+
+**Méthode delta.** Si $g$ est dérivable en $\mu$ avec $g'(\mu) \ne 0$, alors, pour $n$ grand, $g(\bar X_n)$ suit à peu près une normale de moyenne $g(\mu)$ et d’écart type
+
+$$
+\lvert g'(\mu) \rvert\, \frac{\sigma}{\sqrt n}.
+$$
+
+C’est un développement au premier ordre : près de $\mu$, $g$ est presque affine.
+
+## Talent ou chance ?
+
+Le **ratio de Sharpe** annuel d’une stratégie est son gain moyen par an, au-delà de ce que rapporte un placement sans risque, divisé par l’écart type annuel de ce gain. Notons-le $s$.
+
+Si les gains de périodes distinctes sont indépendants et de même loi, sur $T$ années la moyenne est multipliée par $T$ et l’écart type par $\sqrt T$. Le rapport des deux devient $s\sqrt T$, et le TCL donne
+
+$$
+P(\text{gain cumulé} > 0) \approx \Phi(s\sqrt T).
+$$
+
+Ici, « gain » veut dire gain **au-delà du placement sans risque**. L’approximation demande assez de périodes. Pour un horizon d’un jour ou d’un mois, elle suppose en plus que les gains quotidiens sont eux-mêmes à peu près normaux.
+
+Avec un ratio de Sharpe de 1, ce qui est déjà bon :
+
+<div class="defile">
+
+| Horizon | Probabilité d’être gagnant |
+|---|---|
+| Un jour | 52,5 % |
+| Un mois | 61 % |
+| Un trimestre | 69 % |
+| Un an | 84 % |
+| Quatre ans | 97,7 % |
+
+</div>
+
+Avec des gains à peu près normaux, une bonne stratégie perd donc presque un jour sur deux, et un an sur six. Une stratégie à petits gains fréquents et grosses pertes rares gagne bien plus souvent, avec le même ratio de Sharpe : ce ratio ne voit pas la forme de la loi.
+
+La même formule se lit dans l’autre sens.
+
+<Bloc genre="methode" titre="Combien de temps pour convaincre ?">
+Pour que le gain moyen attendu soit à $z$ écarts types de zéro, il faut $s\sqrt T = z$, donc
+
+$$
+T = \left(\frac zs\right)^2 \text{ années.}
+$$
+
+Avec $z = 2$ : 4 ans pour un ratio de Sharpe de 1, 16 ans pour $0{,}5$, un an pour 2. Diviser l’avantage par 2 demande 4 fois plus de données.
+
+Attention : à cette date, le résultat **attendu** est juste au seuil. Une stratégie vraiment bonne ne le dépasse donc qu’environ une fois sur deux. Pour qu’elle dépasse 2 écarts types avec 80 % de chances, il faut $T = \left(\frac{2 + 0{,}84}{s}\right)^2$, soit 8 ans au lieu de 4 pour un ratio de 1.
+</Bloc>
+
+C’est la raison pour laquelle un market maker aime les petits avantages répétés des milliers de fois : si les opérations sont à peu près indépendantes, le gain moyen croît comme $n$ et le risque comme $\sqrt n$. S’il accumule une position dans le même sens, cette compensation disparaît. À avantage et à risque égaux par opération, une stratégie qui ne parie qu’une fois par mois met bien plus longtemps à faire ses preuves.
+
+## Chi-deux et Student
+
+Pour utiliser le TCL, il faut $\sigma$. En pratique, on l’estime par l’écart type $S$ de l’échantillon, défini ci-dessous. Pour $n$ grand, cela ne change rien : $\frac{\bar X_n - \mu}{S/\sqrt n}$ tend encore vers $\mathcal N(0, 1)$, pour toute loi de variance finie non nulle (théorème de **Slutsky**, admis). Pour $n$ petit et des données normales, on connaît la loi exacte. Deux nouvelles lois apparaissent alors.
+
+<Bloc genre="definition" titre="Variance d’échantillon">
+$$
+S^2 = \frac{1}{n-1} \sum_{i=1}^n (X_i - \bar X_n)^2.
+$$
+
+Le facteur $n - 1$ la rend **sans biais** : $E[S^2] = \sigma^2$, pour toute loi de variance finie.
+</Bloc>
+
+<Preuve>
+On peut supposer $\mu = 0$. En développant, $\sum_i (X_i - \bar X_n)^2 = \sum_i X_i^2 - n\bar X_n^2$. Son espérance est $n\sigma^2 - n \times \frac{\sigma^2}{n} = (n-1)\sigma^2$. L’écart mesuré à $\bar X_n$ est plus petit que l’écart à $\mu$, car $\bar X_n$ s’ajuste aux données.
+</Preuve>
+
+<Bloc genre="definition" titre="Chi-deux et Student">
+Soit $Z, Z_1, \dots, Z_m$ indépendantes de loi $\mathcal N(0, 1)$.
+
+- $V = Z_1^2 + \dots + Z_m^2$ suit la loi du **chi-deux** à $m$ degrés de liberté, notée $\chi^2_m$. Sa moyenne est $m$ et sa variance $2m$.
+- $T = \frac{Z}{\sqrt{V/m}}$ suit la loi de **Student** à $m$ degrés de liberté, notée $t_m$.
+</Bloc>
+
+Le chi-deux est une loi gamma, de paramètres $\frac m2$ et $\frac12$. Le lien avec les données est le suivant.
+
+<Bloc genre="theoreme" titre="Échantillon gaussien">
+Si $X_1, \dots, X_n$ sont i.i.d. de loi $\mathcal N(\mu, \sigma^2)$, avec $n \ge 2$, alors $\bar X_n$ et $S^2$ sont **indépendantes**, et
+
+$$
+\begin{gathered}
+\frac{(n-1)S^2}{\sigma^2} \text{ suit } \chi^2_{n-1}, \\[.6em]
+\frac{\bar X_n - \mu}{S / \sqrt n} \text{ suit } t_{n-1}.
+\end{gathered}
+$$
+</Bloc>
+
+<Preuve titre="D’où viennent l’indépendance et le n − 1">
+Le vecteur formé de $\bar X_n$ et des écarts $X_i - \bar X_n$ est gaussien, et $\operatorname{Cov}(\bar X_n, X_i - \bar X_n) = \frac{\sigma^2}{n} - \frac{\sigma^2}{n} = 0$. La propriété du chapitre 5 s’étend aux blocs : dans un vecteur gaussien, une coordonnée de covariance nulle avec toutes les autres est indépendante de leur ensemble. Donc $\bar X_n$ est indépendante des écarts, et par suite de $S^2$. Les $n$ écarts ont une somme nulle : ils vivent dans un espace de dimension $n - 1$. Après une rotation, la somme de leurs carrés, divisée par $\sigma^2$, est celle de $n - 1$ normales centrées réduites indépendantes.
+</Preuve>
+
+La loi de Student est symétrique, avec des queues plus épaisses que la normale, car $S$ est parfois trop petit. Pour $m = 1$, c’est la loi de Cauchy. Quand $m$ augmente, elle tend vers $\mathcal N(0, 1)$. Le seuil dépassé en valeur absolue avec probabilité 5 % passe de $2{,}78$ pour $m = 4$ à $2{,}26$ pour $m = 9$ et $2{,}05$ pour $m = 29$, contre $1{,}96$ pour la normale.
+
+Sa variance vaut $\frac{m}{m-2}$ si $m > 2$, et elle est infinie pour $m = 2$. C’est pourquoi on l’emploie aussi, avec un petit $m$, pour modéliser des rendements à queues épaisses.
+
+<Bloc genre="exemple" titre="Précision d’une volatilité estimée">
+Pour des données normales, $\operatorname{Var}(S^2) = \frac{2\sigma^4}{n-1}$. Par la méthode delta avec $g(v) = \sqrt v$, l’écart type de $S$ est d’environ $\frac{\sigma}{\sqrt{2n}}$. Un an de rendements quotidiens, $n = 252$, donne donc la volatilité avec une erreur type de $4{,}5\,\%$ en valeur relative. Une volatilité de 20 % est connue à environ un point près, alors que le gain moyen annuel a une erreur type de 20 points. Avec des queues épaisses, l’erreur est plus grande.
+</Bloc>
+
+## La méthode à l’oral
+
+<Bloc genre="methode" titre="Face à une somme ou à une moyenne">
+1. **Que sait-on de la loi ?** La moyenne, et $X \ge 0$ : Markov. La variance : Tchebychev ou Cantelli. Des bornes : Hoeffding.
+2. **Garantie ou estimation ?** Une borne est toujours vraie. Le TCL donne un ordre de grandeur, souvent bien meilleur.
+3. **Somme de termes indépendants ?** Moyenne $\times\, n$, écart type $\times \sqrt n$, puis standardise.
+4. **Un produit ?** Prends le logarithme d’abord.
+5. **Valeurs discrètes ?** Pense à la correction d’un demi-pas.
+6. **Annonce les limites** : indépendance, variance finie, queues.
+</Bloc>
+
+## Lexique
+
+<div class="defile">
+
+| Français | Anglais |
+|---|---|
+| Borne, majorant | Bound, upper bound |
+| Fonction génératrice des moments | Moment generating function (MGF) |
+| Loi des grands nombres | Law of large numbers (LLN) |
+| Théorème central limite | Central limit theorem (CLT) |
+| Correction de continuité | Continuity correction |
+| Erreur type | Standard error |
+| Variance d’échantillon | Sample variance |
+| Sans biais | Unbiased |
+| Chi-deux, Student | Chi-square, Student’s t |
+| Degrés de liberté | Degrees of freedom |
+| Ratio de Sharpe | Sharpe ratio |
+| Intervalle de confiance | Confidence interval |
+| Queue épaisse | Fat tail, heavy tail |
+| Taux sans risque | Risk-free rate |
+| Test d’une stratégie sur des données passées | Backtest |
+
+</div>

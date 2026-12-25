@@ -1,0 +1,305 @@
+---
+numero: 1
+duree: environ 6 heures avec les exercices
+objectifs:
+  - Poser un univers et vérifier l’équiprobabilité avant de compter
+  - Choisir le bon modèle de comptage en quelques secondes
+  - Utiliser le complémentaire, l’inclusion-exclusion et la symétrie
+  - Compter des chemins avec le principe de réflexion
+  - Donner un ordre de grandeur avec Stirling et l’exponentielle
+sources:
+  - titre: Blitzstein et Hwang, Introduction to Probability, 2e édition
+    detail: Chapitre 1, « Probability and Counting ». La référence principale de ce chapitre. Une version en ligne gratuite est signalée par la page du cours Stat 110.
+    url: http://probabilitybook.net
+  - titre: Harvard Stat 110, cours filmé de Joe Blitzstein
+    detail: Vidéos 1 à 3, « Probability and Counting », « Story Proofs, Axioms of Probability », « Birthday Problem, Properties of Probability ».
+    url: https://www.youtube.com/playlist?list=PL2SOU6wwxB0uwwH80KTQ6ht66KWxbzTIo
+  - titre: MIT 6.041SC, John Tsitsiklis
+    detail: « Lecture 4, Counting », avec exercices corrigés.
+    url: https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/pages/unit-i/lecture-4/
+  - titre: Jane Street, Probability and Markets
+    detail: Sections « Randomness », « Counting » et « Probabilities ».
+    url: https://www.janestreet.com/static/pdfs/trading-interview.pdf
+  - titre: Zhou, A Practical Guide to Quantitative Finance Interviews
+    detail: Chapitre 4, « Probability Theory », pour d’autres exercices d’entretien.
+  - titre: Feller, An Introduction to Probability Theory and Its Applications, volume 1, 3e édition
+    detail: Chapitres II à IV pour l’analyse combinatoire et l’inclusion-exclusion, chapitre III pour le principe de réflexion. En approfondissement.
+---
+import Anniversaires from '../../components/Anniversaires.astro';
+import Reflexion from '../../components/Reflexion.astro';
+
+Beaucoup de questions de probabilités se règlent en comptant bien. Les deux erreurs classiques sont un univers mal choisi et des objets comptés deux fois. Ce chapitre installe des réflexes pour éviter les deux.
+
+## Poser le modèle
+
+<Bloc genre="definition" titre="Espace de probabilité">
+Un triplet $(\Omega, \mathcal F, P)$, où $\Omega$ est l’univers (l’ensemble des issues), $\mathcal F$ une tribu sur $\Omega$ (les événements, stables par complémentaire et par union dénombrable) et $P : \mathcal F \to [0,1]$ une mesure telle que $P(\Omega) = 1$ et, pour des événements $A_1, A_2, \dots$ deux à deux disjoints,
+
+$$
+P\Big(\bigcup_{i \ge 1} A_i\Big) = \sum_{i \ge 1} P(A_i).
+$$
+</Bloc>
+
+Quand $\Omega$ est fini ou dénombrable, on prend pour $\mathcal F$ toutes les parties de $\Omega$ et l’on oublie la tribu. Elle redeviendra utile au chapitre 8, où elle représente l’information disponible à un instant donné.
+
+Tout le reste se déduit de ces axiomes :
+
+- **Complémentaire :** $P(A^c) = 1 - P(A)$.
+- **Monotonie :** si $A \subset B$, alors $P(A) \le P(B)$.
+- **Union de deux événements :** $P(A \cup B) = P(A) + P(B) - P(A \cap B)$.
+- **Borne de l’union :** $P\big(\bigcup_i A_i\big) \le \sum_i P(A_i)$.
+- **Continuité :** si $A_n$ croît vers $A$, alors $P(A_n) \to P(A)$ ; de même si $A_n$ décroît vers $A$.
+
+De la troisième propriété et de $P(A \cup B) \le 1$, on tire l’encadrement de Fréchet, qui sert dès qu’on ignore la dépendance entre deux événements :
+
+$$
+\max\big(0,\; P(A) + P(B) - 1\big) \;\le\; P(A \cap B) \;\le\; \min\big(P(A), P(B)\big).
+$$
+
+<Bloc genre="exemple" titre="Encadrer sans connaître la dépendance">
+Un signal est juste 70 % du temps, un autre 60 % du temps. Ils sont justes ensemble au moins $0{,}7 + 0{,}6 - 1 = 30\,\%$ du temps, et au plus 60 %. La valeur 42 % suppose l’indépendance, que personne ne t’a donnée.
+</Bloc>
+
+## L’équiprobabilité se vérifie
+
+Si $\Omega$ est fini et que toutes ses issues sont équiprobables, alors
+
+$$
+P(A) = \frac{|A|}{|\Omega|}.
+$$
+
+Toute la difficulté est dans l’hypothèse. Lance deux dés et regarde la somme : elle prend 11 valeurs, de 2 à 12, mais elles ne sont pas équiprobables. L’univers équiprobable est celui des 36 couples **ordonnés**, même si les deux dés sont identiques à l’œil. La somme 11 correspond à deux couples, $(5,6)$ et $(6,5)$. La somme 12 n’en a qu’un.
+
+<Bloc genre="piege" titre="Des objets identiques restent distincts pour le hasard">
+Pour calculer une probabilité, étiquette toujours les objets : dé rouge et dé bleu, boule n° 1 à boule n° 10. Des issues « sans étiquette » sont plus courtes à compter, mais rarement équiprobables.
+</Bloc>
+
+Une seconde règle évite beaucoup d’erreurs : compte le numérateur et le dénominateur **avec la même convention**. Si l’ordre compte en haut, il compte en bas.
+
+<Bloc genre="exemple" titre="Une question, deux univers corrects">
+On tire 3 cartes parmi 52. Quelle est la probabilité de n’avoir que des cœurs ?
+
+- Sans ordre : $\binom{13}{3} / \binom{52}{3} = 286 / 22\,100$.
+- Avec ordre : $\dfrac{13 \times 12 \times 11}{52 \times 51 \times 50} = \dfrac{1\,716}{132\,600}$.
+
+Les deux donnent $11/850 \approx 1{,}3\,\%$. Mélanger les deux, par exemple $\binom{13}{3}$ sur $52 \times 51 \times 50$, donne un résultat 6 fois trop petit.
+</Bloc>
+
+## Les quatre modèles de comptage
+
+**Principe multiplicatif.** Si une expérience se fait en étapes, avec $n_1$ choix à la première, puis $n_2$ à la deuxième *quel que soit le premier choix*, etc., il y a $n_1 n_2 \cdots n_k$ résultats. Les choix possibles peuvent dépendre du passé, mais pas leur nombre.
+
+On choisit $k$ objets parmi $n$. Deux questions suffisent : l’ordre compte-t-il, et peut-on reprendre le même objet ?
+
+<div class="defile">
+
+| | Avec remise | Sans remise |
+|---|---|---|
+| **L’ordre compte** | $n^k$ | $\dfrac{n!}{(n-k)!}$ |
+| **L’ordre ne compte pas** | $\dbinom{n+k-1}{k}$ | $\dbinom{n}{k}$ |
+
+</div>
+
+Le coefficient binomial vient d’une **division par les symétries** : il y a $n(n-1)\cdots(n-k+1) = \frac{n!}{(n-k)!}$ listes ordonnées, et chaque ensemble de $k$ objets apparaît dans exactement $k!$ d’entre elles. Donc $\binom{n}{k} = \frac{n!}{k!\,(n-k)!}$. Cette idée se généralise.
+
+<Bloc genre="theoreme" titre="Coefficient multinomial">
+Le nombre de façons de répartir $n$ objets distincts en groupes étiquetés de tailles $n_1, \dots, n_r$, avec $n_1 + \dots + n_r = n$, est
+
+$$
+\frac{n!}{n_1!\, n_2! \cdots n_r!}.
+$$
+
+C’est aussi le nombre d’anagrammes d’un mot où la lettre $i$ apparaît $n_i$ fois.
+</Bloc>
+
+<Bloc genre="piege" titre="Groupes étiquetés ou non">
+Répartir 10 personnes en une équipe A et une équipe B de 5 : $\binom{10}{5} = 252$. Les répartir en deux équipes de 5 sans nom : $252 / 2 = 126$, car échanger les deux équipes ne change rien. Demande toujours si les groupes ont une identité.
+</Bloc>
+
+## Des identités à prouver sans calcul
+
+Une preuve combinatoire compte le même ensemble de deux façons. Elle tient en une phrase et se retient mieux que du calcul. En entretien, elle montre aussi que tu comprends ce que tu écris.
+
+- **Symétrie :** $\binom{n}{k} = \binom{n}{n-k}$. Choisir qui vient, c’est choisir qui reste.
+- **Pascal :** $\binom{n}{k} = \binom{n-1}{k-1} + \binom{n-1}{k}$. Une personne fixée est dans le groupe, ou pas.
+- **Total :** $\sum_{k=0}^n \binom{n}{k} = 2^n$. Chaque personne dit oui ou non.
+- **Capitaine :** $k\binom{n}{k} = n\binom{n-1}{k-1}$. On choisit l’équipe puis son capitaine, ou le capitaine puis le reste de l’équipe.
+- **Vandermonde :** $\binom{m+n}{k} = \sum_{j} \binom{m}{j}\binom{n}{k-j}$. On trie selon le nombre $j$ de personnes prises dans le premier groupe.
+- **Crosse de hockey :** $\sum_{i=k}^{n} \binom{i}{k} = \binom{n+1}{k+1}$. On trie selon le plus grand élément choisi.
+
+L’identité du capitaine servira au chapitre 3, pour l’espérance de la loi binomiale.
+
+## Barres et étoiles
+
+Combien de solutions entières a l’équation $x_1 + \dots + x_r = k$ avec tous les $x_i \ge 0$ ? Dessine $k$ étoiles, et sépare-les par $r-1$ barres. Par exemple, `★★|★||★★★` représente $2 + 1 + 0 + 3 = 6$. Chaque dessin correspond à une solution et une seule : il suffit de choisir la place des barres.
+
+<Bloc genre="theoreme" titre="Barres et étoiles">
+Le nombre de solutions entières de $x_1 + \dots + x_r = k$ est :
+
+- $\dbinom{k+r-1}{r-1}$ si l’on impose $x_i \ge 0$ ;
+- $\dbinom{k-1}{r-1}$ si l’on impose $x_i \ge 1$.
+</Bloc>
+
+Le second cas se ramène au premier en posant $y_i = x_i - 1$. Le même changement de variable traite n’importe quelle borne inférieure. Pour une borne supérieure, il faut l’inclusion-exclusion, plus bas.
+
+<Bloc genre="piege" titre="Compter n’est pas pondérer">
+Barres et étoiles **compte** des répartitions. Si tu jettes 6 boules au hasard dans 4 boîtes, ces répartitions ne sont pas équiprobables : il y a $4^6$ issues équiprobables, et « 6 boules dans la boîte 1 » n’en représente qu’une, alors que « 2, 2, 1, 1 » en représente $\frac{6!}{2!\,2!\,1!\,1!} = 180$.
+</Bloc>
+
+## Passer par le complémentaire
+
+Dès que tu lis « au moins un », calcule la probabilité de « aucun ».
+
+<Bloc genre="exemple" titre="Deux paris presque identiques">
+Obtenir au moins un six en 4 lancers d’un dé : $1 - (5/6)^4 \approx 51{,}8\,\%$. Obtenir au moins un double six en 24 lancers de deux dés : $1 - (35/36)^{24} \approx 49{,}1\,\%$. Le raisonnement « 4 pour 6, donc 24 pour 36 » semble juste, mais il fait passer un pari gagnant à un pari perdant.
+</Bloc>
+
+### Le problème des anniversaires
+
+Dans un groupe de $n$ personnes, dont les anniversaires sont indépendants et uniformes sur $N = 365$ jours, la probabilité d’au moins une coïncidence est
+
+$$
+p_n = 1 - \prod_{i=0}^{n-1} \Big(1 - \frac{i}{N}\Big).
+$$
+
+Pour l’estimer de tête, on utilise $1 - x \approx e^{-x}$ :
+
+$$
+p_n \approx 1 - \exp\Big(-\frac{n(n-1)}{2N}\Big), \qquad p_n = \tfrac12 \ \text{ pour } \ n \approx \sqrt{2N \ln 2} \approx 1{,}18 \sqrt{N}.
+$$
+
+Avec $N = 365$, on trouve $n \approx 22{,}5$. La valeur exacte est $n = 23$, où $p_{23} \approx 50{,}7\,\%$. La bonne intuition est de compter les **paires** : 23 personnes en forment 253, et chacune coïncide avec probabilité $1/365$.
+
+<Anniversaires />
+
+## Inclusion-exclusion
+
+Quand les événements se chevauchent, additionner compte trop, puis soustraire les paires retire trop, et ainsi de suite.
+
+<Bloc genre="theoreme" titre="Formule d’inclusion-exclusion (Poincaré)">
+$$
+P\Big(\bigcup_{i=1}^n A_i\Big) = \sum_{k=1}^{n} (-1)^{k+1} \sum_{1 \le i_1 < \dots < i_k \le n} P(A_{i_1} \cap \dots \cap A_{i_k}).
+$$
+</Bloc>
+
+<Preuve>
+Fixons une issue $\omega$ qui appartient à exactement $m \ge 1$ des $A_i$. Dans le membre de droite, elle est comptée $\sum_{k=1}^m (-1)^{k+1}\binom{m}{k}$ fois. Or $0 = (1-1)^m = \sum_{k=0}^m (-1)^k \binom{m}{k}$, donc cette somme vaut $\binom{m}{0} = 1$. L’issue est comptée une fois exactement, comme à gauche. Une issue qui n’est dans aucun $A_i$ est comptée zéro fois. On conclut en intégrant par rapport à $P$ cette égalité entre indicatrices.
+</Preuve>
+
+Les sommes partielles encadrent le résultat (inégalités de Bonferroni) : s’arrêter après un terme positif donne un majorant, après un terme négatif un minorant. C’est commode pour borner une réponse à l’oral.
+
+Quand les événements sont **échangeables**, la somme intérieure se réduit à $\binom{n}{k} P(A_1 \cap \dots \cap A_k)$. Presque tous les cas d’entretien sont de ce type.
+
+<Bloc genre="exemple" titre="Les dérangements">
+On rend au hasard leurs $n$ manteaux à $n$ personnes. Soit $A_i$ : « la personne $i$ récupère le sien ». On a $P(A_1 \cap \dots \cap A_k) = \frac{(n-k)!}{n!}$, donc chaque somme intérieure vaut $\binom{n}{k}\frac{(n-k)!}{n!} = \frac{1}{k!}$. La probabilité que personne ne récupère le sien est
+
+$$
+\sum_{k=0}^{n} \frac{(-1)^k}{k!} \;\xrightarrow[n \to \infty]{}\; e^{-1} \approx 36{,}8\,\%.
+$$
+
+La convergence est très rapide : l’erreur est inférieure à $\frac{1}{(n+1)!}$. Dès $n = 6$, la réponse vaut $0{,}368$ à trois décimales près.
+</Bloc>
+
+La même méthode compte les **surjections**. Si $k$ ordres sont envoyés au hasard vers $n$ plateformes, la probabilité que chacune en reçoive au moins un est
+
+$$
+\sum_{j=0}^{n} (-1)^j \binom{n}{j} \Big(1 - \frac{j}{n}\Big)^k.
+$$
+
+## Chercher la symétrie avant de calculer
+
+Beaucoup de questions s’effondrent si l’on repère un échange qui ne change pas la loi.
+
+- **Toutes les positions se valent.** Dans un jeu mélangé, la 37e carte est un as avec probabilité $4/52$, comme la première. Tant que tu n’as rien *observé*, les cartes déjà distribuées ne changent rien.
+- **Tous les ordres se valent.** Si $X_1, \dots, X_n$ sont i.i.d. de loi continue, chacun des $n!$ classements a la même probabilité. Donc $P(X_n \text{ est un nouveau record}) = 1/n$, quelle que soit la loi.
+- **Tous les espaces se valent.** Les 4 as découpent les 48 autres cartes en 5 intervalles, dont les longueurs suivent la même loi.
+
+<Bloc genre="exemple" titre="Placer deux personnes">
+Un tournoi à élimination directe réunit 8 joueurs tirés au sort, et le meilleur gagne toujours. Quelle est la probabilité que le deuxième meilleur atteigne la finale ? Fixe le meilleur dans le tableau. Il reste 7 places équiprobables pour le deuxième, dont 4 dans l’autre moitié : la réponse est $4/7$.
+</Bloc>
+
+## Chemins et principe de réflexion
+
+Un chemin de longueur $n$ fait des pas de $+1$ ou $-1$. Aller de $0$ à $x$ demande $u$ pas vers le haut et $d$ vers le bas, avec $u + d = n$ et $u - d = x$. Il y a donc $\binom{n}{(n+x)/2}$ chemins, si $n$ et $x$ ont la même parité.
+
+Combien de ces chemins touchent un niveau donné ? On réfléchit le début du chemin.
+
+<Bloc genre="theoreme" titre="Principe de réflexion">
+Soient $a, b > 0$. Le nombre de chemins de longueur $n$ allant de $a$ à $b$ et qui **touchent 0** est égal au nombre total de chemins de longueur $n$ allant de $-a$ à $b$.
+</Bloc>
+
+<Reflexion />
+
+<Preuve>
+Prends un chemin de $a$ à $b$ qui touche $0$, et réfléchis par rapport à $0$ sa partie avant le premier passage en $0$. Tu obtiens un chemin de $-a$ à $b$. Réciproquement, tout chemin de $-a < 0$ à $b > 0$ passe par $0$, et la même opération le ramène à un chemin de $a$ à $b$ qui touche $0$. Les deux opérations sont inverses l’une de l’autre : c’est une bijection.
+</Preuve>
+
+<Bloc genre="theoreme" titre="Dépouillement d’un scrutin">
+Aussi appelé théorème du scrutin (*ballot theorem*). Le candidat A obtient $a$ voix et B en obtient $b$, avec $a > b$. Si les bulletins sont dépouillés dans un ordre uniforme, A est **strictement** en tête du début à la fin avec probabilité
+
+$$
+\frac{a-b}{a+b}.
+$$
+</Bloc>
+
+<Preuve>
+Le premier bulletin doit être pour A : le chemin passe en $1$, puis doit aller de $1$ à $a-b$ en $a+b-1$ pas sans toucher $0$. Il existe $\binom{a+b-1}{a-1}$ chemins de $1$ à $a - b$. Par réflexion, ceux qui touchent $0$ sont aussi nombreux que les chemins de $-1$ à $a-b$, qui ont $a$ pas vers le haut : $\binom{a+b-1}{a}$. La différence vaut
+
+$$
+\binom{a+b-1}{a-1} - \binom{a+b-1}{a} = \frac{a-b}{a+b}\binom{a+b}{a},
+$$
+
+et l’on divise par les $\binom{a+b}{a}$ ordres possibles.
+</Preuve>
+
+De la même façon, le nombre de chemins de $0$ à $0$ en $2n$ pas qui restent **positifs ou nuls** est le nombre de Catalan $C_n = \frac{1}{n+1}\binom{2n}{n}$ : $1, 2, 5, 14, 42, \dots$ Tu retrouveras ce principe au chapitre 7 pour le maximum d’une marche aléatoire, puis au chapitre 18 pour celui du mouvement brownien.
+
+## Des ordres de grandeur
+
+<Bloc genre="theoreme" titre="Formule de Stirling">
+$$
+n! \sim \sqrt{2 \pi n}\, \Big(\frac{n}{e}\Big)^n, \qquad \text{d’où} \qquad \binom{2n}{n} \sim \frac{4^n}{\sqrt{\pi n}}.
+$$
+</Bloc>
+
+La probabilité d’obtenir exactement 50 piles en 100 lancers vaut donc environ $\frac{1}{\sqrt{50\pi}} \approx 0{,}0798$. La valeur exacte est $0{,}0796$.
+
+À connaître par cœur :
+
+- $\binom{52}{5} = 2\,598\,960$, soit environ 2,6 millions ;
+- $10! = 3\,628\,800$ et $2^{10} = 1\,024 \approx 10^3$ ;
+- $\ln 2 \approx 0{,}693$, $e^{-1} \approx 0{,}368$, $\ln 10 \approx 2{,}303$ ;
+- $(1 - 1/n)^n \approx e^{-1}$ : un événement de probabilité $1/n$ répété $n$ fois arrive au moins une fois avec probabilité proche de 63 %.
+
+## La méthode à l’oral
+
+<Bloc genre="methode" titre="Cinq étapes, à voix haute">
+1. **Reformule** la question et précise ce qui est ambigu : avec ou sans remise, groupes nommés ou non.
+2. **Annonce l’univers** et dis pourquoi ses issues sont équiprobables.
+3. **Cherche un raccourci** dans cet ordre : symétrie, complémentaire, inclusion-exclusion, comptage direct.
+4. **Teste un petit cas**, par exemple $n = 2$ ou $3$, en énumérant.
+5. **Vérifie l’ordre de grandeur** et donne une valeur approchée en pourcentage.
+</Bloc>
+
+## Lexique
+
+<div class="defile">
+
+| Français | Anglais |
+|---|---|
+| Univers, issue, événement | Sample space, outcome, event |
+| Équiprobable | Equally likely |
+| Avec remise, sans remise | With replacement, without replacement |
+| Arrangement, permutation | Ordered selection, permutation |
+| Coefficient binomial $\binom{n}{k}$ | Binomial coefficient, « n choose k » |
+| Barres et étoiles | Stars and bars |
+| Complémentaire | Complement |
+| Inclusion-exclusion | Inclusion–exclusion |
+| Dérangement | Derangement |
+| Principe de réflexion | Reflection principle |
+| Théorème du scrutin | Ballot theorem |
+| Face, pile | Heads, tails |
+| Jeu de cartes, couleur, valeur | Deck, suit, rank |
+| Cœur, carreau, trèfle, pique | Hearts, diamonds, clubs, spades |
+
+</div>

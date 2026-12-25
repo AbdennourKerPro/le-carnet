@@ -1,0 +1,234 @@
+---
+numero: 22
+duree: environ 12 heures sur deux semaines
+objectifs:
+  - Choisir le métier qui te convient, avec des critères concrets
+  - Savoir ce que chaque famille d’employeurs teste en priorité
+  - Suivre un plan de deux semaines adapté à ton choix
+  - Compléter le tronc commun avec les sujets propres à chaque voie
+  - Présenter un projet et une motivation qui tiennent debout
+sources:
+  - titre: Jane Street, entretien blanc filmé
+    detail: Un entretien complet, avec les commentaires de l’interviewer. À regarder avant le chapitre 23.
+    url: https://www.janestreet.com/mock-interview/
+  - titre: Hastie, Tibshirani et Friedman (2009), The Elements of Statistical Learning, 2e édition
+    detail: Springer, chapitre 7 pour la validation, 10 pour le boosting et 15 pour les forêts aléatoires. Pour la voie des fonds.
+    url: https://doi.org/10.1007/978-0-387-84858-7
+  - titre: Glasserman (2003), Monte Carlo Methods in Financial Engineering
+    detail: Springer, chapitre 4 pour la réduction de variance. Pour la voie des banques.
+    url: https://doi.org/10.1007/978-0-387-21617-1
+  - titre: Gatheral (2006), The Volatility Surface
+    detail: Wiley. Les premiers chapitres sur la volatilité locale et stochastique.
+    url: https://doi.org/10.1002/9781119202073
+  - titre: Margrabe (1978), The Value of an Option to Exchange One Asset for Another
+    detail: Journal of Finance, volume 33, pages 177 à 186.
+    url: https://doi.org/10.1111/j.1540-6261.1978.tb03397.x
+  - titre: Longstaff et Schwartz (2001), Valuing American Options by Simulation
+    detail: Review of Financial Studies, volume 14, pages 113 à 147.
+    url: https://doi.org/10.1093/rfs/14.1.113
+  - titre: Vasicek (1977), An equilibrium characterization of the term structure
+    detail: Journal of Financial Economics, volume 5, pages 177 à 188.
+    url: https://doi.org/10.1016/0304-405X(77)90016-2
+  - titre: Joshi, Denson et Downes, Quant Job Interview Questions and Answers
+    detail: Plus de questions pour la voie des banques, avec corrigés.
+---
+
+Tu as maintenant le tronc commun. Pendant deux semaines, tu vas arrêter de tout réviser à parts égales, et pencher d’un côté. Lis d’abord les trois voies, choisis-en une, et garde une seconde pour les jours de fatigue. Le chapitre se termine par des exercices des trois familles : fais **tous** ceux de ta voie, et ceux du niveau 1 des autres.
+
+## Choisir
+
+Aucune voie n’est « meilleure ». Les journées, elles, sont très différentes. Le tableau décrit des tendances : une même entreprise peut mélanger les trois.
+
+<div class="defile">
+
+| | Market making | Fonds systématique | Banque |
+|---|---|---|---|
+| **Ta journée** | Le marché en direct, des décisions rapides, des outils à améliorer | Des données, du code, des idées qui échouent souvent | Des clients, des prix à faire, des risques à couvrir |
+| **Retour sur ton travail** | En minutes ou en jours | En semaines ou en mois | En jours, et sur la vie des produits |
+| **Ce que l’on teste surtout** | Probabilités, calcul mental, jeux de marché | Statistiques, Python, esprit critique | Calcul stochastique, options, taux |
+| **Tu aimeras si** | Tu décides vite et supportes de perdre souvent | Tu aimes creuser un problème seul, longtemps | Tu aimes les produits et le contact |
+| **Tu souffriras si** | Tu as besoin d’être sûr avant d’agir | Tu veux un résultat chaque jour | Les procédures et la réglementation te pèsent |
+
+</div>
+
+<Bloc genre="methode" titre="Décider en une heure">
+1. Relis tes résultats aux quiz. Où as-tu été **rapide**, et où as-tu eu **envie** de continuer ?
+2. Écris trois offres réelles que tu aimerais avoir. De quelle voie viennent-elles ?
+3. Parle à deux personnes en poste. Demande ce qu’elles ont fait **hier**.
+4. Vérifie la **ville** : pour un market maker en Europe, ce sera rarement Paris (chapitre 0).
+</Bloc>
+
+Avec ton parcours, les trois portes sont ouvertes. Le MVA est un argument direct pour les fonds. Pour un market maker, il faudra montrer de la vitesse. Pour une banque, du calcul stochastique et un vrai intérêt pour les produits.
+
+## Voie A : market making
+
+**À revoir en priorité** : chapitres 2, 3, 7, 14, 16 et 17, puis 15 et 19 si l’équipe traite des options.
+
+L’entretien teste moins ce que tu sais que ta façon de **réviser une opinion** sous pression. Trois compléments au tronc commun :
+
+**Le calcul mental est souvent éliminatoire.** Chaque jour, 15 minutes, sans exception. La page [Calcul mental](../../calcul-mental/) suit ta régularité.
+
+**Les suites.** Cherche dans cet ordre : différences, puis différences des différences, rapports, deux suites entrelacées, puis « fois 2 plus 1 ». Passe après 30 secondes.
+
+**Les produits liés.** Un ETF, son panier, le contrat à terme et les options doivent être cohérents. Quand tu cotes l’un, tu penses à ta couverture dans l’autre :
+
+$$
+\begin{aligned}\text{ask de l’ETF} \ge{}& \text{coût d’achat du panier}\\ &+ \text{frais} + \text{marge}.\end{aligned}
+$$
+
+L’ask se construit avec les **ask** des composants, si tu te couvres tout de suite en les achetant. Avec des clients dans les deux sens, ou une couverture moins chère par le contrat à terme, on peut coter plus serré.
+
+<Bloc genre="exemple" titre="Coter une option quand l’action bouge">
+Tu cotes un call de delta $0{,}4$ à 2,00 – 2,10 quand l’action vaut 50. L’action passe à 50,20 pendant que le client réfléchit. Tes prix deviennent 2,08 – 2,18. Beaucoup de demandes sont faites avec un **prix de référence** de l’action, pour que cet ajustement soit automatique.
+</Bloc>
+
+## Voie B : fonds systématique
+
+**À revoir en priorité** : chapitres 5, 6, 9 à 13, 20 et 21.
+
+L’entretien ressemble souvent à une discussion de recherche, avec du code. Il peut inclure une étude de cas à faire chez toi.
+
+**Le code.** Écris une solution simple, donne sa complexité, puis améliore-la. Les sujets habituels : tableaux, dictionnaires, tri, fenêtres glissantes, et pandas ou NumPy sans boucle inutile. Une moyenne glissante recalculée à chaque date coûte $O(nk)$ ; mise à jour, elle coûte $O(n)$.
+
+**Les données.** Trois réflexes font la différence dans une étude de cas :
+
+- **Joindre deux tables par date** sans voir le futur : à chaque date, prends la dernière valeur **publiée** avant elle (`merge_asof` dans pandas).
+- **Valeurs manquantes** : demande-toi d’abord pourquoi elles manquent. Prolonger la dernière valeur connue est souvent acceptable, remplir avec la suivante ne l’est jamais.
+- **SQL** : sache écrire une jointure, un `GROUP BY` et une fonction de fenêtre, comme `LAG`.
+
+**L’apprentissage statistique.** Attends-toi à devoir **défendre** un choix :
+
+- **Forêts aléatoires** : on entraîne chaque arbre sur un tirage avec remise des données (*bagging*), puis on fait la moyenne. La moyenne de $B$ arbres de variance $\sigma^2$ et de corrélation $\rho$ a pour variance $\rho\sigma^2 + \frac{1 - \rho}{B}\sigma^2$. On tire des variables au hasard pour **baisser $\rho$**.
+- **Boosting** : des arbres petits, ajoutés un par un pour corriger les erreurs. Il réduit le biais, et peut surapprendre si l’on continue trop.
+- **Descente de gradient** : sur une fonction quadratique, elle converge si le pas est inférieur à $\frac{2}{\lambda_{\max}}$. Des variables corrélées ou mal normalisées la ralentissent.
+- **Composantes principales** : sur des rendements d’actions, la première ressemble au marché.
+
+Avec un rapport signal sur bruit aussi faible qu’en finance, un modèle simple, bien validé, bat souvent un modèle riche. Sois prêt à dire **pourquoi**, et dans quel cas ce serait l’inverse.
+
+<Bloc genre="methode" titre="L’étude de cas à la maison">
+1. **Mets de côté** la dernière période, sans la regarder. Vérifie seulement son format. Tu n’y toucheras qu’une fois.
+2. **Regarde le reste** : trous, doublons, extrêmes, dates.
+3. **Commence par un modèle de référence** très simple.
+4. **Compte tes essais** et écris-les dans le rapport.
+5. **Conclus honnêtement.** « Je n’ai rien trouvé de solide, voici pourquoi » vaut mieux qu’un Sharpe de 4.
+6. **Rends un code** que quelqu’un d’autre peut exécuter en une commande.
+</Bloc>
+
+## Voie C : banque
+
+**À revoir en priorité** : chapitres 5, 8, 14, 15, 18 et 19.
+
+On attend que tu dérives Black-Scholes sans hésiter, puis que tu saches ce qui vient **après**.
+
+### Après la volatilité constante
+
+**Volatilité locale.** On cherche une fonction $\sigma(t, S)$ qui redonne exactement tous les prix de calls et de puts européens. Dupire l’a donnée à partir de la surface des calls. À taux nul et sans dividende :
+
+$$
+\sigma^2(T, K) = \frac{\partial_TC}{\frac12K^2\,\partial_{KK}C}.
+$$
+
+Le numérateur est un écart de calendrier, le dénominateur un papillon : tous deux doivent être positifs, sinon il y a un arbitrage. À échéance courte et près de la monnaie, la pente de l’implicite est environ **la moitié** de celle de la volatilité locale.
+
+**Volatilité stochastique.** Dans le modèle de Heston, la variance est elle-même un processus aléatoire qui revient vers une moyenne, et qui est corrélé avec l’action. Une corrélation négative crée la pente, la volatilité de la volatilité crée la courbure.
+
+Les deux modèles peuvent coller aux mêmes prix d’options simples, et donner des prix **différents** à une option exotique, car ils ne prévoient pas les mêmes smiles futurs. C’est la question à avoir en tête : de quoi dépend vraiment ce produit ?
+
+### Produits à connaître
+
+- **Barrière** : activée ou annulée si un niveau est touché. Si l’option a une grande valeur juste avant d’être annulée, comme un call annulé à la hausse, le delta devient énorme près de la barrière et de l’échéance.
+- **Asiatique** : sur une moyenne de prix. Moins chère, car une moyenne varie moins.
+- **Autocall** : le produit se rembourse par anticipation avec un coupon si l’indice dépasse un niveau à une date. Le client a en général vendu un put.
+- **Option d’échange** : recevoir un actif contre un autre. Margrabe a montré que c’est Black-Scholes avec l’un des actifs comme monnaie, et une volatilité
+$$
+\sigma = \sqrt{\sigma_1^2 + \sigma_2^2 - 2\rho\sigma_1\sigma_2}.
+$$
+- **Quanto** : un actif étranger payé dans ta monnaie à un taux de change fixé. La corrélation entre l’actif et le change modifie le prix à terme.
+
+### Changer de numéraire
+
+Un prix peut se mesurer en euros, en actions ou en obligations. L’unité choisie s’appelle le **numéraire**. À chaque numéraire strictement positif et sans dividende correspond une probabilité sous laquelle **tout prix d’actif divisé par ce numéraire est une martingale** (admis). On choisit celui qui simplifie le paiement. Pour l’option d’échange, on compte en unités du second actif : le strike devient 1, et le taux disparaît. C’est toute l’idée de Margrabe.
+
+### Taux et Monte Carlo
+
+Tout part des zéro-coupons $P(0, T)$, le prix aujourd’hui de 1 payé en $T$ :
+
+- **Taux à terme** entre $T_1$ et $T_2$ : $\frac{1}{T_2 - T_1}\left(\frac{P(0, T_1)}{P(0, T_2)} - 1\right)$.
+- **Swap de taux** : échange un taux fixe contre un taux variable. La jambe variable vaut $1 - P(0, T_n)$, donc le taux fixe équitable, avec des paiements annuels, est
+
+$$
+s = \frac{1 - P(0, T_n)}{\sum_{i=1}^n P(0, T_i)}.
+$$
+
+Avec $P(0, 1) = 0{,}97$ et $P(0, 2) = 0{,}93$, le taux à terme de la seconde année est de 4,30 %, et le swap à deux ans de 3,68 %. En pratique, on fait l’inverse : on lit les taux de swap sur le marché, et l’on construit la **courbe** de proche en proche, une échéance après l’autre.
+
+Quand le taux court $r$ est aléatoire, $P(0, T) = E^Q\left[e^{-\int_0^Tr_s\,ds}\right]$. Dans le modèle de **Vasicek**, $dr = \kappa(\theta - r)dt + \sigma\,dW$. L’intégrale de $r$ est normale, et le prix se calcule exactement. Par convexité, l’incertitude sur les taux **augmente** le prix, à trajectoire moyenne égale.
+
+Pour un produit sans formule, on simule. L’erreur diminue comme $\frac{1}{\sqrt n}$, quelle que soit la dimension. On la réduit autrement qu’en augmentant $n$ :
+
+- **Variables antithétiques** : utiliser $Z$ et $-Z$. Efficace si le paiement est monotone en $Z$, comme un call ; nuisible pour un straddle.
+- **Variable de contrôle** : retrancher un produit semblable dont on connaît le prix exact. Avec le meilleur coefficient, $\frac{\operatorname{Cov}}{\operatorname{Var}}$, la variance est multipliée par $1 - \rho^2$.
+- **Échantillonnage préférentiel** : tirer plus souvent les cas rares, puis corriger.
+
+Pour un **delta** par simulation, recalcule le prix en $S + \varepsilon$ et en $S - \varepsilon$ avec les **mêmes** tirages : avec des tirages différents, l’erreur explose quand $\varepsilon$ diminue. On peut aussi dériver le paiement trajectoire par trajectoire, s’il est continu. Pour un paiement avec un saut, comme une option numérique, on dérive plutôt la densité.
+
+Pour une option américaine, Longstaff et Schwartz estiment par **régression** la valeur de continuer, en remontant le temps.
+
+## Le plan de deux semaines
+
+<div class="defile">
+
+| Jours | Voie A | Voie B | Voie C |
+|---|---|---|---|
+| 1 à 3 | Chapitres 16 et 17, exercices ratés | Chapitres 11 à 13, exercices ratés | Chapitres 15 et 18, exercices ratés |
+| 4 à 6 | Jeux de marché à deux, options | Mini-étude de cas, de bout en bout | Chapitre 19, volatilité locale |
+| 7 | Repos, cartes seulement | Repos, cartes seulement | Repos, cartes seulement |
+| 8 à 10 | Exercices A, tests de calcul | Exercices B, code chronométré | Exercices C, Monte Carlo |
+| 11 à 13 | Actualité des marchés, motivation | Présenter ton étude en 10 minutes | Actualité des taux, motivation |
+| 14 | Un premier entretien blanc | Un premier entretien blanc | Un premier entretien blanc |
+
+</div>
+
+Répartition des exercices de ce chapitre :
+
+- **Voie A** : 22.1, 22.2, 22.9, 22.10, 22.19 et 22.20.
+- **Voie B** : 22.3 à 22.5, 22.11 à 22.14, 22.21 et 22.22.
+- **Voie C** : 22.6 à 22.8, 22.15 à 22.18, 22.23 et 22.24.
+- **Tout le monde** : 22.25.
+
+## Parler de toi
+
+Un entretien comporte presque toujours une partie sur ton parcours. Prépare quatre réponses de **90 secondes**, à voix haute :
+
+1. **Un projet technique.** Le problème, ton choix, ce qui a raté, le résultat chiffré. Tu dois pouvoir répondre à trois « pourquoi ? » de suite.
+2. **Pourquoi ce métier ?** Donne une preuve : quelque chose que tu as **fait**, pas un trait de caractère.
+3. **Pourquoi cette entreprise ?** Un fait précis, que tu ne pourrais pas dire de ses concurrents.
+4. **Une erreur.** Une vraie, avec ce que tu fais différemment depuis.
+
+<Bloc genre="piege" titre="Ce qui fait perdre un entretien gagné">
+- **Un CV que tu ne sais pas défendre.** Chaque mot peut devenir une question. Retire ce que tu as oublié.
+- **« J’aime les marchés »** sans pouvoir citer un mouvement récent et l’expliquer.
+- **Critiquer** un ancien employeur ou un collègue.
+- **Ne poser aucune question.** Demande par exemple ce qui distingue ceux qui réussissent la première année.
+</Bloc>
+
+## Lexique
+
+<div class="defile">
+
+| Français | Anglais |
+|---|---|
+| Étude de cas à la maison | Take-home assignment |
+| Fenêtre glissante | Rolling window, sliding window |
+| Forêt aléatoire | Random forest |
+| Volatilité locale, stochastique | Local, stochastic volatility |
+| Option à barrière | Barrier option |
+| Option d’échange | Exchange option |
+| Variable de contrôle | Control variate |
+| Obligation zéro-coupon | Zero-coupon bond |
+| Courbe des taux | Yield curve |
+| Taux à terme | Forward rate |
+| Swap de taux | Interest rate swap |
+| Numéraire | Numeraire |
+
+</div>

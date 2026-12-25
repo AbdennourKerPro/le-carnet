@@ -1,0 +1,64 @@
+---
+const lois = [
+  ['de', 'Un dé équilibré'],
+  ['piece', 'Pile ou face'],
+  ['perte', 'Gagner 1 à 95 %, perdre 19 à 5 %'],
+];
+---
+<somme-carnet class="ui">
+  <p class="res" role="status"></p>
+  <svg viewBox="0 0 640 300" role="img" aria-label="Loi exacte de la somme standardisée, comparée à la densité normale"></svg>
+  <p class="detail"></p>
+  <div class="reglages">
+    <label><span>Loi d’un terme</span>
+      <select name="loi">{lois.map(([v, nom]) => <option value={v} selected={v === 'perte'}>{nom}</option>)}</select></label>
+    <label><span>Nombre de termes n : <output class="chiffres" name="o-n"></output></span>
+      <input type="range" name="n" min="1" max="200" step="1" value="10" /></label>
+  </div>
+</somme-carnet>
+<style>
+  .res { font-weight: 600; margin-bottom: .6rem; }
+  svg { width: 100%; height: auto; display: block; }
+  svg :global(.barre) { fill: var(--achat); opacity: .45; }
+  svg :global(.queue) { fill: var(--vente); opacity: .9; }
+  svg :global(.normale) { fill: none; stroke: currentColor; stroke-width: 2.5; }
+  svg :global(.axe) { stroke: var(--filet); }
+  svg :global(text) { fill: currentColor; font-size: 17px; text-anchor: middle; }
+  @media (max-width: 600px) { svg :global(text) { font-size: 25px; } }
+  .detail { margin: .4rem 0 1rem; }
+  .reglages { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .8rem 1.6rem; }
+  .reglages label > span { display: block; margin-bottom: .35rem; }
+  select { width: 100%; }
+  input { padding: 0; width: 100%; display: block; }
+</style>
+<script>
+  import { somme } from '../lib/lois';
+  // Probabilités des valeurs successives d'un terme, de la plus petite à la plus grande (à une échelle affine près).
+  const LOIS: Record<string, number[]> = { de: Array(6).fill(1 / 6), piece: [0.5, 0.5], perte: [0.05, 0.95] };
+  customElements.define('somme-carnet', class extends HTMLElement {
+    connectedCallback() {
+      const pc = (v: number) => (v * 100).toLocaleString('fr-FR', { maximumSignificantDigits: 2 });
+      const X = (z: number) => 320 + z * 68, Y = (d: number) => 262 - d * 430;
+      const tracer = () => {
+        const n = Number(this.querySelector<HTMLInputElement>('[name=n]')!.value);
+        const p = LOIS[this.querySelector<HTMLSelectElement>('[name=loi]')!.value];
+        const m = p.reduce((s, a, k) => s + a * k, 0), v = p.reduce((s, a, k) => s + a * (k - m) ** 2, 0), et = Math.sqrt(n * v);
+        const loi = somme(p, n).map((q, k) => ({ q, z: (k - n * m) / et }));
+        const l = 1 / et;
+        const barres = loi.filter(({ z, q }) => Math.abs(z) < 4.6 && q > 1e-7).map(({ q, z }) => {
+          const h = Math.min(q / l, 0.58);
+          return `<rect class="barre ${z <= -2 + 1e-9 ? 'queue' : ''}" x="${(X(z) - l * 34).toFixed(2)}" y="${Y(h).toFixed(2)}" width="${Math.max(l * 68 - (l > 0.06 ? 1.5 : 0), 1).toFixed(2)}" height="${(262 - Y(h)).toFixed(2)}" />`;
+        }).join('');
+        const courbe = Array.from({ length: 121 }, (_, i) => -4.5 + i * 0.075).map((z) => `${X(z).toFixed(1)},${Y(Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI)).toFixed(1)}`).join(' ');
+        this.querySelector('svg')!.innerHTML = `<line class="axe" x1="10" x2="630" y1="262" y2="262" />${barres}<polyline class="normale" points="${courbe}" />` +
+          [-4, -3, -2, -1, 0, 1, 2, 3, 4].map((k) => `<text x="${X(k)}" y="292">${String(k).replace('-', '\u2212')}</text>`).join('');
+        const queue = loi.reduce((s, { q, z }) => s + (z <= -2 + 1e-9 ? q : 0), 0);
+        const haut = loi.reduce((s, { q, z }) => s + (z >= 2 - 1e-9 ? q : 0), 0);
+        this.querySelector('[name=o-n]')!.textContent = String(n);
+        this.querySelector('.res')!.textContent = `Au moins 2 écarts types sous la moyenne : ${pc(queue)}\u00a0% (en rouge), contre 2,3\u00a0% pour la normale.`;
+        this.querySelector('.detail')!.textContent = `En abscisse, l’écart à la moyenne en écarts types. Au moins 2 écarts types au-dessus : ${pc(haut)}\u00a0%.`;
+      };
+      this.querySelectorAll('input, select').forEach((i) => i.addEventListener('input', tracer)); tracer();
+    }
+  });
+</script>

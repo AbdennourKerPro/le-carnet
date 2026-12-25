@@ -1,0 +1,59 @@
+---
+const reglages = [
+  { nom: 'p', texte: 'Probabilité de gagner', min: 5, max: 95, pas: 1, val: 60 },
+  { nom: 'b', texte: 'Gain pour 1 euro misé', min: 0.2, max: 5, pas: 0.1, val: 1 },
+  { nom: 'f', texte: 'Part du capital misée', min: 0, max: 95, pas: 1, val: 30 },
+];
+---
+<kelly-carnet class="ui">
+  <p class="res" role="status"></p>
+  <svg viewBox="0 0 640 290" role="img" aria-label="Croissance du capital par pari selon la part misée"></svg>
+  <p class="detail"></p>
+  <div class="reglages">
+    {reglages.map((r) => (
+      <label><span>{r.texte} : <output class="chiffres" name={`o-${r.nom}`}></output></span>
+        <input type="range" name={r.nom} min={r.min} max={r.max} step={r.pas} value={r.val} /></label>
+    ))}
+  </div>
+</kelly-carnet>
+<style>
+  .res { font-weight: 600; margin-bottom: .6rem; }
+  svg { width: 100%; height: auto; display: block; }
+  svg :global(.g) { fill: none; stroke: var(--achat); stroke-width: 3; }
+  svg :global(.k) { stroke: var(--encre); stroke-width: 1.5; stroke-dasharray: 5 5; }
+  svg :global(.ici) { fill: var(--vente); }
+  svg :global(.axe) { stroke: var(--encre); stroke-width: 1.5; }
+  svg :global(text) { fill: currentColor; font-size: 17px; text-anchor: middle; }
+  @media (max-width: 600px) { svg :global(text) { font-size: 24px; } }
+  .detail { margin: .4rem 0 1rem; }
+  .reglages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: .8rem 1.6rem; }
+  @media (max-width: 40rem) { .reglages { grid-template-columns: 1fr; } }
+  input { padding: 0; width: 100%; display: block; }
+</style>
+<script>
+  customElements.define('kelly-carnet', class extends HTMLElement {
+    connectedCallback() {
+      const v = (n: string) => Number(this.querySelector<HTMLInputElement>(`[name=${n}]`)!.value);
+      const f = (x: number, d = 1) => (Math.abs(x) < 0.5 * 10 ** -d ? 0 : x).toLocaleString('fr-FR', { maximumFractionDigits: d }).replace('-', '\u2212');
+      const n = 100;
+      const tracer = () => {
+        const p = v('p') / 100, b = v('b'), m = v('f') / 100, g = (x: number) => p * Math.log(1 + b * x) + (1 - p) * Math.log(1 - x), k = Math.max(0, p - (1 - p) / b);
+        this.querySelector('[name=o-p]')!.textContent = `${v('p')}\u00a0%`; this.querySelector('[name=o-b]')!.textContent = f(b); this.querySelector('[name=o-f]')!.textContent = `${v('f')}\u00a0%`;
+        // Loi exacte du nombre de paris gagnés sur 100 : médiane du capital et probabilité de finir en dessous du départ.
+        let c = 0, q = Math.pow(1 - p, n), med = -1, perte = 0;
+        for (let i = 0; i <= n; i++) { if (i) q *= ((n - i + 1) / i) * (p / (1 - p)); c += q; if (med < 0 && c >= 0.5) med = i; if (i * Math.log(1 + b * m) + (n - i) * Math.log(1 - m) < -1e-9) perte += q; }
+        const fin = Math.exp(med * Math.log(1 + b * m) + (n - med) * Math.log(1 - m));
+        const haut = Math.max(g(k), 0.004), bas = -1.6 * haut, X = (x: number) => 40 + 560 * x, Y = (y: number) => 15 + (225 * (haut * 1.15 - y)) / (haut * 1.15 - bas);
+        const xs = Array.from({ length: 477 }, (_, i) => i / 500), pts = xs.filter((x) => g(x) >= bas), visible = g(m) >= bas;
+        this.querySelector('svg')!.innerHTML = `<line class="axe" x1="40" x2="600" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" /><line class="k" x1="${X(k)}" x2="${X(k)}" y1="15" y2="240" />` +
+          `<polyline class="g" points="${pts.map((x) => `${X(x).toFixed(1)},${Y(g(x)).toFixed(1)}`).join(' ')}" /><circle class="ici" cx="${X(m)}" cy="${(visible ? Y(g(m)) : 240).toFixed(1)}" r="8" />` +
+          [0, 20, 40, 60, 80, 100].map((x) => `<text x="${X(x / 100)}" y="275">${x}\u00a0%</text>`).join('');
+        const capital = fin >= 1000 ? 'plus de 1\u00a0000' : fin < 0.001 ? 'moins de 0,001' : f(fin, fin < 0.1 ? 3 : 2);
+        this.querySelector('.res')!.textContent = k > 0 ? `Mise de Kelly : ${f(100 * k)}\u00a0%. La tienne donne ${f(100 * g(m), 2)}\u00a0% de croissance par pari, contre ${f(100 * g(k), 2)}\u00a0% au mieux.` : 'Pari sans avantage : la mise de Kelly est nulle.';
+        this.querySelector('.detail')!.textContent = `En bas, la part misée ; en pointillé, Kelly. Après 100 paris, 1 euro devient typiquement ${capital} (médiane). Probabilité de finir en perte : ${f(100 * perte)}\u00a0%.${visible ? '' : ' Ta mise sort du graphique par le bas.'}`;
+      };
+      this.querySelectorAll('input').forEach((e) => e.addEventListener('input', tracer));
+      tracer();
+    }
+  });
+</script>

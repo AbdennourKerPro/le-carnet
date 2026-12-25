@@ -1,0 +1,315 @@
+---
+numero: 14
+duree: environ 7 heures avec les exercices
+objectifs:
+  - Reconnaître les grands types de produits et ce que chacun fait gagner ou perdre
+  - Lire un carnet d’ordres et calculer le coût d’un ordre
+  - Décomposer la fourchette et choisir entre attendre et traiter tout de suite
+  - Calculer le prix d’un contrat à terme par arbitrage
+  - Suivre un compte de marge et dimensionner une couverture
+  - Vérifier si un arbitrage résiste aux coûts
+sources:
+  - titre: Hull, Options, Futures, and Other Derivatives, 11e édition
+    detail: Chapitre 1, « Introduction », chapitre 2, « Futures markets and central counterparties », chapitre 3, « Hedging strategies using futures », et chapitre 5, « Determination of forward and futures prices ». La référence.
+    url: https://www.pearson.com/en-us/subject-catalog/p/options-futures-and-other-derivatives/P200000005938/9780136939917
+  - titre: Bouchaud, Bonart, Donier et Gould, Trades, Quotes and Prices
+    detail: Chapitre 1, « The Ecology of Financial Markets », chapitre 3, « Limit Order Books », et chapitre 4, « Empirical Properties of Limit Order Books ».
+    url: https://doi.org/10.1017/9781316659335
+  - titre: Harris, Trading and Exchanges
+    detail: Le livre le plus clair sur les ordres, les acteurs et la liquidité, sans mathématiques.
+    url: https://doi.org/10.1093/oso/9780195144703.001.0001
+  - titre: MIT 15.401, Finance Theory I, automne 2008
+    detail: Cours « Forward and Futures Contracts », en vidéo. Gratuit.
+    url: https://ocw.mit.edu/courses/15-401-finance-theory-i-fall-2008/pages/video-lectures-and-slides/forward-and-futures-contracts/
+  - titre: Gould, Porter, Williams, McDonald, Fenn et Howison (2013), Limit Order Books
+    detail: Quantitative Finance, volume 13, pages 1709 à 1742. Une synthèse, en accès libre sur arXiv. En approfondissement.
+    url: https://arxiv.org/abs/1012.0349
+  - titre: Roll (1984), A Simple Implicit Measure of the Effective Bid-Ask Spread in an Efficient Market
+    detail: The Journal of Finance, volume 39, pages 1127 à 1139. En approfondissement.
+    url: https://doi.org/10.1111/j.1540-6261.1984.tb03897.x
+  - titre: ESMA, One year to go for T+1 settlement
+    detail: Octobre 2026. Sur le passage de l’Union européenne au règlement en un jour.
+    url: https://www.esma.europa.eu/press-news/esma-news/one-year-go-t1-settlement-regulatory-framework-complete-now-lets-make-it
+---
+import Ordres from '../../components/Ordres.astro';
+
+Jusqu’ici, un prix était un nombre. Sur un marché, il y en a toujours deux : celui auquel tu peux acheter et celui auquel tu peux vendre. Et si tu veux beaucoup de titres, il y en a bien plus. Ce chapitre part de zéro : les produits, le fonctionnement d’un marché, puis le premier calcul de prix par **arbitrage**, celui d’un contrat à terme.
+
+## Les produits
+
+<div class="defile">
+
+| Produit | Ce que tu détiens | Ce qui te fait gagner |
+|---|---|---|
+| Action | Une part d’une société | Hausse du prix, dividendes |
+| Obligation | Une créance à échéancier fixé | Intérêts, baisse des taux |
+| Devise | De la monnaie étrangère | Hausse de cette monnaie, intérêts |
+| Matière première | Un bien physique | Hausse du prix |
+| ETF | Une part de fonds coté | Hausse du panier suivi |
+| Contrat à terme | Un achat futur, à un prix fixé aujourd’hui | Hausse du prix à terme |
+| Option | Un droit, sans obligation | Un mouvement favorable |
+| Swap | Un échange de flux futurs | Dépend du flux reçu |
+
+</div>
+
+Un **produit dérivé** tire sa valeur d’un autre actif, le **sous-jacent**. Les trois dernières lignes sont des dérivés. Les options font l’objet du chapitre 15.
+
+Être **long** d’un produit, c’est le détenir et gagner quand **son** prix monte ; en être **short**, c’est l’avoir vendu et gagner quand son prix baisse.
+
+### Vendre sans posséder
+
+Pour **vendre à découvert** une action, tu l’empruntes, tu la vends, puis tu la rachètes plus tard pour la rendre. Tu paies des frais d’emprunt et tu dois verser au prêteur les dividendes. Le gain est limité au prix de vente, car le prix ne descend pas sous zéro ; la perte ne l’est pas. Et le prêteur peut redemander le titre au mauvais moment.
+
+### Les obligations en trois formules
+
+Une obligation qui verse $c_i$ à la date $t_i$ vaut, avec un taux actuariel continu $y$,
+
+$$
+P = \sum_i c_i\, e^{-y t_i}.
+$$
+
+Si le taux monte, le prix baisse. Pour une petite variation $\Delta y$,
+
+$$
+\frac{\Delta P}{P} \approx -D\,\Delta y + \frac12\, C\,(\Delta y)^2.
+$$
+
+La **duration** $D$ est ici la moyenne des dates de paiement, pondérée par la valeur actuelle des flux. La **convexité** $C$ est positive pour une obligation à flux fixes : à duration égale, elle avantage celui qui détient l’obligation. Avec un taux composé $m$ fois par an, il faut diviser cette duration par $1 + \frac ym$ : c’est la duration **modifiée**.
+
+### Le levier
+
+Acheter pour 100 avec 20 de fonds propres, c’est un **levier** de 5. Une baisse de 1 % du prix coûte 5 % des fonds propres. Le levier ne change pas la qualité d’un pari, mais il change ta capacité à attendre : beaucoup de bons paris ont ruiné ceux qui ont dû les fermer trop tôt.
+
+### Après la transaction
+
+L’échange des titres contre l’argent a lieu plus tard : c’est le **règlement-livraison**. Il se fait un jour ouvré après la transaction (T+1) pour la plupart des titres américains depuis le 28 mai 2024. L’Union européenne doit y passer le 11 octobre 2027. Pour les dérivés cotés, une **chambre de compensation** s’interpose entre l’acheteur et le vendeur, et garantit à chacun que l’autre paiera.
+
+## Le carnet d’ordres
+
+Sur la plupart des marchés électroniques, les ordres se rencontrent dans un carnet.
+
+<Bloc genre="definition" titre="Deux ordres de base">
+- Un **ordre à cours limité** fixe un prix maximal d’achat, ou minimal de vente. S’il ne trouve pas preneur, il attend dans le carnet : il **offre** de la liquidité.
+- Un **ordre au marché** s’exécute tout de suite aux meilleurs prix disponibles : il **prend** de la liquidité.
+</Bloc>
+
+Le meilleur prix d’achat en attente est le **bid** $b$, le meilleur prix de vente est l’**ask** $a$, avec $b < a$. Leur écart est la **fourchette** (*spread*), et leur milieu le **mid**, $\frac{a + b}{2}$. Les prix avancent par pas fixes, les **ticks**. Quand le tick est petit devant le prix, la fourchette fait souvent plusieurs ticks. Quand il est grand, elle reste bloquée à un tick et de longues files se forment.
+
+À chaque prix, les ordres sont en général servis dans l’ordre d’arrivée : c’est la **priorité prix-temps**. Être tôt dans la file a donc une valeur. Certains marchés, surtout de contrats à terme sur taux, répartissent plutôt au prorata des tailles.
+
+<Bloc genre="exemple" titre="Un ordre qui traverse le carnet">
+À la vente, le carnet propose 100 titres à 10,00, puis 300 à 10,02, puis 600 à 10,05. Un ordre d’achat au marché de 500 titres prend les 100 premiers, les 300 suivants et 100 des derniers. Il coûte $1\,000 + 3\,006 + 1\,005 = 5\,011$, soit $10{,}022$ en moyenne. Le nouvel ask est 10,05.
+</Bloc>
+
+Choisis la taille de ton ordre d’achat et la profondeur du carnet :
+
+<Ordres />
+
+Le meilleur prix affiché ne vaut que pour la taille affichée. Le reste coûte de plus en plus cher.
+
+### Les autres ordres
+
+- **Immediate or cancel** (IOC) : exécute ce qui est possible tout de suite, annule le reste. **Fill or kill** : tout, tout de suite, ou annulation complète.
+- **Stop** : devient un ordre au marché quand un prix est franchi. Il ne garantit pas le prix d’exécution : si le marché saute par-dessus, il s’exécute plus loin.
+- **Iceberg** : n’affiche qu’une partie de sa taille.
+- **Post-only** : refusé s’il devait s’exécuter tout de suite.
+
+L’ouverture et la clôture se font souvent par **enchère** (*fixing*). On accumule les ordres, puis on choisit **un seul** prix, celui qui maximise le volume échangé.
+
+### Où se trouve la juste valeur ?
+
+Le mid ignore les quantités. S’il y a 900 titres à l’achat et 100 à la vente, le prochain mouvement est plus souvent une hausse, car la petite file se vide plus vite. Le **mid pondéré** en tient compte :
+
+$$
+\frac{b\, Q_a + a\, Q_b}{Q_a + Q_b},
+$$
+
+où $Q_b$ et $Q_a$ sont les quantités au bid et à l’ask. Il se rapproche de l’ask quand les acheteurs dominent. Ce n’est qu’une indication : des ordres peuvent être annulés, ou placés pour tromper.
+
+## Combien coûte un échange ?
+
+### Ce que paie la fourchette
+
+Celui qui affiche les prix est payé par la fourchette pour trois choses : les **frais** de traitement, le **risque** de garder une position, et l’**antisélection** du chapitre 2, c’est-à-dire traiter avec quelqu’un de mieux informé.
+
+<Bloc genre="theoreme" titre="Mesurer la fourchette avec les seuls prix échangés">
+Supposons que chaque transaction ait lieu au mid plus ou moins une demi-fourchette $\frac s2$, au hasard et indépendamment, à l’achat comme à la vente, et que le mid suive une marche aléatoire indépendante de ces sens. Alors les variations du prix échangé vérifient
+
+$$
+\begin{gathered}
+\operatorname{Cov}(\Delta p_t, \Delta p_{t+1}) = -\frac{s^2}{4}, \\[.3em]
+s = 2\sqrt{-\operatorname{Cov}(\Delta p_t, \Delta p_{t+1})}.
+\end{gathered}
+$$
+</Bloc>
+
+<Preuve>
+$p_t = m_t + \frac s2 q_t$, avec $q_t = \pm 1$. Alors $\Delta p_t = \Delta m_t + \frac s2(q_t - q_{t-1})$. Deux variations voisines ont seulement $q_t$ en commun, avec des signes opposés : la covariance est $-\frac{s^2}{4}\operatorname{Var}(q_t) = -\frac{s^2}{4}$.
+</Preuve>
+
+C’est la mesure de Roll (1984). Elle explique aussi pourquoi des prix échangés semblent revenir en arrière sans qu’il y ait rien à gagner.
+
+Quand on connaît le mid au moment de l’échange, on mesure plutôt la fourchette **effective**, le double de l’écart entre le prix payé et le mid. Avec le mid quelques minutes plus tard, on obtient la fourchette **réalisée**, ce que garde vraiment celui qui affichait le prix. La différence entre les deux mesure l’antisélection.
+
+### Attendre ou payer
+
+Un ordre à cours limité évite de payer la demi-fourchette, mais il a deux défauts. Il peut ne pas être exécuté. Et il est exécuté **surtout quand il ne faudrait pas** : ton ordre d’achat est servi quand le prix baisse, et reste sur place quand le prix monte.
+
+<Bloc genre="exemple" titre="Un gain plus petit que prévu">
+Le mid est à 100, l’ask à 100,05 et le bid à 99,95. Tu places un achat à 99,95. Avec probabilité 60 %, il est exécuté ; sinon, tu achètes plus tard à l’ask, alors que le mid est monté en moyenne à 100,12. Le prix payé est en moyenne
+
+$$
+\begin{aligned}
+&0{,}6 \times 99{,}95 + 0{,}4 \times 100{,}17 \\
+&= 100{,}038.
+\end{aligned}
+$$
+
+L’ordre au marché aurait coûté 100,05. Le gain moyen est de 1,2 centime, et non de 10.
+</Bloc>
+
+### Les gros ordres
+
+Un gros ordre déplace le prix contre lui : c’est l’**impact**. On le découpe donc en petits morceaux, sur des minutes ou des jours. De nombreuses études trouvent qu’à la fin d’un ordre de taille $Q$, ainsi exécuté, le prix a bougé en moyenne d’environ
+
+$$
+Y\,\sigma\sqrt{\frac QV},
+$$
+
+où $V$ est le volume quotidien, $\sigma$ la volatilité quotidienne et $Y$ un nombre de l’ordre de 1. Cette **loi en racine carrée** est une régularité observée, pas un théorème. Un ordre de 1 % du volume quotidien déplace donc le prix de l’ordre d’un dixième de la volatilité quotidienne. Le surcoût moyen par titre est un peu plus faible : environ les deux tiers, si le prix suit cette courbe pendant l’exécution.
+
+Pour juger une exécution, compare le prix moyen obtenu au mid **au moment de la décision**, en comptant ce qui n’a pas pu être exécuté : c’est l’*implementation shortfall*. Le prix moyen du marché pondéré par les volumes (**VWAP**) est une autre référence, plus facile à atteindre, car ton propre ordre en fait partie.
+
+<Bloc genre="piege" titre="Frais ou remises">
+Beaucoup de marchés facturent celui qui prend la liquidité et rémunèrent celui qui l’offre (*maker-taker*). Un gain d’un demi-tick par titre peut disparaître dans les frais. Compte toujours en **net**, dans la même unité : centimes par titre ou points de base.
+</Bloc>
+
+## Le contrat à terme
+
+<Bloc genre="definition" titre="Forward et future">
+Un **forward** est un engagement ferme d’acheter, ou de vendre, un actif à une date $T$, au prix $F$ fixé aujourd’hui. Rien n’est payé au départ. À l’échéance, l’acheteur gagne $S_T - F$ et le vendeur $F - S_T$.
+
+Un **future** est la version cotée et standardisée, avec des gains et des pertes réglés **chaque jour**.
+</Bloc>
+
+### Le prix par arbitrage
+
+Il est tentant de croire que $F$ est la prévision de $S_T$. En réalité, si l’actif peut s’acheter et se conserver, $F$ est imposé par le prix d’aujourd’hui et le coût du portage.
+
+<Bloc genre="theoreme" titre="Prix à terme d’un actif sans revenu">
+Avec un taux continu $r$ pour prêter comme pour emprunter, et sans coûts,
+
+$$
+F = S_0\, e^{rT}.
+$$
+
+Avec un taux simple, $F = S_0(1 + rT)$.
+</Bloc>
+
+<Preuve>
+Si $F > S_0e^{rT}$ : emprunte $S_0$, achète l’actif et vends-le à terme. À l’échéance, tu livres l’actif, tu reçois $F$ et tu rembourses $S_0e^{rT}$. Le gain est certain, sans mise. Si $F < S_0e^{rT}$ : vends l’actif à découvert, place $S_0$ et achète à terme. À l’échéance, tu reçois $S_0e^{rT}$, tu paies $F$ et tu rends l’actif.
+</Preuve>
+
+Ce raisonnement, appelé **cash and carry**, ne demande aucune opinion sur l’avenir de $S$. Il s’adapte à tous les cas : ajoute ce que coûte la détention, retire ce qu’elle rapporte.
+
+Quel lien avec l’espérance ? Si les investisseurs demandent un rendement moyen $k$ pour porter le risque de l’actif, alors $E[S_T] = S_0e^{kT}$ et $F = E[S_T]\,e^{(r - k)T}$. Pour une action, $k$ est en général supérieur à $r$ : le prix à terme est **sous** la prévision moyenne, et l’écart est une **prime de risque**.
+
+<div class="defile">
+
+| Sous-jacent | Prix à terme |
+|---|---|
+| Dividendes connus, de valeur actuelle $D$ | $(S_0 - D)\,e^{rT}$ |
+| Rendement continu $q$ | $S_0\,e^{(r - q)T}$ |
+| Devise, de taux étranger $r_f$ | $S_0\,e^{(r - r_f)T}$ |
+| Stockage, de valeur actuelle $U$ | $(S_0 + U)\,e^{rT}$ |
+
+</div>
+
+Pour les devises, la relation s’appelle la **parité couverte des taux**. La monnaie dont le taux est le plus élevé vaut moins à terme qu’au comptant : l’avantage de taux est repris par le prix. En pratique, de petits écarts existent, surtout depuis 2008, car emprunter et prêter mobilise le bilan des banques.
+
+Une fois signé, un forward au prix $K$ prend de la valeur : pour l’acheteur, il vaut $(F - K)e^{-rT}$, où $F$ est le prix à terme du jour pour la même échéance, et $T$ la durée qui reste.
+
+<Bloc genre="piege" titre="Quand l’arbitrage ne va que dans un sens">
+Si l’actif est coûteux à emprunter, la vente à découvert ne fonctionne plus gratuitement : $F$ peut rester **sous** le prix théorique. Pour une matière première que l’on consomme, ceux qui détiennent le stock préfèrent parfois le garder : c’est le **rendement d’opportunité** (*convenience yield*). Et si l’on ne peut pas stocker, comme pour l’électricité, l’argument disparaît presque entièrement.
+</Bloc>
+
+La courbe des prix à terme est en **contango** si elle monte avec l’échéance, en **déport** (*backwardation*) si elle baisse. La différence entre le comptant et le terme s’appelle la **base**. Elle tend vers zéro à l’échéance, quand les deux désignent la même chose.
+
+### Le règlement quotidien
+
+Chaque partie dépose une **marge initiale**, une garantie et non un paiement. Chaque soir, le gain ou la perte du jour est ajouté au compte ou retiré. Si le solde passe sous la **marge de maintenance**, un appel de marge oblige à revenir au niveau **initial**, faute de quoi la position est fermée.
+
+<Bloc genre="exemple" titre="Un contrat sur indice">
+Le contrat E-mini S&P 500 du CME vaut 50 dollars par point d’indice. À 6 000 points, un contrat porte donc sur 300 000 dollars. Une hausse de 10 points rapporte 500 dollars à l’acheteur. Le pas de cotation est de $0{,}25$ point, soit 12,50 dollars.
+</Bloc>
+
+Si les taux ne varient pas au hasard, le prix d’un future est égal à celui du forward (admis). Sinon, une petite différence apparaît : un acheteur préfère recevoir ses gains quand les taux sont élevés.
+
+Peu de positions vont jusqu’à la livraison. Pour garder son exposition, on ferme le contrat qui expire et on en ouvre un plus lointain : c’est le **roulement** (*roll*). Si la courbe est en contango et que le comptant ne bouge pas, l’acheteur perd à chaque fois : il achète cher un contrat qui glisse vers le comptant. En déport, il gagne. Ce **rendement de roulement** explique qu’un fonds de futures puisse baisser quand la matière première est stable. Certains contrats, comme ceux sur indice, se règlent en argent.
+
+## Couvrir une position
+
+Tu détiens un portefeuille et tu veux neutraliser le marché. Avec un bêta $\beta$, une valeur $V$, un future au prix $F$ et un multiplicateur $m$, vends
+
+$$
+N = \frac{\beta V}{F \cdot m} \ \text{ contrats.}
+$$
+
+Plus généralement, pour couvrir une unité d’actif avec un future imparfaitement corrélé, la variance est minimale avec $h = \rho\,\frac{\sigma_{\Delta S}}{\sigma_{\Delta F}}$ unités : c’est la pente de la régression (chapitre 12). Il reste alors une fraction $\sqrt{1 - \rho^2}$ de la volatilité. Ce reste est le **risque de base** : couvrir du kérosène avec du pétrole brut, c’est échanger un grand risque contre un plus petit, pas le supprimer.
+
+<Bloc genre="piege" titre="Une bonne couverture peut manquer d’argent">
+Une couverture en futures perd chaque jour de l’argent **réel** quand le marché monte, alors que le gain sur l’actif n’est que sur le papier. Il faut pouvoir payer les appels de marge jusqu’au bout.
+</Bloc>
+
+## L’arbitrage en pratique
+
+Trois relations relient les prix d’un même risque :
+
+- **Indice et future** : le future contre le panier d’actions, au coût de portage près.
+- **ETF et panier** : certains intermédiaires agréés peuvent échanger un panier contre des parts neuves, ou l’inverse. Si l’ETF est trop cher, ils achètent le panier, créent des parts et les vendent.
+- **Trois devises** : le taux euro-yen doit être compatible avec euro-dollar et dollar-yen.
+
+<Bloc genre="methode" titre="Vérifier un arbitrage">
+1. **Écris les deux jambes** : ce que tu achètes, ce que tu vends, et à quelle date les flux tombent.
+2. **Prends le bon côté** : achète à l’**ask**, vends au **bid**.
+3. **Ajoute** les frais, le financement, l’emprunt de titres et les dividendes.
+4. **Vérifie la taille** disponible à ces prix.
+5. **Demande ce qui peut casser** : une seule jambe exécutée, un appel de marge, un règlement décalé.
+</Bloc>
+
+Un écart entre les **mids** n’est donc pas un arbitrage. Les écarts réels sont petits et brefs : ils vont à celui qui est rapide, qui paie peu de frais et qui se finance bien. S’ils sont grands et durables, cherche d’abord la contrainte que tu as oubliée.
+
+## La méthode à l’oral
+
+<Bloc genre="methode" titre="Face à une question de marché">
+1. **Dis ce qui est échangé**, quand, et qui a une obligation.
+2. **Cherche une copie** : quel portefeuille donne exactement le même flux ?
+3. **Annonce le prix sans frottement**, puis les écarts possibles : dividendes, emprunt, financement.
+4. **Reviens au carnet** : quel prix, pour quelle taille ?
+5. **Donne le gain en argent**, avec le multiplicateur, puis en points de base.
+6. **Dis ce qui peut mal tourner** avant l’échéance.
+</Bloc>
+
+## Lexique
+
+<div class="defile">
+
+| Français | Anglais |
+|---|---|
+| Sous-jacent | Underlying |
+| Vente à découvert | Short selling |
+| Carnet d’ordres | Order book |
+| Ordre à cours limité, au marché | Limit order, market order |
+| Fourchette | Bid-ask spread |
+| Pas de cotation | Tick size |
+| Enchère d’ouverture, de clôture | Opening, closing auction |
+| Impact, coût d’exécution | Market impact, slippage |
+| Contrat à terme (de gré à gré, coté) | Forward, future |
+| Coût de portage | Cost of carry |
+| Report, déport | Contango, backwardation |
+| Risque de base | Basis risk |
+| Appel de marge | Margin call |
+| Chambre de compensation | Clearing house, central counterparty |
+| Règlement-livraison | Settlement |
+
+</div>

@@ -1,0 +1,10 @@
+---
+import Page from '../layouts/Page.astro';
+import { lien } from '../lib/md';
+---
+<Page titre="Page introuvable">
+  <div class="etroit">
+    <h1>Page introuvable</h1>
+    <p>Cette adresse ne mène à aucune page du Carnet. <a href={lien('/')}>Reviens au programme</a> pour retrouver ton chapitre.</p>
+  </div>
+</Page>

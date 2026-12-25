@@ -1,0 +1,112 @@
+---
+import Page from '../layouts/Page.astro';
+import { tousLesChapitres } from '../data/programme';
+import { donnees } from '../lib/donnees';
+import { synchroActive } from '../data/synchro';
+const publies = tousLesChapitres.filter((c) => c.slug);
+---
+<Page titre="Progression">
+  <div class="etroit">
+    <h1>Progression</h1>
+    {synchroActive && <section id="synchro">
+      <h2 class="sous">Synchronisation</h2>
+      <form id="connexion" hidden>
+        <p>Connecte-toi sur chaque appareil pour y retrouver ta progression. Celle de cet appareil est fusionnée avec l’autre, jamais remplacée.</p>
+        <div class="champs">
+          <label>E-mail<input type="email" name="email" autocomplete="username" required /></label>
+          <label>Mot de passe<input type="password" name="passe" autocomplete="current-password" required /></label>
+        </div>
+        <button type="submit" class="plein">Se connecter</button>
+      </form>
+      <div id="connecte" hidden>
+        <p id="etat"></p>
+        <div class="actions">
+          <button type="button" class="plein" id="maintenant">Synchroniser maintenant</button>
+          <button type="button" id="deconnecter">Se déconnecter</button>
+        </div>
+      </div>
+      <p id="message-synchro" class="ui" role="status"></p>
+    </section>}
+    <h2 class="sous">Par chapitre</h2>
+    <div class="defile"><table class="tableau">
+      <thead><tr><th>Chapitre</th><th>Acquis</th><th>À retravailler</th><th>Dernier quiz</th></tr></thead>
+      <tbody>{publies.map((c) => <tr data-n={c.n} data-ids={donnees[c.n].exercices.map((e) => e.id).join(' ')}><td>{c.n}. {c.titre}</td><td class="chiffres"></td><td class="chiffres"></td><td class="chiffres"></td></tr>)}</tbody>
+    </table></div>
+    <h2 class="sous">Sauvegarde</h2>
+    <p>{synchroActive ? 'Ta progression est toujours enregistrée dans ce navigateur, même sans connexion. Exporte-la de temps en temps pour garder une copie à toi.' : 'Ta progression est enregistrée dans ce navigateur. Pour la reprendre sur un autre appareil, exporte-la ici puis importe le fichier là-bas : les deux progressions sont fusionnées.'}</p>
+    <div class="actions">
+      <button type="button" class="plein" id="exporter">Exporter ma progression</button>
+      <label class="bouton">Importer un fichier<input type="file" id="importer" accept="application/json,.json" class="cache" /></label>
+      <button type="button" id="effacer">Tout effacer</button>
+    </div>
+    <p id="message" class="ui" role="status"></p>
+  </div>
+</Page>
+<style>
+  .sous { font-size: 1.3125rem; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--filet); }
+  h1 + .sous, h1 + section > .sous { border: 0; padding-top: 0; margin-top: 2rem; }
+  .tableau { font-family: var(--ui); font-size: .95rem; } .tableau th, .tableau td.chiffres { white-space: nowrap; }
+  .champs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+  .champs label { display: grid; gap: .35rem; font-family: var(--ui); font-size: .95rem; } .champs input { width: 100%; }
+  #message-synchro:not(:empty) { margin-top: 1rem; }
+  .cache { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .bouton:focus-within { outline: 3px solid var(--marque); outline-offset: 2px; }
+</style>
+<script>
+  import { importer, lire, modifier, resultats, valider } from '../scripts/carnet';
+  import { connecter, deconnecter, etatSynchro, synchroniser } from '../scripts/synchro';
+  const message = document.querySelector('#message')!;
+  const afficher = () => {
+    const c = lire();
+    document.querySelectorAll<HTMLTableRowElement>('tr[data-n]').forEach((l) => {
+      const ids = l.dataset.ids!.split(' ').filter(Boolean), nb = (e: string) => ids.filter((i) => c.exos[i]?.etat === e).length;
+      const r = resultats(c, `ch${l.dataset.n}`).at(-1);
+      l.cells[1].textContent = `${nb('acquis')} sur ${ids.length}`; l.cells[2].textContent = String(nb('a-revoir')); l.cells[3].textContent = r ? `${r.bon} sur ${r.total}` : 'Pas encore fait';
+    });
+  };
+  afficher(); document.addEventListener('carnet', afficher);
+  document.querySelector('#exporter')!.addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(lire(), null, 1)], { type: 'application/json' }));
+    a.download = `le-carnet-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000); message.textContent = 'Progression exportée.';
+  });
+  document.querySelector<HTMLInputElement>('#importer')!.addEventListener('change', async (e) => {
+    const champ = e.target as HTMLInputElement;
+    try { const recu = valider(JSON.parse(await champ.files![0].text())); modifier((c) => importer(c, recu)); message.textContent = 'Progression importée et fusionnée.'; }
+    catch { message.textContent = 'Ce fichier n’est pas une sauvegarde du Carnet. Choisis un fichier exporté depuis cette page.'; }
+    champ.value = '';
+  });
+  document.querySelector('#effacer')!.addEventListener('click', () => {
+    const partout = !['inactif', 'deconnecte'].includes(etatSynchro().etat);
+    if (!confirm(`Effacer toute ta progression ${partout ? 'sur tous tes appareils' : 'sur cet appareil'} ? Exporte-la d’abord si tu veux la garder.`)) return;
+    modifier((c) => { c.exos = {}; c.cartes = {}; c.lecons = {}; c.quiz = {}; c.efface = Date.now(); }); message.textContent = 'Progression effacée.';
+  });
+
+  const bloc = document.querySelector('#synchro');
+  if (bloc) {
+    const forme = bloc.querySelector<HTMLFormElement>('#connexion')!, connecte = bloc.querySelector<HTMLElement>('#connecte')!;
+    const retour = bloc.querySelector('#message-synchro')!, ligne = bloc.querySelector('#etat')!;
+    const montrer = () => {
+      const { etat, derniere } = etatSynchro();
+      forme.hidden = etat !== 'deconnecte'; connecte.hidden = etat === 'deconnecte';
+      ligne.textContent = {
+        inactif: '', deconnecte: '', 'en-cours': 'Synchronisation en cours…',
+        'a-jour': `Progression à jour à ${new Date(derniere).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}.`,
+        erreur: 'La synchronisation n’a pas abouti. Ta progression reste enregistrée ici, et un nouvel essai aura lieu à ta prochaine action.',
+      }[etat];
+    };
+    montrer(); document.addEventListener('synchro', montrer);
+    forme.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const bouton = forme.querySelector('button')!, d = new FormData(forme);
+      bouton.disabled = true; retour.textContent = 'Connexion en cours…';
+      retour.textContent = (await connecter(String(d.get('email')), String(d.get('passe')))) ?? '';
+      bouton.disabled = false; if (forme.hidden) forme.reset();
+    });
+    bloc.querySelector('#maintenant')!.addEventListener('click', () => synchroniser());
+    bloc.querySelector('#deconnecter')!.addEventListener('click', async () => {
+      await synchroniser(); await deconnecter(); retour.textContent = 'Déconnecté. Ta progression reste sur cet appareil.';
+    });
+  }
+</script>

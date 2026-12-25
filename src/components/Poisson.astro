@@ -1,0 +1,61 @@
+---
+const reglages = [
+  { nom: 'n', texte: 'Nombre d’essais n', min: 1, max: 200, pas: 1, val: 20 },
+  { nom: 'p', texte: 'Probabilité p', min: 0.5, max: 60, pas: 0.5, val: 15 },
+];
+---
+<poisson-carnet class="ui">
+  <p class="res" role="status"></p>
+  <svg viewBox="0 0 640 240" role="img" aria-label="Loi binomiale en barres et loi de Poisson de même moyenne en points"></svg>
+  <p class="legende"><span><i class="b"></i>Binomiale</span><span><i class="po"></i>Poisson de même moyenne</span></p>
+  <div class="reglages">
+    {reglages.map((r) => (
+      <label><span>{r.texte} : <output class="chiffres" name={`o-${r.nom}`}></output></span>
+        <input type="range" name={r.nom} min={r.min} max={r.max} step={r.pas} value={r.val} /></label>
+    ))}
+  </div>
+</poisson-carnet>
+<style>
+  poisson-carnet { display: block; margin: 1.5rem 0 2rem; }
+  .res { font-weight: 600; margin-bottom: .6rem; }
+  svg { width: 100%; height: auto; display: block; }
+  svg :global(rect) { fill: var(--achat); }
+  svg :global(circle) { fill: var(--vente); }
+  svg :global(line) { stroke: var(--filet); }
+  svg :global(text) { fill: currentColor; font-size: 17px; text-anchor: middle; }
+  .legende { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1.4rem; margin: .4rem 0 1rem; }
+  .legende span { display: inline-flex; align-items: center; gap: .5rem; }
+  .legende i { width: .9rem; height: .9rem; flex: none; }
+  .b { background: var(--achat); } .po { background: var(--vente); border-radius: 50%; }
+  @media (max-width: 600px) { svg :global(text) { font-size: 25px; } }
+  .reglages { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .8rem 1.6rem; }
+  input { padding: 0; width: 100%; display: block; }
+</style>
+<script>
+  import { binomiale, poisson, ecartMax } from '../lib/lois';
+  customElements.define('poisson-carnet', class extends HTMLElement {
+    connectedCallback() {
+      const lire = (n: string) => Number(this.querySelector<HTMLInputElement>(`[name=${n}]`)!.value);
+      const f = (x: number, d = 2) => x.toLocaleString('fr-FR', { maximumFractionDigits: d });
+      const tracer = () => {
+        const n = lire('n'), p = lire('p') / 100, m = n * p, et = Math.sqrt(m * (1 - p)), ecart = ecartMax(n, p);
+        this.querySelector('[name=o-n]')!.textContent = f(n);
+        this.querySelector('[name=o-p]')!.textContent = `${f(p * 100, 1)} %`;
+        const large = 4 * Math.sqrt(m) + 2;
+        const k0 = Math.max(0, Math.floor(m - large)), k1 = Math.ceil(m + large);
+        const ks = Array.from({ length: k1 - k0 + 1 }, (_, i) => k0 + i);
+        const b = ks.map((k) => binomiale(n, p, k)), q = ks.map((k) => poisson(m, k));
+        const haut = Math.max(...b, ...q), pas = 640 / ks.length, y = (v: number) => 205 - (v / haut) * 190;
+        const tous = Math.ceil(ks.length / 10);
+        this.querySelector('svg')!.innerHTML = '<line x1="0" x2="640" y1="205" y2="205" />' + ks.map((k, i) => {
+          const x = i * pas;
+          return `<rect x="${x + pas * .15}" y="${y(b[i])}" width="${pas * .7}" height="${205 - y(b[i])}" />` +
+            `<circle cx="${x + pas / 2}" cy="${y(q[i])}" r="${Math.min(6, pas * .3)}" />` +
+            ((k - k0) % tous ? '' : `<text x="${x + pas / 2}" y="230">${k}</text>`);
+        }).join('');
+        this.querySelector('.res')!.textContent = `Moyenne ${f(m)}, écart type ${f(et)} pour la binomiale et ${f(Math.sqrt(m))} pour Poisson. Écart maximal entre les deux probabilités d’un même événement : ${ecart < 0.001 ? 'moins de 0,1 point' : `${f(ecart * 100, 1)} point${ecart < 0.02 ? '' : 's'}`} de pourcentage.`;
+      };
+      this.querySelectorAll('input').forEach((i) => i.addEventListener('input', tracer)); tracer();
+    }
+  });
+</script>

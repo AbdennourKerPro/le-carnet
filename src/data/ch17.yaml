@@ -1,0 +1,470 @@
+exercices:
+  - id: "17.1"
+    niveau: 1
+    titre: A quiet day
+    enonce: "You quote a stock at $49.98$ bid, $50.02$ ask all day. The mid price never moves. Clients sell you 10,000 shares at your bid and buy 10,000 shares at your ask. What is your profit, before fees?"
+    indices: ["Chaque action achetée puis revendue rapporte la fourchette entière."]
+    reponse: { valeur: "400", affichage: "$10\\,000 \\times 0{,}04 = 400$" }
+    solution: |
+      $10\,000 \times (50{,}02 - 49{,}98) = 400$. C'est aussi 20 000 titres échangés, avec une demi-fourchette de $0{,}02$ sur chacun.
+
+      Aucune prévision n'a été nécessaire. Mais le prix n'a pas bougé : c'est la seule journée où le calcul est si simple.
+  - id: "17.2"
+    niveau: 1
+    titre: The price of being picked
+    enonce: "An asset is worth 60 or 40, each with probability $1/2$. A quarter of the clients know the value: they buy if it is 60 and sell if it is 40. The others buy or sell with probability $1/2$ each. Which ask price gives you zero expected profit on a sale?"
+    indices: ["L'ask est la valeur moyenne sachant que le client achète.", "$P(\\text{achat} \\mid 60) = \\frac{1 + \\mu}{2}$ avec $\\mu = \\frac14$."]
+    reponse: { valeur: "52.5", affichage: "$50 + \\frac14 \\times 10 = 52{,}5$" }
+    solution: |
+      $P(\text{achat} \mid 60) = \frac14 + \frac38 = \frac58$ et $P(\text{achat} \mid 40) = \frac38$. Sachant un achat, la valeur moyenne est $\frac58 \times 60 + \frac38 \times 40 = 52{,}5$.
+
+      En général, la fourchette est $\mu(V_H - V_L)$, ici $0{,}25 \times 20 = 5$.
+  - id: "17.3"
+    niveau: 1
+    titre: Paying for the informed
+    enonce: "After a trade with an informed client, the mid price moves by 10 cents against you on average. After a trade with any other client, it does not move on average. 30% of your trades are with informed clients, whatever your quotes. What is the smallest half-spread, in cents, that does not lose money on average?"
+    indices: ["Calcule le mouvement moyen contre toi, tous clients confondus."]
+    reponse: { valeur: "3", affichage: "$0{,}3 \\times 10 = 3$ centimes" }
+    solution: |
+      Le prix bouge en moyenne de $0{,}3 \times 10 + 0{,}7 \times 0 = 3$ centimes contre toi. La demi-fourchette doit couvrir cela.
+
+      Avec les clients informés, tu perds 7 centimes par titre. Les autres te rapportent 3 centimes, et ils sont plus nombreux : $0{,}7 \times 3 = 0{,}3 \times 7$.
+  - id: "17.4"
+    niveau: 1
+    titre: The five-minute truth
+    enonce: "All day, you buy at $99.98$ whenever the mid price is $100.00$. Five minutes after your purchases, the mid price is $99.95$ on average. What is your average five-minute markout, in cents per share?  Give a signed number."
+    indices: ["Pour un achat, compare le milieu plus tard au prix payé."]
+    reponse: { valeur: "-3", affichage: "$99{,}95 - 99{,}98 = -3$ centimes" }
+    solution: |
+      $99{,}95 - 99{,}98 = -0{,}03$. À l'instant de l'échange, tu semblais gagner 2 centimes. L'antisélection en coûte 5.
+
+      Il faut coter plus loin, réduire la taille, ou trouver quels clients causent ce mouvement.
+  - id: "17.5"
+    niveau: 1
+    titre: Too much of a good thing
+    enonce: "The mid price is 100 and you already own 5 units. You value a position by its expected final value minus $\\frac{\\gamma}{2}$ times its variance, with $\\gamma = 0.02$. The final price of one unit has mean 100 and variance 4. Your reservation price is the average of the most you would pay for one more unit and the least you would accept for one of yours. What is it?"
+    indices: ["$r = m - q\\,\\gamma\\,\\sigma^2\\tau$, où $\\sigma^2\\tau$ est la variance du prix final."]
+    reponse: { valeur: "99.6", affichage: "$100 - 5 \\times 0{,}02 \\times 4 = 99{,}6$" }
+    solution: |
+      Posséder $q$ unités vaut $100q - 0{,}04q^2$. La sixième unité vaut $100 - 0{,}04(36 - 25) = 99{,}56$. La cinquième vaut $100 - 0{,}04(25 - 16) = 99{,}64$. La moyenne est $99{,}6$.
+
+      Tes deux prix se centrent sur $99{,}6$, et non sur 100 : tu deviens plutôt vendeur.
+  - id: "17.6"
+    niveau: 1
+    titre: How far from the mid?
+    enonce: "If your ask is $\\delta$ dollars above the mid price, clients buy from you at a rate of $200\\,e^{-50\\delta}$ units per hour. The mid price is a martingale, whoever trades with you, and you ignore risk. Which $\\delta$ maximises your expected profit per hour on this side?"
+    indices: ["Maximise $\\delta\\, e^{-50\\delta}$."]
+    reponse: { valeur: "0.02", affichage: "$\\delta = \\frac{1}{50} = 0{,}02$" }
+    solution: |
+      Le gain par heure est $200\,\delta\,e^{-50\delta}$. Sa dérivée s'annule quand $1 - 50\delta = 0$, soit $\delta = 0{,}02$.
+
+      Le rythme de base, 200, ne change rien à la meilleure distance. Seule compte la vitesse à laquelle les clients disparaissent.
+  - id: "17.7"
+    niveau: 1
+    titre: The worst that can happen
+    enonce: "You make a market on the sum of two dice, not rolled yet: $6.5$ bid, $7.5$ ask. The interviewer buys 3 units from you. What is the most that you can lose?"
+    indices: ["Tu as vendu : le pire est la plus grande somme possible."]
+    reponse: { valeur: "13.5", affichage: "$3 \\times (12 - 7{,}5) = 13{,}5$" }
+    solution: |
+      Tu as vendu 3 unités à $7{,}5$. Au pire, la somme est 12 : tu perds $3 \times 4{,}5 = 13{,}5$.
+
+      L'espérance est de $3 \times 0{,}5 = +1{,}5$ si l'interviewer n'en sait pas plus que toi. En entretien, donne les deux nombres : l'espérance et le pire cas.
+  - id: "17.8"
+    niveau: 1
+    titre: The unit drifts away
+    enonce: "Each client buys one unit from you or sells you one unit, with probability $1/2$ each, independently. You never adjust your quotes. After 400 clients, what is the standard deviation of your inventory, in units?"
+    indices: ["La position est une marche aléatoire simple."]
+    reponse: { valeur: "20", affichage: "$\\sqrt{400} = 20$" }
+    solution: |
+      La position est une somme de 400 pas de $\pm 1$, de variance 1 chacun : $\sqrt{400} = 20$.
+
+      Rien ne la ramène vers zéro. Après 1 600 clients, l'écart type serait de 40. Décaler ses prix crée la force de rappel qui manque.
+  - id: "17.9"
+    niveau: 2
+    titre: Pessimistic market
+    enonce: "An asset is worth 100 with probability $0.4$ and 80 with probability $0.6$. Half of the clients know the value: they buy if it is 100 and sell if it is 80. The others buy or sell with probability $1/2$ each. Which bid price gives you zero expected profit on a purchase?"
+    indices: ["Le bid est la valeur moyenne sachant que le client **vend**.", "$P(\\text{vente} \\mid 100) = \\frac14$ et $P(\\text{vente} \\mid 80) = \\frac34$."]
+    reponse: { valeur: "920/11", affichage: "$80 + 20 \\times \\frac{2}{11} = \\frac{920}{11} \\approx 83{,}64$" }
+    solution: |
+      $P(100 \text{ et vente}) = 0{,}4 \times 0{,}25 = 0{,}10$ et $P(80 \text{ et vente}) = 0{,}6 \times 0{,}75 = 0{,}45$. Sachant une vente, la probabilité de 100 est $\frac{0{,}10}{0{,}55} = \frac{2}{11}$.
+
+      Le bid est donc $80 + 20 \times \frac{2}{11} \approx 83{,}64$. La valeur moyenne avant l'échange est 88. L'ask serait à $80 + 20 \times \frac{0{,}30}{0{,}45} \approx 93{,}33$ : la fourchette n'est pas centrée sur 88.
+  - id: "17.10"
+    niveau: 2
+    titre: The spread learns
+    enonce: "An asset is worth 110 or 90, each with probability $1/2$ at the start. Each client is, independently, informed with probability 20%: an informed client buys if the value is 110 and sells if it is 90. The others buy or sell with probability $1/2$ each. Your quotes always give zero expected profit, given all past trades. The first three clients buy. What is your bid-ask spread for the fourth client?"
+    indices: ["Un achat multiplie la cote de 110 par $\\frac{0{,}6}{0{,}4} = 1{,}5$, une vente la divise par $1{,}5$.", "L'ask du quatrième client correspond à 4 achats, son bid à 3 achats et 1 vente."]
+    reponse: { valeur: "20*(81/97 - 9/13)", affichage: "$20\\left(\\frac{81}{97} - \\frac{9}{13}\\right) \\approx 2{,}85$" }
+    solution: |
+      Après 4 achats, la cote est $1{,}5^4 = \frac{81}{16}$ et la probabilité $\frac{81}{97}$. Après 3 achats et 1 vente, elle est $1{,}5^2 = \frac94$, soit $\frac{9}{13}$. La fourchette vaut $20\left(\frac{81}{97} - \frac{9}{13}\right) \approx 2{,}85$.
+
+      Elle était de 4 au départ. Les prix sont montés et la fourchette s'est resserrée : il reste moins à apprendre.
+  - id: "17.11"
+    niveau: 2
+    titre: Half of them saw the die
+    enonce: "A fair die has been rolled and an asset pays its result. Half of the clients have seen the die: they buy from you exactly when the result is strictly above your ask. The others buy or sell with probability $1/2$ each. Which ask price gives you zero expected profit on a sale?"
+    indices: ["Suppose que l'ask est entre deux entiers, calcule, puis vérifie que le résultat est dans cet intervalle.", "Poids d'un achat pour chaque face : $\\frac14$ pour un non-informé, plus $\\frac12$ si la face dépasse l'ask."]
+    reponse: { valeur: "4.3", affichage: "$\\frac{\\frac{21}{4} + \\frac{11}{2}}{\\frac64 + 1} = 4{,}3$" }
+    solution: |
+      Avec un ask entre 4 et 5, les informés achètent sur 5 et 6. La valeur moyenne sachant un achat est
+
+      $$
+      \frac{\frac14 \times 21 + \frac12 \times 11}{\frac14 \times 6 + \frac12 \times 2} = 4{,}3.
+      $$
+
+      C'est bien entre 4 et 5. Entre 3 et 4, on trouverait $4{,}25$, et entre 5 et 6, $4{,}125$ : ces cas se contredisent. Par symétrie, le bid est à $2{,}7$.
+  - id: "17.12"
+    niveau: 2
+    titre: What the flow is worth
+    enonce: "An asset's value is normal with mean 50 and standard deviation 2. One client knows it and buys $500\\,(V - 50)$ shares, where $V$ is the value (a negative number is a sale). The other clients together buy a normal number of shares with mean 0 and standard deviation 1,000, independent of $V$. You only see the total: 800 shares bought. What is the expected value of the asset?"
+    indices: ["Observe $y = 500(V - 50) + u$ et régresse $V$ sur $y$.", "La pente est $\\frac{\\operatorname{Cov}(V, y)}{\\operatorname{Var}(y)}$."]
+    reponse: { valeur: "50.8", affichage: "$50 + \\frac{500 \\times 4}{500^2 \\times 4 + 1\\,000^2} \\times 800 = 50{,}8$" }
+    solution: |
+      $\operatorname{Cov}(V, y) = 500 \times 4 = 2\,000$ et $\operatorname{Var}(y) = 500^2 \times 4 + 1\,000^2 = 2 \times 10^6$. La pente est $\lambda = 0{,}001$ par action, donc $E[V \mid y = 800] = 50{,}8$.
+
+      C'est le modèle de Kyle à l'équilibre : $\lambda = \frac{s_v}{2s_u} = \frac{2}{2\,000}$. La moitié de la variance de $y$ vient de l'informé, et la variance de $V$ est divisée par deux.
+  - id: "17.13"
+    niveau: 2
+    titre: Leaning on the quotes
+    enonce: "Clients buy from you at a rate proportional to $e^{-100\\delta}$, where $\\delta$ is the distance in dollars from the mid price to your ask, and sell to you at the same rate for the distance to your bid. Your quotes are 2 cents on each side of the mid price. You own too much, so you lower both quotes by 1 cent. By what factor is the rate of your sales now larger than the rate of your purchases?"
+    indices: ["L'ask est maintenant à 1 centime du milieu, et le bid à 3 centimes."]
+    reponse: { valeur: "exp(2)", affichage: "$\\frac{e^{-1}}{e^{-3}} = e^2 \\approx 7{,}39$" }
+    solution: |
+      Le rythme des ventes est proportionnel à $e^{-100 \times 0{,}01} = e^{-1}$, celui des achats à $e^{-3}$. Le rapport est $e^2 \approx 7{,}4$.
+
+      Un centime de décalage suffit à inverser la tendance de la position. La fourchette, elle, n'a pas changé.
+  - id: "17.14"
+    niveau: 2
+    titre: Cost plus margin
+    enonce: "Clients buy from you at a rate proportional to $e^{-50\\delta}$ if your ask is $\\delta$ dollars above the mid price. After each of your sales, the mid price rises by $0.01$ on average. Ignoring risk, which $\\delta$ maximises your expected profit per hour on this side?"
+    indices: ["Chaque vente rapporte en moyenne $\\delta - 0{,}01$."]
+    reponse: { valeur: "0.03", affichage: "$0{,}01 + \\frac{1}{50} = 0{,}03$" }
+    solution: |
+      On maximise $(\delta - 0{,}01)e^{-50\delta}$. La dérivée s'annule quand $1 = 50(\delta - 0{,}01)$, soit $\delta = 0{,}03$.
+
+      Avec ce rythme exponentiel, tout le coût est répercuté sur le client, et la marge par échange reste $\frac1{50}$. Mais le nombre d'échanges baisse d'un facteur $e^{-0{,}5} \approx 0{,}61$.
+  - id: "17.15"
+    niveau: 2
+    titre: One more, at what price?
+    enonce: "You value a position by its expected final value minus $\\frac{\\gamma}{2}$ times its variance, with $\\gamma = 0.05$. The final price of one unit has mean 100 and variance 4. You already own 3 units. What is the highest price at which you would buy one more?"
+    indices: ["Compare la valeur de 4 unités à celle de 3 unités.", "La variance de $q$ unités est $4q^2$."]
+    reponse: { valeur: "99.3", affichage: "$100 - \\frac{0{,}05}{2} \\times 4 \\times (16 - 9) = 99{,}3$" }
+    solution: |
+      $q$ unités valent $100q - 0{,}1q^2$. La quatrième vaut $100 - 0{,}1(16 - 9) = 99{,}3$.
+
+      La première n'aurait coûté que $0{,}1$ de rabais. Le risque augmente comme le **carré** de la position : chaque unité de plus pèse davantage que la précédente.
+  - id: "17.16"
+    niveau: 2
+    titre: Many small wins
+    enonce: "Each of your trades earns $0.01$ on average, with a standard deviation of $0.10$, independently of the others. How many trades do you need so that the expected total profit equals 2 standard deviations of the total profit?"
+    indices: ["La moyenne croît comme $n$, l'écart type comme $\\sqrt n$."]
+    reponse: { valeur: "400", affichage: "$\\left(\\frac{2 \\times 0{,}10}{0{,}01}\\right)^2 = 400$" }
+    solution: |
+      $0{,}01\,n = 2 \times 0{,}10\sqrt n$ donne $\sqrt n = 20$, donc $n = 400$. À 400 échanges par jour, et avec un total à peu près normal, on perd alors une journée sur 44 environ.
+
+      Tout repose sur l'indépendance. Si une position s'accumule, tous les échanges dépendent du même mouvement de prix, et 400 échanges n'en valent plus que quelques-uns.
+  - id: "17.17"
+    niveau: 2
+    titre: The client has seen the card
+    enonce: "A card is drawn from 13 cards numbered 1 to 13. The client has seen it, you have not. You must quote a bid $b$ and an ask $b + 4$. The client buys one unit if the card is above your ask, sells one unit if it is below your bid, and does nothing otherwise. You choose the best $b$. What is your expected loss?"
+    indices: ["Par symétrie, centre la fourchette sur 7.", "Avec 5 et 9, additionne les pertes pour les cartes 1 à 4 et 10 à 13."]
+    reponse: { valeur: "20/13", affichage: "$\\frac{2(1 + 2 + 3 + 4)}{13} = \\frac{20}{13} \\approx 1{,}54$" }
+    solution: |
+      Avec 5 et 9, les cartes 1 à 4 coûtent 4, 3, 2 et 1. Les cartes 10 à 13 coûtent 1, 2, 3 et 4. La perte moyenne est $\frac{20}{13} \approx 1{,}54$.
+
+      Décaler la fourchette d'une unité coûterait $15 + 6 = 21$ au lieu de 20. Face à un client parfaitement informé, on perd toujours : la bonne question est de savoir combien les autres rapportent.
+  - id: "17.18"
+    niveau: 2
+    titre: Faster than you
+    enonce: "Your half-spread is $s$ dollars on each side of the mid price. Uninformed clients trade one unit with you 20 times per minute, and earn you $s$ each time. News arrives once per minute on average and moves the fair price by $0.10$. You are fast enough to cancel in time only half of the time; otherwise, a faster trader takes one unit at your old price. Which $s$ gives you zero expected profit?"
+    indices: ["Quand tu es trop lent, tu perds $0{,}10 - s$."]
+    reponse: { valeur: "0.05/20.5", affichage: "$20s = \\frac12(0{,}10 - s)$, donc $s = \\frac{0{,}05}{20{,}5} \\approx 0{,}00244$" }
+    solution: |
+      Par minute, tu gagnes $20s$ et tu perds $\frac12(0{,}10 - s)$. L'égalité donne $20{,}5\,s = 0{,}05$, soit $s \approx 0{,}0024$.
+
+      Un concurrent toujours trop lent aurait besoin de $\frac{0{,}10}{21} \approx 0{,}0048$, presque le double. C'est ce que rapporte la vitesse : le droit de coter plus serré.
+  - id: "17.19"
+    niveau: 3
+    titre: A whole range of values
+    enonce: "An asset's value is uniform on $[0, 100]$. Half of the clients know it: they buy from you exactly when it is above your ask. The others buy or sell with probability $1/2$ each. Which ask price below 100 gives you zero expected profit on a sale?"
+    indices: ["Pose $x = \\frac{a}{100}$. Un non-informé achète avec un poids $\\frac14$, un informé avec un poids $\\frac12(1 - x)$.", "Si un informé achète, la valeur moyenne est $\\frac{1 + x}{2}$. Écris $x = E[V \\mid \\text{achat}]$."]
+    reponse: { valeur: "50*(3 - sqrt(3))", affichage: "$50(3 - \\sqrt3) \\approx 63{,}4$" }
+    solution: |
+      Il faut
+
+      $$
+      x = \frac{\frac14 \times \frac12 + \frac12(1 - x)\frac{1 + x}{2}}{\frac14 + \frac12(1 - x)}.
+      $$
+
+      En simplifiant, $x^2 - 3x + \frac32 = 0$, donc $x = \frac{3 - \sqrt3}{2} \approx 0{,}634$. L'autre racine dépasse 1.
+
+      Par symétrie, le bid est à $36{,}6$. La fourchette de 27 paraît énorme, mais la moitié des clients connaît la réponse.
+  - id: "17.20"
+    niveau: 3
+    titre: Hiding in the crowd
+    enonce: "You know that an asset is worth 53. The price that you will pay is $50 + 0.001\\,(x + u)$ per share, where $x$ is the number of shares that you buy and $u$ is the total bought by the other clients, random with mean 0. How many shares do you buy to maximise your expected profit?"
+    indices: ["Le gain moyen est $x\\,(3 - 0{,}001x)$."]
+    reponse: { valeur: "1500", affichage: "$\\frac{3}{2 \\times 0{,}001} = 1\\,500$" }
+    solution: |
+      Le gain moyen, $x(53 - 50 - 0{,}001x)$, est maximal en $x = 1\,500$. Tu paies $51{,}5$ en moyenne et tu gagnes 2 250.
+
+      Acheter jusqu'à ce que le prix atteigne 53 donnerait un gain nul. L'informé se limite, comme un monopole : c'est pourquoi le prix ne révèle qu'une partie de ce qu'il sait.
+  - id: "17.21"
+    niveau: 3
+    titre: Two rounds against an insider
+    enonce: "A value $V$ is uniform on $[0, 1]$. A client knows it. In each of two rounds, you announce a single price, at which the client buys one unit if $V$ is above it and sells one unit if $V$ is below it. You see the client's choice before setting the second price. If you choose both prices as well as possible, what is your total expected loss?"
+    indices: ["À chaque tour, tu perds $|V - \\text{prix}|$.", "Sur un intervalle de longueur $L$, le meilleur prix est au milieu et coûte $\\frac L4$ en moyenne.", "Vérifie que commencer par $\\frac12$ est aussi le mieux pour le second tour."]
+    reponse: { valeur: "3/8", affichage: "$\\frac14 + \\frac18 = \\frac38$" }
+    solution: |
+      Si le premier prix est $x$, la première perte moyenne est $\frac{x^2 + (1 - x)^2}{2}$. Ensuite $V$ est uniforme sur $[0, x]$ ou $[x, 1]$, et le milieu coûte $\frac x4$ ou $\frac{1 - x}{4}$ : en moyenne $\frac{x^2 + (1 - x)^2}{4}$.
+
+      Le total, $\frac34\left(x^2 + (1 - x)^2\right)$, est minimal en $x = \frac12$ et vaut $\frac38$.
+
+      Chaque échange coûte moitié moins que le précédent : avec beaucoup de tours, la perte totale tend vers $\frac12$. Bouger vite après un échange a une valeur précise.
+  - id: "17.22"
+    niveau: 3
+    titre: Coming back to zero
+    enonce: "Your inventory starts at 0. When it is 0, the next trade moves it to $+1$ or $-1$ with probability $1/2$ each. Otherwise, because you skew your quotes, the next trade brings it one unit closer to 0 with probability $0.6$ and one unit further away with probability $0.4$. There is no limit. In the long run, after what fraction of the trades is your inventory exactly 0?"
+    indices: ["Écris l'équilibre des passages entre $n$ et $n + 1$ (chapitre 7).", "$\\pi_1 \\times 0{,}6 = \\pi_0 \\times 0{,}5$, puis $\\pi_{n+1} = \\frac23 \\pi_n$."]
+    reponse: { valeur: "1/6", affichage: "$\\frac16$" }
+    solution: |
+      $\pi_1 = \frac56\pi_0$ et $\pi_{n+1} = \frac{0{,}4}{0{,}6}\pi_n = \frac23\pi_n$. Chaque côté pèse $\frac56\pi_0 \times \frac{1}{1 - 2/3} = \frac52\pi_0$. Le total donne $\pi_0(1 + 5) = 1$, donc $\pi_0 = \frac16$.
+
+      Sans décalage des prix, la position s'éloignerait sans fin et cette fraction tendrait vers 0. Un léger rappel, 60 % contre 40 %, suffit à la contenir.
+  - id: "17.23"
+    niveau: 3
+    titre: One corner of the information
+    enonce: "Five players each hold one card, numbered 1 to 10, drawn independently and uniformly. Each sees only their own card. The asset is worth the sum of the five cards. You hold an 8 and you quote a market with an ask of 31. A player who considers only their own card and the average of the four others buys from you if this gives more than 31. The first player you ask buys, and the others have not reacted yet. What is the expected value of the asset for you now?"
+    indices: ["Pour ce joueur, la somme vaut en moyenne $c + 4 \\times 5{,}5$, où $c$ est sa carte.", "Quelles cartes le font acheter à 31 ?"]
+    reponse: { valeur: "34.5", affichage: "$8 + 10 + 3 \\times 5{,}5 = 34{,}5$" }
+    solution: |
+      Ce joueur achète si $c + 22 > 31$, donc seulement si $c = 10$. Tu sais maintenant deux cartes : $8 + 10 + 3 \times 5{,}5 = 34{,}5$.
+
+      Avant l'échange, tu estimais la somme à $8 + 22 = 30$. Vendre à 31 paraissait bon, et c'était une perte moyenne de $3{,}5$. Il faut demander **avant** de coter : qui achèterait à ce prix, et avec quelle carte ?
+  - id: "17.24"
+    niveau: 3
+    titre: The cheapest of two dealers
+    enonce: "A client wants to buy an asset and asks two dealers for a price. Each dealer estimates the true value with an independent normal error, of mean 0 and standard deviation 1. Both quote their own estimate plus the same margin $m$, and the client buys from the cheaper one. Which $m$ gives zero expected profit to the dealer who trades?"
+    indices: ["Le gagnant est celui dont l'erreur est la plus **basse**.", "$E[\\max(Z_1, Z_2)] = \\frac{1}{\\sqrt\\pi}$ pour deux normales indépendantes."]
+    reponse: { valeur: "1/sqrt(pi)", affichage: "$\\frac{1}{\\sqrt\\pi} \\approx 0{,}564$" }
+    solution: |
+      Celui qui traite a l'erreur minimale, de moyenne $-\frac{1}{\sqrt\pi}$. Il vend en moyenne à $m - \frac1{\sqrt\pi}$ au-dessus de la vraie valeur, d'où $m = \frac1{\sqrt\pi} \approx 0{,}56$.
+
+      Personne n'est informé ici, et il faut pourtant une marge. C'est la malédiction du vainqueur : gagner la demande de prix signifie que tu étais le moins cher. Avec cinq teneurs de marché en tout, il faudrait $1{,}16$.
+  - id: "17.25"
+    niveau: 3
+    titre: Always right, always poorer
+    enonce: |
+      You have been quoting a stock for a month. At the time of each trade, you earn 1.5 cents per share relative to the mid price, as planned. Yet you have lost money overall.
+
+      How do you find out why, and what do you change?
+    indices: ["Décompose le résultat en trois morceaux.", "Que regarderais-tu client par client ?"]
+    solution: |
+      Il n'y a pas de réponse unique. Une bonne réponse **décompose** avant de proposer.
+
+      **Séparer les causes.** Gain total = gain à l'échange + mouvement après l'échange + gain de la position gardée − frais. Le premier vaut $+1{,}5$ centime. La perte vient donc d'un des trois autres.
+
+      **Tester l'antisélection.** Trace le *markout* moyen à 1 seconde, 1 minute, 10 minutes et 1 heure. S'il descend de 2 centimes dès la première minute, tu traites avec des gens qui savent. Trie ensuite par client, par taille, par heure et par vitesse de l'ordre. Souvent, une petite partie du flux cause presque toute la perte.
+
+      **Tester la position.** Si le *markout* reste positif, regarde ta position au cours du temps. As-tu gardé un gros stock pendant une baisse ? C'est alors du risque de marché, peut-être de la malchance : un mois est court. Compare la perte à l'écart type attendu.
+
+      **Tester les frais.** Commissions, coût des couvertures, financement. Ils ne se voient pas dans la fourchette.
+
+      **Agir selon la cause.** Antisélection : élargir, réduire la taille affichée, retirer les prix plus vite, exclure ou facturer les clients concernés. Position : décaler les prix plus tôt, fixer une limite, couvrir. Frais : traverser moins souvent la fourchette des autres.
+
+      **Ce qui fait la différence.** Dire quel graphique tu ferais en premier, annoncer ce que tu t'attends à y voir, et vérifier la correction sur une période que tu n'as pas utilisée.
+
+quiz:
+  minutes: 14
+  questions:
+    - id: q17-1
+      enonce: "In the Glosten-Milgrom model, with no costs and risk-neutral dealers, the bid-ask spread exists because"
+      choix: ["dealers must pay exchange fees", "some clients know more than the dealer", "dealers dislike holding inventory", "prices move in ticks"]
+      bonne: 1
+      explication: "La fourchette compense la perte moyenne face aux clients informés, même sans coût ni aversion au risque."
+    - id: q17-2
+      enonce: "You are long far more than you want. The usual reaction of a market maker is to"
+      choix: ["raise both quotes", "widen the spread around the same mid", "stop quoting on both sides", "lower both quotes"]
+      bonne: 3
+      explication: "Un ask plus bas attire les acheteurs, un bid plus bas décourage les vendeurs : la position redescend."
+    - id: q17-3
+      enonce: "An asset is worth 0 or 100, each with probability $1/2$, and 40% of clients are informed. The others buy or sell at random. With zero expected profit, the ask is"
+      choix: ["70", "60", "90", "54"]
+      bonne: 0
+      explication: "$50 + 0{,}4 \\times 50 = 70$."
+    - id: q17-4
+      enonce: "You sold at $20.05$ when the mid price was $20.02$. One minute later, the mid price is $20.06$. Your one-minute markout, in cents, is"
+      choix: ["$+3$", "$+1$", "$-1$", "$-4$"]
+      bonne: 2
+      explication: "Pour une vente, prix moins milieu plus tard : $20{,}05 - 20{,}06 = -1$ centime."
+    - id: q17-5
+      enonce: "In Kyle's model, the price impact per share is smaller when"
+      choix: ["the asset value is more uncertain", "the uninformed order flow is more variable", "the insider knows the value more precisely", "the market maker sees only the total flow"]
+      bonne: 1
+      explication: "$\\lambda = \\frac{s_v}{2s_u}$ : plus il y a de bruit, moins un ordre informe."
+    - id: q17-6
+      enonce: "An interviewer buys from you at your ask three times in a row. The best next move is usually to"
+      choix: ["keep the same quotes, since your estimate was honest", "raise your ask only, and keep your bid", "move both quotes down to sell more", "move both quotes up"]
+      bonne: 3
+      explication: "La valeur est sans doute plus haute, et tu es vendeur de trois unités. Les deux raisons poussent vers le haut."
+    - id: q17-7
+      enonce: "You quote A at 10 bid, 11 ask, and B at 20 bid, 21 ask. To avoid a riskless profit against you, your ask for the pair A + B must be at least"
+      choix: ["30", "31", "32", "33"]
+      bonne: 0
+      explication: "On peut te revendre A à 10 et B à 20 : si tu vends la paire à moins de 30, on gagne à coup sûr."
+    - id: q17-8
+      enonce: "Your quoted prices stay visible for one second after news arrives. This is most similar to"
+      choix: ["owning a bond", "earning the spread twice", "giving a free option to faster traders", "holding a hedged position"]
+      bonne: 2
+      explication: "Les autres ont le droit, mais pas l'obligation, de traiter à ton ancien prix."
+    - id: q17-9
+      enonce: "Clients trade with you at a rate proportional to $e^{-k\\delta}$ at distance $\\delta$. If $k$ doubles, the best risk-neutral distance, without adverse selection,"
+      choix: ["is halved", "doubles", "does not change", "is divided by 4"]
+      bonne: 0
+      explication: "La meilleure distance est $\\frac1k$. Des clients plus sensibles au prix imposent une fourchette plus serrée."
+    - id: q17-10
+      enonce: "Your expected profit per trade does not change, trades are independent, and you make 9 times as many trades. The ratio of expected daily profit to its standard deviation is multiplied by"
+      choix: ["9", "3", "81", "1"]
+      bonne: 1
+      explication: "La moyenne est multipliée par 9, l'écart type par 3."
+
+cartes:
+  - { id: c17-1, recto: "D'où vient le résultat d'un teneur de marché ?", verso: "Demi-fourchette, moins antisélection, plus ou moins le gain de position, moins les frais." }
+  - { id: c17-2, recto: "*Markout* ?", verso: "L'écart entre le prix d'échange et le milieu un peu plus tard, compté en ta faveur. Négatif : on perd malgré la fourchette." }
+  - { id: c17-3, recto: "Glosten-Milgrom : bid et ask ?", verso: "$E[V \\mid \\text{vente}]$ et $E[V \\mid \\text{achat}]$, du point de vue du client." }
+  - { id: c17-4, recto: "Deux valeurs équiprobables, part $\\mu$ d'informés : fourchette ?", verso: "$\\mu\\,(V_H - V_L)$." }
+  - { id: c17-5, recto: "Après un achat au même modèle, que devient la cote de $V_H$ ?", verso: "Elle est multipliée par $\\frac{1 + \\mu}{1 - \\mu}$. Une vente la divise par autant." }
+  - { id: c17-6, recto: "Lambda de Kyle ?", verso: "$\\lambda = \\frac{s_v}{2s_u}$ : écart type de la valeur sur deux fois celui du flux non informé." }
+  - { id: c17-7, recto: "Que reste-t-il à apprendre après un tour du modèle de Kyle ?", verso: "La moitié de la variance de la valeur." }
+  - { id: c17-8, recto: "Prix de réserve avec une position $q$ ?", verso: "$r = m - q\\gamma\\sigma^2\\tau$ : plus on possède, plus on baisse ses prix." }
+  - { id: c17-9, recto: "Rythme $Ae^{-k\\delta}$ et coût $a$ par échange : meilleure distance ?", verso: "$\\delta = a + \\frac1k$, si l'on ignore le risque." }
+  - { id: c17-10, recto: "Position trop longue : que faire ?", verso: "Baisser ses **deux** prix, se couvrir avec un produit voisin, ou traverser la fourchette." }
+  - { id: c17-11, recto: "Position après $n$ échanges au hasard ?", verso: "Écart type $\\sqrt n$ : rien ne la ramène à zéro sans décaler ses prix." }
+  - { id: c17-12, recto: "Pourquoi un prix affiché est-il une option offerte ?", verso: "Un trader plus rapide peut le prendre après une nouvelle, sans y être obligé." }
+  - { id: c17-13, recto: "La question à se poser avant d'afficher un prix ?", verso: "Si l'on me prend à ce prix, serai-je encore content ?" }
+  - { id: c17-14, recto: "L'interviewer t'achète : que fais-tu ?", verso: "Monter les deux prix, dire sa position, dire son pire cas." }
+
+python:
+  - id: p17-1
+    titre: Quotes that learn
+    enonce: |
+      An asset is worth `high` or `low`, each with probability 1/2 at the start. A fraction `mu` of the clients (below 1) knows the value and trades in the right direction; the others buy or sell with probability 1/2. `trades` is a string of `"B"` (a client buys) and `"S"` (a client sells). Write `quotes(high, low, mu, trades)` that returns the list of the zero-profit pairs `(bid, ask)`: the pair shown to the first client, then the pair after each trade. The list has `len(trades) + 1` pairs. It must work for thousands of trades.
+    depart: |
+      def quotes(high, low, mu, trades):
+          ...
+    tests: |
+      import random
+      q = quotes(60, 40, 0.25, "")
+      assert len(q) == 1 and abs(q[0][0] - 47.5) < 1e-9 and abs(q[0][1] - 52.5) < 1e-9, "exercice 17.2"
+      bid, ask = quotes(110, 90, 0.2, "BBB")[-1]
+      assert abs(ask - bid - 20 * (81 / 97 - 9 / 13)) < 1e-9, "exercice 17.10"
+      assert all(abs(x - y) < 1e-9 for x, y in zip(quotes(110, 90, 0.2, "BS")[-1], quotes(110, 90, 0.2, "")[0])), "un achat et une vente se compensent"
+      long = quotes(110, 90, 0.3, "B" * 5000 + "S" * 5000)
+      assert len(long) == 10001 and abs(long[-1][0] - 97) < 1e-6 and abs(long[5000][1] - 110) < 1e-9, "beaucoup d'échanges"
+      for _ in range(50):
+          mu, t = random.uniform(0.05, 0.9), "".join(random.choice("BS") for _ in range(30))
+          q = quotes(7, 3, mu, t)
+          n = 0
+          for (b, a), c in zip(q, t + "B"):
+              r = ((1 + mu) / (1 - mu))
+              assert abs(a - (3 + 4 * r ** (n + 1) / (1 + r ** (n + 1)))) < 1e-9 and abs(b - (3 + 4 * r ** (n - 1) / (1 + r ** (n - 1)))) < 1e-9
+              n += 1 if c == "B" else -1
+      print("Trois achats de suite :", [(round(b, 2), round(a, 2)) for b, a in quotes(110, 90, 0.2, "BBB")])
+    solution: |
+      def quotes(high, low, mu, trades):
+          ratio = (1 + mu) / (1 - mu)
+
+          def price(n):   # expected value after n more buys than sells
+              if n >= 0:
+                  p = 1 / (1 + ratio ** -n)
+              else:
+                  p = ratio ** n / (1 + ratio ** n)
+              return low + (high - low) * p
+
+          n, out = 0, [(price(-1), price(1))]
+          for t in trades:
+              n += 1 if t == "B" else -1
+              out.append((price(n - 1), price(n + 1)))
+          return out
+  - id: p17-2
+    titre: Where did the money go?
+    enonce: |
+      `mids[t]` is the mid price at time `t`. `trades` is a list of `(t, side, price, qty)`, where `side` is `+1` if you buy and `-1` if you sell; a trade at time `t` happens while the mid is `mids[t]`. Write `breakdown(mids, trades, h)` that returns `(spread, adverse, rest)`:
+
+      - `spread`: profit at the time of the trades, relative to the mid;
+      - `adverse`: profit (negative when the price moves against you) from the mid moves between each trade and `h` steps later (or the last time, if earlier);
+      - `rest`: profit from the mid moves after that, until the last time.
+
+      The three numbers must add up to the total profit, with the final position valued at `mids[-1]`.
+    depart: |
+      def breakdown(mids, trades, h):
+          ...
+    tests: |
+      import random
+      close = lambda a, b: all(abs(x - y) < 1e-9 for x, y in zip(a, b)) and len(a) == len(b)
+      assert close(breakdown([100, 100, 100], [(0, 1, 99.98, 10), (1, -1, 100.02, 10)], 1), (0.4, 0, 0))
+      assert close(breakdown([100, 99.95, 100.10], [(0, 1, 99.98, 1)], 1), (0.02, -0.05, 0.15)), "exercice 17.4"
+      assert close(breakdown([100, 99.95, 100.10], [(0, -1, 100.02, 2)], 1), (0.04, 0.10, -0.30)), "une vente gagne quand le prix baisse"
+      assert close(breakdown([100, 101], [(1, 1, 100.9, 3)], 5), (0.3, 0, 0)), "un échange à la dernière date"
+      assert close(breakdown([100, 101, 103], [(1, 1, 101, 1)], 5), (0, 2, 0)), "horizon coupé à la dernière date"
+      assert close(breakdown([1, 2], [], 1), (0, 0, 0))
+      for _ in range(50):
+          mids = [100.0]
+          for _ in range(40):
+              mids.append(mids[-1] + random.gauss(0, 0.1))
+          tr = [(random.randrange(41), random.choice((1, -1)), random.uniform(99, 101), random.randint(1, 5)) for _ in range(20)]
+          parts = breakdown(mids, tr, random.randint(1, 60))
+          total = sum(s * q * (mids[-1] - p) for _, s, p, q in tr)
+          assert abs(sum(parts) - total) < 1e-9, "la somme doit être le gain total"
+      print("Tout est expliqué : fourchette, antisélection, position.")
+    solution: |
+      def breakdown(mids, trades, h):
+          last = len(mids) - 1
+          spread = adverse = rest = 0
+          for t, side, price, qty in trades:
+              later = min(t + h, last)
+              spread += side * qty * (mids[t] - price)
+              adverse += side * qty * (mids[later] - mids[t])
+              rest += side * qty * (mids[last] - mids[later])
+          return spread, adverse, rest
+  - id: p17-3
+    titre: The fixed point of the ask
+    enonce: |
+      An asset's value is in the list `values`, with probabilities `probs`. A fraction `mu` of the clients (below 1) knows the value: they buy exactly when it is strictly above your ask. The others buy with probability 1/2. Write `zero_profit_ask(values, probs, mu)` that returns the price $a$ such that $a = E[V \mid \text{a client buys at } a]$, with an error below `1e-9`. There is exactly one such price: can you say why? If the ask is equal to one of the values, clients who know that value do not buy.
+    depart: |
+      def zero_profit_ask(values, probs, mu):
+          ...
+    tests: |
+      import random
+      assert abs(zero_profit_ask([1, 2, 3, 4, 5, 6], [1 / 6] * 6, 0.5) - 4.3) < 1e-9, "exercice 17.11"
+      assert abs(zero_profit_ask([60, 40], [0.5, 0.5], 0.25) - 52.5) < 1e-9, "exercice 17.2"
+      assert abs(zero_profit_ask([10, 20], [0.3, 0.7], 0) - 17) < 1e-9, "sans informé, la moyenne"
+      assert abs(zero_profit_ask([5], [1], 0.6) - 5) < 1e-9, "valeur certaine"
+      def given_buy(a, vs, ps, mu):
+          w = [p * ((1 - mu) / 2 + mu * (v > a)) for v, p in zip(vs, ps)]
+          return sum(x * v for x, v in zip(w, vs)) / sum(w)
+      for _ in range(200):
+          n = random.randint(2, 6)
+          vs = random.sample(range(100), n)
+          w = [random.random() for _ in vs]
+          ps, mu = [x / sum(w) for x in w], random.uniform(0, 0.95)
+          a = zero_profit_ask(vs, ps, mu)
+          assert abs(given_buy(a, vs, ps, mu) - a) < 1e-7, "ce n'est pas un point fixe"
+          mean = sum(p * v for p, v in zip(ps, vs))
+          assert a >= mean - 1e-9
+          for k in range(200):
+              b = min(vs) - 1 + (a - min(vs) + 1) * k / 200
+              if b < a - 1e-6:
+                  assert given_buy(b, vs, ps, mu) > b, "il existe un prix plus bas"
+      print("Part d'informés et ask du dé :", [(m, round(zero_profit_ask([1, 2, 3, 4, 5, 6], [1 / 6] * 6, m), 3)) for m in (0, 0.2, 0.5, 0.8)])
+    solution: |
+      def zero_profit_ask(values, probs, mu):
+          vs = sorted(values)
+          best = None
+          # Between two consecutive values, the set of informed buyers is fixed
+          for low, high in zip([min(vs) - 1] + vs, vs + [max(vs) + 1]):
+              w = [p * ((1 - mu) / 2 + mu * (v > low)) for v, p in zip(values, probs)]
+              a = sum(x * v for x, v in zip(w, values)) / sum(w)
+              if low - 1e-12 <= a < high and (best is None or a < best):
+                  best = a
+          return best

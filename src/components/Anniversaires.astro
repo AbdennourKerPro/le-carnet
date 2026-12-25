@@ -1,0 +1,47 @@
+---
+const L = 600, H = 220;
+---
+<anniv-carnet class="ui">
+  <p class="res" role="status"></p>
+  <svg viewBox={`0 0 ${L + 85} ${H + 50}`} role="img" aria-label="Probabilité de coïncidence selon la taille du groupe">
+    <g transform="translate(72 16)">
+      {[0, 0.5, 1].map((p) => <><line x1="0" x2={L} y1={H * (1 - p)} y2={H * (1 - p)} stroke="var(--filet)" /><text x="-8" y={H * (1 - p) + 5} text-anchor="end" fill="var(--discret)">{p * 100}%</text></>)}
+      <path class="courbe" fill="none" stroke="var(--achat)" stroke-width="3" />
+      <line class="curseur" y1="0" y2={H} stroke="var(--vente)" stroke-width="2" />
+      <circle class="point" r="6" fill="var(--vente)" />
+      <text class="axe" x={L} y={H + 28} text-anchor="end" fill="var(--discret)"></text>
+      <text x="0" y={H + 28} fill="var(--discret)">1</text>
+    </g>
+  </svg>
+  <div class="reglages">
+    <label>Taille du groupe <input type="range" name="n" min="1" max="80" value="23" /></label>
+    <label>Nombre de jours <select name="N"><option value="12">12 (mois)</option><option value="365" selected>365</option><option value="10000">10 000</option></select></label>
+  </div>
+</anniv-carnet>
+<style>
+  anniv-carnet { display: block; margin: 1.5rem 0 2rem; }
+  .res { font-weight: 600; } svg { display: block; width: 100%; }
+  svg text { font-size: 15px; } @media (max-width: 40rem) { svg text { font-size: 24px; } }
+  .reglages { display: flex; flex-wrap: wrap; gap: 1rem 2rem; } input { padding: 0; width: 15rem; vertical-align: middle; margin-left: .5rem; }
+</style>
+<script>
+  customElements.define('anniv-carnet', class extends HTMLElement {
+    connectedCallback() {
+      const L = 600, H = 220, $ = (s: string) => this.querySelector(s)!;
+      const n = $('[name=n]') as HTMLInputElement, N = $('[name=N]') as HTMLSelectElement;
+      const prob = (k: number, j: number) => { let q = 1; for (let i = 0; i < k; i++) q *= Math.max(0, 1 - i / j); return 1 - q; };
+      const tracer = () => {
+        const j = Number(N.value), max = { 12: 14, 365: 80, 10000: 400 }[j]!;
+        if (Number(n.max) !== max) { n.max = String(max); n.value = String({ 12: 5, 365: 23, 10000: 119 }[j]!); }
+        const k = Number(n.value), X = (v: number) => ((v - 1) / (max - 1)) * L, p = prob(k, j);
+        $('.courbe').setAttribute('d', Array.from({ length: max }, (_, i) => `${i ? 'L' : 'M'}${X(i + 1).toFixed(1)} ${(H * (1 - prob(i + 1, j))).toFixed(1)}`).join(''));
+        $('.curseur').setAttribute('x1', String(X(k))); $('.curseur').setAttribute('x2', String(X(k)));
+        $('.point').setAttribute('cx', String(X(k))); $('.point').setAttribute('cy', String(H * (1 - p)));
+        $('.axe').textContent = `${max} personnes`;
+        const f = (v: number) => (v * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+        $('.res').textContent = `${k} ${k > 1 ? 'personnes' : 'personne'}, ${(k * (k - 1)) / 2} paires : ${f(p)} % de coïncidence (approximation : ${f(1 - Math.exp((-k * (k - 1)) / 2 / j))} %).`;
+      };
+      n.addEventListener('input', tracer); N.addEventListener('change', tracer); tracer();
+    }
+  });
+</script>

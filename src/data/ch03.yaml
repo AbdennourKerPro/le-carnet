@@ -1,0 +1,418 @@
+exercices:
+  - id: "3.1"
+    niveau: 1
+    titre: A simple bet
+    enonce: You roll a fair die. You receive 10 dollars if it shows a six, and you pay 1 dollar otherwise. What is your expected profit, in dollars?
+    indices: ["Deux issues : $+10$ avec probabilité $\\frac16$, $-1$ avec probabilité $\\frac56$."]
+    reponse: { valeur: "5/6", affichage: "$\\frac{10}{6} - \\frac56 = \\frac56 \\approx 0{,}83$" }
+    solution: |
+      $E = 10 \times \frac16 - 1 \times \frac56 = \frac56$. Tu perds cinq fois sur six, et le pari est pourtant très favorable : la probabilité de gagner ne suffit pas à juger un pari.
+  - id: "3.2"
+    niveau: 1
+    titre: Three heads out of five
+    enonce: You toss a fair coin 5 times. What is the probability of getting exactly 3 heads?
+    indices: ["Loi binomiale, $n = 5$ et $p = \\frac12$."]
+    reponse: { valeur: "5/16", affichage: "$\\binom53 / 2^5 = \\frac{5}{16}$" }
+    solution: |
+      Les $2^5 = 32$ suites sont équiprobables, et $\binom53 = 10$ d'entre elles ont exactement 3 faces.
+  - id: "3.3"
+    niveau: 1
+    titre: Variance of a die
+    enonce: What is the variance of the result of one roll of a fair die?
+    indices: ["$E[X^2] = \\frac{1 + 4 + 9 + 16 + 25 + 36}{6}$."]
+    reponse: { valeur: "35/12", affichage: "$\\frac{91}{6} - \\frac{49}{4} = \\frac{35}{12} \\approx 2{,}92$" }
+    solution: |
+      $\operatorname{Var}(X) = E[X^2] - E[X]^2 = \frac{91}{6} - \left(\frac72\right)^2 = \frac{35}{12}$. La formule de l'uniforme discrète donne la même chose : $\frac{6^2 - 1}{12}$.
+
+      À connaître par cœur, avec l'écart type : environ $1{,}71$.
+  - id: "3.4"
+    niveau: 1
+    titre: The larger of two dice
+    enonce: You roll two fair dice. What is the expected value of the larger of the two results? (If they are equal, the larger is their common value.)
+    indices: ["Formule des queues : $E[M] = \\sum_{k=1}^6 P(M \\ge k)$.", "$P(M \\ge k) = 1 - \\left(\\frac{k-1}{6}\\right)^2$."]
+    reponse: { valeur: "161/36", affichage: "$\\frac{161}{36} \\approx 4{,}47$" }
+    solution: |
+      $E[M] = 6 - \frac{0 + 1 + 4 + 9 + 16 + 25}{36} = 6 - \frac{55}{36} = \frac{161}{36}$.
+
+      Le plus petit vaut en moyenne $7 - \frac{161}{36} = \frac{91}{36} \approx 2{,}53$, car le plus grand et le plus petit ont pour somme les deux dés.
+  - id: "3.5"
+    niveau: 1
+    titre: Waiting for a five or a six
+    enonce: You roll a fair die until you see a 5 or a 6. What is the expected number of rolls, including the last one?
+    indices: ["Loi géométrique : quelle est la probabilité de succès à chaque lancer ?"]
+    reponse: { valeur: "3", affichage: "$1 / \\frac13 = 3$" }
+    solution: |
+      Chaque lancer réussit avec probabilité $p = \frac13$, indépendamment. L'attente moyenne est $\frac1p = 3$ lancers, le dernier compris.
+  - id: "3.6"
+    niveau: 1
+    titre: A quiet day
+    enonce: The number of booking errors on a desk in a day follows a Poisson distribution with mean 2. What is the probability that a day has no errors?
+    indices: ["$P(X = k) = e^{-\\lambda} \\lambda^k / k!$ en $k = 0$.", "Tu peux saisir `exp(-2)` ou une valeur décimale."]
+    reponse: { valeur: "exp(-2)", affichage: "$e^{-2} \\approx 13{,}5\\,\\%$" }
+    solution: |
+      $P(X = 0) = e^{-2} \approx 0{,}135$. Repères utiles à l'oral : $e^{-1} \approx 0{,}37$, $e^{-2} \approx 0{,}135$, $e^{-3} \approx 0{,}05$.
+  - id: "3.7"
+    niveau: 1
+    titre: Aces in a hand
+    enonce: You are dealt 5 cards from a standard deck. What is the expected number of aces in your hand?
+    indices: ["Une indicatrice par carte reçue. Le fait que les cartes soient dépendantes est sans effet."]
+    reponse: { valeur: "5/13", affichage: "$5 \\times \\frac{4}{52} = \\frac{5}{13} \\approx 0{,}38$" }
+    solution: |
+      Par symétrie, chaque carte reçue est un as avec probabilité $\frac{4}{52} = \frac1{13}$. On additionne 5 fois. C'est la moyenne d'une hypergéométrique.
+  - id: "3.8"
+    niveau: 1
+    titre: One over a die
+    enonce: "Let $X$ be the result of a roll of a fair die. What is $E[1/X]$?"
+    indices: ["Formule de transfert : moyenne de $1, \\frac12, \\dots, \\frac16$."]
+    reponse: { valeur: "49/120", affichage: "$\\frac{49}{120} \\approx 0{,}408$" }
+    solution: |
+      $E[1/X] = \frac16\left(1 + \frac12 + \frac13 + \frac14 + \frac15 + \frac16\right) = \frac16 \times \frac{49}{20} = \frac{49}{120}$.
+
+      Ce n'est pas $\frac{1}{3{,}5} \approx 0{,}286$. La fonction $1/x$ est convexe sur les nombres positifs : par Jensen, $E[1/X] \ge 1/E[X]$.
+  - id: "3.9"
+    niveau: 2
+    titre: Hats
+    enonce: Ten people drop their hats in a box. The hats are then handed back in a uniformly random order, one per person. What is the expected number of people who get their own hat back?
+    indices: ["Une indicatrice par personne."]
+    reponse: { valeur: "1", affichage: "$10 \\times \\frac1{10} = 1$" }
+    solution: |
+      Chaque personne reçoit son chapeau avec probabilité $\frac{1}{10}$. La somme fait 1, et le résultat ne dépend pas du nombre de personnes.
+  - id: "3.10"
+    niveau: 2
+    titre: Variance of the hats
+    enonce: Ten people drop their hats in a box. The hats are then handed back in a uniformly random order, one per person. What is the variance of the number of people who get their own hat back?
+    indices: ["Les indicatrices sont dépendantes : passe par $E[N(N-1)]$.", "Deux personnes données ont toutes deux leur chapeau avec probabilité $\\frac{1}{10 \\times 9}$."]
+    reponse: { valeur: "1", affichage: "$1$" }
+    solution: |
+      Il y a $10 \times 9$ couples ordonnés de personnes, et chacun réussit avec probabilité $\frac{1}{10 \times 9}$. Donc $E[N(N-1)] = 1$, puis $\operatorname{Var}(N) = 1 + 1 - 1^2 = 1$.
+
+      Moyenne et variance valent 1, comme pour une loi de Poisson de paramètre 1. Cela ne prouve pas que les deux lois sont proches, mais c'est bien le cas ici : par inclusion-exclusion, $P(N = 0) = \sum_{k=0}^{10} \frac{(-1)^k}{k!} \approx e^{-1}$.
+  - id: "3.11"
+    niveau: 2
+    titre: Distinct faces
+    enonce: You roll a fair die 6 times. What is the expected number of different faces that appear at least once?
+    indices: ["Une indicatrice par **face**, pas par lancer.", "Une face donnée n'apparaît jamais avec probabilité $\\left(\\frac56\\right)^6$."]
+    reponse: { valeur: "6*(1-(5/6)^6)", affichage: "$6\\left(1 - \\left(\\tfrac56\\right)^6\\right) = \\frac{31\\,031}{7\\,776} \\approx 3{,}99$" }
+    solution: |
+      Chaque face apparaît avec probabilité $1 - \left(\frac56\right)^6 \approx 0{,}665$, et il y a 6 faces.
+
+      Tout est dans le choix des indicatrices : on compte des faces, donc on indexe par les faces.
+  - id: "3.12"
+    niveau: 2
+    titre: Matching neighbours
+    enonce: A standard 52-card deck is well shuffled and laid out in a row. What is the expected number of pairs of adjacent cards that have the same rank?
+    indices: ["Il y a 51 paires de voisines.", "Quelle que soit la première carte d'une paire, combien de cartes de même valeur reste-t-il parmi les 51 autres ?"]
+    reponse: { valeur: "3", affichage: "$51 \\times \\frac{3}{51} = 3$" }
+    solution: |
+      Pour chacune des 51 paires de cartes voisines, la seconde a la même valeur que la première avec probabilité $\frac{3}{51}$. La somme fait 3.
+  - id: "3.13"
+    niveau: 2
+    titre: All six faces
+    enonce: You roll a fair die until every face has appeared at least once. What is the expected number of rolls?
+    indices: ["Découpe l'attente : le temps pour voir une 1re face, puis une 2e nouvelle, etc.", "Quand il manque $k$ faces, l'attente moyenne de la prochaine nouvelle est $6/k$."]
+    reponse: { valeur: "147/10", affichage: "$6\\left(1 + \\frac12 + \\frac13 + \\frac14 + \\frac15 + \\frac16\\right) = 14{,}7$" }
+    solution: |
+      $6 \times \frac{49}{20} = 14{,}7$. La dernière face coûte à elle seule 6 lancers en moyenne.
+  - id: "3.14"
+    niveau: 2
+    titre: Heads then tails
+    enonce: You toss a fair coin until a head is immediately followed by a tail. What is the expected total number of tosses, including the last two?
+    indices: ["Attends d'abord le premier face. Que se passe-t-il ensuite ?", "Une fois un face obtenu, un nouveau face ne te fait rien perdre."]
+    reponse: { valeur: "4", affichage: "$2 + 2 = 4$" }
+    solution: |
+      Il faut en moyenne 2 lancers pour le premier face. Ensuite, on attend simplement le premier pile : 2 lancers de plus en moyenne.
+
+      Pour **deux faces de suite**, la réponse est 6. Les deux motifs ont la même probabilité $\frac14$ à chaque position, mais un échec après un face renvoie au départ dans le second cas, pas dans le premier.
+  - id: "3.15"
+    niveau: 2
+    titre: Three heads in a row
+    enonce: You toss a fair coin until you get three heads in a row. What is the expected number of tosses?
+    indices: ["Trois inconnues : l'attente restante après 0, 1 ou 2 faces consécutives.", "Raccourci : si $m_k$ est l'attente de $k$ faces de suite, alors $m_{k+1} = m_k + 1 + \\frac12 m_{k+1}$."]
+    reponse: { valeur: "14", affichage: "$2 + 4 + 8 = 14$" }
+    solution: |
+      Pour obtenir $k+1$ faces de suite, il faut d'abord en obtenir $k$, puis lancer une fois de plus. Une fois sur deux, c'est gagné ; sinon, on repart de zéro. Donc $m_{k+1} = m_k + 1 + \frac12 m_{k+1}$, soit $m_{k+1} = 2 m_k + 2$. Avec $m_0 = 0$ : 2, 6, 14.
+  - id: "3.16"
+    niveau: 2
+    titre: Two rerolls
+    enonce: You roll a fair die and may take its value in dollars. If you do not like it, you may roll again, up to two more times, but you can only take the value of your most recent roll. Playing optimally, what is the expected value of this game, in dollars?
+    indices: ["Pars de la fin : le dernier lancer vaut 3,5, et le jeu avec une relance vaut 4,25.", "Au premier lancer, garde seulement ce qui dépasse 4,25."]
+    reponse: { valeur: "14/3", affichage: "$\\frac{5 + 6}{6} + \\frac46 \\times 4{,}25 = \\frac{14}{3} \\approx 4{,}67$" }
+    solution: |
+      Avec une relance restante, le jeu vaut $4{,}25$ (voir le cours). Au premier lancer, tu gardes donc 5 et 6 seulement :
+      $$V = \frac{5 + 6}{6} + \frac46 \times \frac{17}{4} = \frac{11}{6} + \frac{17}{6} = \frac{14}{3}.$$
+      Plus il reste d'options, plus tu peux être exigeant : on garde un 4 au deuxième lancer, mais pas au premier.
+  - id: "3.17"
+    niveau: 2
+    titre: Cards until the first ace
+    enonce: You turn over the cards of a well-shuffled standard deck one by one. What is the expected number of cards turned over up to and including the first ace?
+    indices: ["Une indicatrice par carte qui n'est pas un as : est-elle avant tous les as ?", "Une carte donnée et les 4 as sont dans un ordre relatif uniforme."]
+    reponse: { valeur: "53/5", affichage: "$1 + \\frac{48}{5} = \\frac{53}{5} = 10{,}6$" }
+    solution: |
+      Chacune des 48 cartes ordinaires précède les 4 as avec probabilité $\frac15$. Il y en a donc $\frac{48}{5}$ en moyenne avant le premier as, plus l'as lui-même.
+
+      Autre lecture : les 4 as découpent les 48 autres cartes en 5 intervalles de même longueur moyenne. En général, pour $K$ cartes spéciales parmi $N$, l'attente est $\frac{N+1}{K+1}$.
+  - id: "3.18"
+    niveau: 2
+    titre: Runs
+    enonce: "You toss a fair coin 10 times. A run is a maximal block of consecutive identical results: for example, HHTHHHTTTT has 4 runs. What is the expected number of runs?"
+    indices: ["Le nombre de séries vaut 1 plus le nombre de changements.", "Il y a 9 endroits où un changement peut se produire."]
+    reponse: { valeur: "11/2", affichage: "$1 + \\frac92 = 5{,}5$" }
+    solution: |
+      À chacune des 9 jonctions entre deux lancers voisins, le résultat change avec probabilité $\frac12$. D'où $1 + 9 \times \frac12$.
+
+      C'est la base d'un test simple : une suite de hausses et de baisses avec nettement moins de séries que prévu fait penser à une tendance.
+  - id: "3.19"
+    niveau: 3
+    titre: Tying strings
+    enonce: Five strings lie on a table, with ten loose ends. You repeatedly pick two loose ends uniformly at random and tie them together, until no loose end is left. What is the expected number of closed loops?
+    indices: ["Une indicatrice par nœud : ce nœud ferme-t-il une boucle ?", "S'il reste $k$ brins ouverts, choisis un bout : combien d'autres bouts, et combien ferment la boucle ?"]
+    reponse: { valeur: "563/315", affichage: "$1 + \\frac13 + \\frac15 + \\frac17 + \\frac19 = \\frac{563}{315} \\approx 1{,}79$" }
+    solution: |
+      Chaque nœud réduit de 1 le nombre de brins ouverts, qu'il ferme une boucle ou qu'il relie deux brins. Avec $k$ brins, il y a $2k$ bouts : après en avoir choisi un, le second est l'autre bout du même brin avec probabilité $\frac{1}{2k-1}$. On additionne pour $k = 5, 4, 3, 2, 1$.
+  - id: "3.20"
+    niveau: 3
+    titre: Stop when you like
+    enonce: "Four cards are shuffled face down: two red, two black. You turn them over one at a time. Each red card pays you 1 dollar, each black card costs you 1 dollar. You may stop at any moment, including before the first card. Playing optimally, what is the game worth, in dollars?"
+    indices: ["Soit $V(r, n)$ la valeur du jeu quand il reste $r$ rouges et $n$ noires. $V(r, 0) = r$ et $V(0, n) = 0$.", "Continuer vaut $\\frac{r}{r+n}\\,(1 + V(r-1,n))$ ${} + \\frac{n}{r+n}\\,(-1 + V(r,n-1))$. Compare à 0, la valeur de l'arrêt."]
+    reponse: { valeur: "2/3", affichage: "$2/3$" }
+    solution: |
+      On remonte :
+
+      - $V(1,1) = \frac12(1 + 0) + \frac12(-1 + 1) = \frac12$
+      - $V(2,1) = \frac23\left(1 + \frac12\right) + \frac13(-1 + 2) = \frac43$
+      - $V(1,2) = \max\left(0,\ \frac13(1 + 0) + \frac23\left(-1 + \frac12\right)\right) = 0$
+      - $V(2,2) = \frac12(1 + 0) + \frac12\left(-1 + \frac43\right) = \frac23$
+
+      Aller jusqu'au bout rapporte toujours 0. Toute la valeur vient du droit de s'arrêter : après une première rouge, on peut encaisser, car continuer ne vaut pas mieux ; après une première noire, on continue.
+  - id: "3.21"
+    niveau: 3
+    titre: Both dice
+    enonce: You roll two fair dice together, again and again. You stop as soon as each die has shown at least one six (not necessarily on the same roll). What is the expected number of rolls of the pair?
+    indices: ["C'est $E[\\max(S, T)]$, où $S$ et $T$ sont géométriques indépendantes.", "$\\max(S,T) + \\min(S,T) = S + T$.", "$\\min(S,T)$ est géométrique, de succès « au moins un six »."]
+    reponse: { valeur: "96/11", affichage: "$6 + 6 - \\frac{36}{11} = \\frac{96}{11} \\approx 8{,}73$" }
+    solution: |
+      Le minimum est l'attente du premier six, sur l'un ou l'autre dé : il est géométrique de paramètre $\frac{11}{36}$, donc de moyenne $\frac{36}{11}$. Par linéarité,
+      $$E[\max] = E[S] + E[T] - E[\min] = 12 - \frac{36}{11} = \frac{96}{11}.$$
+      Les variables $\max$ et $\min$ sont dépendantes, et cela n'a aucune importance.
+  - id: "3.22"
+    niveau: 3
+    titre: Pay to reroll
+    enonce: You roll a fair die, and the first roll is free. After any roll, you may stop and receive the value shown in dollars, or pay 1 dollar to roll again, as many times as you like. Only your most recent roll counts. Playing optimally, what is your expected net gain, in dollars?
+    indices: ["Soit $V$ la valeur du jeu juste avant un lancer déjà payé. Après le lancer, tu compares $x$ à $V - 1$.", "$V = E[\\max(X, V - 1)]$. Essaie $V - 1$ entre 2 et 3."]
+    reponse: { valeur: "4", affichage: "$4$" }
+    solution: |
+      Continuer vaut $c = V - 1$, et $V = E[\max(X, c)]$. Il faut donc $c + 1 = E[\max(X, c)]$. Avec $c = 3$ :
+      $$E[\max(X, 3)] = \frac{3 + 3 + 3 + 4 + 5 + 6}{6} = 4 = c + 1.$$
+      La solution est unique, car $E[\max(X,c)] - c = E[\max(X - c, 0)]$ décroît strictement en $c$ tant que $c < 6$. Le jeu vaut donc 4.
+
+      Stratégie : s'arrêter sur 4, 5 ou 6 et relancer sur 1 ou 2. Sur un 3, les deux choix se valent.
+  - id: "3.23"
+    niveau: 3
+    titre: Buys and sells
+    enonce: The number of orders you receive in an hour follows a Poisson distribution with mean 10. Each order is a buy with probability 0.4 and a sell with probability 0.6, independently of everything else. Over the past hour, you know only that exactly 7 of the orders were buys. What is the expected total number of orders in that hour?
+    indices: ["Propriété de tri : quelle est la loi du nombre de ventes ?", "Le nombre de ventes est indépendant du nombre d'achats."]
+    reponse: { valeur: "13", affichage: "$7 + 6 = 13$" }
+    solution: |
+      Le nombre de ventes suit une loi de Poisson de moyenne $10 \times 0{,}6 = 6$, **indépendante** du nombre d'achats. Savoir qu'il y a eu 7 achats n'apprend donc rien sur les ventes : $7 + 6 = 13$.
+
+      Le réflexe $7 / 0{,}4 = 17{,}5$ est faux ici : il ignore ce que l'on savait déjà sur le nombre d'ordres.
+  - id: "3.24"
+    niveau: 3
+    titre: New highs
+    enonce: Ten numbers, all different, are revealed one by one in a uniformly random order. A number is a "new high" if it is larger than all the numbers revealed before it (so the first one always counts). What is the expected number of new highs?
+    indices: ["Une indicatrice par position.", "Le $k$-ième nombre est un nouveau record s'il est le plus grand des $k$ premiers."]
+    reponse: { valeur: "7381/2520", affichage: "$1 + \\frac12 + \\dots + \\frac1{10} = \\frac{7\\,381}{2\\,520} \\approx 2{,}93$" }
+    solution: |
+      Par symétrie, le plus grand des $k$ premiers nombres est en position $k$ avec probabilité $\frac1k$. On additionne pour $k = 1, \dots, 10$.
+
+      La somme croît comme $\ln n$ : pour 100 nombres, on attend seulement 5,2 records. Cela ne s'applique pas tel quel à un cours de bourse, car les prix successifs ne sont pas dans un ordre uniforme.
+  - id: "3.25"
+    niveau: 3
+    titre: Make me a market
+    enonce: |
+      An interviewer says: "I am about to roll ten fair dice, once. A contract pays its holder the total, in dollars. Make me a market." You quote. Before any die is rolled, they buy one contract from you at your ask price, then say: "Same contract, on the same roll: make me another market." What do you quote, and why? How would your two quotes change if, before the first one, the dice had already been rolled and you knew that the interviewer had seen some of them?
+    indices: ["Commence par l'espérance et l'écart type du total.", "Dans la première version, l'achat peut-il t'apprendre quelque chose sur les dés ?"]
+    solution: |
+      **Valeur juste.** Par linéarité, $10 \times 3{,}5 = 35$. La variance vaut $10 \times \frac{35}{12} \approx 29{,}2$, soit un écart type d'environ $5{,}4$.
+
+      **Première fourchette.** Centrée sur 35, par exemple 34,5 à l'achat et 35,5 à la vente. Chaque contrat vendu à 35,5 rapporte 0,5 en moyenne, mais avec un risque de plus de 5 : la taille proposée compte autant que le prix.
+
+      **Après l'achat, dés non lancés et équilibrés.** L'autre ne peut rien savoir de plus que toi : la valeur juste reste 35. Tu as cependant vendu un contrat, et le même tirage paierait les deux : ton risque double si tu en vends un second. Il est raisonnable de décaler légèrement la fourchette vers le haut, par exemple 34,7 et 35,7, pour attirer un vendeur plutôt qu'un acheteur. Cet ajustement vient de ta **position**, pas d'une information. Laisser la fourchette inchangée se défend aussi, si le risque est négligeable pour toi.
+
+      **Si l'autre a vu des dés.** Son achat est maintenant une **information** : il est plus probable si les dés vus sont élevés. La valeur juste, sachant l'achat, dépasse 35. Il faut une fourchette initiale plus large, puis un déplacement plus net après la transaction, d'autant plus que l'autre a vu beaucoup de dés.
+
+      Une bonne réponse distingue ces deux raisons de bouger un prix. Les chiffres exacts comptent moins que ce raisonnement.
+
+quiz:
+  minutes: 14
+  questions:
+    - id: q3-1
+      enonce: "$X$ and $Y$ have finite expectations. When is $E[X + Y] = E[X] + E[Y]$ true?"
+      choix: ["Only if $X$ and $Y$ are independent", "Only if $X$ and $Y$ are uncorrelated", "Only if they have the same distribution", "Always"]
+      bonne: 3
+      explication: "La linéarité ne demande aucune indépendance. Pour le **produit** $E[XY]$, l'indépendance suffit ; sans elle, l'égalité est fausse en général."
+    - id: q3-2
+      enonce: A coin lands heads with probability 0.3. You toss it 10 times. What is the variance of the number of heads?
+      choix: ["$0.21$", "$2.1$", "$3$", "$0.9$"]
+      bonne: 1
+      explication: "Binomiale : $npq = 10 \\times 0{,}3 \\times 0{,}7 = 2{,}1$."
+    - id: q3-3
+      enonce: You have rolled a fair die 5 times without seeing a six. What is the expected number of additional rolls needed to see the first six?
+      choix: ["$1$", "$3$", "$5$", "$6$"]
+      bonne: 3
+      explication: "Absence de mémoire : l'attente restante est toujours de 6 lancers."
+    - id: q3-4
+      enonce: 1000 trades each fail independently with probability 0.002. The probability that none fails is closest to
+      choix: ["$0.002$", "$0.135$", "$0.5$", "$0.865$"]
+      bonne: 1
+      explication: "En moyenne 2 échecs, donc $P(0) \\approx e^{-2} \\approx 0{,}135$."
+    - id: q3-5
+      enonce: "$\\operatorname{Var}(X) = 5$. What is $\\operatorname{Var}(3 - 2X)$?"
+      choix: ["$-10$", "$-7$", "$10$", "$20$"]
+      bonne: 3
+      explication: "$(-2)^2 \\times 5 = 20$. La constante n'a pas d'effet, et une variance n'est jamais négative."
+    - id: q3-6
+      enonce: "$E[X] = 3$ and $\\operatorname{Var}(X) = 4$. What is $E[X^2]$?"
+      choix: ["$5$", "$9$", "$13$", "$25$"]
+      bonne: 2
+      explication: "$E[X^2] = \\operatorname{Var}(X) + E[X]^2 = 4 + 9$."
+    - id: q3-7
+      enonce: A game pays 5 dollars with probability 0.3 and costs you 2 dollars otherwise. What is your expected gain, in dollars?
+      choix: ["$-0.5$", "$0.1$", "$1.5$", "$3$"]
+      bonne: 1
+      explication: "$0{,}3 \\times 5 - 0{,}7 \\times 2 = 1{,}5 - 1{,}4 = 0{,}1$."
+    - id: q3-8
+      enonce: "$X$ and $Y$ have the same distribution, with finite expectation. What must be true?"
+      choix: ["$X = Y$", "$P(X = Y) > 0$", "$E[X] = E[Y]$", "$X$ and $Y$ are independent"]
+      bonne: 2
+      explication: "L'espérance ne dépend que de la loi. Mais une pièce et son contraire ont la même loi sans jamais être égales."
+    - id: q3-9
+      enonce: 20 balls are thrown independently and uniformly at random into 10 boxes. The expected number of empty boxes is closest to
+      choix: ["$0.1$", "$0.5$", "$1.2$", "$2$"]
+      bonne: 2
+      explication: "$10 \\times 0{,}9^{20} \\approx 10 \\times 0{,}122 = 1{,}22$. De tête, $0{,}9^{20} \\approx e^{-2{,}1}$."
+    - id: q3-10
+      enonce: "$X$ is a random variable taking at least two values with positive probability, and $E[X^2]$ is finite. Which statement is true?"
+      choix: ["$E[X^2] = E[X]^2$", "$E[X^2] > E[X]^2$", "$E[X^2] < E[X]^2$", "It depends on the sign of $X$"]
+      bonne: 1
+      explication: "La différence est la variance, strictement positive dès que $X$ n'est pas constante. C'est aussi l'inégalité de Jensen pour $x^2$."
+
+cartes:
+  - { id: c3-1, recto: "À quelle condition $E[X + Y] = E[X] + E[Y]$ ?", verso: "Espérances finies, c'est tout. Aucune indépendance n'est requise." }
+  - { id: c3-2, recto: "« Combien en moyenne ? » : quel réflexe ?", verso: "$N = \\sum \\mathbf 1_{A_i}$, donc $E[N] = \\sum P(A_i)$, même si les $A_i$ sont dépendants." }
+  - { id: c3-3, recto: "Binomiale$(n, p)$ : moyenne et variance ?", verso: "$np$ et $np(1-p)$" }
+  - { id: c3-4, recto: "Géométrique$(p)$, succès compris : moyenne, variance et $P(T > m)$ ?", verso: "$\\frac1p$, $\\frac{1-p}{p^2}$ et $(1-p)^m$" }
+  - { id: c3-5, recto: "Poisson$(\\lambda)$ : moyenne, variance et $P(X = 0)$ ?", verso: "$\\lambda$, $\\lambda$ et $e^{-\\lambda}$" }
+  - { id: c3-6, recto: "Tirage sans remise : que deviennent la moyenne et la variance d'une binomiale ?", verso: "Même moyenne. Variance multipliée par $\\frac{N-n}{N-1}$." }
+  - { id: c3-7, recto: "Formule des queues pour $X$ à valeurs entières positives ou nulles ?", verso: "$E[X] = \\sum_{k \\ge 1} P(X \\ge k)$" }
+  - { id: c3-8, recto: "Loi du maximum de deux variables indépendantes ?", verso: "$P(\\max \\le k) = P(X \\le k)\\,P(Y \\le k)$" }
+  - { id: c3-9, recto: "Variance d'un nombre $N$ d'événements dépendants ?", verso: "$E[N(N-1)] + E[N] - E[N]^2$, avec $E[N(N-1)] = \\sum_{i \\ne j} P(A_i \\cap A_j)$" }
+  - { id: c3-10, recto: "Collectionneur : nombre moyen de tirages pour voir les $n$ vignettes ?", verso: "$n\\left(1 + \\frac12 + \\dots + \\frac1n\\right)$. Pour un dé : 14,7." }
+  - { id: c3-11, recto: "Pièce équilibrée : attente moyenne de FF ? de FP ?", verso: "6 et 4. Un échec après F renvoie au départ dans le premier cas seulement." }
+  - { id: c3-12, recto: "Jensen pour $g$ convexe ?", verso: "$E[g(X)] \\ge g(E[X])$, si ces espérances existent" }
+  - { id: c3-13, recto: "Position moyenne de la première carte spéciale, s'il y en a $K$ parmi $N$ ?", verso: "$\\frac{N+1}{K+1}$. Premier as d'un jeu de 52 cartes : 10,6." }
+  - { id: c3-14, recto: "Un dé : moyenne, variance, valeur avec une relance ?", verso: "3,5 ; $\\frac{35}{12}$ ; 4,25" }
+
+python:
+  - id: p3-1
+    titre: Distribution of a sum
+    enonce: |
+      A distribution is a dictionary `{value: probability}`. Write `add(p, q)`, which returns the distribution of $X + Y$ for independent $X$ and $Y$, and `mean_var(p)`, which returns the pair (mean, variance).
+    depart: |
+      def add(p, q):
+          ...
+
+      def mean_var(p):
+          ...
+    tests: |
+      de = {k: 1/6 for k in range(1, 7)}
+      deux = add(de, de)
+      assert abs(deux[7] - 1/6) < 1e-12 and abs(deux[12] - 1/36) < 1e-12, "deux dés : P(7) = 1/6 et P(12) = 1/36"
+      m, v = mean_var(de)
+      assert abs(m - 3.5) < 1e-12 and abs(v - 35/12) < 1e-12, "un dé : on attend 3,5 et 35/12"
+      total = {0: 1.0}
+      for _ in range(10):
+          total = add(total, de)
+      m, v = mean_var(total)
+      assert abs(sum(total.values()) - 1) < 1e-9, "les probabilités doivent avoir pour somme 1"
+      assert abs(m - 35) < 1e-9 and abs(v - 350/12) < 1e-9, "dix dés : on attend 35 et 350/12"
+      print("Dix dés : moyenne", round(m, 3), " écart type", round(v ** 0.5, 3))
+    solution: |
+      def add(p, q):
+          r = {}
+          for x, a in p.items():
+              for y, b in q.items():
+                  r[x + y] = r.get(x + y, 0) + a * b
+          return r
+
+      def mean_var(p):
+          m = sum(x * a for x, a in p.items())
+          return m, sum((x - m) ** 2 * a for x, a in p.items())
+  - id: p3-2
+    titre: The value of rerolling
+    enonce: |
+      Write `value(n)`, the expected value of the best strategy when you may roll a fair die at most `n` times and take only your most recent roll. `value(1)` is 3.5. Then write `red_black(r, b)`, the value of the stopping game of exercise 3.20 with `r` red and `b` black cards left.
+    depart: |
+      from functools import lru_cache
+
+      def value(n):
+          ...
+
+      @lru_cache(None)
+      def red_black(r, b):
+          ...
+    tests: |
+      assert abs(value(1) - 3.5) < 1e-12, "un seul lancer : 3,5"
+      assert abs(value(2) - 4.25) < 1e-12, "une relance : 4,25"
+      assert abs(value(3) - 14/3) < 1e-12, "deux relances : 14/3"
+      assert 5.9 < value(30) < 6, "avec beaucoup de relances, on s'approche de 6"
+      assert red_black(0, 3) == 0 and red_black(3, 0) == 3, "vérifie les cas où il ne reste qu'une couleur"
+      assert abs(red_black(2, 2) - 2/3) < 1e-12, "exercice 3.20 : on attend 2/3"
+      print("Jeu complet, 26 rouges et 26 noires :", round(red_black(26, 26), 4))
+    solution: |
+      from functools import lru_cache
+
+      def value(n):
+          v = 0
+          for _ in range(n):
+              v = sum(max(x, v) for x in range(1, 7)) / 6
+          return v
+
+      @lru_cache(None)
+      def red_black(r, b):
+          if r == 0:
+              return 0
+          if b == 0:
+              return r
+          go = (r * (1 + red_black(r - 1, b)) + b * (-1 + red_black(r, b - 1))) / (r + b)
+          return max(0, go)
+  - id: p3-3
+    titre: Waiting for a pattern
+    enonce: |
+      Write `wait(pattern)`, which tosses a fair coin until the string `pattern` (for example `"HT"`) appears and returns the number of tosses. Then write `average_wait(pattern, trials)`. Compare `"HH"` and `"HT"`.
+    depart: |
+      import random
+
+      def wait(pattern):
+          ...
+
+      def average_wait(pattern, trials=40_000):
+          ...
+    tests: |
+      hh, ht = average_wait("HH"), average_wait("HT")
+      assert abs(hh - 6) < 0.15, f"HH : on attend 6, obtenu {hh:.2f}"
+      assert abs(ht - 4) < 0.15, f"HT : on attend 4, obtenu {ht:.2f}"
+      assert abs(average_wait("H") - 2) < 0.1, "H seul : on attend 2"
+      print(f"HH : {hh:.2f}   HT : {ht:.2f}")
+    solution: |
+      import random
+
+      def wait(pattern):
+          last, n = "", 0
+          while last != pattern:
+              last = (last + random.choice("HT"))[-len(pattern):]
+              n += 1
+          return n
+
+      def average_wait(pattern, trials=40_000):
+          return sum(wait(pattern) for _ in range(trials)) / trials

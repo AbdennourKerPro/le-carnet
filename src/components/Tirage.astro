@@ -1,0 +1,71 @@
+---
+import { donnees } from '../lib/donnees';
+import { lien } from '../lib/md';
+import { tousLesChapitres } from '../data/programme';
+const voies = [
+  { nom: 'Tout le parcours', ch: Array.from({ length: 21 }, (_, i) => i + 1) },
+  { nom: 'Market making', ch: [1, 2, 3, 4, 7, 8, 14, 16, 17] },
+  { nom: 'Fonds systématique', ch: [5, 6, 9, 10, 11, 12, 13, 20, 21] },
+  { nom: 'Banque', ch: [4, 5, 8, 14, 15, 18, 19] },
+];
+// Seulement les identifiants et les titres : les énoncés restent dans leur chapitre.
+const banque = tousLesChapitres.filter((c) => c.slug && c.n >= 1 && c.n <= 21)
+  .map((c) => ({ n: c.n, url: lien(`/chapitres/${c.slug}/`), ex: donnees[c.n].exercices.map((e) => [e.id, e.niveau, e.titre]) }));
+---
+<tirage-carnet class="ui" data-banque={JSON.stringify(banque)} data-voies={JSON.stringify(voies.map((v) => v.ch))}>
+  <div class="tete">
+    <label><span>Questions tirées de</span>
+      <select>{voies.map((v, i) => <option value={i}>{v.nom}</option>)}</select></label>
+    <button type="button" class="plein">Tirer un entretien</button>
+  </div>
+  <div class="suite" hidden>
+    <p class="temps chiffres" role="timer"></p>
+    <ol></ol>
+    <p class="discret">Ouvre-les une par une. Compte 3 minutes pour la première, 7 pour les trois suivantes et 11 pour la dernière.</p>
+  </div>
+</tirage-carnet>
+<style>
+  .tete { display: grid; grid-template-columns: 1fr auto; gap: .8rem 1rem; align-items: end; }
+  label span { display: block; margin-bottom: .35rem; }
+  select { width: 100%; }
+  .temps { margin: 1.2rem 0 .6rem; font-weight: 650; font-size: 1.2rem; }
+  ol { margin: 0 0 1rem; padding-left: 1.5rem; }
+  ol :global(li) { padding: .4rem 0; margin: 0; }
+  .suite p:last-child { margin: 0; }
+  @media (max-width: 40rem) { .tete { grid-template-columns: 1fr; } }
+</style>
+<script>
+  import { lire, mmss } from '../scripts/carnet';
+  type Chapitre = { n: number; url: string; ex: [string, number, string][] };
+  customElements.define('tirage-carnet', class extends HTMLElement {
+    minuterie = 0;
+    connectedCallback() {
+      const banque: Chapitre[] = JSON.parse(this.dataset.banque!), voies: number[][] = JSON.parse(this.dataset.voies!);
+      const temps = this.querySelector('.temps')!, ol = this.querySelector('ol')!;
+      const melanger = <T,>(x: T[]) => { const a = [...x]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+      this.querySelector('button')!.addEventListener('click', () => {
+        const exos = lire().exos, voie = voies[Number(this.querySelector('select')!.value)];
+        const chapitres = melanger(banque.filter((c) => voie.includes(c.n)));
+        // Cinq chapitres différents ; dans chacun, une question pas encore acquise si possible.
+        ol.replaceChildren(...[1, 2, 2, 2, 3].map((niveau, i) => {
+          const c = chapitres[i], choix = melanger(c.ex.filter((e) => e[1] === niveau));
+          const [id, , titre] = choix.find((e) => exos[e[0]]?.etat !== 'acquis') ?? choix[0];
+          const li = document.createElement('li'), a = document.createElement('a');
+          a.href = `${c.url}#exo-${id}`; a.target = '_blank'; a.rel = 'noopener'; a.lang = 'en'; a.textContent = titre;
+          li.append(a); return li;
+        }));
+        this.querySelector<HTMLElement>('.suite')!.hidden = false;
+        clearInterval(this.minuterie);
+        const fin = Date.now() + 35 * 60_000;
+        const battre = () => {
+          const reste = Math.max(0, Math.ceil((fin - Date.now()) / 1000));
+          temps.textContent = reste ? `Temps restant : ${mmss(reste)}` : 'Temps écoulé. Passe au bilan.';
+          if (!reste) clearInterval(this.minuterie);
+        };
+        battre(); this.minuterie = window.setInterval(battre, 500);
+        this.querySelector('button')!.textContent = 'Tirer un autre entretien';
+      });
+    }
+    disconnectedCallback() { clearInterval(this.minuterie); }
+  });
+</script>

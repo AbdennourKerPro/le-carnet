@@ -1,0 +1,430 @@
+exercices:
+  - id: "13.1"
+    niveau: 1
+    titre: Where does it settle?
+    enonce: "A stationary series satisfies $X_t = 2 + 0.6\\,X_{t-1} + \\varepsilon_t$, where $\\varepsilon_t$ is white noise. What is its mean?"
+    indices: ["Prends l'espérance des deux côtés."]
+    reponse: { valeur: "5", affichage: "$\\frac{2}{1 - 0{,}6} = 5$" }
+    solution: |
+      La moyenne $\mu$ vérifie $\mu = 2 + 0{,}6\mu$, donc $\mu = 5$. La constante 2 n'est pas la moyenne.
+  - id: "13.2"
+    niveau: 1
+    titre: More variable than its shocks
+    enonce: "A stationary series satisfies $X_t = 0.6\\,X_{t-1} + \\varepsilon_t$, where $\\varepsilon_t$ is white noise with standard deviation 2. What is the variance of $X_t$?"
+    indices: ["Prends la variance des deux côtés : le choc n'est pas corrélé à $X_{t-1}$."]
+    reponse: { valeur: "25/4", affichage: "$\\frac{4}{1 - 0{,}36} = 6{,}25$" }
+    solution: |
+      $V = 0{,}36V + 4$, donc $V = \frac{4}{0{,}64} = 6{,}25$, soit un écart type de $2{,}5$.
+  - id: "13.3"
+    niveau: 1
+    titre: Half of the way back
+    enonce: "The gap between two prices follows a stationary AR(1) with coefficient $0.9$ per day. What is its half-life in days, that is, the time after which the expected deviation from the mean has halved? Give a real number, not rounded to a whole day."
+    indices: ["Résous $0{,}9^h = \\frac12$."]
+    reponse: { valeur: "ln(2)/(-ln(0.9))", affichage: "$\\frac{\\ln 2}{-\\ln 0{,}9} \\approx 6{,}58$" }
+    solution: |
+      $h = \frac{\ln 2}{-\ln 0{,}9} \approx \frac{0{,}693}{0{,}105} \approx 6{,}58$ jours. De tête, $\frac{0{,}7}{1 - 0{,}9} = 7$ donne le bon ordre de grandeur.
+  - id: "13.4"
+    niveau: 1
+    titre: One day of memory
+    enonce: "Let $X_t = \\varepsilon_t + 0.5\\,\\varepsilon_{t-1}$, where $\\varepsilon_t$ is white noise. What is the correlation between $X_t$ and $X_{t+1}$?"
+    indices: ["Les deux ont un seul choc en commun, $\\varepsilon_t$."]
+    reponse: { valeur: "2/5", affichage: "$\\frac{0{,}5}{1 + 0{,}25} = 0{,}4$" }
+    solution: |
+      $X_{t+1} = \varepsilon_{t+1} + 0{,}5\varepsilon_t$ : la covariance vaut $0{,}5\sigma^2$ et la variance $1{,}25\sigma^2$. La corrélation est $0{,}4$. À deux jours d'écart, elle est nulle.
+  - id: "13.5"
+    niveau: 1
+    titre: Long-run volatility
+    enonce: "Daily returns, in percent, follow a GARCH(1,1) model with mean 0: $\\sigma_{t+1}^2 = 0.045 + 0.08\\,r_t^2 + 0.90\\,\\sigma_t^2$. What is the long-run standard deviation of the daily return, in percent?"
+    indices: ["À l'équilibre, $E[r_t^2] = E[\\sigma_t^2] = V$."]
+    reponse: { valeur: "1.5", affichage: "$\\sqrt{\\frac{0{,}045}{1 - 0{,}98}} = 1{,}5\\,\\%$" }
+    solution: |
+      $V = 0{,}045 + 0{,}98V$, donc $V = \frac{0{,}045}{0{,}02} = 2{,}25$. L'écart type est $1{,}5\,\%$ par jour, soit environ 24 % par an.
+  - id: "13.6"
+    niveau: 1
+    titre: After a bad day
+    enonce: "You estimate volatility with an exponentially weighted average: $\\sigma_{t+1}^2 = 0.94\\,\\sigma_t^2 + 0.06\\,r_t^2$. Your estimate for today was 1%. Today's return is $-3\\%$. What is your volatility estimate for tomorrow, in percent?"
+    indices: ["Travaille avec les variances, en points de pourcentage au carré."]
+    reponse: { valeur: "sqrt(1.48)", affichage: "$\\sqrt{0{,}94 + 0{,}06 \\times 9} \\approx 1{,}22\\,\\%$" }
+    solution: |
+      La variance devient $0{,}94 \times 1 + 0{,}06 \times 9 = 1{,}48$, donc la volatilité $\sqrt{1{,}48} \approx 1{,}22\,\%$. Un seul jour à trois écarts types l'augmente de 22 %.
+  - id: "13.7"
+    niveau: 1
+    titre: Is it noise?
+    enonce: "For independent observations with the same distribution and finite variance, the sample autocorrelation at lag 1 is approximately normal with mean 0 and variance $\\frac1n$. What is the smallest $n$ for which a sample autocorrelation of $0.05$ lies outside the band $\\pm\\frac{1.96}{\\sqrt n}$?"
+    indices: ["Résous $\\frac{1{,}96}{\\sqrt n} < 0{,}05$."]
+    reponse: { valeur: "1537", affichage: "$\\left(\\frac{1{,}96}{0{,}05}\\right)^2 = 1\\,536{,}64$, donc $1\\,537$" }
+    solution: |
+      Il faut $\sqrt n > 39{,}2$, soit $n > 1\,536{,}64$. Avec des données quotidiennes, cela fait plus de six ans.
+  - id: "13.8"
+    niveau: 1
+    titre: Three steps ahead
+    enonce: "A stationary AR(1) has mean 10 and coefficient $0.8$, with independent shocks of mean 0. Its current value is 15. What is the best forecast of its value three steps from now?"
+    indices: ["L'écart à la moyenne est multiplié par $0{,}8$ à chaque pas."]
+    reponse: { valeur: "12.56", affichage: "$10 + 5 \\times 0{,}8^3 = 12{,}56$" }
+    solution: |
+      L'écart actuel est 5. Dans trois pas, son espérance est $5 \times 0{,}512 = 2{,}56$, d'où une prévision de $12{,}56$.
+  - id: "13.9"
+    niveau: 2
+    titre: Two days of memory, one correlation
+    enonce: "A stationary series satisfies $X_t = 0.5\\,X_{t-1} + 0.2\\,X_{t-2} + \\varepsilon_t$, where $\\varepsilon_t$ is white noise, uncorrelated with the past of $X$. What is its lag-1 autocorrelation?"
+    indices: ["Multiplie l'équation par $X_{t-1}$ et prends l'espérance."]
+    reponse: { valeur: "5/8", affichage: "$\\frac{0{,}5}{1 - 0{,}2} = 0{,}625$" }
+    solution: |
+      En divisant par la variance, $\rho_1 = 0{,}5 + 0{,}2\rho_1$, car $X_{t-1}$ et $X_{t-2}$ ont aussi la corrélation $\rho_1$. Donc $\rho_1 = \frac{0{,}5}{0{,}8} = 0{,}625$.
+
+      Le coefficient $0{,}5$ n'est pas la corrélation : il mesure l'effet de $X_{t-1}$ à $X_{t-2}$ fixée.
+  - id: "13.10"
+    niveau: 2
+    titre: Five days are not five times one day
+    enonce: "Daily returns are stationary, with lag-1 autocorrelation $-0.2$ and zero autocorrelation at all longer lags. What is the ratio of the variance of the 5-day return to 5 times the variance of the daily return?"
+    indices: ["Développe la variance d'une somme de cinq termes.", "Il y a quatre paires de jours voisins, chacune comptée deux fois."]
+    reponse: { valeur: "17/25", affichage: "$1 + 2 \\times \\frac45 \\times (-0{,}2) = 0{,}68$" }
+    solution: |
+      $\operatorname{Var}(r_1 + \dots + r_5) = \sigma^2(5 + 2 \times 4 \times (-0{,}2)) = 3{,}4\sigma^2$. Le rapport est $\frac{3{,}4}{5} = 0{,}68$.
+
+      Passer de la volatilité d'un jour à celle de 5 jours en multipliant par $\sqrt 5$ la surestimerait ici de 21 %.
+  - id: "13.11"
+    niveau: 2
+    titre: How wrong will you be?
+    enonce: "A series follows $X_t = 0.5\\,X_{t-1} + \\varepsilon_t$, where the shocks are independent with mean 0 and variance 1. You know $X_t$ and the model. What is the variance of the error of the best forecast of $X_{t+3}$?"
+    indices: ["Écris $X_{t+3}$ en fonction de $X_t$ et des trois chocs à venir."]
+    reponse: { valeur: "21/16", affichage: "$1 + \\frac14 + \\frac1{16} = 1{,}3125$" }
+    solution: |
+      $X_{t+3} = 0{,}125X_t + \varepsilon_{t+3} + 0{,}5\varepsilon_{t+2} + 0{,}25\varepsilon_{t+1}$. L'erreur est la somme des chocs, de variance $1 + 0{,}25 + 0{,}0625 = 1{,}3125$.
+
+      C'est déjà presque la variance de la série, $\frac43$ : à trois pas, on ne sait plus grand-chose.
+  - id: "13.12"
+    niveau: 2
+    titre: When will it calm down?
+    enonce: "Volatility follows a GARCH(1,1) model with long-run variance 1 and $\\alpha + \\beta = 0.95$. After a shock, tomorrow's variance is 4. What is the expected variance 10 days after tomorrow?"
+    indices: ["L'écart au niveau de long terme est multiplié par $0{,}95$ chaque jour."]
+    reponse: { valeur: "1 + 3*0.95^10", affichage: "$1 + 3 \\times 0{,}95^{10} \\approx 2{,}80$" }
+    solution: |
+      L'écart est de 3 demain. Dix jours plus tard, il en reste $0{,}95^{10} \approx 59{,}9\,\%$, soit $1{,}80$. La variance attendue est $2{,}80$.
+
+      La demi-vie est d'environ $\frac{0{,}69}{0{,}05} \approx 14$ jours.
+  - id: "13.13"
+    niveau: 2
+    titre: A noisy thermometer
+    enonce: "A hidden series $X_t$ is a stationary AR(1) with coefficient $0.9$ and variance 4. You observe $Y_t = X_t + u_t$, where $u_t$ is white noise with variance 1, independent of $X$. What is the lag-1 autocorrelation of $Y$?"
+    indices: ["Le bruit ajoute de la variance, mais pas de covariance entre deux dates."]
+    reponse: { valeur: "18/25", affichage: "$\\frac{0{,}9 \\times 4}{4 + 1} = 0{,}72$" }
+    solution: |
+      $\operatorname{Cov}(Y_t, Y_{t+1}) = 0{,}9 \times 4 = 3{,}6$ et $\operatorname{Var}(Y_t) = 5$, d'où $0{,}72$.
+
+      Un AR(1) ajusté sur $Y$ annoncerait une demi-vie de 2 jours, au lieu de $6{,}6$. C'est l'atténuation du chapitre 12.
+  - id: "13.14"
+    niveau: 2
+    titre: One difference too many
+    enonce: "A series is $Y_t = 0.01\\,t + u_t$, where $u_t$ is white noise. You take first differences, $\\Delta Y_t = Y_t - Y_{t-1}$. What is the lag-1 autocorrelation of $\\Delta Y_t$?"
+    indices: ["$\\Delta Y_t = 0{,}01 + u_t - u_{t-1}$."]
+    reponse: { valeur: "-1/2", affichage: "$\\frac{-\\sigma^2}{2\\sigma^2} = -\\frac12$" }
+    solution: |
+      $u_t - u_{t-1}$ et $u_{t+1} - u_t$ ont $u_t$ en commun, avec des signes opposés : covariance $-\sigma^2$, variance $2\sigma^2$.
+
+      Cette autocorrélation n'est pas un signal de trading : elle vient de la différence. Ici, il fallait retirer la tendance.
+  - id: "13.15"
+    niveau: 2
+    titre: How many days, really?
+    enonce: "Daily returns follow a stationary AR(1) with coefficient $0.5$. For a large number of days, the average of $n$ daily returns is as precise as the average of $kn$ independent returns with the same variance. What is $k$?"
+    indices: ["Pour $n$ grand, $n\\operatorname{Var}(\\bar X) \\to \\sigma_X^2\\left(1 + 2\\sum_{h \\ge 1}\\rho_h\\right)$."]
+    reponse: { valeur: "1/3", affichage: "$\\frac{1 - 0{,}5}{1 + 0{,}5} = \\frac13$" }
+    solution: |
+      $1 + 2(0{,}5 + 0{,}25 + \dots) = 3$ : la variance de la moyenne est trois fois plus grande que pour des jours indépendants. On a donc l'équivalent de $\frac n3$ jours.
+  - id: "13.16"
+    niveau: 2
+    titre: Who corrects the error?
+    enonce: "Two prices $A$ and $B$ have a gap $z_t = A_t - B_t$. Each day, $A$ changes by $-0.10\\,z_{t-1}$ plus noise, and $B$ changes by $+0.05\\,z_{t-1}$ plus noise. The noises have mean 0 and are independent of the past. What is the half-life of the gap, in days (a real number)?"
+    indices: ["Écris $z_t$ en fonction de $z_{t-1}$."]
+    reponse: { valeur: "ln(2)/(-ln(0.85))", affichage: "$\\frac{\\ln 2}{-\\ln 0{,}85} \\approx 4{,}27$" }
+    solution: |
+      $z_t = z_{t-1} - 0{,}10z_{t-1} - 0{,}05z_{t-1} + \text{bruit} = 0{,}85z_{t-1} + \text{bruit}$. La demi-vie est $\frac{\ln 2}{-\ln 0{,}85} \approx 4{,}27$ jours.
+
+      $A$ fait les deux tiers du chemin : c'est plutôt $B$ qui donne la direction.
+  - id: "13.17"
+    niveau: 2
+    titre: Fat tails from normal shocks
+    enonce: "Returns follow $r_t = \\sigma_t z_t$ with $\\sigma_t^2 = \\omega + 0.5\\,r_{t-1}^2$, where $\\omega > 0$ and the $z_t$ are independent standard normal variables. The fourth moment is finite. What is the kurtosis $\\frac{E[r_t^4]}{E[r_t^2]^2}$?"
+    indices: ["$E[r_t^4] = 3E[\\sigma_t^4]$, car $E[z^4] = 3$.", "Développe $\\sigma_t^4 = (\\omega + 0{,}5r_{t-1}^2)^2$ et prends l'espérance."]
+    reponse: { valeur: "9", affichage: "$3 \\cdot \\frac{1 - 0{,}25}{1 - 0{,}75} = 9$" }
+    solution: |
+      Prenons $\omega = 0{,}5$, pour que la variance soit 1. Soit $m = E[r^4]$. Alors $E[\sigma^4] = 0{,}25 + 0{,}5 \times 1 + 0{,}25m$, et $m = 3E[\sigma^4] = 2{,}25 + 0{,}75m$, donc $m = 9$.
+
+      Une normale donnerait 3. Le mélange de jours calmes et agités suffit à créer des queues épaisses.
+  - id: "13.18"
+    niveau: 2
+    titre: Two models, one correlation
+    enonce: "A process $X_t = \\varepsilon_t + \\theta\\,\\varepsilon_{t-1}$, with white noise $\\varepsilon_t$, has lag-1 autocorrelation $0.3$. What is $\\theta$ if the process is invertible, that is, $|\\theta| < 1$?"
+    indices: ["Résous $\\frac{\\theta}{1 + \\theta^2} = 0{,}3$."]
+    reponse: { valeur: "1/3", affichage: "$\\theta = \\frac13$" }
+    solution: |
+      $0{,}3\theta^2 - \theta + 0{,}3 = 0$ a pour racines $\frac13$ et $3$, dont le produit est 1. Les deux donnent les mêmes autocorrélations ; la condition choisit $\frac13$.
+  - id: "13.19"
+    niveau: 3
+    titre: Will it start to come back?
+    enonce: "A spread $S_t$ is a stationary Gaussian AR(1) with mean 0, standard deviation 1 and coefficient $0.8$ per day. Today $S_t = -2$ and you buy it. What is the probability that the spread is higher tomorrow?"
+    indices: ["Sachant $S_t = -2$, demain est normal, de moyenne $-1{,}6$.", "La variance du choc est $1 - 0{,}8^2 = 0{,}36$."]
+    reponse: { valeur: "0.7475075", affichage: "$\\Phi\\left(\\frac{0{,}4}{0{,}6}\\right) \\approx 74{,}8\\,\\%$" }
+    solution: |
+      Demain, $S_{t+1} \sim \mathcal N(-1{,}6;\ 0{,}36)$. La probabilité de dépasser $-2$ est $\Phi\left(\frac{0{,}4}{0{,}6}\right) = \Phi(0{,}667) \approx 0{,}748$.
+
+      Même à deux écarts types de l'équilibre, et avec le bon modèle, le pari perd le lendemain une fois sur quatre.
+  - id: "13.20"
+    niveau: 3
+    titre: A damped cycle
+    enonce: "A stationary series satisfies $X_t = X_{t-1} - 0.5\\,X_{t-2} + \\varepsilon_t$, where $\\varepsilon_t$ is white noise with variance 1, uncorrelated with the past of $X$. What is the variance of $X_t$?"
+    indices: ["Trouve d'abord $\\rho_1$ et $\\rho_2$.", "Multiplie l'équation par $X_t$ : $V = V\\rho_1 - 0{,}5V\\rho_2 + 1$."]
+    reponse: { valeur: "12/5", affichage: "$\\frac{1}{1 - \\frac23 + \\frac1{12}} = \\frac{12}{5}$" }
+    solution: |
+      $\rho_1 = 1 - 0{,}5\rho_1$, donc $\rho_1 = \frac23$, et $\rho_2 = \rho_1 - 0{,}5 = \frac16$.
+
+      $V\left(1 - \frac23 + \frac12 \cdot \frac16\right) = 1$, soit $V = \frac{12}{5} = 2{,}4$. Les racines sont complexes, car $\varphi_1^2 + 4\varphi_2 = -1 < 0$ : la série oscille.
+  - id: "13.21"
+    niveau: 3
+    titre: Noise that looks like mean reversion
+    enonce: "The true log price is a random walk whose daily steps have variance 2. The recorded log price is the true one plus an independent error of variance 1 each day, with errors independent across days. What is the lag-1 autocorrelation of the recorded daily returns?"
+    indices: ["Le rendement enregistré est $w_t + u_t - u_{t-1}$.", "Deux jours voisins partagent une seule erreur, avec des signes opposés."]
+    reponse: { valeur: "-1/4", affichage: "$\\frac{-1}{2 + 2} = -\\frac14$" }
+    solution: |
+      La variance est $2 + 1 + 1 = 4$ et la covariance entre deux jours voisins $-1$ : la corrélation est $-\frac14$.
+
+      Acheter après une baisse enregistrée semble gagner de l'argent, mais seulement au prix **enregistré**, auquel on ne peut pas forcément traiter.
+  - id: "13.22"
+    niveau: 3
+    titre: The danger of averages
+    enonce: "A price is a random walk with independent steps of mean 0 and equal variance. For each block of two days, you keep only the average of the two daily prices. You then compute the changes from one block average to the next. What is the correlation between two consecutive changes?"
+    indices: ["Écris la différence de deux moyennes voisines en fonction des pas de la marche.", "Elle vaut $\\frac{e_1 + 2e_2 + e_3}{2}$, et la suivante commence à $e_3$."]
+    reponse: { valeur: "1/6", affichage: "$\\frac{1/4}{6/4} = \\frac16$" }
+    solution: |
+      Notons $e_i$ les pas. La variation entre deux moyennes voisines est $\frac{e_1 + 2e_2 + e_3}{2}$, de variance $\frac{1 + 4 + 1}{4} = \frac64$. La suivante est $\frac{e_3 + 2e_4 + e_5}{2}$ : la covariance vaut $\frac14$. La corrélation est $\frac16$.
+
+      Des moyennes mensuelles créent de la même façon une tendance qui n'existe pas dans les prix.
+  - id: "13.23"
+    niveau: 3
+    titre: The square root rule fails
+    enonce: "Daily returns follow a stationary AR(1) with coefficient $0.2$ and mean 0. You estimate the volatility over a very long horizon of $T$ days by multiplying the daily standard deviation by $\\sqrt T$. By what factor is the true long-horizon volatility larger than your estimate?"
+    indices: ["Le rapport des variances tend vers $\\frac{1 + \\varphi}{1 - \\varphi}$."]
+    reponse: { valeur: "sqrt(1.5)", affichage: "$\\sqrt{\\frac{1{,}2}{0{,}8}} \\approx 1{,}22$" }
+    solution: |
+      Le rapport des variances tend vers $1 + 2\sum_{h \ge 1} 0{,}2^h = 1 + \frac{0{,}4}{0{,}8} = 1{,}5$. La volatilité est multipliée par $\sqrt{1{,}5} \approx 1{,}22$.
+
+      Le même facteur réduit un ratio de Sharpe annualisé avec $\sqrt{252}$. C'est fréquent avec des actifs peu liquides, dont les prix s'ajustent lentement.
+  - id: "13.24"
+    niveau: 3
+    titre: What is mean reversion worth?
+    enonce: "A spread $S_t$ is a stationary Gaussian AR(1) with mean 0, variance 1 and coefficient $0.9$ per day. Every day you hold $-S_t$ units of the spread until the next day, so your profit is $-S_t(S_{t+1} - S_t)$. Ignoring costs, what is the ratio of the mean to the standard deviation of the daily profit?"
+    indices: ["Écris $S_{t+1} - S_t = -0{,}1S_t + \\varepsilon$, avec $\\operatorname{Var}(\\varepsilon) = 0{,}19$.", "Le gain est $0{,}1S^2 - S\\varepsilon$, et $\\operatorname{Var}(S^2) = 2$."]
+    reponse: { valeur: "0.1/sqrt(0.21)", affichage: "$\\frac{0{,}1}{\\sqrt{0{,}21}} \\approx 0{,}218$" }
+    solution: |
+      Le gain est $0{,}1S^2 - S\varepsilon$, de moyenne $0{,}1$. Les deux termes ne sont pas corrélés : la variance est $0{,}01 \times 2 + 1 \times 0{,}19 = 0{,}21$. Le ratio est $\frac{0{,}1}{\sqrt{0{,}21}} \approx 0{,}218$ par jour.
+
+      Annualisé, cela ferait plus de 3. Un tel chiffre doit faire douter : les coûts, l'estimation des paramètres et les ruptures n'y sont pas.
+  - id: "13.25"
+    niveau: 3
+    titre: A perfect pair?
+    enonce: |
+      A colleague has tested all pairs among 200 stocks. For the best pair, a regression of one log price on the other, with daily data over three years, gives $R^2 = 95\%$ and a $t$ statistic of 120. The spread is now 2.5 standard deviations wide. They want to buy the cheap stock and sell the expensive one, in size.
+
+      What do you say? What would you want to see before trading, and how would you decide when to give up?
+    indices: ["Que vaut une statistique $t$ quand on régresse un prix sur un autre ?", "Combien de paires ont été testées ?"]
+    solution: |
+      Il n'y a pas de réponse unique. Une bonne réponse sépare trois questions : la **preuve statistique**, la **raison économique** et la **gestion du risque**.
+
+      **Les chiffres annoncés ne prouvent rien.** Entre deux marches aléatoires, un $R^2$ élevé et un $t$ énorme sont fréquents : c'est la régression trompeuse. Il faut tester la racine unitaire sur les résidus, avec le seuil d'Engle-Granger (environ $-3{,}34$ à 5 %).
+
+      **Le choix de la paire.** Parmi 200 titres, il y a $\frac{200 \times 199}{2} = 19\,900$ paires. À 5 %, on attend près de 1 000 paires « cointégrées » par hasard. La meilleure doit donc être confirmée sur une période qui n'a pas servi à la choisir.
+
+      **La raison économique.** Même activité, mêmes coûts, mêmes clients ? Deux classes d'actions de la même société, ou deux noms réunis par le hasard ? Sans mécanisme qui ramène l'écart, je suppose qu'il n'y en a pas.
+
+      **Pourquoi maintenant ?** Un écart de 2,5 écarts types a une cause : résultats, offre d'achat, sortie d'un indice, gros vendeur. Une pression temporaire peut s'effacer ; une information, non.
+
+      **Le calcul.** La demi-vie, le gain moyen attendu, les quatre demi-fourchettes à payer, le coût d'emprunt du titre vendu. Avec un écart type de 2 % et une demi-vie de 40 jours, espérer 2,5 % en deux mois ne laisse pas beaucoup de place aux coûts.
+
+      **La taille et la sortie.** Une petite position, parmi beaucoup de paires peu liées entre elles. J'écris d'avance ce qui me ferait partir : l'écart n'a pas reculé après deux ou trois demi-vies, une nouvelle change le lien entre les sociétés, ou la perte atteint une limite. Sans cette règle, une perte devient « une occasion encore meilleure ».
+
+      **Ce qui fait la différence.** Dire tout de suite que le $t$ de 120 ne veut rien dire, donner le nombre de paires testées, et proposer une règle d'abandon.
+
+quiz:
+  minutes: 14
+  questions:
+    - id: q13-1
+      enonce: "Which of these series is usually the closest to being stationary?"
+      choix: ["The price of a stock", "The daily log returns of a stock", "The cumulative profit of a trading strategy with a positive edge", "The logarithm of the price of a stock"]
+      bonne: 1
+      explication: "Les prix, leurs logarithmes et les gains cumulés s'accumulent. Même les rendements ont une volatilité qui varie, mais elle revient vers un niveau moyen."
+    - id: q13-2
+      enonce: "An AR(1) has coefficient $0.5$. What is its autocorrelation at lag 3?"
+      choix: ["$0.125$", "$0.5$", "$0$", "$0.25$"]
+      bonne: 0
+      explication: "$\\rho_h = \\varphi^h$, donc $0{,}5^3 = 0{,}125$."
+    - id: q13-3
+      enonce: "The autocorrelations of a series are clearly non-zero at lags 1 and 2, and close to zero from lag 3. The simplest candidate is"
+      choix: ["an AR(2)", "a random walk", "a GARCH(1,1)", "an MA(2)"]
+      bonne: 3
+      explication: "L'autocorrélation d'un MA(q) s'arrête après $q$. Pour un AR(2), ce sont les autocorrélations partielles qui s'arrêtent."
+    - id: q13-4
+      enonce: "In a GARCH(1,1) model with mean 0, the returns are"
+      choix: ["independent", "autocorrelated, with uncorrelated squares", "uncorrelated, with autocorrelated squares", "normally distributed, with a variance that never changes"]
+      bonne: 2
+      explication: "Le signe reste imprévisible, mais une grande variation en annonce d'autres, dans un sens ou dans l'autre."
+    - id: q13-5
+      enonce: "You regress one random walk on another, independent one, over 1,000 days. The usual $t$ statistic is"
+      choix: ["close to 0, because the walks are independent", "often far beyond $\\pm 2$", "beyond $\\pm 2$ about 5% of the time", "impossible to compute"]
+      bonne: 1
+      explication: "C'est la régression trompeuse : les erreurs types supposent des résidus indépendants, alors qu'ils se promènent eux aussi."
+    - id: q13-6
+      enonce: "A Dickey–Fuller test on one year of daily data does not reject a unit root. You can conclude that"
+      choix: ["the data are compatible with a random walk, but slow mean reversion is also possible", "the series is a random walk", "the series is stationary", "the series has no autocorrelation"]
+      bonne: 0
+      explication: "Le test a peu de puissance quand le coefficient est proche de 1. Ne pas rejeter n'est pas prouver."
+    - id: q13-7
+      enonce: "Two stocks have daily returns with a correlation of $0.95$. Their log prices"
+      choix: ["must be cointegrated", "cannot be cointegrated", "must have the same mean return", "may drift apart without limit"]
+      bonne: 3
+      explication: "La corrélation porte sur les mouvements. Si la petite différence quotidienne s'accumule, les niveaux s'écartent."
+    - id: q13-8
+      enonce: "You take the first difference of a series that was already white noise. The result"
+      choix: ["is white noise", "is a random walk", "has a lag-1 autocorrelation of $-\\frac12$", "has a lag-1 autocorrelation of $+\\frac12$"]
+      bonne: 2
+      explication: "Deux différences voisines partagent un choc, avec des signes opposés."
+    - id: q13-9
+      enonce: "A spread follows an AR(1) with coefficient $0.98$ per day. Its half-life is closest to"
+      choix: ["2 days", "35 days", "98 days", "7 days"]
+      bonne: 1
+      explication: "$\\frac{0{,}69}{1 - 0{,}98} \\approx 35$ jours."
+    - id: q13-10
+      enonce: "Daily returns have a positive autocorrelation. The usual $\\sqrt{252}$ rule for annual volatility"
+      choix: ["underestimates it", "overestimates it", "is exact, because the rule never assumes independence", "is exact if the returns are normal"]
+      bonne: 0
+      explication: "Les mouvements se renforcent d'un jour à l'autre : la variance augmente plus vite que le nombre de jours."
+
+cartes:
+  - { id: c13-1, recto: "Série stationnaire au second ordre ?", verso: "Moyenne et variance finies et constantes ; la covariance entre deux dates ne dépend que de leur écart." }
+  - { id: c13-2, recto: "AR(1) $X_t = c + \\varphi X_{t-1} + \\varepsilon_t$ : moyenne et variance ?", verso: "$\\frac{c}{1 - \\varphi}$ et $\\frac{\\sigma^2}{1 - \\varphi^2}$, si $|\\varphi| < 1$." }
+  - { id: c13-3, recto: "Autocorrélations d'un AR(1) et d'un MA(1) ?", verso: "AR(1) : $\\varphi^h$. MA(1) : $\\frac{\\theta}{1 + \\theta^2}$ au décalage 1, puis 0." }
+  - { id: c13-4, recto: "Demi-vie d'un AR(1) ?", verso: "$\\frac{\\ln 2}{-\\ln\\varphi} \\approx \\frac{0{,}69}{1 - \\varphi}$ si $\\varphi$ est proche de 1." }
+  - { id: c13-5, recto: "Prévision d'un AR(1) à $h$ pas, et variance de l'erreur ?", verso: "$\\mu + \\varphi^h(X_t - \\mu)$ ; $\\sigma^2\\left(1 + \\varphi^2 + \\dots + \\varphi^{2(h-1)}\\right)$." }
+  - { id: c13-6, recto: "Bande à 95 % des autocorrélations d'un bruit indépendant ?", verso: "$\\pm\\frac{1{,}96}{\\sqrt n}$. Trop étroite si la volatilité varie." }
+  - { id: c13-7, recto: "Test de Dickey-Fuller : hypothèse nulle et seuil à 5 % (avec constante) ?", verso: "Racine unitaire, c'est-à-dire marche aléatoire. Seuil d'environ $-2{,}86$, car $t$ ne suit pas une loi normale." }
+  - { id: c13-8, recto: "Qu'est-ce qu'une régression trompeuse ?", verso: "Régresser une série non stationnaire sur une autre, sans lien : $t$ et $R^2$ paraissent excellents, car les résidus sont très autocorrélés." }
+  - { id: c13-9, recto: "GARCH(1,1) : équation et variance de long terme ?", verso: "$\\sigma_{t+1}^2 = \\omega + \\alpha r_t^2 + \\beta\\sigma_t^2$ ; $V = \\frac{\\omega}{1 - \\alpha - \\beta}$." }
+  - { id: c13-10, recto: "Prévision de variance GARCH, $h$ jours après demain ?", verso: "$V + (\\alpha + \\beta)^h(\\sigma_{t+1}^2 - V)$." }
+  - { id: c13-11, recto: "Que veut dire « $X$ et $Y$ sont cointégrées » ?", verso: "Chacune est intégrée d'ordre 1, et une combinaison $Y - \\beta X$, avec $\\beta \\ne 0$, est stationnaire." }
+  - { id: c13-12, recto: "Corrélation ou cointégration ?", verso: "La corrélation porte sur les mouvements, la cointégration sur les niveaux. L'une peut exister sans l'autre." }
+  - { id: c13-13, recto: "Volatilité à long terme si les rendements suivent un AR(1) ?", verso: "La règle $\\sigma\\sqrt T$ est à multiplier par $\\sqrt{\\frac{1 + \\varphi}{1 - \\varphi}}$." }
+  - { id: c13-14, recto: "Marche aléatoire observée avec un bruit indépendant : quel effet sur les rendements ?", verso: "Une autocorrélation négative au décalage 1, $-\\frac{R}{Q + 2R}$, avec $Q$ la variance des pas et $R$ celle du bruit. Un faux retour à la moyenne." }
+
+python:
+  - id: p13-1
+    titre: Autocorrelations
+    enonce: |
+      Write `acf(x, k)`, which returns the list of the sample autocorrelations of `x` at lags 1 to `k`. Use the mean of the whole series, and divide each sum of products by the sum of squares over the whole series.
+    depart: |
+      def acf(x, k):
+          ...
+    tests: |
+      import math, random
+      def close(a, b): return len(a) == len(b) and all(abs(u - v) < 1e-9 for u, v in zip(a, b))
+      assert close(acf([1, 2, 3, 4], 3), [0.25, -0.3, -0.45]), "la somme du bas porte sur toute la série"
+      assert close(acf([101, 102, 103, 104], 1), [0.25]), "retire la moyenne"
+      assert close(acf([1, -1] * 50, 2), [-0.99, 0.98])
+      # AR(1), and returns with volatility clusters
+      n, x = 20_000, [0.0]
+      for _ in range(n - 1):
+          x.append(0.7 * x[-1] + random.gauss(0, 1))
+      a = acf(x, 3)
+      print("AR(1) :", [round(u, 2) for u in a], "(théorie : 0,70, 0,49, 0,34)")
+      assert all(abs(u - 0.7 ** (h + 1)) < 0.06 for h, u in enumerate(a))
+      r, v = [], 1.0
+      for _ in range(n):
+          r.append(math.sqrt(v) * random.gauss(0, 1))
+          v = 0.05 + 0.10 * r[-1] ** 2 + 0.85 * v
+      print("GARCH, rendements :", [round(u, 2) for u in acf(r, 3)])
+      print("GARCH, carrés     :", [round(u, 2) for u in acf([u * u for u in r], 3)])
+      assert abs(acf(r, 1)[0]) < 0.07 < acf([u * u for u in r], 1)[0]
+    solution: |
+      def acf(x, k):
+          m = sum(x) / len(x)
+          d = [u - m for u in x]
+          total = sum(u * u for u in d)
+          return [sum(u * v for u, v in zip(d, d[h:])) / total for h in range(1, k + 1)]
+  - id: p13-2
+    titre: GARCH, seen from inside
+    enonce: |
+      Write `garch(r, omega, alpha, beta)` for returns `r` with mean 0. Return a pair `(v, ll)`. The list `v` has one more element than `r`: `v[0]` is the long-run variance, `v[t]` is the variance of `r[t]` given the past, and the last element is the forecast for the next day. `ll` is the Gaussian log-likelihood of `r`, constants included: the sum of `-0.5 * (ln(2 * pi) + ln(v[t]) + r[t]**2 / v[t])`.
+    depart: |
+      import math
+
+      def garch(r, omega, alpha, beta):
+          ...
+    tests: |
+      import math, random
+      v, ll = garch([3, 0], 0.1, 0.1, 0.8)
+      assert len(v) == 3 and all(abs(a - b) < 1e-9 for a, b in zip(v, [1, 1.8, 1.54])), "la variance du jour t ne doit pas utiliser le rendement du jour t"
+      assert abs(ll - (-math.log(2 * math.pi) - 0.5 * math.log(1.8) - 4.5)) < 1e-9, "log-vraisemblance"
+      v, ll = garch([], 0.045, 0.08, 0.9)
+      assert len(v) == 1 and abs(v[0] - 2.25) < 1e-9 and ll == 0, "exercice 13.5"
+      # Simulated data: the true parameters should beat a constant variance
+      r, s = [], 1.0
+      for _ in range(5000):
+          r.append(math.sqrt(s) * random.gauss(0, 1))
+          s = 0.05 + 0.10 * r[-1] ** 2 + 0.85 * s
+      v, good = garch(r, 0.05, 0.10, 0.85)
+      flat = garch(r, sum(u * u for u in r) / len(r), 0, 0)[1]
+      z = [u / math.sqrt(w) for u, w in zip(r, v)]
+      kurt = lambda x: len(x) * sum(u ** 4 for u in x) / sum(u * u for u in x) ** 2
+      print(f"Gain de log-vraisemblance : {good - flat:.0f}. Kurtosis : {kurt(r):.1f} avant, {kurt(z):.1f} après division par la volatilité")
+      assert good > flat + 20 and abs(sum(u * u for u in z) / len(z) - 1) < 0.1
+    solution: |
+      import math
+
+      def garch(r, omega, alpha, beta):
+          v, ll = [omega / (1 - alpha - beta)], 0.0
+          for u in r:
+              ll -= 0.5 * (math.log(2 * math.pi) + math.log(v[-1]) + u * u / v[-1])
+              v.append(omega + alpha * u * u + beta * v[-1])
+          return v, ll
+  - id: p13-3
+    titre: Trading a spread
+    enonce: |
+      `z` is a spread, already divided by its standard deviation. Write `trade(z, enter, leave, cost)`, which returns `(positions, profit)`. The position is decided **after** seeing `z[t]` and is held until `z[t+1]`. Start flat. When flat: take `-1` if `z[t] >= enter`, `+1` if `z[t] <= -enter`. When short, close if `z[t] <= leave`; when long, close if `z[t] >= -leave`. Do not reopen a position at the date when you close one. `positions` has the same length as `z`, and its last element is forced to 0. The profit is the sum of `positions[t] * (z[t+1] - z[t])`, minus `cost` for each unit bought or sold.
+    depart: |
+      def trade(z, enter, leave, cost):
+          ...
+    tests: |
+      import math, random
+      pos, pnl = trade([0, 2.5, 1.5, 0.4, 0, -2.2, -3, -0.2], 2, 0.5, 0.1)
+      assert pos == [0, -1, -1, 0, 0, 1, 1, 0], "positions"
+      assert abs(pnl - (2.1 + 2.0 - 0.4)) < 1e-9, "deux allers-retours : quatre transactions"
+      pos, pnl = trade([0, 3, 4], 2, 0.5, 0.1)
+      assert pos == [0, -1, 0] and abs(pnl - (-1.2)) < 1e-9, "la dernière position est fermée, et cela coûte"
+      assert trade([3, -3, -3, 0], 2, 0.5, 0)[0] == [-1, 0, 1, 0], "on ne rouvre pas le jour où l'on ferme"
+      assert trade([1, 1.9, -1.9], 2, 0.5, 0.1) == ([0, 0, 0], 0)
+      assert trade([-3, -1, 0, 0], 2, 0.5, 0)[0] == [1, 1, 0, 0], "un achat se garde tant que z < -leave"
+      assert trade([-3, -0.3, 0, 0], 2, 0.5, 0)[0] == [1, 0, 0, 0], "un achat se ferme dès que z >= -leave"
+      assert trade([2, 1, 0.5, 0], 2, 0.5, 0)[0] == [-1, -1, 0, 0] and trade([-2, -1, -0.5, 0], 2, 0.5, 0)[0] == [1, 1, 0, 0], "les seuils sont inclus"
+      assert trade([0, 1, 3], 2, 0.5, 0.1) == ([0, 0, 0], 0), "rien ne s'ouvre à la dernière date"
+      # With a true AR(1), it works; with a random walk, only the costs remain
+      def path(phi, n):
+          x = [0.0]
+          for _ in range(n - 1):
+              x.append(phi * x[-1] + math.sqrt(1 - 0.9 ** 2) * random.gauss(0, 1))
+          return x
+      ar = sum(trade(path(0.9, 1000), 1.5, 0, 0.05)[1] for _ in range(40)) / 40
+      rw = sum(trade(path(1.0, 1000), 1.5, 0, 0.05)[1] for _ in range(40)) / 40
+      print(f"Gain moyen : {ar:.1f} si l'écart revient, {rw:.1f} si c'est une marche aléatoire")
+      assert ar > 15 and ar > rw + 8
+    solution: |
+      def trade(z, enter, leave, cost):
+          pos, p = [], 0
+          for t, x in enumerate(z):
+              if p == 0:
+                  p = -1 if x >= enter else 1 if x <= -enter else 0
+              elif (p == -1 and x <= leave) or (p == 1 and x >= -leave):
+                  p = 0
+              if t == len(z) - 1:
+                  p = 0
+              pos.append(p)
+          gain = sum(q * (b - a) for q, a, b in zip(pos, z, z[1:]))
+          fees = cost * sum(abs(b - a) for a, b in zip([0] + pos, pos))
+          return pos, gain - fees

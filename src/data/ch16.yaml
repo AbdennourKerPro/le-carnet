@@ -1,0 +1,447 @@
+exercices:
+  - id: "16.1"
+    niveau: 1
+    titre: Is it worth betting?
+    enonce: "A bookmaker offers decimal odds of $3.20$ on an outcome: you receive $3.20$ euros for each euro bet if it happens, and nothing otherwise. You think that its probability is 35%. What is your expected profit per euro bet?"
+    indices: ["Tu reçois $3{,}20$ avec probabilité $0{,}35$, et tu as payé 1."]
+    reponse: { valeur: "0.12", affichage: "$0{,}35 \\times 3{,}20 - 1 = 0{,}12$" }
+    solution: |
+      $0{,}35 \times 3{,}20 = 1{,}12$, soit un avantage de 12 %. La probabilité implicite est $\frac{1}{3{,}2} = 31{,}25\,\%$ : tu gagnes en moyenne si la vraie probabilité la dépasse.
+  - id: "16.2"
+    niveau: 1
+    titre: A small edge
+    enonce: "You win an even-money bet with probability $0.55$: you gain or lose the amount that you bet. What fraction of your capital does the Kelly criterion recommend?"
+    indices: ["À cotes égales, $f^* = p - q$."]
+    reponse: { valeur: "0.1", affichage: "$0{,}55 - 0{,}45 = 10\\,\\%$" }
+    solution: |
+      $f^* = 2 \times 0{,}55 - 1 = 10\,\%$. À cotes égales, la mise de Kelly est égale à l'avantage par euro misé.
+  - id: "16.3"
+    niveau: 1
+    titre: Long odds
+    enonce: "A bet pays 3 euros of profit for each euro bet with probability $0.3$, and loses the stake otherwise. What fraction of your capital does the Kelly criterion recommend?"
+    indices: ["$f^* = p - \\frac qb$ avec $b = 3$."]
+    reponse: { valeur: "1/15", affichage: "$0{,}3 - \\frac{0{,}7}{3} = \\frac{1}{15}$" }
+    solution: |
+      $f^* = 0{,}3 - \frac{0{,}7}{3} = \frac{0{,}2}{3} = \frac{1}{15} \approx 6{,}7\,\%$.
+
+      L'avantage est de 20 % par euro, comme pour une pièce à 60 % à cotes égales. Mais la mise est trois fois plus petite, car on perd plus souvent.
+  - id: "16.4"
+    niveau: 1
+    titre: The bookmaker's margin
+    enonce: "A bookmaker offers decimal odds of $1.80$, $3.60$ and $4.50$ on the three possible outcomes of a match. By how much does the sum of the implied probabilities exceed 1?"
+    indices: ["La probabilité implicite d'une cote $o$ est $\\frac1o$."]
+    reponse: { valeur: "1/18", affichage: "$\\frac59 + \\frac{5}{18} + \\frac29 - 1 = \\frac{1}{18} \\approx 5{,}6\\,\\%$" }
+    solution: |
+      $\frac{1}{1{,}8} = \frac{10}{18}$, $\frac{1}{3{,}6} = \frac{5}{18}$ et $\frac{1}{4{,}5} = \frac{4}{18}$. La somme est $\frac{19}{18}$ : un excédent de $\frac{1}{18}$.
+
+      Si les mises se répartissent comme les probabilités implicites, le bookmaker garde $\frac{1}{19}$ des mises, quoi qu'il arrive.
+  - id: "16.5"
+    niveau: 1
+    titre: Shading your bid
+    enonce: "In a sealed-bid first-price auction, there are 4 risk-neutral bidders. Their private values are independent and uniform on $[0, 1]$. In the symmetric equilibrium, what does a bidder with value $0.8$ bid?"
+    indices: ["À l'équilibre, chacun propose $\\frac{n - 1}{n}$ de sa valeur."]
+    reponse: { valeur: "0.6", affichage: "$\\frac34 \\times 0{,}8 = 0{,}6$" }
+    solution: |
+      $\frac{n-1}{n}v = \frac34 \times 0{,}8 = 0{,}6$. C'est aussi la valeur moyenne du meilleur des trois autres, **sachant** qu'ils sont tous sous $0{,}8$.
+
+      Avec plus de concurrents, le rabais diminue.
+  - id: "16.6"
+    niveau: 1
+    titre: The value of a small game
+    enonce: |
+      Two players choose at the same time. You choose a row, your opponent chooses a column, and your opponent pays you the amount in the table (a negative number means that you pay).
+
+      $$
+      \begin{pmatrix} 3 & -1 \\ -2 & 1 \end{pmatrix}
+      $$
+
+      What is your expected gain per game when both play optimally?
+    indices: ["Joue la première ligne avec probabilité $x$, telle que les deux colonnes donnent le même résultat.", "$3x - 2(1 - x) = -x + (1 - x)$."]
+    reponse: { valeur: "1/7", affichage: "$\\frac17$" }
+    solution: |
+      Rends l'adversaire indifférent : $5x - 2 = 1 - 2x$, donc $x = \frac37$. Le gain moyen est $5 \times \frac37 - 2 = \frac17$, quelle que soit la colonne.
+
+      De son côté, l'adversaire joue la première colonne avec probabilité $\frac27$, ce qui limite ton gain à $\frac17$.
+  - id: "16.7"
+    niveau: 1
+    titre: Leverage from Sharpe
+    enonce: "A strategy has an expected excess return of 6% per year and a volatility of 20% per year. In the continuous model, which exposure, as a multiple of your capital, maximises long-term growth?"
+    indices: ["$f^* = \\frac{\\mu}{\\sigma^2}$."]
+    reponse: { valeur: "1.5", affichage: "$\\frac{0{,}06}{0{,}04} = 1{,}5$" }
+    solution: |
+      $f^* = \frac{0{,}06}{0{,}2^2} = 1{,}5$. Le ratio de Sharpe est de $0{,}3$, et la croissance supplémentaire maximale de $\frac{0{,}3^2}{2} = 4{,}5\,\%$ par an, avec une volatilité de 30 %.
+
+      Un levier de 3 ramènerait cette croissance supplémentaire à zéro.
+  - id: "16.8"
+    niveau: 1
+    titre: How often to bluff
+    enonce: "On the last round of a poker game, the pot is 100. You bet 100. Your opponent can only call or fold, and beats you exactly when you are bluffing. What fraction of your bets should be bluffs to make your opponent indifferent between calling and folding?"
+    indices: ["L'adversaire paie 100 pour gagner 200."]
+    reponse: { valeur: "1/3", affichage: "$200x = 100(1 - x)$, donc $x = \\frac13$" }
+    solution: |
+      En suivant, l'adversaire gagne 200 (le pot et ta mise) si tu bluffes et perd 100 sinon. Il est indifférent si $200x = 100(1 - x)$, donc $x = \frac13$.
+
+      Avec une mise plus petite, il faut bluffer moins : suivre coûte moins cher.
+  - id: "16.9"
+    niveau: 2
+    titre: Two bookmakers disagree
+    enonce: "A tennis match has two possible outcomes. One bookmaker offers decimal odds of $2.10$ on the first player, another offers $2.05$ on the second. You split your money between the two bets so that you receive the same amount in both cases. What is your guaranteed profit, in percent of the total amount bet?"
+    indices: ["Pour recevoir 1 dans chaque cas, mise $\\frac{1}{2{,}10}$ et $\\frac{1}{2{,}05}$."]
+    reponse: { valeur: "100*(1/(1/2.1 + 1/2.05) - 1)", affichage: "$\\frac{1}{\\frac{1}{2{,}10} + \\frac{1}{2{,}05}} - 1 \\approx 3{,}73\\,\\%$" }
+    solution: |
+      Recevoir 1 à coup sûr coûte $\frac{1}{2{,}10} + \frac{1}{2{,}05} \approx 0{,}964$. Le gain est $\frac{1}{0{,}964} - 1 \approx 3{,}73\,\%$.
+
+      On mise un peu plus sur la cote la plus basse : $49{,}4\,\%$ sur le premier joueur et $50{,}6\,\%$ sur le second.
+  - id: "16.10"
+    niveau: 2
+    titre: Time to double
+    enonce: "You win an even-money bet with probability $0.6$ and always bet the Kelly fraction of your capital. Dividing $\\ln 2$ by the expected growth of the logarithm of your capital per bet, how many bets does it take to double your capital?"
+    indices: ["La mise est de 20 % du capital.", "$g = 0{,}6\\ln 1{,}2 + 0{,}4\\ln 0{,}8$."]
+    reponse: { valeur: "ln(2)/(0.6*ln(1.2) + 0.4*ln(0.8))", affichage: "$\\frac{\\ln 2}{0{,}6\\ln 1{,}2 + 0{,}4\\ln 0{,}8} \\approx 34{,}4$" }
+    solution: |
+      $g = 0{,}6 \times 0{,}1823 - 0{,}4 \times 0{,}2231 \approx 0{,}0201$, soit environ 2 % par pari. Il faut environ $\frac{0{,}693}{0{,}0201} \approx 34$ paris.
+
+      L'approximation $g \approx \frac{(p - q)^2}{2} = 0{,}02$ donne presque la même chose, de tête.
+  - id: "16.11"
+    niveau: 2
+    titre: Too much of a good thing
+    enonce: "You win an even-money bet with probability $0.6$. You start with 1 euro and always bet **half** of your capital. After 100 bets, what is the median of your capital?"
+    indices: ["Le capital ne dépend que du nombre de victoires.", "La médiane du nombre de victoires est 60."]
+    reponse: { valeur: "1.5^60*0.5^40", affichage: "$1{,}5^{60} \\times 0{,}5^{40} \\approx 0{,}033$" }
+    solution: |
+      Avec 60 victoires, le capital est $1{,}5^{60} \times 0{,}5^{40} \approx 0{,}033$ : tu as perdu près de 97 % de ta mise sur un jeu très favorable.
+
+      L'espérance, elle, vaut $1{,}1^{100} \approx 13\,800$. Elle vient de quelques trajectoires extraordinaires que tu ne verras presque jamais.
+  - id: "16.12"
+    niveau: 2
+    titre: At the races
+    enonce: "Three horses win with probabilities $0.5$, $0.3$ and $0.2$. The bookmaker pays decimal odds of 3 on each of them. You bet your whole capital on each race, split between the horses in the best way for long-term growth. What is the expected growth of the logarithm of your capital per race?"
+    indices: ["La meilleure répartition est proportionnelle aux probabilités.", "Le capital est multiplié par $3p_i$ si le cheval $i$ gagne."]
+    reponse: { valeur: "0.5*ln(1.5) + 0.3*ln(0.9) + 0.2*ln(0.6)", affichage: "$\\sum_i p_i\\ln(3p_i) \\approx 0{,}069$" }
+    solution: |
+      On mise $50\,\%$, $30\,\%$ et $20\,\%$ : $0{,}5\ln 1{,}5 + 0{,}3\ln 0{,}9 + 0{,}2\ln 0{,}6 \approx 0{,}069$, soit 7 % par course.
+
+      C'est la divergence entre tes probabilités et celles des cotes, $\frac13$ chacune. On mise même sur des chevaux défavorables : cela sert d'assurance.
+  - id: "16.13"
+    niveau: 2
+    titre: Five pirates
+    enonce: "Five pirates, ranked from the most senior to the most junior, share 100 gold coins. The most senior proposes a split and everybody votes, including the proposer. If at least half accept, the split is final. Otherwise the proposer is thrown overboard and the next one proposes. Each pirate wants first to survive, then to have as many coins as possible, and, all else equal, prefers to see others thrown overboard. How many coins does the most senior pirate keep?"
+    indices: ["Pars de la situation avec deux pirates.", "Un pirate accepte s'il reçoit strictement plus que ce qu'il aurait ensuite."]
+    reponse: { valeur: "98", affichage: "$98$" }
+    solution: |
+      À deux, le plus ancien garde tout : sa propre voix suffit. À trois, il achète la voix du dernier, qui n'aurait rien à deux : $(99, 0, 1)$. À quatre, il achète celle du troisième, qui n'aurait rien à trois : $(99, 0, 1, 0)$. À cinq, il lui faut deux voix en plus de la sienne : celles des pirates qui n'auraient rien à quatre, pour une pièce chacun : $(98, 0, 1, 0, 1)$.
+  - id: "16.14"
+    niveau: 2
+    titre: Race to one hundred
+    enonce: "Two players take turns. Starting from a total of 0, each adds a whole number from 1 to 10 to the total. The player who reaches exactly 100 wins. Which number should the first player add on the first turn to be sure to win?"
+    indices: ["Quel total veux-tu laisser à ton adversaire juste avant la fin ?", "Tu peux toujours compléter à 11 le coup de l'autre."]
+    reponse: { valeur: "1", affichage: "$100 = 9 \\times 11 + 1$, donc $1$" }
+    solution: |
+      Laisser 89 gagne : l'autre atteint au plus 99, et tu complètes. De même pour 78, 67 et ainsi de suite, de 11 en 11, jusqu'à 1. Commence donc par 1, puis complète à 11 chaque coup adverse.
+  - id: "16.15"
+    niveau: 2
+    titre: Somebody should do it
+    enonce: "Three people see a problem. Each decides, independently and without communicating, whether to fix it. Fixing it costs 1 to each person who does it. If at least one person fixes it, everybody receives 4; otherwise nobody receives anything. In the symmetric mixed equilibrium, what is the probability that **nobody** fixes it?"
+    indices: ["Rends chacun indifférent entre agir et ne rien faire.", "Agir donne $4 - 1$ ; ne rien faire donne 4 si l'un des deux autres agit."]
+    reponse: { valeur: "1/8", affichage: "$\\left(\\frac12\\right)^3 = \\frac18$" }
+    solution: |
+      Soit $s$ la probabilité de ne rien faire. L'indifférence donne $3 = 4(1 - s^2)$, donc $s = \frac12$. Personne n'agit avec probabilité $s^3 = \frac18$.
+
+      À deux, on aurait $s = \frac14$ et une probabilité de $\frac{1}{16}$. Plus il y a de témoins, moins il est sûr que quelqu'un agisse.
+  - id: "16.16"
+    niveau: 2
+    titre: Locking in a win
+    enonce: "You paid 10 for a ticket that pays 110 if team A wins the final, and nothing otherwise. Before the final, a bookmaker offers decimal odds of $2.20$ on team A's opponent, and one of the two teams must win. How much should you bet on the opponent to have the same result in both cases?"
+    indices: ["Que reçois-tu si l'adversaire gagne après une mise $s$ ?"]
+    reponse: { valeur: "50", affichage: "$\\frac{110}{2{,}20} = 50$" }
+    solution: |
+      Il faut $2{,}20\,s = 110$, donc $s = 50$. Tu reçois 110 dans tous les cas, pour 60 dépensés : un gain certain de 50.
+
+      Le ticket vaut donc 60 pour qui peut faire cette couverture. Le prix payé au départ, 10, n'entre pas dans la décision.
+  - id: "16.17"
+    niveau: 2
+    titre: The price of not sleeping
+    enonce: "Your utility is the natural logarithm of your wealth. You have 100, and you must win or lose 50 on a fair coin toss. How much would you pay, at most, to avoid the toss?"
+    indices: ["Trouve la somme sûre $W$ telle que $\\ln W = \\frac12\\ln 150 + \\frac12\\ln 50$."]
+    reponse: { valeur: "100 - sqrt(7500)", affichage: "$100 - \\sqrt{150 \\times 50} \\approx 13{,}4$" }
+    solution: |
+      L'équivalent certain est la moyenne géométrique, $\sqrt{7\,500} \approx 86{,}6$. Tu paierais donc jusqu'à $13{,}4$ pour éviter un pari d'espérance nulle.
+
+      Pour un petit pari d'écart type $s$ sur un capital $W$, cette prime vaut environ $\frac{s^2}{2W}$ : ici $12{,}5$.
+  - id: "16.18"
+    niveau: 2
+    titre: Half as brave
+    enonce: "In the continuous model with a zero risk-free rate, you use half of the Kelly exposure forever. What is the probability that your capital ever falls to half of its starting value?"
+    indices: ["La probabilité de tomber un jour à une fraction $x$ est $x^{2/c - 1}$, avec $c = \\frac12$."]
+    reponse: { valeur: "1/8", affichage: "$\\left(\\frac12\\right)^{4 - 1} = \\frac18$" }
+    solution: |
+      Avec $c = \frac12$, l'exposant est $\frac{2}{c} - 1 = 3$ : la probabilité est $\frac18$. Avec Kelly entier, l'exposant vaut 1 et la probabilité $\frac12$.
+
+      On abandonne un quart de la croissance pour diviser ce risque par quatre.
+  - id: "16.19"
+    niveau: 3
+    titre: The edge of ruin
+    enonce: "You win an even-money bet with probability $0.6$ and always bet the same fraction $f$ of your capital. Apart from $f = 0$, for which $f$ is the expected growth of the logarithm of your capital equal to zero? Give at least three significant digits."
+    indices: ["Résous $0{,}6\\ln(1 + f) + 0{,}4\\ln(1 - f) = 0$ numériquement.", "Commence près du double de la mise de Kelly."]
+    reponse: { valeur: "0.3893907", affichage: "$f \\approx 0{,}389$" }
+    solution: |
+      À $f = 0{,}4$, on trouve $0{,}6 \times 0{,}3365 - 0{,}4 \times 0{,}5108 \approx -0{,}00245$ : un peu trop. La pente y est $\frac{0{,}6}{1{,}4} - \frac{0{,}4}{0{,}6} \approx -0{,}238$. Une étape de Newton donne $0{,}4 - \frac{0{,}00245}{0{,}238} \approx 0{,}3897$, et la suivante $0{,}3894$.
+
+      C'est presque le double de Kelly, comme dans le modèle continu. Au-delà, un pari à 60 % te ruine lentement.
+  - id: "16.20"
+    niveau: 3
+    titre: Two coins at once
+    enonce: "Each round, you can bet on two independent coins at the same time, both at even money. Each wins with probability $0.6$. You bet the same fraction $f$ of your capital on each coin. Which $f$ maximises long-term growth?"
+    indices: ["Trois cas : deux victoires, une seule, aucune.", "Avec une victoire et une défaite, le capital ne change pas."]
+    reponse: { valeur: "5/26", affichage: "$\\frac{5}{26} \\approx 19{,}2\\,\\%$" }
+    solution: |
+      On maximise $0{,}36\ln(1 + 2f) + 0{,}16\ln(1 - 2f)$. C'est un pari simple avec $x = 2f$ : $x = \frac{0{,}36 - 0{,}16}{0{,}36 + 0{,}16} = \frac{5}{13}$, donc $f = \frac{5}{26}$.
+
+      Chaque mise passe de 20 % à $19{,}2\,\%$, mais l'exposition totale est presque doublée : la diversification permet de miser plus.
+  - id: "16.21"
+    niveau: 3
+    titre: The weakest shooter
+    enonce: "A, B and C fight a duel with three players. They shoot in turn, in the order A, B, C, A, and so on, skipping those who are out, until one is left. A hits with probability $1/3$, B with probability $2/3$ and C always. Each may choose a target or miss on purpose, and wants to maximise the chance of being the last one left. What is the probability that A wins, if everybody plays optimally?"
+    indices: ["Que se passe-t-il si A touche C ? Ou s'il touche B ?", "Et si A rate exprès, que feront B puis C ?"]
+    reponse: { valeur: "25/63", affichage: "$\\frac{25}{63} \\approx 39{,}7\\,\\%$" }
+    solution: |
+      A rate exprès : B et C sont l'un pour l'autre la plus grande menace, et A tirera ensuite en premier dans un duel.
+
+      - B vise C et le touche avec probabilité $\frac23$. A commence alors un duel contre B, gagné avec probabilité $\frac{1/3}{1 - \frac23 \times \frac13} = \frac37$.
+      - Sinon, C élimine B, et A a un seul tir : $\frac13$.
+
+      Total : $\frac23 \times \frac37 + \frac13 \times \frac13 = \frac{25}{63}$. Viser C ne donnerait que $\frac13 \times \frac17 + \frac23 \times \frac{25}{63} \approx 31\,\%$ : s'il le touche, B tire en premier. Viser B est encore pire, car toucher B laisse A face à C, qui ne rate jamais.
+  - id: "16.22"
+    niveau: 3
+    titre: The smallest poker game
+    enonce: "Each of two players puts 1 in the pot. You receive an ace or a queen, each with probability $1/2$, and only you see it. Your opponent always has a king, and you both know these rules. You may check, and then the highest card wins the pot, or bet 1 more. If you bet, your opponent may fold, and you win the pot, or call by adding 1, and the highest card wins the pot. What is your expected profit per hand when both play optimally?"
+    indices: ["Avec un as, mise toujours. Avec une dame, bluffe parfois.", "Trouve la fréquence à laquelle l'adversaire suit pour te rendre indifférent avec une dame."]
+    reponse: { valeur: "1/3", affichage: "$\\frac12 \\times \\frac53 - \\frac12 \\times 1 = \\frac13$" }
+    solution: |
+      Soit $c$ la probabilité que l'adversaire suive. Avec une dame, passer donne $-1$, bluffer donne $(1 - c) - 2c = 1 - 3c$ : l'indifférence exige $c = \frac23$. Avec un as, miser donne alors $2c + (1 - c) = \frac53$.
+
+      La valeur est $\frac12 \times \frac53 + \frac12 \times (-1) = \frac13$. De ton côté, tu bluffes avec une dame une fois sur trois, pour que un quart de tes mises soient des bluffs : l'adversaire paie 1 pour gagner 3.
+
+      Sans bluff, l'adversaire se coucherait toujours, et le jeu ne te rapporterait rien : c'est l'information cachée qui vaut $\frac13$.
+  - id: "16.23"
+    niveau: 3
+    titre: An uncertain edge
+    enonce: "An even-money bet wins with probability $p$. You do not know $p$: it is $0.5$ or $0.7$, each with probability $1/2$. You can bet only once, and you want to maximise the expected logarithm of your capital. What fraction of your capital do you bet?"
+    indices: ["Écris l'espérance du logarithme en faisant la moyenne sur $p$."]
+    reponse: { valeur: "0.2", affichage: "$2 \\times 0{,}6 - 1 = 20\\,\\%$" }
+    solution: |
+      L'espérance vaut $E[p]\ln(1 + f) + (1 - E[p])\ln(1 - f)$ : seule la moyenne $0{,}6$ compte. La mise est de 20 %, comme si $p$ était connu.
+
+      Pourquoi réduire quand même sa mise en pratique ? Parce que la moyenne que tu crois juste est souvent trop optimiste. Et si le pari se répète, il faut mettre $p$ à jour après chaque résultat.
+  - id: "16.24"
+    niveau: 3
+    titre: Setting a reserve
+    enonce: "You sell one object in a sealed-bid second-price auction. There are two bidders with independent private values, uniform on $[0, 1]$, and the object is worth 0 to you. You set a reserve price of $1/2$: below it there is no sale, and the winner pays the larger of the second bid and $1/2$. What is your expected revenue?"
+    indices: ["Trois cas : aucune, une seule ou deux valeurs au-dessus de $\\frac12$.", "La plus petite de deux uniformes sur $[\\frac12, 1]$ vaut en moyenne $\\frac23$."]
+    reponse: { valeur: "5/12", affichage: "$\\frac12 \\times \\frac12 + \\frac14 \\times \\frac23 = \\frac{5}{12}$" }
+    solution: |
+      Les acheteurs proposent leur valeur. Avec probabilité $\frac12$, une seule dépasse $\frac12$ : tu reçois $\frac12$. Avec probabilité $\frac14$, les deux la dépassent : tu reçois en moyenne $\frac23$. Total : $\frac14 + \frac16 = \frac{5}{12}$.
+
+      Sans prix de réserve, tu recevrais $\frac13$. Tu renonces à vendre une fois sur quatre, mais une fois sur deux tu vends plus cher.
+  - id: "16.25"
+    niveau: 3
+    titre: Thirty minutes with a biased coin
+    enonce: |
+      You are given 25 dollars and 30 minutes. A coin shows heads with probability 60%, and everybody knows it. You can bet any part of your balance on each toss, at even money, and you keep the final balance.
+
+      How do you play? What do you ask before starting? What mistakes would you expect from other candidates?
+    indices: ["Combien de paris peux-tu faire ? Quel capital typique cela donnerait-il ?", "Que changerait un plafond de gain ?"]
+    solution: |
+      Il n'y a pas de réponse unique. Une bonne réponse donne une **mise**, l'explique, puis parle de ce qui la modifie.
+
+      **Le point de départ.** L'avantage est de 20 % par euro misé, à cotes égales : Kelly donne 20 % du solde, sur pile (*heads*) à chaque fois. La première mise est de 5 dollars. À 15 %, on garde 94 % de la croissance ; à 10 %, les trois quarts, avec un trajet bien plus calme.
+
+      **L'ordre de grandeur.** Avec un pari toutes les 6 secondes, on en fait 300. À 2 % de croissance par pari, le capital typique serait multiplié par $e^6 \approx 400$ : 10 000 dollars. Personne ne paierait cela.
+
+      **La question à poser.** Y a-t-il un **plafond** ? S'il est de 250 dollars, il faut multiplier la mise par 10, soit environ 115 paris à Kelly. Près du plafond, on réduit la mise : gagner plus ne sert à rien, et perdre coûte. Demande aussi si le nombre de paris est limité, et si le solde minimal permet encore de jouer.
+
+      **Les erreurs attendues.** Tout miser une fois. Doubler après une perte. Parier sur face parce que « pile est sorti cinq fois ». Miser un montant fixe, trop grand après des pertes et trop petit après des gains.
+
+      **Ce qui s'est passé.** Haghani et Dewey (2016) ont proposé ce jeu à 61 personnes, étudiants et jeunes professionnels de la finance. Le plafond, de 250 dollars, n'était révélé qu'en s'en approchant. 28 % ont tout perdu et 21 % seulement ont atteint le plafond, alors qu'une mise proportionnelle raisonnable y mène presque toujours.
+
+      **Ce qui fait la différence.** Annoncer une taille avant d'être interrogé dessus, la garder après trois pertes, et demander le plafond.
+
+quiz:
+  minutes: 14
+  questions:
+    - id: q16-1
+      enonce: "Decimal odds of $4.00$ correspond to an implied probability of"
+      choix: ["$20\\,\\%$", "$25\\,\\%$", "$33\\,\\%$", "$40\\,\\%$"]
+      bonne: 1
+      explication: "$\\frac14$. Avec « 4 contre 1 », la cote décimale serait 5 et la probabilité 20 %."
+    - id: q16-2
+      enonce: "A bet has a negative expected profit. The Kelly criterion recommends"
+      choix: ["a very small bet", "a bet that doubles after each loss", "half of the usual bet", "no bet"]
+      bonne: 3
+      explication: "$f^* = \\frac{\\text{avantage}}{b}$ est négatif : aucune taille de mise ne rend un mauvais pari bon."
+    - id: q16-3
+      enonce: "In the continuous model, you use exactly twice the Kelly exposure. Your long-term growth above the risk-free rate is"
+      choix: ["zero", "twice the maximum", "half of the maximum", "the same as with Kelly, with more risk"]
+      bonne: 0
+      explication: "$c(2 - c) = 0$ pour $c = 2$. Le terme de variance a tout mangé."
+    - id: q16-4
+      enonce: "In a second-price sealed-bid auction with private values, your value is 50. You should bid"
+      choix: ["less than 50, to keep a profit", "more than 50, to win more often", "exactly 50", "an amount that depends on the number of bidders"]
+      bonne: 2
+      explication: "Ton offre décide seulement si tu gagnes, pas ce que tu paies. Dire la vérité est une stratégie dominante."
+    - id: q16-5
+      enonce: "At a mixed Nash equilibrium with two choices each, you choose your probabilities so that"
+      choix: ["your own expected payoff is as large as possible, whatever your opponent does", "your opponent is indifferent between two choices", "the total payoff of both players is maximal", "each of your choices has probability $1/2$"]
+      bonne: 1
+      explication: "Tes fréquences dépendent des gains de l'**autre**. Ton indifférence à toi vient des siennes."
+    - id: q16-6
+      enonce: "Players alternately remove 1, 2 or 3 coins from a pile. The player who takes the last coin wins. It is your turn. Which pile makes you lose against a perfect opponent?"
+      choix: ["12", "13", "14", "15"]
+      bonne: 0
+      explication: "Les multiples de 4 sont perdants : l'autre complète toujours à 4."
+    - id: q16-7
+      enonce: "In a first-price auction with private values, the number of bidders increases. In equilibrium, a bidder with a given value"
+      choix: ["bids less", "bids the same amount", "bids above that value", "bids closer to that value"]
+      bonne: 3
+      explication: "Avec des valeurs uniformes, l'offre est $\\frac{n - 1}{n}v$, qui se rapproche de $v$."
+    - id: q16-8
+      enonce: "You bet 20% of your capital each time at even money. You win once and lose once. Your capital is now"
+      choix: ["unchanged", "$1\\,\\%$ lower", "$4\\,\\%$ lower", "$4\\,\\%$ higher"]
+      bonne: 2
+      explication: "$1{,}2 \\times 0{,}8 = 0{,}96$, quel que soit l'ordre."
+    - id: q16-9
+      enonce: "Strategy A has a Sharpe ratio of 1 and strategy B of 2. If each is used alone at full Kelly, in the continuous model, the growth of B above the risk-free rate is"
+      choix: ["4 times that of A", "2 times that of A", "$\\sqrt 2$ times that of A", "the same as that of A"]
+      bonne: 0
+      explication: "La croissance maximale est la moitié du **carré** du ratio de Sharpe."
+    - id: q16-10
+      enonce: "Everybody in a room picks a number from 0 to 100, and the closest to two thirds of the average wins. You think that everybody else picks at random, uniformly. In a large room, you choose about"
+      choix: ["$0$", "$33$", "$50$", "$67$"]
+      bonne: 1
+      explication: "La moyenne sera proche de 50, et ses deux tiers de 33. Zéro est l'équilibre, mais pas la meilleure réponse à cette salle."
+
+cartes:
+  - { id: c16-1, recto: "Cote décimale $o$ : probabilité implicite et gain net ?", verso: "$\\frac1o$ et $b = o - 1$ par euro misé." }
+  - { id: c16-2, recto: "Mise de Kelly ?", verso: "$f^* = p - \\frac qb$ : l'avantage divisé par la cote nette." }
+  - { id: c16-3, recto: "Mise de Kelly à cotes égales, et croissance approchée ?", verso: "$2p - 1$, et environ $\\frac{(2p - 1)^2}{2}$ par pari quand l'avantage est petit." }
+  - { id: c16-4, recto: "Kelly continu ?", verso: "$f^* = \\frac{\\mu}{\\sigma^2}$, croissance maximale $\\frac{\\mu^2}{2\\sigma^2}$, la moitié du carré du ratio de Sharpe." }
+  - { id: c16-5, recto: "Fraction $c$ de Kelly : quelle part de la croissance ?", verso: "Dans le modèle continu, $c(2 - c)$ : les trois quarts pour $c = \\frac12$, zéro pour $c = 2$." }
+  - { id: c16-6, recto: "Probabilité de tomber un jour à une fraction $x$ du capital ?", verso: "Dans le modèle continu, $x^{2/c - 1}$ avec une fraction $c$ de Kelly : $\\frac12$ de se diviser par deux à Kelly entier, $\\frac18$ à demi-Kelly." }
+  - { id: c16-7, recto: "Pourquoi miser moins que Kelly ?", verso: "L'avantage est estimé, souvent trop haut, et miser trop fait perdre plus violemment." }
+  - { id: c16-8, recto: "Course avec tout son capital misé : quelle répartition ?", verso: "$f_i = p_i$, quelles que soient les cotes. Croissance : $\\sum p_i\\ln(p_io_i)$." }
+  - { id: c16-9, recto: "Équilibre de Nash ?", verso: "Personne n'a intérêt à changer seul. Tout jeu fini en a au moins un, en acceptant le hasard." }
+  - { id: c16-10, recto: "Trouver un équilibre mixte ?", verso: "Choisis tes probabilités pour rendre l'**adversaire** indifférent." }
+  - { id: c16-11, recto: "Part de bluffs pour une mise égale au pot ?", verso: "Un tiers des mises. L'adversaire suit la moitié du temps." }
+  - { id: c16-12, recto: "Enchère au second prix, valeurs privées ?", verso: "Proposer exactement sa valeur : l'offre décide si l'on gagne, pas ce que l'on paie." }
+  - { id: c16-13, recto: "Enchère au premier prix, $n$ valeurs uniformes ?", verso: "Proposer $\\frac{n - 1}{n}v$. Le vendeur reçoit en moyenne $\\frac{n - 1}{n + 1}$, comme au second prix." }
+  - { id: c16-14, recto: "Jeu où l'on joue à tour de rôle : méthode ?", verso: "À rebours : trouver les positions perdantes, d'où tout coup donne une position gagnante à l'autre." }
+
+python:
+  - id: p16-1
+    titre: Kelly for any bet
+    enonce: |
+      A bet is a list of pairs `(probability, profit)`, where `profit` is the net gain per euro bet and is never below `-1`. Write `kelly(bet)` that returns the fraction of the capital, between 0 and 1, that maximises the expected logarithm of the capital, with an error below `1e-6`. Never borrow: if the growth is still increasing at 1, return 1.
+    depart: |
+      from math import log
+
+      def kelly(bet):
+          ...
+    tests: |
+      from math import log
+      import random
+      assert abs(kelly([(0.6, 1), (0.4, -1)]) - 0.2) < 1e-6
+      assert abs(kelly([(0.3, 3), (0.7, -1)]) - 1 / 15) < 1e-6, "exercice 16.3"
+      assert abs(kelly([(0.36, 2), (0.48, 0), (0.16, -2 / 2)]) - (0.72 - 0.16) / (2 * 0.52)) < 1e-6, "trois issues"
+      assert abs(kelly([(0.4, 1), (0.6, -1)])) < 1e-6, "pas de mise sans avantage"
+      assert abs(kelly([(0.5, 0.3), (0.5, -0.1)]) - 1) < 1e-6, "pas d'emprunt : au plus 1"
+      assert abs(kelly([(1, 0.05)]) - 1) < 1e-6
+      for _ in range(100):
+          w = [random.random() for _ in range(4)]
+          bet = [(x / sum(w), random.uniform(-0.9, 2)) for x in w[:3]] + [(w[3] / sum(w), -1)]
+          f = kelly(bet)
+          slope = lambda x: sum(p * r / (1 + x * r) for p, r in bet)
+          assert 0 <= f < 1
+          assert slope(min(f + 1e-6, 0.9999999)) <= 1e-9, "on peut miser plus"
+          assert f <= 1e-6 or slope(f - 1e-6) >= -1e-9, "on mise trop"
+      print(f"Une loterie à 1 chance sur 100 qui paie 150 : {kelly([(0.01, 149), (0.99, -1)]):.4%} du capital")
+    solution: |
+      from math import log
+
+      def kelly(bet):
+          slope = lambda f: sum(p * r / (1 + f * r) for p, r in bet)
+          lo, hi = 0.0, 1.0
+          if slope(0) <= 0:
+              return 0.0
+          for _ in range(40):
+              mid = (lo + hi) / 2
+              if slope(mid) > 0:
+                  lo = mid
+              else:
+                  hi = mid
+          return (lo + hi) / 2
+  - id: p16-2
+    titre: Learning to play
+    enonce: |
+      `A[i][j]` is the amount that the column player pays to the row player. In **fictitious play**, at each step both players choose the best reply to the frequencies of the other's past choices (start with row 0 and column 0). Write `fictitious_play(A, steps)` that returns `(low, high)`: the expected gain that the row player's frequencies guarantee against any column, and the most that a row can win against the column player's frequencies. The value of the game always lies between the two.
+    depart: |
+      def fictitious_play(A, steps):
+          ...
+    tests: |
+      import random
+      low, high = fictitious_play([[3, -1], [-2, 1]], 20000)
+      assert low <= 1 / 7 + 1e-9 <= high + 2e-9 and high - low < 0.06, "exercice 16.6"
+      low, high = fictitious_play([[0, -1, 1], [1, 0, -1], [-1, 1, 0]], 20000)
+      assert low <= 1e-9 and high >= -1e-9 and high - low < 0.06, "pierre-feuille-ciseaux vaut 0"
+      low, high = fictitious_play([[1, 2], [3, 4], [0, 9]], 20000)
+      assert abs(low - 3) < 0.01 and abs(high - 3) < 0.01, "un équilibre sans hasard, avec 3 lignes et 2 colonnes"
+      for _ in range(10):
+          a, b, c, d = [random.uniform(-3, 3) for _ in range(4)]
+          pure = max(min(a, b), min(c, d))
+          value = pure if pure == min(max(a, c), max(b, d)) else (a * d - b * c) / (a + d - b - c)
+          low, high = fictitious_play([[a, b], [c, d]], 5000)
+          assert low <= value + 1e-9 and high >= value - 1e-9 and high - low < 0.4
+      # Ace-queen game: rows = bluff or not with a queen, columns = call or fold
+      low, high = fictitious_play([[0, 1], [0.5, 0]], 20000)
+      print(f"Jeu de l'exercice 16.22 : entre {low:.3f} et {high:.3f}")
+    solution: |
+      def fictitious_play(A, steps):
+          n, m = len(A), len(A[0])
+          gain, loss = [0] * n, [0] * m   # total payoff of each row, of each column
+          i = j = 0
+          for _ in range(steps):
+              for k in range(n):
+                  gain[k] += A[k][j]
+              for k in range(m):
+                  loss[k] += A[i][k]
+              i, j = gain.index(max(gain)), loss.index(min(loss))
+          return min(loss) / steps, max(gain) / steps
+  - id: p16-3
+    titre: The takeaway game
+    enonce: |
+      Two players take turns removing coins from a pile. `moves` is the list of the numbers of coins that may be removed. A player who cannot move loses. Write `winning_moves(n, moves)` that returns the sorted list of the moves that win from a pile of `n` coins against a perfect opponent (empty if there is none). It must work for `n = 10000`.
+    depart: |
+      def winning_moves(n, moves):
+          ...
+    tests: |
+      assert winning_moves(100, list(range(1, 11))) == [1], "exercice 16.14"
+      assert winning_moves(12, [1, 2, 3]) == [], "question 6 du quiz"
+      assert winning_moves(15, [1, 2, 3]) == [3]
+      assert winning_moves(0, [1, 2]) == []
+      assert winning_moves(1, [2, 3]) == [], "aucun coup possible : on perd"
+      assert winning_moves(4, [4, 3]) == [3, 4], "laisser 0 ou 1 gagne dans les deux cas"
+      assert winning_moves(10000, [1, 3, 4]) == [4], "les piles perdantes sont celles de reste 0 ou 2 modulo 7"
+      def brute(n, moves):
+          return [m for m in sorted(moves) if m <= n and not brute(n - m, moves)]
+      import random
+      for _ in range(60):
+          mv = random.sample(range(1, 8), random.randint(1, 3))
+          n = random.randint(0, 14)
+          assert winning_moves(n, mv) == brute(n, mv)
+      print("Piles perdantes avec 1, 3 ou 4 :", [n for n in range(1, 30) if not winning_moves(n, [1, 3, 4])])
+    solution: |
+      def winning_moves(n, moves):
+          lost = []
+          for k in range(n + 1):
+              good = sorted(m for m in moves if m <= k and lost[k - m])
+              lost.append(not good)
+          return good

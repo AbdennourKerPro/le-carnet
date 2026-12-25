@@ -1,0 +1,45 @@
+---
+const reglages = [
+  { nom: 'base', texte: 'Fréquence de base', min: 0.1, max: 50, pas: 0.1, val: 1 },
+  { nom: 'sens', texte: 'Vrais positifs', min: 1, max: 100, pas: 1, val: 99 },
+  { nom: 'faux', texte: 'Faux positifs', min: 0, max: 50, pas: 0.5, val: 5 },
+];
+---
+<depistage-carnet class="ui">
+  <p class="res" role="status"></p>
+  <div class="barre" aria-hidden="true"><span class="vrais"></span><span class="fausses"></span></div>
+  <p class="detail"></p>
+  <div class="reglages">
+    {reglages.map((r) => (
+      <label><span>{r.texte} : <output class="chiffres" name={`o-${r.nom}`}></output></span>
+        <input type="range" name={r.nom} min={r.min} max={r.max} step={r.pas} value={r.val} /></label>
+    ))}
+  </div>
+</depistage-carnet>
+<style>
+  depistage-carnet { display: block; margin: 1.5rem 0 2rem; }
+  .res { font-weight: 600; margin-bottom: .6rem; }
+  .barre { display: flex; height: 2.4rem; border-radius: 3px; overflow: hidden; background: var(--filet); }
+  .vrais { background: var(--achat); } .fausses { background: var(--vente); }
+  .detail { margin-top: .6rem; font-size: 1rem; }
+  .reglages { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .8rem 1.6rem; }
+  input { padding: 0; width: 100%; display: block; }
+</style>
+<script>
+  customElements.define('depistage-carnet', class extends HTMLElement {
+    connectedCallback() {
+      const lire = (n: string) => Number(this.querySelector<HTMLInputElement>(`[name=${n}]`)!.value);
+      const f = (x: number, d = 1) => x.toLocaleString('fr-FR', { maximumFractionDigits: d });
+      const tracer = () => {
+        const [base, sens, faux] = ['base', 'sens', 'faux'].map(lire);
+        const vp = 10_000 * (base / 100) * (sens / 100), fp = 10_000 * (1 - base / 100) * (faux / 100), part = vp / (vp + fp);
+        for (const n of ['base', 'sens', 'faux']) this.querySelector(`[name=o-${n}]`)!.textContent = `${f(lire(n))} %`;
+        this.querySelector<HTMLElement>('.vrais')!.style.width = `${part * 100}%`;
+        this.querySelector<HTMLElement>('.fausses')!.style.width = `${(1 - part) * 100}%`;
+        this.querySelector('.res')!.textContent = `Sachant un test positif : ${f(part * 100)} % de chances d’être malade.`;
+        this.querySelector('.detail')!.textContent = `Sur 10 000 personnes, environ ${f(vp, 0)} vrais positifs (en bleu) et ${f(fp, 0)} faux positifs (en rouge).`;
+      };
+      this.querySelectorAll('input').forEach((i) => i.addEventListener('input', tracer)); tracer();
+    }
+  });
+</script>

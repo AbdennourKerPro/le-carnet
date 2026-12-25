@@ -1,0 +1,136 @@
+---
+import Page from '../layouts/Page.astro';
+---
+<Page titre="Calcul mental">
+  <div class="etroit">
+    <h1>Calcul mental</h1>
+    <p class="chapo">Dix minutes par jour valent mieux qu’une heure le dimanche. Commence par l’entraînement libre, puis passe à l’épreuve complète une fois par semaine.</p>
+  </div>
+  <calcul-carnet>
+    <form class="reglages ui">
+      <fieldset>
+        <legend>Épreuve</legend>
+        <label><input type="radio" name="mode" value="libre" checked /> <span><b>Entraînement libre</b> 2 minutes, réponses à taper</span></label>
+        <label><input type="radio" name="mode" value="epreuve" /> <span><b>80 en 8</b> 80 questions à choix multiple en 8 minutes</span></label>
+        <label><input type="radio" name="mode" value="suites" /> <span><b>Suites</b> 12 suites en 6 minutes</span></label>
+      </fieldset>
+      <fieldset class="ops">
+        <legend>Opérations</legend>
+        <label><input type="checkbox" name="op" value="addition" checked /> Additions</label>
+        <label><input type="checkbox" name="op" value="soustraction" checked /> Soustractions</label>
+        <label><input type="checkbox" name="op" value="multiplication" checked /> Multiplications</label>
+        <label><input type="checkbox" name="op" value="division" checked /> Divisions</label>
+        <label><input type="checkbox" name="op" value="decimaux" /> Décimaux</label>
+        <label><input type="checkbox" name="op" value="fractions" /> Fractions et pourcentages</label>
+      </fieldset>
+      <label class="malus" hidden>Points par erreur <select name="malus"><option value="-1">−1</option><option value="-2">−2</option></select></label>
+      <button class="plein">Commencer</button>
+    </form>
+    <div class="jeu" hidden>
+      <p class="barre-etat chiffres"><span class="temps" role="timer"></span><span class="score"></span></p>
+      <p class="question chiffres" aria-live="polite"></p>
+      <form class="saisie"><input name="r" inputmode="text" autocomplete="off" aria-label="Réponse" /><button class="plein">Valider</button></form>
+      <div class="choix"></div>
+      <div class="actions"><button type="button" class="passer">Passer</button><button type="button" class="arreter">Arrêter</button></div>
+    </div>
+    <div class="fin" hidden></div>
+    <section class="historique"></section>
+  </calcul-carnet>
+  <p class="discret etroit ui" style="font-size:.92rem;line-height:1.5">Le format « 80 en 8 » vient de témoignages de candidats chez Optiver. Ils se contredisent sur la pénalité (−1 ou −2 par erreur), d’où le réglage. La firme peut changer le format.</p>
+</Page>
+<style is:global>
+  calcul-carnet { display: block; border: 1px solid var(--filet); border-radius: 6px; padding: clamp(1.1rem, 4vw, 2rem); margin: 2.5rem auto 1.5rem; max-width: var(--col); }
+  calcul-carnet .jeu, calcul-carnet .fin > h2, calcul-carnet .fin > p { text-align: center; }
+  calcul-carnet .jeu .actions, calcul-carnet .saisie { justify-content: center; }
+  calcul-carnet .fin { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--filet); } calcul-carnet .fin > h2 { margin-top: 0; }
+  calcul-carnet .historique:not(:empty) { margin-top: 1.5rem; padding-top: .5rem; border-top: 1px solid var(--filet); font-family: var(--ui); font-size: 1rem; } calcul-carnet .historique h3 { font-size: 1.0625rem; margin-top: 1rem; }
+  calcul-carnet fieldset { border: 0; padding: 0; margin: 0 0 1.4rem; }
+  calcul-carnet legend { font-weight: 680; padding: 0; margin-bottom: .4rem; }
+  calcul-carnet .reglages label { display: flex; gap: .6rem; align-items: baseline; padding: .3rem 0; }
+  calcul-carnet .reglages b { margin-right: .5rem; }
+  calcul-carnet .ops { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+  calcul-carnet .barre-etat { display: flex; justify-content: space-between; font-weight: 600; padding-bottom: .7rem; border-bottom: 1px solid var(--filet); }
+  calcul-carnet .question { font-size: clamp(1.9rem, 7vw, 3.4rem); font-weight: 650; line-height: 1.2; margin: 2.2rem 0; overflow-wrap: anywhere; min-height: 1.2em; }
+  calcul-carnet .question.suite { font-size: clamp(1.4rem, 5vw, 2.3rem); }
+  calcul-carnet .saisie { display: flex; gap: .6rem; } calcul-carnet .saisie input { font-size: 1.4rem; width: 12rem; }
+  calcul-carnet .choix { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; max-width: 26rem; margin-inline: auto; }
+  calcul-carnet .choix button { font-size: 1.35rem; padding: .9rem; font-variant-numeric: tabular-nums; }
+  calcul-carnet .fin table { margin-top: 1rem; }
+</style>
+<script>
+  import { calcul, choix, ecrire, suite, type Calcul, type Operation } from '../scripts/generateurs';
+  import { evaluer } from '../scripts/calcul';
+  import { ajouterResultat, lire, mmss, resultats } from '../scripts/carnet';
+  const noms: Record<string, string> = { libre: 'Entraînement libre', epreuve: '80 en 8', suites: 'Suites' };
+  customElements.define('calcul-carnet', class extends HTMLElement {
+    connectedCallback() {
+      const $ = <T extends HTMLElement>(s: string) => this.querySelector<T>(s)!;
+      const reglages = $<HTMLFormElement>('.reglages'), jeu = $('.jeu'), fin = $('.fin'), saisie = $<HTMLFormElement>('.saisie'), zoneChoix = $('.choix'), question = $('.question');
+      const champ = saisie.querySelector('input')!;
+      let mode = 'libre', duree = 120, max = Infinity, malus = 0, ops: Operation[] = [], debut = 0, minuterie = 0;
+      let actuel: Calcul, bons = 0, faux = 0, n = 0, erreurs: { c: Calcul; r: string }[] = [];
+      reglages.addEventListener('change', () => {
+        const m = new FormData(reglages).get('mode');
+        $('.ops').hidden = m === 'suites'; $('.malus').hidden = m !== 'epreuve';
+      });
+      const suivante = () => {
+        if (n >= max) return finir();
+        n++;
+        actuel = mode === 'suites' ? suite() : calcul(ops);
+        question.textContent = actuel.texte; question.classList.toggle('suite', mode === 'suites');
+        $('.score').textContent = max === Infinity ? `${bons} justes` : `Question ${n} sur ${max}`;
+        if (mode === 'epreuve') zoneChoix.replaceChildren(...choix(actuel).map((v) => {
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = ecrire(v); b.onclick = () => repondre(v, ecrire(v)); return b;
+        })); else { champ.value = ''; champ.focus(); }
+      };
+      const repondre = (v: number, texte: string) => {
+        if (Math.abs(v - actuel.valeur) < 1e-6) bons++; else { faux++; erreurs.push({ c: actuel, r: texte }); }
+        suivante();
+      };
+      saisie.addEventListener('submit', (e) => { e.preventDefault(); const v = evaluer(champ.value); if (v !== null) repondre(v, champ.value); });
+      $('.passer').onclick = () => { erreurs.push({ c: actuel, r: 'passée' }); suivante(); };
+      $('.arreter').onclick = () => finir();
+      reglages.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const f = new FormData(reglages);
+        mode = f.get('mode') as string; ops = f.getAll('op') as Operation[];
+        if (!ops.length) ops = ['addition', 'soustraction', 'multiplication', 'division'];
+        [duree, max] = mode === 'epreuve' ? [480, 80] : mode === 'suites' ? [360, 12] : [120, Infinity];
+        malus = mode === 'epreuve' ? Number(f.get('malus')) : 0;
+        bons = faux = n = 0; erreurs = []; debut = performance.now();
+        reglages.hidden = true; fin.hidden = true; jeu.hidden = false; saisie.hidden = mode === 'epreuve'; zoneChoix.hidden = mode !== 'epreuve';
+        const battre = () => { const r = duree - (performance.now() - debut) / 1000; $('.temps').textContent = mmss(Math.max(0, Math.ceil(r))); if (r <= 0) finir(); };
+        minuterie = window.setInterval(battre, 200); battre(); suivante();
+      });
+      const finir = () => {
+        if (jeu.hidden) return;
+        clearInterval(minuterie); jeu.hidden = true; reglages.hidden = false; fin.hidden = false;
+        const secondes = Math.round(Math.min(duree, (performance.now() - debut) / 1000));
+        const total = max === Infinity ? bons + faux : max;
+        if (bons + faux > 0) ajouterResultat(`calcul-${mode}`, { bon: bons, total, secondes });
+        fin.replaceChildren();
+        const h = document.createElement('h2'); h.style.marginTop = '0';
+        h.textContent = mode === 'epreuve' ? `Score : ${ecrire(bons + malus * faux)}` : `${bons} justes sur ${total}`;
+        const p = document.createElement('p'); p.textContent = `${bons} justes, ${faux} fausses, en ${mmss(secondes)}.`;
+        fin.append(h, p);
+        if (erreurs.length) {
+          const t = document.createElement('table'); t.className = 'tableau';
+          t.innerHTML = '<thead><tr><th>Question</th><th>Ta réponse</th><th>Bonne réponse</th></tr></thead>';
+          const corps = t.createTBody();
+          for (const { c, r } of erreurs) { const l = corps.insertRow(); l.insertCell().textContent = c.texte; l.insertCell().textContent = r; l.insertCell().textContent = ecrire(c.valeur) + (c.explication ? `. ${c.explication}` : ''); }
+          fin.append(t);
+        }
+        historique();
+      };
+      const historique = () => {
+        const c = lire(), z = $('.historique'); z.replaceChildren();
+        const lignes = Object.keys(noms).flatMap((m) => { const r = resultats(c, `calcul-${m}`); if (!r.length) return []; const best = Math.max(...r.map((x) => x.bon)); return [`${noms[m]} : ${r.length} ${r.length > 1 ? 'séances' : 'séance'}, meilleur score ${best}, dernier ${r.at(-1)!.bon}.`]; });
+        if (!lignes.length) return;
+        const h = document.createElement('h3'); h.textContent = 'Tes résultats'; const ul = document.createElement('ul');
+        for (const l of lignes) { const li = document.createElement('li'); li.textContent = l; ul.append(li); }
+        z.append(h, ul);
+      };
+      historique();
+    }
+  });
+</script>

@@ -1,0 +1,234 @@
+---
+numero: 21
+duree: environ 8 heures avec les exercices
+objectifs:
+  - Reconnaître les biais qui embellissent un backtest
+  - Séparer les données pour garder un test honnête
+  - Corriger un ratio de Sharpe du nombre d’essais
+  - Compter les coûts, l’impact et la capacité
+  - Découper un ordre dans le temps
+  - Juger une perte en cours sans paniquer ni se mentir
+sources:
+  - titre: López de Prado (2018), Advances in Financial Machine Learning
+    detail: Wiley. Lis les chapitres sur la validation croisée en finance et sur les dangers du backtest.
+  - titre: Bailey, Borwein, López de Prado et Zhu (2014), Pseudo-Mathematics and Financial Charlatanism
+    detail: Notices of the AMS, volume 61, pages 458 à 471. Pourquoi un bon backtest est facile à fabriquer. Accès libre.
+    url: https://doi.org/10.1090/noti1105
+  - titre: Bailey et López de Prado (2014), The Deflated Sharpe Ratio
+    detail: Journal of Portfolio Management, volume 40, pages 94 à 107.
+    url: https://doi.org/10.3905/jpm.2014.40.5.094
+  - titre: McLean et Pontiff (2016), Does Academic Research Destroy Stock Return Predictability?
+    detail: Journal of Finance, volume 71, pages 5 à 32. Ce que deviennent 97 signaux publiés.
+    url: https://doi.org/10.1111/jofi.12365
+  - titre: Lo (2002), The Statistics of Sharpe Ratios
+    detail: Financial Analysts Journal, volume 58, pages 36 à 52.
+    url: https://doi.org/10.2469/faj.v58.n4.2453
+  - titre: Almgren et Chriss (2001), Optimal execution of portfolio transactions
+    detail: Journal of Risk, volume 3, pages 5 à 39. Le modèle de base pour découper un ordre.
+    url: https://doi.org/10.21314/JOR.2001.041
+  - titre: Harvey et Liu (2015), Backtesting
+    detail: Journal of Portfolio Management, volume 42, pages 13 à 28.
+    url: https://doi.org/10.3905/jpm.2015.42.1.013
+---
+import Backtest from '../../components/Backtest.astro';
+
+Teste cent stratégies tirées au hasard sur quatre ans de données. La meilleure aura, en moyenne, un ratio de Sharpe de 1,25. Sa courbe sera belle, tu trouveras une histoire pour l’expliquer, et elle ne vaudra rien. Un **backtest** n’est pas une expérience : c’est un souvenir, choisi après coup. Ce chapitre montre comment lui faire dire malgré tout quelque chose d’utile.
+
+## Les façons de tricher sans le vouloir
+
+<Bloc genre="definition" titre="Regarder le futur">
+Le biais d’anticipation (*look-ahead bias*) consiste à utiliser, à une date $t$, une information qui n’était pas disponible à cette date.
+</Bloc>
+
+Il se cache partout :
+
+- Acheter au cours de clôture un signal calculé **avec** ce cours de clôture.
+- Utiliser un bénéfice trimestriel à la fin du trimestre, alors qu’il est publié six semaines plus tard, puis parfois corrigé.
+- Normaliser par une moyenne ou un écart type calculés sur **toute** la période.
+- Choisir les titres selon la composition **actuelle** d’un indice.
+
+Les autres pièges classiques :
+
+- **Survie** (*survivorship bias*) : la base ne contient que les entreprises encore cotées. Une stratégie qui achète ce qui a beaucoup baissé paraît géniale, car les faillites ont disparu.
+- **Prix impossibles** : traiter au milieu de la fourchette, à la clôture sans impact, ou vendre à découvert un titre introuvable.
+- **Dividendes, divisions d’actions, monnaies** : un ajustement oublié crée un faux saut.
+- **Choix répétés** : c’est le plus dangereux, parce qu’il n’y a aucun bug à trouver.
+
+<Bloc genre="methode" titre="Trois tests rapides">
+1. **Décale le signal d’un jour.** Si le résultat s’effondre, l’information était peut-être dans le futur, ou trop rapide pour être traitée.
+2. **Remplace le signal par du bruit.** Le gain moyen avant frais doit être nul si les achats et les ventes s’équilibrent. Sinon, il doit être celui du marché, en proportion de ton exposition.
+3. **Regarde les dix meilleures journées.** S’expliquent-elles par une erreur de données ?
+</Bloc>
+
+## Le nombre d’essais
+
+Sur $T$ années, l’estimation d’un ratio de Sharpe annuel a une erreur type d’environ $\frac{1}{\sqrt T}$ quand il est petit (chapitre 9). Si l’on teste $N$ stratégies **sans valeur** et indépendantes, le meilleur Sharpe observé est environ
+
+$$
+\frac{E[\max(Z_1, \dots, Z_N)]}{\sqrt T} \approx \sqrt{\frac{2\ln N}{T}}.
+$$
+
+L’approximation de droite est un peu trop grande : pour $N = 100$, elle donne $3{,}03$ au lieu de $2{,}51$ au numérateur. Retiens quelques valeurs exactes de $E[\max]$ : $1{,}54$ pour 10 essais, $2{,}51$ pour 100, $3{,}24$ pour 1 000.
+
+<Backtest />
+
+<Bloc genre="definition" titre="Sharpe corrigé">
+Le **Deflated Sharpe Ratio** de Bailey et López de Prado est le niveau de confiance (1 moins la p-value) avec lequel le Sharpe observé dépasse non pas 0, mais le **meilleur Sharpe attendu par hasard** parmi $N$ essais. Il tient compte de la durée, de l’asymétrie, des queues épaisses et de la dispersion des Sharpe essayés. Ce n’est pas la probabilité que la stratégie soit bonne.
+</Bloc>
+
+Le nombre d’essais inclut ceux que tu as **oubliés** : chaque paramètre essayé, chaque univers, chaque période retirée « parce qu’elle était particulière ». Tiens un journal. Des essais corrélés comptent pour moins, mais rarement pour un seul.
+
+Une autre lecture est bayésienne (chapitre 11). Si les vrais Sharpe de tes idées sont normaux, centrés en 0 avec un écart type $s$, un Sharpe observé $\hat S$ sur $T$ années se corrige en
+
+$$
+\hat S \times \frac{s^2}{s^2 + 1/T}.
+$$
+
+Cette correction s’applique aussi au meilleur d’un grand nombre : si l’a priori décrit bien tes idées, le nombre d’essais n’intervient plus.
+
+## Séparer les données
+
+<div class="defile">
+
+| Partie | Rôle | Combien de fois ? |
+|---|---|---|
+| Entraînement | Estimer les paramètres | Autant que tu veux |
+| Validation | Choisir entre des modèles | Peu, et noté |
+| Test | Mesurer le résultat final | **Une fois** |
+
+</div>
+
+Si tu regardes le test, changes une ligne et recommences, le test est devenu une validation. Il n’y a pas de retour en arrière.
+
+En finance, une séparation au hasard est trompeuse : on apprend sur des jours **postérieurs** au test, et les signaux lents, la volatilité et les étiquettes qui se chevauchent rendent les jours voisins semblables. On avance dans le temps (***walk-forward***) : on estime sur le passé, on teste sur l’année suivante, on décale, on recommence.
+
+Il reste un détail. Si l’étiquette du jour $t$ est le rendement des 5 jours **suivants**, les derniers jours d’entraînement contiennent des rendements de la période de test.
+
+<Bloc genre="definition" titre="Purge et embargo">
+La **purge** (*purging*) retire de l’entraînement les observations dont l’étiquette chevauche celle du test. L’**embargo** retire en plus quelques jours **après** le test, quand des données d’entraînement le suivent.
+</Bloc>
+
+L’embargo sert surtout à la **validation croisée purgée** : chaque bloc de dates sert de test à son tour, et l’on entraîne sur ce qui reste, avant et après, une fois les bords nettoyés. Elle utilise mieux des données rares que l’avance dans le temps, mais elle ne reproduit pas ce que tu aurais vraiment su à chaque date.
+
+Les rendements qui se chevauchent trompent aussi les tests. Avec des rendements de $h$ jours calculés chaque jour, le $t$ naïf est gonflé d’un facteur proche de $\sqrt h$ (chapitre 12). Cela vaut pour le test d’une moyenne, ou pour un signal qui évolue lentement.
+
+<Bloc genre="theoreme" titre="Annualiser un Sharpe (Lo)">
+Pour des rendements de période de Sharpe $S$ et d’autocorrélations $\rho_k$, le Sharpe sur $q$ périodes est
+
+$$
+S \times \frac{q}{\sqrt{q + 2\sum_{k=1}^{q-1}(q - k)\rho_k}}.
+$$
+</Bloc>
+
+Sans autocorrélation, on retrouve $\sqrt q$. Une autocorrélation **positive** réduit le vrai chiffre. Elle est fréquente quand les prix sont lissés, dans l’immobilier ou la dette privée. Méfie-toi donc d’un Sharpe quotidien multiplié par 16.
+
+## Les coûts et la capacité
+
+Les coûts de transaction se comptent sur le **montant échangé**, pas sur le capital. L’emprunt et le financement, eux, se comptent sur la **position détenue** :
+
+- **Frais et taxes** : connus.
+- **Demi-fourchette** : à payer si tu veux traiter tout de suite.
+- **Impact** : ton ordre déplace le prix. Selon la règle de la racine (chapitre 14), le coût par titre croît comme $\sqrt{\frac{Q}{V}}$, où $Q$ est ta quantité et $V$ le volume du jour.
+- **Emprunt de titres** et **financement** : par jour de détention.
+
+L’impact augmente avec la taille : le rendement baisse quand le capital grandit, et le **gain en euros** passe par un maximum. C’est la **capacité** de la stratégie. Un Sharpe de 3 sur 2 millions peut intéresser un particulier, et peu de fonds.
+
+<Bloc genre="definition" titre="Implementation shortfall">
+C’est l’écart entre le gain d’un portefeuille papier, traité entièrement au prix du moment de la **décision**, et le gain réel. Il inclut les titres que tu n’as **pas** réussi à acheter.
+</Bloc>
+
+### Découper un ordre
+
+Vendre vite coûte de l’impact. Vendre lentement expose au mouvement du prix. Almgren et Chriss mettent les deux dans une même somme : un coût proportionnel au **carré** de la vitesse, et un risque proportionnel au carré de ce qui reste. L’impact par titre est donc **linéaire** en la vitesse : c’est moins réaliste que la racine, mais on obtient une formule exacte.
+
+<Bloc genre="theoreme" titre="Exécution optimale">
+Si l’on minimise $\int_0^T\left(\eta\,\dot x^2 + \lambda\sigma^2x^2\right)dt$ avec $x(0) = X$ et $x(T) = 0$, la quantité restante est
+
+$$
+\begin{aligned}x(t) &= X\,\frac{\sinh(\kappa(T - t))}{\sinh(\kappa T)},\\ \kappa &= \sqrt{\frac{\lambda\sigma^2}{\eta}}.\end{aligned}
+$$
+</Bloc>
+
+<Preuve>
+L’équation d’Euler-Lagrange est $\ddot x = \kappa^2x$. Ses solutions sont des combinaisons de $e^{\kappa t}$ et $e^{-\kappa t}$, et les deux conditions aux bords donnent la formule.
+</Preuve>
+
+Sans aversion au risque, $\kappa = 0$ et l’on vend à vitesse constante (*TWAP*). Plus $\kappa$ est grand, plus on vend au début. Un signal qui va dans ton sens, ou contre toi, change aussi la vitesse.
+
+Cet impact est **temporaire** : il disparaît quand tu t’arrêtes. Une partie du mouvement est **permanente**, car ton ordre a informé le marché. Si l’impact permanent est linéaire, son coût total est le même pour tous les rythmes : il ne change pas le calendrier optimal. C’est la question qui suit souvent Almgren-Chriss.
+
+### À quoi comparer son exécution ?
+
+<div class="defile">
+
+| Référence | Ce que c’est | Quand s’en servir |
+|---|---|---|
+| Prix d’arrivée | Le milieu quand l’ordre atteint le marché | Le signal est rapide, le retard coûte |
+| TWAP | Prix moyen dans le temps | Ordre simple, volume difficile à prévoir |
+| VWAP | Prix moyen pondéré par le volume du jour | Gros ordre sans urgence |
+| Taux de participation | Une part fixe du volume, par exemple 10 % | Rester discret, sans heure de fin garantie |
+
+</div>
+
+Un piège classique : un très gros ordre **fait** une partie du VWAP. Il s’en écarte donc peu, même s’il a coûté cher.
+
+## Après le lancement
+
+**Attends-toi à moins.** McLean et Pontiff ont suivi 97 signaux publiés dans des revues académiques. Leur rendement moyen est 26 % plus faible après la période étudiée par les auteurs, et 58 % plus faible après la publication. La première baisse est une borne **supérieure** du biais statistique. Les auteurs attribuent les 32 points restants aux investisseurs qui ont lu l’article.
+
+**Une perte est normale.** Avec un Sharpe **vrai** de 1, une année sur six est perdante. Modélise le gain cumulé par $\mu t + \sigma W_t$ :
+
+- la probabilité que la perte cumulée atteigne un jour ou l’autre le niveau $x$ est $e^{-2\mu x/\sigma^2}$, pour $\mu > 0$ et une taille constante ;
+- la baisse depuis le plus haut (*drawdown*) suit, à long terme, une loi exponentielle de moyenne $\frac{\sigma^2}{2\mu}$, soit $\frac{\sigma}{2S}$ avec un Sharpe $S$.
+
+À 10 % de volatilité et un Sharpe de 1, la baisse **moyenne** est de 5 %, et elle dépasse 15 % pendant 5 % du temps. C’est la baisse à une date prise au hasard. La baisse **maximale** est bien plus grande, et augmente avec la durée : en moyenne environ 8 % sur un an, 15 % sur cinq ans et 18 % sur dix ans.
+
+<Bloc genre="methode" titre="Décider d’arrêter">
+1. **Avant** de lancer, écris la perte et la durée qui te feraient douter.
+2. Compare la perte à la loi de la baisse **maximale** sur la même durée, avec un Sharpe **prudent**, pas celui du backtest.
+3. Cherche une **cause** : coûts plus hauts, signal encombré, erreur d’exécution, marché changé.
+4. **Réduis** la taille avant d’arrêter, au lieu de choisir entre tout et rien.
+</Bloc>
+
+Vérifie aussi, chaque jour, que le résultat réel suit la simulation refaite **sur la même période**. Un écart entre les deux révèle un bug bien plus vite qu’un test statistique.
+
+<Bloc genre="piege" titre="Quatre phrases à ne pas dire en entretien">
+- **« Mon backtest a un Sharpe de 4. »** Sans dire les coûts, la taille et le nombre d’essais.
+- **« J’ai retiré 2008, c’était exceptionnel. »** C’est justement une année à montrer.
+- **« Le test hors échantillon est bon, après quelques ajustements. »** Il n’est plus hors échantillon.
+- **« Ça ne perd jamais plus de 5 %. »** Pas encore.
+</Bloc>
+
+## La méthode à l’oral
+
+<Bloc genre="methode" titre="« Critique ce backtest »">
+1. **Données** : disponibles à cette date ? Titres disparus ? Ajustements ?
+2. **Prix d’exécution** : à quel prix, avec quel délai, pour quelle taille ?
+3. **Essais** : combien de variantes, et comment le test a-t-il été gardé ?
+4. **Statistique** : durée, erreur type, autocorrélation, chevauchement.
+5. **Concentration** : le gain vient-il de quelques jours, titres ou années ?
+6. **Raison** : pourquoi cela marcherait-il encore demain ?
+</Bloc>
+
+## Lexique
+
+<div class="defile">
+
+| Français | Anglais |
+|---|---|
+| Biais d’anticipation | Look-ahead bias |
+| Biais du survivant | Survivorship bias |
+| Surapprentissage | Overfitting |
+| Hors échantillon | Out of sample |
+| Validation glissante | Walk-forward validation |
+| Purge, embargo | Purging, embargo |
+| Impact de marché | Market impact |
+| Capacité | Capacity |
+| Baisse depuis le plus haut | Drawdown |
+| Glissement | Slippage |
+| Prix de décision | Decision price |
+| Prix d’arrivée | Arrival price |
+| Taux de participation | Participation rate |
+| Impact temporaire, permanent | Temporary, permanent impact |
+
+</div>

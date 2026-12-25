@@ -1,0 +1,396 @@
+exercices:
+  - id: "5.1"
+    niveau: 1
+    titre: Variance of a sum
+    enonce: "$X$ and $Y$ have standard deviations 3 and 4, and their correlation is $0.5$. What is $\\operatorname{Var}(X + Y)$?"
+    indices: ["Covariance : $\\rho\\,\\sigma_X\\sigma_Y$. Elle compte deux fois."]
+    reponse: { valeur: "37", affichage: "$9 + 16 + 2 \\times 6 = 37$" }
+    solution: |
+      $\operatorname{Cov}(X, Y) = 0{,}5 \times 3 \times 4 = 6$, donc $\operatorname{Var}(X + Y) = 9 + 16 + 12 = 37$. L'écart type vaut environ $6{,}08$ : entre 5, sa valeur sans corrélation, et 7, sa valeur avec une corrélation de 1.
+  - id: "5.2"
+    niveau: 1
+    titre: Sum against difference
+    enonce: "$\\operatorname{Var}(X) = 4$, $\\operatorname{Var}(Y) = 9$ and $\\operatorname{Cov}(X, Y) = 2$. What is $\\operatorname{Cov}(X + Y,\\, X - Y)$?"
+    indices: ["Développe comme un produit. Que deviennent les termes croisés ?"]
+    reponse: { valeur: "-5", affichage: "$4 - 9 = -5$" }
+    solution: |
+      Par bilinéarité, $\operatorname{Var}(X) - \operatorname{Cov}(X, Y) + \operatorname{Cov}(Y, X) - \operatorname{Var}(Y) = 4 - 9$. La covariance de $X$ et $Y$ ne joue aucun rôle. Somme et différence sont non corrélées exactement quand les variances sont égales. Si le couple est de plus gaussien, elles sont alors indépendantes.
+  - id: "5.3"
+    niveau: 1
+    titre: Part and whole
+    enonce: "A stock's returns in the first and second half of the year are independent, with the same positive standard deviation. The year's return is their sum. What is the correlation between the first half's return and the year's return?"
+    indices: ["$\\operatorname{Cov}(X, X + Y) = \\operatorname{Var}(X)$ ici."]
+    reponse: { valeur: "1/sqrt(2)", affichage: "$\\frac{1}{\\sqrt2} \\approx 0{,}707$" }
+    solution: |
+      $\operatorname{Cov}(X, X + Y) = \sigma^2$, et l'écart type de l'année est $\sigma\sqrt2$. D'où $\rho = \frac{\sigma^2}{\sigma \cdot \sigma\sqrt2}$. Son carré vaut $\frac12$ : le premier semestre explique la moitié de la variance de l'année.
+  - id: "5.4"
+    niveau: 1
+    titre: Hedge ratio
+    enonce: "Your position has a daily P&L with standard deviation 30. One unit of a hedging instrument has a daily P&L with standard deviation 20, in the same currency. The correlation between the two is $0.8$. How many units should you sell to minimise the variance of your total P&L? (Fractions are allowed.)"
+    indices: ["$h^* = \\rho\\,\\sigma_X / \\sigma_Y$"]
+    reponse: { valeur: "1.2", affichage: "$0{,}8 \\times \\frac{30}{20} = 1{,}2$" }
+    solution: |
+      $h^* = \frac{\operatorname{Cov}(X, Y)}{\operatorname{Var}(Y)} = \frac{0{,}8 \times 30 \times 20}{400} = 1{,}2$. Égaliser les écarts types donnerait $1{,}5$ unité : c'est trop, car une partie des mouvements de l'instrument est sans rapport avec ta position.
+  - id: "5.5"
+    niveau: 1
+    titre: The floor
+    enonce: "Many random variables each have standard deviation 30, and every pair has correlation $0.16$. What does the standard deviation of their average approach as their number grows?"
+    indices: ["La variance de la moyenne tend vers $\\rho\\,\\sigma^2$."]
+    reponse: { valeur: "12", affichage: "$30\\sqrt{0{,}16} = 12$" }
+    solution: |
+      $\operatorname{Var} = \frac{\sigma^2}{n} + \left(1 - \frac1n\right)\rho\,\sigma^2$ tend vers $\rho\,\sigma^2$, donc l'écart type vers $\sigma\sqrt\rho = 30 \times 0{,}4$. Une corrélation qui paraît faible laisse 40 % de l'écart type.
+  - id: "5.6"
+    niveau: 1
+    titre: Conditional mean
+    enonce: "$(X, Y)$ is jointly normal. $X$ has mean 50 and standard deviation 10, $Y$ has mean 100 and standard deviation 20, and their correlation is $0.6$. What is $E[Y \\mid X = 65]$?"
+    indices: ["Combien d'écarts types au-dessus de sa moyenne $X$ vaut-il ?", "$Y$ est attendu à $\\rho$ fois ce nombre, en écarts types de $Y$."]
+    reponse: { valeur: "118", affichage: "$100 + 0{,}6 \\times 1{,}5 \\times 20 = 118$" }
+    solution: |
+      $X$ est à $1{,}5$ écart type au-dessus de sa moyenne. $Y$ est donc attendu à $0{,}6 \times 1{,}5 = 0{,}9$ écart type au-dessus de la sienne : $100 + 0{,}9 \times 20$. L'incertitude qui reste est de $20\sqrt{1 - 0{,}36} = 16$.
+  - id: "5.7"
+    niveau: 1
+    titre: A die, then coins
+    enonce: You roll a fair die, then toss as many fair coins as the die shows. What is the expected number of heads?
+    indices: ["Conditionne sur le résultat $N$ du dé."]
+    reponse: { valeur: "7/4", affichage: "$\\frac{3{,}5}{2} = 1{,}75$" }
+    solution: |
+      Sachant $N$, le nombre moyen de « face » est $\frac N2$. Par l'espérance totale, $E\left[\frac N2\right] = \frac{3{,}5}{2}$.
+  - id: "5.8"
+    niveau: 1
+    titre: Three dice, one total
+    enonce: Three fair dice are rolled and you are told that the total is 15. What is the expected value of the first die?
+    indices: ["Les trois dés jouent le même rôle."]
+    reponse: { valeur: "5", affichage: "$\\frac{15}{3} = 5$" }
+    solution: |
+      Les trois espérances sachant le total sont égales par symétrie, et leur somme est 15. Aucune énumération n'est nécessaire.
+  - id: "5.9"
+    niveau: 2
+    titre: How spread out?
+    enonce: You roll a fair die, then toss as many fair coins as the die shows. What is the variance of the number of heads?
+    indices: ["Deux sources d'aléa : utilise la décomposition de la variance.", "$\\operatorname{Var}(S \\mid N) = \\frac N4$ et $E[S \\mid N] = \\frac N2$."]
+    reponse: { valeur: "77/48", affichage: "$\\frac{77}{48} \\approx 1{,}604$" }
+    solution: |
+      Variance moyenne qui reste : $\frac{E[N]}{4} = \frac{7}{8}$. Variance de la moyenne : $\frac{\operatorname{Var}(N)}{4} = \frac{35}{48}$. Total : $\frac{42 + 35}{48}$.
+  - id: "5.10"
+    niveau: 2
+    titre: Risk of a trading day
+    enonce: "The number of trades you make in a day is Poisson with mean 100. Each trade's P&L has mean 3 and standard deviation 4. All P&Ls are independent of each other and of the number of trades. What is the standard deviation of the day's total P&L?"
+    indices: ["$\\operatorname{Var}(S) = \\sigma^2 E[N] + \\mu^2 \\operatorname{Var}(N)$", "Pour une loi de Poisson, $E[N] = \\operatorname{Var}(N)$."]
+    reponse: { valeur: "50", affichage: "$\\sqrt{100 \\times (16 + 9)} = 50$" }
+    solution: |
+      $\operatorname{Var}(S) = 16 \times 100 + 9 \times 100 = 2\,500$. Oublier l'aléa du nombre de transactions donnerait un écart type de 40 : la variance serait sous-estimée de 36 %.
+  - id: "5.11"
+    niveau: 2
+    titre: Two independent estimates
+    enonce: "Two unbiased estimates of the same quantity have independent errors, with standard deviations 3 and 6. The first says 100 and the second says 110. Which weighted average of the two has the smallest variance? Give its value."
+    indices: ["Des poids proportionnels aux précisions, $1/9$ et $1/36$."]
+    reponse: { valeur: "102", affichage: "$\\frac{4 \\times 100 + 110}{5} = 102$" }
+    solution: |
+      Les précisions $\frac19$ et $\frac1{36}$ sont dans un rapport de 4 à 1, d'où les poids $\frac45$ et $\frac15$. La variance obtenue est $\frac{36}{5} = 7{,}2$, soit un écart type d'environ $2{,}68$ : la seconde estimation aide, même si elle est deux fois moins précise.
+  - id: "5.12"
+    niveau: 2
+    titre: Moving your fair value
+    enonce: "You believe an asset's value is normal with mean 50 and standard deviation 3. You then observe a signal equal to the value plus an independent normal noise with mean 0 and standard deviation 4. The signal reads 60. What is your new expected value?"
+    indices: ["$k = \\frac{\\tau^2}{\\tau^2 + s^2}$", "Tu te déplaces d'une fraction $k$ de la surprise, qui vaut 10."]
+    reponse: { valeur: "53.6", affichage: "$50 + \\frac{9}{25} \\times 10 = 53{,}6$", tolerance: 0.001 }
+    solution: |
+      $k = \frac{9}{9 + 16} = 0{,}36$. Ton nouvel écart type est $3\sqrt{1 - 0{,}36} = 2{,}4$. Il ne dépend pas de la valeur lue : même un signal surprenant réduit l'incertitude d'autant. C'est une propriété du modèle gaussien, fausse en général.
+  - id: "5.13"
+    niveau: 2
+    titre: A correlated to B, B to C
+    enonce: "The correlation between $A$ and $B$ is $0.6$, and the correlation between $B$ and $C$ is $0.6$. What is the smallest possible correlation between $A$ and $C$?"
+    indices: ["Vois chaque corrélation comme le cosinus d'un angle.", "$ab - \\sqrt{(1 - a^2)(1 - b^2)}$"]
+    reponse: { valeur: "-7/25", affichage: "$0{,}36 - 0{,}64 = -0{,}28$" }
+    solution: |
+      La borne est $0{,}6 \times 0{,}6 - \sqrt{0{,}64 \times 0{,}64} = -0{,}28$. Elle est atteinte par $A = 0{,}6\,B + 0{,}8\,Z$ et $C = 0{,}6\,B - 0{,}8\,Z$, avec $B$ et $Z$ non corrélées et de variance 1. Pour que $A$ et $C$ soient forcément corrélées positivement, il faut et il suffit que $a^2 + b^2 > 1$ (avec $a, b > 0$).
+  - id: "5.14"
+    niveau: 2
+    titre: Both up
+    enonce: "Tomorrow's returns of two stocks are jointly normal, with mean 0 and correlation $0.5$. What is the probability that both are positive?"
+    indices: ["$\\frac14 + \\frac{\\arcsin\\rho}{2\\pi}$", "$\\arcsin\\frac12 = \\frac\\pi6$"]
+    reponse: { valeur: "1/3", affichage: "$\\frac14 + \\frac1{12} = \\frac13$" }
+    solution: |
+      Une corrélation de $0{,}5$ ne fait passer la probabilité que de $\frac14$ à $\frac13$. Les deux actions évoluent dans le même sens deux fois sur trois.
+  - id: "5.15"
+    niveau: 2
+    titre: Sixes against ones
+    enonce: "A fair die is rolled $n$ times. What is the correlation between the number of sixes and the number of ones?"
+    indices: ["Écris chaque nombre comme une somme d'indicatrices.", "Sur un même lancer, le produit des deux indicatrices est nul."]
+    reponse: { valeur: "-1/5", affichage: "$-\\frac{n/36}{5n/36} = -\\frac15$" }
+    solution: |
+      La covariance est $-\frac{n}{36}$, et chaque variance $\frac{5n}{36}$. Le nombre de lancers disparaît. Contrôle : les six effectifs ont une somme constante, donc de variance nulle, ce qui impose $6 + 30\rho = 0$.
+  - id: "5.16"
+    niveau: 2
+    titre: What the hedge leaves
+    enonce: "Your position has a P&L with standard deviation 50. You hedge it with an instrument whose P&L has correlation $0.8$ with yours, choosing the quantity that minimises the variance. What is the standard deviation of your hedged P&L?"
+    indices: ["$\\sigma_X\\sqrt{1 - \\rho^2}$"]
+    reponse: { valeur: "30", affichage: "$50 \\times \\sqrt{1 - 0{,}64} = 30$" }
+    solution: |
+      Une corrélation de $0{,}8$ élimine 64 % de la variance, mais seulement 40 % de l'écart type. Pour diviser le risque par deux, il faut $\sqrt{1 - \rho^2} = \frac12$, soit $\rho \approx 0{,}87$.
+  - id: "5.17"
+    niveau: 2
+    titre: Roll until a six
+    enonce: You roll a fair die until the first six. What is the expected sum of all the rolls, including the six?
+    indices: ["Combien de lancers avant le six, en moyenne ?", "Sachant qu'un lancer n'est pas un six, quelle est sa moyenne ?"]
+    reponse: { valeur: "21", affichage: "$5 \\times 3 + 6 = 21$" }
+    solution: |
+      Soit $N$ le nombre de lancers. Sachant $N$, les $N - 1$ premiers sont uniformes de 1 à 5, de moyenne 3, et le dernier vaut 6. L'espérance est donc $3\,(E[N] - 1) + 6 = 3 \times 5 + 6$.
+
+      Contrôle en conditionnant sur le premier lancer : $E = 3{,}5 + \frac56 E$, donc $E = 21$. On trouve aussi $3{,}5 \times E[N]$, mais la formule de la somme aléatoire du cours ne s'applique pas telle quelle : $N$ dépend des lancers. L'égalité vient ici d'un résultat plus général, l'identité de Wald.
+  - id: "5.18"
+    niveau: 3
+    titre: When diversification does nothing
+    enonce: "Two assets have volatilities 10% and 20%, and correlation $0.5$. You invest a fraction $w$ in the first and $1 - w$ in the second. Which $w$ minimises the variance?"
+    indices: ["La variance est un polynôme du second degré en $w$.", "$w = \\frac{\\sigma_2^2 - \\rho\\sigma_1\\sigma_2}{\\sigma_1^2 + \\sigma_2^2 - 2\\rho\\sigma_1\\sigma_2}$"]
+    reponse: { valeur: "1", affichage: "$\\frac{400 - 100}{100 + 400 - 200} = 1$" }
+    solution: |
+      Tout va dans le premier actif. C'est le cas limite $\rho = \frac{\sigma_1}{\sigma_2}$ : ajouter un peu du second augmente le risque exactement autant que réduire le premier le diminue, au premier ordre. Au-delà de cette corrélation, il faudrait **vendre** l'actif le plus volatil.
+  - id: "5.19"
+    niveau: 3
+    titre: The crowd of analysts
+    enonce: "A very large number of analysts estimate the same value. Their errors have mean 0, the same variance, and a correlation of $0.2$ for every pair. In the limit, the average of all their estimates is as accurate as the average of how many analysts with independent errors of that same variance?"
+    indices: ["Variance de la moyenne : elle tend vers $\\rho\\,\\sigma^2$.", "Avec $m$ analystes indépendants, elle vaut $\\sigma^2 / m$."]
+    reponse: { valeur: "5", affichage: "$\\frac{1}{0{,}2} = 5$" }
+    solution: |
+      $\rho\,\sigma^2 = \frac{\sigma^2}{m}$ donne $m = \frac1\rho$. Mille avis qui partagent les mêmes sources valent cinq avis indépendants. C'est aussi pourquoi cent signaux de trading très semblables apportent peu.
+  - id: "5.20"
+    niveau: 3
+    titre: The other strategy
+    enonce: "The daily P&Ls of strategies A and B are jointly normal with mean 0 and correlation $0.5$. The P&L of B has a standard deviation of 100. You learn only that A made money today. What is the expected P&L of B?"
+    indices: ["Conditionne d'abord sur la valeur exacte de A, puis moyenne.", "Pour $Z$ centrée réduite, $E[Z \\mid Z > 0] = \\sqrt{2/\\pi}$."]
+    reponse: { valeur: "50*sqrt(2/pi)", affichage: "$50\\sqrt{\\frac2\\pi} \\approx 39{,}9$" }
+    solution: |
+      Soit $Z$ le résultat de A en écarts types. $E[B \mid Z] = 0{,}5 \times 100\, Z = 50Z$. En moyennant sur $Z > 0$, on obtient $50\, E[Z \mid Z > 0] = 50 \times \frac{\varphi(0)}{1/2} = 50\sqrt{\frac2\pi}$, où $\varphi$ est la densité normale centrée réduite.
+  - id: "5.21"
+    niveau: 3
+    titre: Looking back from the end
+    enonce: "$S_n$ is the sum of $n$ independent standard normal steps. You are told the value of $S_{30}$. What is the conditional variance of $S_{10}$?"
+    indices: ["$\\operatorname{Cov}(S_{10}, S_{30}) = \\operatorname{Var}(S_{10}) = 10$", "$\\operatorname{Var}(Y \\mid X) = \\sigma_Y^2 (1 - \\rho^2)$"]
+    reponse: { valeur: "20/3", affichage: "$10 - \\frac{10^2}{30} = \\frac{20}{3} \\approx 6{,}67$" }
+    solution: |
+      Le couple est gaussien avec $\rho^2 = \frac{10^2}{10 \times 30} = \frac13$, donc la variance est $10 \times \frac23$. En général, pour $m \le n$, elle vaut $\frac{m(n - m)}{n}$ : nulle aux deux bouts, maximale au milieu. La moyenne est $\frac{S_{30}}{3}$, par symétrie entre les pas.
+  - id: "5.22"
+    niveau: 3
+    titre: Two envelopes, with a prior
+    enonce: |
+      A fair coin is tossed until the first head; let $K \ge 1$ be the number of tosses. One envelope receives $2^K$ dollars and another receives $2^{K+1}$ dollars. You pick one of the two at random, open it, and find 8 dollars. What is the expected amount, in dollars, in the other envelope?
+    indices: ["Deux scénarios seulement : $K = 2$ ou $K = 3$.", "Leurs probabilités a priori ne sont pas égales."]
+    reponse: { valeur: "8", affichage: "$\\frac23 \\times 4 + \\frac13 \\times 16 = 8$" }
+    solution: |
+      Tu vois 8 si $K = 3$ et que tu as pris la plus petite, ou si $K = 2$ et que tu as pris la plus grande. Les probabilités a priori sont $\frac18$ et $\frac14$, avec le même facteur $\frac12$ pour ton choix. Donc $P(K = 2 \mid 8) = \frac23$, et l'autre enveloppe contient 4 avec probabilité $\frac23$, 16 avec probabilité $\frac13$.
+
+      Changer ne rapporte rien en moyenne : 8 contre 8. Le raisonnement naïf « une chance sur deux » donnait 10, parce qu'il ignorait la loi des montants.
+
+      L'égalité tient pour tout montant d'au moins 4 dollars. Elle ne contredit pas le cours : ici, l'espérance des montants est infinie.
+  - id: "5.23"
+    niveau: 3
+    titre: Smallest and largest
+    enonce: "$U$ and $V$ are independent and uniform on $[0, 1]$. What is the covariance between $\\min(U, V)$ and $\\max(U, V)$?"
+    indices: ["Que vaut le produit $\\min(U, V) \\times \\max(U, V)$ ?", "Les moyennes sont $\\frac13$ et $\\frac23$ (chapitre 4)."]
+    reponse: { valeur: "1/36", affichage: "$\\frac14 - \\frac29 = \\frac1{36}$" }
+    solution: |
+      Le produit du minimum et du maximum est $UV$, d'espérance $\frac14$. On retire $\frac13 \times \frac23 = \frac29$. Chacun a pour variance $\frac1{18}$, donc la corrélation est $\frac12$ : un grand minimum oblige le maximum à être grand.
+  - id: "5.24"
+    niveau: 3
+    titre: The better of two
+    enonce: "$X$ and $Y$ are jointly normal, each with mean 0 and standard deviation 10, and their correlation is $0.5$. What is $E[\\max(X, Y)]$?"
+    indices: ["$\\max(X, Y) = Y + \\max(X - Y, 0)$", "Quel est l'écart type de $X - Y$ ?", "$E[\\max(D, 0)] = \\frac{\\sigma_D}{\\sqrt{2\\pi}}$ si $D$ suit $\\mathcal N(0, \\sigma_D^2)$."]
+    reponse: { valeur: "10/sqrt(2*pi)", affichage: "$\\frac{10}{\\sqrt{2\\pi}} \\approx 3{,}99$" }
+    solution: |
+      $\operatorname{Var}(X - Y) = 100 + 100 - 2 \times 50 = 100$. Donc $E[\max(X, Y)] = 0 + \frac{10}{\sqrt{2\pi}}$. En général, on obtient $\sigma\sqrt{\frac{1 - \rho}{\pi}}$. Avoir le choix vaut d'autant plus que les deux variables sont **peu** corrélées, et ne vaut rien si $\rho = 1$.
+  - id: "5.25"
+    niveau: 3
+    titre: A portfolio that looks diversified
+    enonce: |
+      You run 20 strategies with equal weights. Each has the same volatility, and in the past data the average correlation between them is $0.1$. How volatile is the portfolio, compared with a single strategy? Would you add 20 more strategies of the same kind? What could make the true risk higher than your answer, and how would you check?
+    indices: ["Calcule $\\sqrt{\\frac1n + \\left(1 - \\frac1n\\right)\\rho}$ pour $n = 20$, puis $n = 40$, puis à la limite.", "Refais le calcul avec une corrélation de $0{,}5$."]
+    solution: |
+      **Le calcul.** La volatilité relative est $\sqrt{0{,}05 + 0{,}95 \times 0{,}1} = \sqrt{0{,}145} \approx 38\,\%$ de celle d'une stratégie. Avec des stratégies non corrélées, ce serait $\frac{1}{\sqrt{20}} \approx 22\,\%$.
+
+      **Vingt de plus.** On passe à $\sqrt{0{,}025 + 0{,}975 \times 0{,}1} = 35\,\%$, et la limite est $\sqrt{0{,}1} \approx 32\,\%$. Le gain est faible. Une seule stratégie d'un genre vraiment différent peut aider davantage que vingt du même genre.
+
+      **Ce qui peut mal tourner.** La corrélation peut augmenter pendant une crise : à $0{,}5$, la volatilité relative est de $72\,\%$, presque le double de ce qui était prévu. Les stratégies peuvent partager un risque caché (même facteur, même source de financement, mêmes concurrents forcés de vendre ensemble). La corrélation estimée est elle-même bruitée. Et une corrélation faible ne dit rien des pertes extrêmes simultanées.
+
+      **Comment vérifier.** Calcule les corrélations sur les pires journées du marché et sur des périodes différentes, en te méfiant de l'échantillon réduit. Sélectionner les jours extrêmes modifie aussi mécaniquement la corrélation mesurée. Simule un scénario où elles montent à $0{,}5$ ou plus. Cherche les facteurs communs. Puis fixe la taille des positions pour survivre à ce scénario, pas à la moyenne historique.
+
+quiz:
+  minutes: 14
+  questions:
+    - id: q5-1
+      enonce: "$\\operatorname{Cov}(X, Y) = 0$. Which statement must be true?"
+      choix: ["$X$ and $Y$ are independent", "$E[XY] = E[X]\\,E[Y]$", "$E[Y \\mid X] = E[Y]$", "$X$ or $Y$ is constant"]
+      bonne: 1
+      explication: "C'est la définition. Avec $X$ normale centrée et $Y = X^2$, la covariance est nulle, mais $E[Y \\mid X] = X^2$."
+    - id: q5-2
+      enonce: "The correlation between $X$ and $Y$ is $0.4$. What is the correlation between $2X + 1$ and $-3Y$?"
+      choix: ["$-2.4$", "$-0.4$", "$0.4$", "$2.4$"]
+      bonne: 1
+      explication: "Une corrélation ignore les unités et les origines. Seul le signe du facteur $-3$ compte."
+    - id: q5-3
+      enonce: "$X$ and $Y$ have standard deviations 2 and 1, and correlation $0.5$. What is $\\operatorname{Var}(X - Y)$?"
+      choix: ["$1$", "$2$", "$3$", "$7$"]
+      bonne: 2
+      explication: "$4 + 1 - 2 \\times 0{,}5 \\times 2 \\times 1 = 3$. La réponse 7 est la variance de la somme."
+    - id: q5-4
+      enonce: Five random variables have the same positive variance, and every pair has the same correlation. What is the smallest possible value of that correlation?
+      choix: ["$-1/4$", "$-1/3$", "$-1/2$", "$-1$"]
+      bonne: 0
+      explication: "La variance de la somme, proportionnelle à $5 + 20\\rho$, doit être positive ou nulle."
+    - id: q5-5
+      enonce: "$X$ and $Y$ are jointly normal with correlation $0.8$. By how much does observing $X$ reduce the standard deviation of $Y$?"
+      choix: ["20%", "36%", "40%", "64%"]
+      bonne: 2
+      explication: "Il reste $\\sqrt{1 - 0{,}64} = 60\\,\\%$ de l'écart type. C'est la **variance** qui baisse de 64 %."
+    - id: q5-6
+      enonce: "$X$ and $Y$ have mean 0 and positive variances, and $E[Y \\mid X = x] = 2x$ for all $x$. What is $E[X \\mid Y = y]$?"
+      choix: ["$y/2$", "$2y$", "$0$", "It cannot be determined from this information"]
+      bonne: 3
+      explication: "Dans le cas gaussien, par exemple, la pente inverse est $\\rho^2 / 2$ : elle dépend du bruit autour de la droite."
+    - id: q5-7
+      enonce: "$X$ and $Y$ are independent and identically distributed, with a finite mean. What is $E[X \\mid X + Y = 10]$?"
+      choix: ["$5$", "$E[X]$", "$10 - E[X]$", "It depends on the distribution"]
+      bonne: 0
+      explication: "Par symétrie, $X$ et $Y$ ont la même espérance sachant la somme, et ces espérances s'ajoutent à 10."
+    - id: q5-8
+      enonce: "Your prior for a value is normal with variance 4. You observe the value plus an independent normal noise of variance 4. What is your posterior variance?"
+      choix: ["$1$", "$2$", "$4$", "$8$"]
+      bonne: 1
+      explication: "Les précisions s'ajoutent : $\\frac14 + \\frac14 = \\frac12$."
+    - id: q5-9
+      enonce: "Midterm and final scores are jointly normal with correlation $0.5$. A student scored 2 standard deviations above the mean on the midterm. The best prediction for the final is"
+      choix: ["2 standard deviations above the mean", "1 standard deviation above the mean", "the mean", "1 standard deviation below the mean"]
+      bonne: 1
+      explication: "$\\rho x = 0{,}5 \\times 2$. La prévision se rapproche de la moyenne, sans passer de l'autre côté."
+    - id: q5-10
+      enonce: "$Y$ has a finite variance. Which statement is always true?"
+      choix: ["$E[Y \\mid X]$ is a constant", "$\\operatorname{Var}(E[Y \\mid X]) = \\operatorname{Var}(Y)$", "$E[Y \\mid X] = E[Y]$", "$E\\big[E[Y \\mid X]\\big] = E[Y]$"]
+      bonne: 3
+      explication: "C'est l'espérance totale. $E[Y \\mid X]$ est une variable aléatoire, de variance au plus $\\operatorname{Var}(Y)$."
+
+cartes:
+  - { id: c5-1, recto: "$\\operatorname{Var}(aX + bY)$ ?", verso: "$a^2\\sigma_X^2 + b^2\\sigma_Y^2 + 2ab\\,\\rho\\,\\sigma_X\\sigma_Y$" }
+  - { id: c5-2, recto: "Covariance nulle : que peut-on en conclure ?", verso: "Pas de lien linéaire. L'indépendance n'en découle pas en général. Elle en découle si le **couple** est gaussien, ou si ce sont deux indicatrices." }
+  - { id: c5-3, recto: "$n$ actifs de volatilité $\\sigma$ et de corrélation $\\rho$ deux à deux : volatilité limite de la moyenne ?", verso: "$\\sigma\\sqrt\\rho$ quand $n \\to \\infty$ (avec $\\rho \\ge 0$)" }
+  - { id: c5-4, recto: "Quantité de $Y$ à vendre pour couvrir $X$ au mieux, et écart type restant ?", verso: "$h^* = \\rho\\,\\sigma_X / \\sigma_Y$ ; il reste $\\sigma_X\\sqrt{1 - \\rho^2}$." }
+  - { id: c5-5, recto: "$\\rho_{AB} = a$ et $\\rho_{BC} = b$ : bornes de $\\rho_{AC}$ ?", verso: "$ab \\pm \\sqrt{(1 - a^2)(1 - b^2)}$, soit le cosinus de la somme ou de la différence des angles." }
+  - { id: c5-6, recto: "Plus petite corrélation commune possible entre $n$ variables ?", verso: "$-\\frac{1}{n-1}$" }
+  - { id: c5-7, recto: "Couple gaussien : loi de $Y$ sachant $X = x$ ?", verso: "Normale, de moyenne $\\mu_Y + \\rho\\frac{\\sigma_Y}{\\sigma_X}(x - \\mu_X)$ et de variance $\\sigma_Y^2(1 - \\rho^2)$" }
+  - { id: c5-8, recto: "Comment fabriquer deux normales centrées réduites de corrélation $\\rho$ ?", verso: "$X = Z_1$ et $Y = \\rho Z_1 + \\sqrt{1 - \\rho^2}\\,Z_2$, avec $Z_1, Z_2$ indépendantes et centrées réduites" }
+  - { id: c5-9, recto: "Couple gaussien centré, de variances non nulles : $P(X > 0, Y > 0)$ ?", verso: "$\\frac14 + \\frac{\\arcsin\\rho}{2\\pi}$ ; un tiers si $\\rho = \\frac12$" }
+  - { id: c5-10, recto: "Espérance totale et décomposition de la variance ?", verso: "$E[Y] = E\\big[E[Y \\mid X]\\big]$ et $\\operatorname{Var}(Y) = E[\\operatorname{Var}(Y \\mid X)] + \\operatorname{Var}(E[Y \\mid X])$" }
+  - { id: c5-11, recto: "Somme de $N$ gains i.i.d., $N$ indépendant des gains : espérance et variance ?", verso: "$\\mu E[N]$ et $\\sigma^2 E[N] + \\mu^2\\operatorname{Var}(N)$" }
+  - { id: c5-12, recto: "De quel problème $E[Y \\mid X]$ est-elle la solution ?", verso: "C'est la fonction de $X$ qui minimise l'erreur quadratique moyenne de prévision de $Y$." }
+  - { id: c5-13, recto: "A priori $\\mathcal N(\\mu, \\tau^2)$, signal $S$ de bruit gaussien indépendant $\\mathcal N(0, s^2)$ : nouvelle estimation ?", verso: "$\\mu + k(S - \\mu)$ avec $k = \\frac{\\tau^2}{\\tau^2 + s^2}$ ; les précisions s'ajoutent." }
+  - { id: c5-14, recto: "Qu'est-ce que la régression vers la moyenne ?", verso: "En écarts types, la prévision linéaire de $Y$ est $\\rho x$ : moins extrême que $x$ si $|\\rho| < 1$ et $x \\ne 0$. Aucune cause n'est nécessaire." }
+
+python:
+  - id: p5-1
+    titre: Portfolio risk and hedging
+    enonce: |
+      Write `portfolio_vol(w, vols, corr)`, the standard deviation of $\sum_i w_i X_i$, where `vols` lists the standard deviations and `corr` is the correlation matrix (a list of lists). Then write `hedge(vol_x, vol_y, rho)`, which returns the pair (quantity of $Y$ to sell, standard deviation left).
+    depart: |
+      import math
+
+      def portfolio_vol(w, vols, corr):
+          ...
+
+      def hedge(vol_x, vol_y, rho):
+          ...
+    tests: |
+      assert abs(portfolio_vol([1, 1], [3, 4], [[1, 0.5], [0.5, 1]]) - math.sqrt(37)) < 1e-9, "exercice 5.1 : on attend la racine de 37"
+      assert abs(portfolio_vol([1, -1], [2, 2], [[1, 1], [1, 1]])) < 1e-9, "deux actifs identiques, l'un acheté, l'autre vendu : risque nul"
+      equal = lambda n, r: portfolio_vol([1 / n] * n, [0.2] * n, [[1 if i == j else r for j in range(n)] for i in range(n)])
+      assert abs(equal(20, 0.1) - 0.2 * math.sqrt(0.145)) < 1e-9, "20 actifs corrélés à 0,1"
+      h, left = hedge(30, 20, 0.8)
+      assert abs(h - 1.2) < 1e-9 and abs(left - 18) < 1e-9, "on attend une quantité de 1,2 et un écart type de 18"
+      assert abs(hedge(30, 20, -0.5)[0] + 0.75) < 1e-9, "corrélation négative : la quantité à vendre est négative"
+      assert abs(portfolio_vol([1, -h], [30, 20], [[1, 0.8], [0.8, 1]]) - left) < 1e-9, "les deux fonctions doivent s'accorder"
+      print("Volatilité pour 1, 5, 20, 100 actifs (corrélation 0,25) :", [round(equal(n, 0.25), 3) for n in (1, 5, 20, 100)])
+    solution: |
+      import math
+
+      def portfolio_vol(w, vols, corr):
+          n = len(w)
+          var = sum(w[i] * w[j] * vols[i] * vols[j] * corr[i][j] for i in range(n) for j in range(n))
+          return math.sqrt(max(var, 0.0))  # rounding can give a tiny negative number
+
+      def hedge(vol_x, vol_y, rho):
+          return rho * vol_x / vol_y, vol_x * math.sqrt(1 - rho**2)
+  - id: p5-2
+    titre: Correlated normals
+    enonce: |
+      Write `cholesky(S)`, which returns the lower triangular matrix $L$ with a positive diagonal such that $LL^\top = S$, for a positive definite matrix given as a list of lists. Then write `draw(L)`, which returns one normal vector with mean 0 and covariance $LL^\top$.
+    depart: |
+      import math, random
+
+      def cholesky(S):
+          ...
+
+      def draw(L):
+          ...
+    tests: |
+      L = cholesky([[1, 0.6], [0.6, 1]])
+      assert abs(L[1][0] - 0.6) < 1e-9 and abs(L[1][1] - 0.8) < 1e-9, "corrélation 0,6 : la seconde ligne est (0,6 ; 0,8)"
+      S = [[4, 2, 1], [2, 3, 1.5], [1, 1.5, 2]]
+      L = cholesky(S)
+      assert all(abs(L[i][j]) < 1e-12 for i in range(3) for j in range(i + 1, 3)), "L doit être triangulaire inférieure"
+      assert all(abs(sum(L[i][k] * L[j][k] for k in range(3)) - S[i][j]) < 1e-9 for i in range(3) for j in range(3)), "L fois sa transposée doit redonner S"
+      n = 40_000
+      xs = [draw(L) for _ in range(n)]
+      assert abs(sum(x[0] * x[1] for x in xs) / n - 2) < 0.12, "covariance simulée : on attend 2"
+      assert abs(sum(x[2] ** 2 for x in xs) / n - 2) < 0.08, "variance simulée de la troisième : on attend 2"
+      assert abs(sum(abs(x[0]) < 2 for x in xs) / n - 0.683) < 0.015, "loi normale : 68 % des tirages à moins d'un écart type"
+      both = sum(x[0] > 0 and x[1] > 0 for x in xs) / n
+      print(f"P(les deux premières > 0) : simulé {both:.3f}, formule {0.25 + math.asin(2 / math.sqrt(12)) / (2 * math.pi):.3f}")
+    solution: |
+      import math, random
+
+      def cholesky(S):
+          n = len(S)
+          L = [[0.0] * n for _ in range(n)]
+          for i in range(n):
+              for j in range(i + 1):
+                  rest = S[i][j] - sum(L[i][k] * L[j][k] for k in range(j))
+                  L[i][j] = math.sqrt(rest) if i == j else rest / L[j][j]
+          return L
+
+      def draw(L):
+          z = [random.gauss(0, 1) for _ in L]
+          return [sum(a * b for a, b in zip(row, z)) for row in L]
+  - id: p5-3
+    titre: Updating a fair value
+    enonce: |
+      Write `update(mean, var, signal, noise_var)`, which returns the new mean and variance of a normal belief after one noisy signal. Then write `update_all(mean, var, signals)`, where `signals` is a list of pairs (signal, noise variance) with independent noises, by adding precisions in a single step.
+    depart: |
+      def update(mean, var, signal, noise_var):
+          ...
+
+      def update_all(mean, var, signals):
+          ...
+    tests: |
+      import random
+      m, v = update(50, 9, 60, 16)
+      assert abs(m - 53.6) < 1e-9 and abs(v - 5.76) < 1e-9, "exercice 5.12 : moyenne 53,6 et variance 5,76"
+      signals = [(103, 4), (97, 1), (110, 25)]
+      a = (100, 9)
+      for s, nv in signals:
+          a = update(*a, s, nv)
+      b = update_all(100, 9, signals)
+      assert max(abs(a[0] - b[0]), abs(a[1] - b[1])) < 1e-9, "un signal après l'autre ou tous ensemble : même résultat"
+      n, err, raw = 40_000, 0.0, 0.0
+      for _ in range(n):
+          value = random.gauss(50, 3)
+          s = value + random.gauss(0, 4)
+          err += (update(50, 9, s, 16)[0] - value) ** 2 / n
+          raw += (s - value) ** 2 / n
+      assert abs(err - 5.76) < 0.25, f"erreur quadratique moyenne : on attend 5,76, obtenu {err:.2f}"
+      print(f"Erreur quadratique : {err:.2f} avec la mise à jour, {raw:.2f} en suivant le signal seul, 9 sans signal")
+    solution: |
+      def update(mean, var, signal, noise_var):
+          k = var / (var + noise_var)
+          return mean + k * (signal - mean), (1 - k) * var
+
+      def update_all(mean, var, signals):
+          precision = 1 / var + sum(1 / nv for _, nv in signals)
+          total = mean / var + sum(s / nv for s, nv in signals)
+          return total / precision, 1 / precision

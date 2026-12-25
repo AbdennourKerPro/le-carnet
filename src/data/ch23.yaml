@@ -1,0 +1,496 @@
+exercices:
+  - id: "23.1"
+    niveau: 1
+    titre: Same colour
+    enonce: "You draw two cards from a standard 52-card deck, without replacement. What is the probability that they have the same colour?"
+    indices: ["Fixe la première carte. Combien de cartes restantes conviennent ?"]
+    reponse: { valeur: "25/51", affichage: "$\\frac{25}{51} \\approx 0{,}490$" }
+    solution: |
+      Quelle que soit la première, il reste 25 cartes de sa couleur parmi 51. C'est un peu moins que $\frac12$ : tirer sans remise repousse vers l'autre couleur.
+  - id: "23.2"
+    niveau: 1
+    titre: An even product
+    enonce: "You roll three fair dice and multiply the results. What is the probability that the product is even?"
+    indices: ["Quand le produit est-il impair ?"]
+    reponse: { valeur: "7/8", affichage: "$1 - \\left(\\frac12\\right)^3 = \\frac78$" }
+    solution: |
+      Le produit est impair seulement si les trois dés le sont. « Au moins un » appelle le complémentaire.
+  - id: "23.3"
+    niveau: 1
+    titre: Three heads already
+    enonce: "You make a market on the number of heads in 10 tosses of a fair coin. The first three tosses are all heads. What is the fair value now?"
+    indices: ["Trois faces acquises, sept lancers à venir."]
+    reponse: { valeur: "6.5", affichage: "$3 + \\frac72 = 6{,}5$" }
+    solution: |
+      Les sept lancers restants donnent $3{,}5$ faces en moyenne. La pièce n'a rien à « rattraper ». L'écart type a baissé de $\sqrt{2{,}5} \approx 1{,}58$ à $\sqrt{1{,}75} \approx 1{,}32$ : tu peux aussi coter plus serré.
+  - id: "23.4"
+    niveau: 1
+    titre: Right more often than wrong
+    enonce: "A strategy wins on 60% of its trades. An average win is 1.0% and an average loss is 1.3%. What is the expected return per trade, in percent?"
+    indices: ["Pondère les deux cas."]
+    reponse: { valeur: "0.08", affichage: "$0{,}6 \\times 1 - 0{,}4 \\times 1{,}3 = 0{,}08$ %" }
+    solution: |
+      $0{,}60 - 0{,}52 = 0{,}08$ %, soit 8 points de base. Un coût de 10 points de base par opération suffit à rendre la stratégie perdante. Un taux de réussite seul ne dit rien.
+  - id: "23.5"
+    niveau: 1
+    titre: The best case of a butterfly
+    enonce: "Calls with strikes 95, 100 and 105 and the same expiry cost 8.0, 4.8 and 2.6. You buy one 95 call, sell two 100 calls and buy one 105 call. Interest rates are zero. What is your largest possible profit at expiry, per share?"
+    indices: ["Coût : $8 - 9{,}6 + 2{,}6$.", "Le paiement est maximal quand l'action finit à 100."]
+    reponse: { valeur: "4", affichage: "$5 - 1 = 4$" }
+    solution: |
+      Le papillon coûte 1 et paie au plus 5, à 100. Le gain maximal est 4, la perte maximale 1.
+
+      Divisé par 5, le prix donne aussi une idée de la probabilité **risque-neutre** de finir à moins de 2,5 de 100 : environ 20 %.
+  - id: "23.6"
+    niveau: 1
+    titre: One more day
+    enonce: "A stock trades at 50. Its change by tomorrow's close is normal with mean 0 and a standard deviation of 1% of the price. Interest rates are zero. What is the fair price of a straddle struck at 50 that expires at tomorrow's close?"
+    indices: ["Le straddle paie $|S - 50|$.", "$E|Z| = \\sqrt{\\frac2\\pi}$."]
+    reponse: { valeur: "0.5*sqrt(2/pi)", affichage: "$0{,}5\\sqrt{\\frac2\\pi} \\approx 0{,}40$" }
+    solution: |
+      L'écart type est de $0{,}50$ et le mouvement absolu moyen de $0{,}8$ écart type : $0{,}40$. Ce chiffre de $0{,}8$ sert tous les jours sur un desk d'options.
+  - id: "23.7"
+    niveau: 1
+    titre: A bad month for a good strategy
+    enonce: "A strategy has a true annual Sharpe ratio of 2, with independent normal returns and a zero risk-free rate. What is the probability that it loses money in a given month? An error of 1% is accepted."
+    indices: ["Le Sharpe mensuel est $\\frac{2}{\\sqrt{12}}$."]
+    reponse: { valeur: "0.2818514", affichage: "$N(-0{,}577) \\approx 28$ %", tolerance: 0.01 }
+    solution: |
+      Le Sharpe mensuel vaut $0{,}577$. Plus d'un mois sur quatre est perdant, alors que la stratégie est très bonne. La probabilité d'une année perdante est de $2{,}3$ %.
+  - id: "23.8"
+    niveau: 1
+    titre: Ticks into dollars
+    enonce: "A market maker trades 40,000 contracts per day and keeps on average 0.3 tick per contract after costs. One tick is worth 12.50 dollars. What is the expected daily profit, in dollars?"
+    indices: ["Calcule d'abord le nombre de ticks."]
+    reponse: { valeur: "150000", affichage: "$12\\,000 \\times 12{,}5 = 150\\,000$" }
+    solution: |
+      $40\,000 \times 0{,}3 = 12\,000$ ticks. Multiplier par $12{,}5$, c'est multiplier par 100 et diviser par 8 : $150\,000$.
+
+      La question suivante est toujours « et l'écart type ? ». Avec une moyenne aussi petite par contrat, c'est la répétition qui fait le résultat.
+  - id: "23.9"
+    niveau: 2
+    titre: Two bullets side by side
+    enonce: "A toy gun has six chambers in a ring. Two adjacent chambers are loaded, and the cylinder is spun at random. The first pull of the trigger is a click: an empty chamber. The cylinder then advances by one chamber. What is the probability that the second pull fires?"
+    indices: ["Numérote les chambres : 1 et 2 sont chargées. Où pouvais-tu être ?"]
+    reponse: { valeur: "1/4", affichage: "$\\frac14$" }
+    solution: |
+      Le clic dit que le barillet était sur l'une des quatre chambres vides, équiprobables. Une seule est suivie d'une chambre chargée : $\frac14$.
+
+      Tourner à nouveau donnerait $\frac26 = \frac13$. Mieux vaut continuer. Si les deux balles étaient placées au hasard, ce serait $\frac25$, et il faudrait tourner.
+  - id: "23.10"
+    niveau: 2
+    titre: Ants on a stick
+    enonce: "Nine ants stand at independent uniform positions on a stick of length 1 metre. Each one chooses a direction at random and walks at 1 metre per minute. When two ants meet, both turn around. An ant falls off when it reaches an end. What is the expected time, in minutes, until the last ant falls?"
+    indices: ["Deux fourmis qui se retournent, ou qui se croisent : quelle différence vue de loin ?", "Chaque durée est uniforme sur $[0, 1]$."]
+    reponse: { valeur: "0.9", affichage: "$\\frac{9}{10}$" }
+    solution: |
+      Si l'on échange les étiquettes, se retourner revient à se traverser. Chaque fourmi marche alors tout droit, et sa durée est la distance à un bout tiré au hasard : uniforme sur $[0, 1]$. Le maximum de 9 uniformes vaut en moyenne $\frac{9}{10}$.
+  - id: "23.11"
+    niveau: 2
+    titre: A fair toss from a biased coin
+    enonce: "A coin lands heads with probability $0.6$. To produce a fair result, you toss it twice. If the two tosses differ, you keep the first one. Otherwise you start again. How many tosses do you need on average?"
+    indices: ["Quelle est la probabilité qu'un essai aboutisse ?"]
+    reponse: { valeur: "25/6", affichage: "$\\frac{2}{2 \\times 0{,}6 \\times 0{,}4} = \\frac{25}{6} \\approx 4{,}17$" }
+    solution: |
+      Face puis pile et pile puis face ont la même probabilité $0{,}24$ : le résultat est équilibré. Un essai aboutit avec probabilité $0{,}48$ et coûte 2 lancers, d'où $\frac{2}{0{,}48}$.
+
+      La méthode marche sans connaître le biais. On attribue l'idée à von Neumann.
+  - id: "23.12"
+    niveau: 2
+    titre: One six and it is over
+    enonce: "You roll a fair die as many times as you like, and add up the results. You may stop at any time and receive the total in dollars. But if you roll a 6, you lose everything and the game ends. At which total are you exactly indifferent between stopping and rolling once more?"
+    indices: ["Compare le gain moyen des résultats 1 à 5 avec la perte du total."]
+    reponse: { valeur: "15", affichage: "$\\frac{1 + 2 + 3 + 4 + 5}{6} = \\frac s6$, donc $s = 15$" }
+    solution: |
+      Un lancer de plus rapporte en moyenne $\frac{15}{6} - \frac s6$. On continue sous 15, on s'arrête au-dessus.
+
+      Regarder un seul coup d'avance suffit ici : au-delà de 15, le total ne peut que monter, donc continuer ne redeviendra jamais intéressant. La valeur du jeu au départ est d'environ $6{,}15$ dollars.
+  - id: "23.13"
+    niveau: 2
+    titre: Buy, buy, sell
+    enonce: "An asset is worth 0 or 100 with equal probability. Each client is informed with probability $0.5$ and then trades in the right direction. Otherwise, the client buys or sells at random. You see a buy, a buy and a sell, from three different clients. What is the fair value now?"
+    indices: ["$P(\\text{achat} \\mid 100) = 0{,}75$.", "Travaille en cotes : chaque achat multiplie par 3."]
+    reponse: { valeur: "75", affichage: "cotes $3 \\times 3 \\times \\frac13 = 3$, donc $75$" }
+    solution: |
+      Un achat est 3 fois plus probable si la valeur est 100. Un achat et la vente se compensent. Il reste une cote de 3 contre 1 : la valeur est 75.
+
+      L'ordre des trois échanges n'a aucune importance, tant que chacun est informé de façon indépendante sachant la valeur.
+  - id: "23.14"
+    niveau: 2
+    titre: Three good months out of five
+    enonce: "Monthly returns are independent and normal, with a constant mean and variance. In the long run, 60% of the months are positive. The risk-free rate is zero. What is the annual Sharpe ratio? An error of 1% is accepted."
+    indices: ["$N(x) = 0{,}6$ pour $x \\approx 0{,}253$.", "Passe du mois à l'année."]
+    reponse: { valeur: "0.87762011", affichage: "$0{,}2533 \\times \\sqrt{12} \\approx 0{,}88$", tolerance: 0.01 }
+    solution: |
+      Le Sharpe mensuel est le quantile à 60 % de la normale : $0{,}2533$. Annualisé, $0{,}88$.
+
+      Attention à la réciproque : une stratégie qui vend des options peut gagner 95 % des mois et avoir une espérance négative. Le calcul suppose la normalité.
+  - id: "23.15"
+    niveau: 2
+    titre: The ceiling of diversification
+    enonce: "You can combine as many strategies as you like. Each has a Sharpe ratio of $0.5$ and the same volatility, and each pair has a correlation of $0.1$. What Sharpe ratio does the equally weighted portfolio approach as the number of strategies grows?"
+    indices: ["La variance de la moyenne tend vers $\\rho\\sigma^2$."]
+    reponse: { valeur: "0.5/sqrt(0.1)", affichage: "$\\frac{0{,}5}{\\sqrt{0{,}1}} \\approx 1{,}58$" }
+    solution: |
+      La moyenne garde son espérance, et sa volatilité tend vers $\sigma\sqrt{0{,}1}$. Avec 10 stratégies, on est déjà à $1{,}15$, et avec 40 à $1{,}43$.
+
+      Ensuite, mieux vaut chercher des idées moins corrélées qu'ajouter des idées semblables.
+  - id: "23.16"
+    niveau: 2
+    titre: An option that starts next year
+    enonce: "Interest rates are zero and there are no dividends. The stock trades at 100 and follows the Black-Scholes model with a volatility of 20%. A contract gives you, in one year, a one-year call struck at the stock price of that moment. What is it worth today? An error of 1% is accepted."
+    indices: ["Que vaut un call à la monnaie en fonction du prix de l'action ?", "Il est proportionnel au prix, qui est une martingale."]
+    reponse: { valeur: "7.9655674", affichage: "$100(2N(0{,}1) - 1) \\approx 7{,}97$", tolerance: 0.01 }
+    solution: |
+      Dans un an, le call vaudra $0{,}0797 \times S_1$. C'est comme posséder $0{,}0797$ action : le prix aujourd'hui est $7{,}97$, celui d'un call à la monnaie d'un an.
+
+      La volatilité de la première année ne joue pas. En pratique, le prix dépend du smile **futur** : c'est là que volatilité locale et volatilité stochastique se séparent.
+  - id: "23.17"
+    niveau: 2
+    titre: The later of two looks
+    enonce: "$W$ is a standard Brownian motion. What is $E[\\max(W_1, W_2)]$?"
+    indices: ["$\\max(W_1, W_2) = W_1 + (W_2 - W_1)^+$."]
+    reponse: { valeur: "1/sqrt(2*pi)", affichage: "$\\frac{1}{\\sqrt{2\\pi}} \\approx 0{,}399$" }
+    solution: |
+      $E[W_1] = 0$ et $W_2 - W_1$ est normale centrée réduite, dont la partie positive vaut en moyenne $\frac{1}{\sqrt{2\pi}}$.
+
+      C'est le prix d'une option qui paie le meilleur de deux dates. Sur **tout** l'intervalle de 0 à 2, le maximum vaudrait $\sqrt{\frac{4}{\pi}} \approx 1{,}13$.
+  - id: "23.18"
+    niveau: 2
+    titre: The best stretch
+    enonce: "Daily profits are 3, -2, 5, -1, 4, -8, 6. What is the largest total over consecutive days? Explain an algorithm that reads the list only once."
+    indices: ["Pour chaque jour, quelle est la meilleure période qui **finit** ce jour-là ?"]
+    reponse: { valeur: "9", affichage: "$3 - 2 + 5 - 1 + 4 = 9$" }
+    solution: |
+      La meilleure somme qui finit au jour $t$ est $m_t = \max(x_t, m_{t-1} + x_t)$. On obtient 3, 1, 6, 5, 9, 1, 7 : le maximum est 9. Temps $O(n)$, mémoire $O(1)$ : c'est l'algorithme de Kadane.
+
+      Pense au cas où tous les jours sont négatifs : la réponse est alors la moins mauvaise journée, pas 0, si la période doit être non vide.
+  - id: "23.19"
+    niveau: 3
+    titre: Only even numbers so far
+    enonce: "You roll a fair die until you get a 6. Given that all the rolls, including the last one, are even, what is the expected number of rolls?"
+    indices: ["La réponse n'est pas 3.", "$P(N = n \\text{ et tout pair}) = \\left(\\frac26\\right)^{n-1}\\frac16$."]
+    reponse: { valeur: "3/2", affichage: "$\\frac32$" }
+    solution: |
+      Avant le 6, il faut des 2 ou des 4 : $P(N = n, \text{pairs}) = \left(\frac13\right)^{n-1}\frac16$. Sachant l'événement, $N$ est géométrique de paramètre $\frac23$, donc d'espérance $\frac32$.
+
+      Remplacer le dé par un dé à trois faces 2, 4, 6 donnerait 3, et c'est faux. Les longues parties ont beaucoup d'occasions de sortir un impair : la condition favorise les parties **courtes**.
+  - id: "23.20"
+    niveau: 3
+    titre: One chance to redraw
+    enonce: "Two players each receive a private random number, uniform on $[0, 1]$. Each may keep it, or replace it once with a new one, without knowing what the other does. The higher final number wins. In the symmetric equilibrium, below which value does a player redraw?"
+    indices: ["Au seuil $x$, garder $x$ ou retirer doit donner la même probabilité de gagner.", "Pour l'adversaire au seuil $x$, $P(\\text{final} < x) = x^2$. Et une nouvelle valeur gagne avec quelle probabilité ?"]
+    reponse: { valeur: "(sqrt(5) - 1)/2", affichage: "$\\frac{\\sqrt5 - 1}{2} \\approx 0{,}618$" }
+    solution: |
+      Le nombre final $Y$ de l'adversaire est inférieur à $x$ seulement s'il a rejeté puis retiré sous $x$ : probabilité $x^2$. Retirer gagne avec probabilité $1 - E[Y]$, où $E[Y] = x \cdot \frac12 + \int_x^1y\,dy = \frac{1 + x - x^2}{2}$.
+
+      L'égalité $x^2 = \frac{1 - x + x^2}{2}$ donne $x^2 + x - 1 = 0$, donc $x \approx 0{,}618$.
+
+      Seul, pour maximiser ta moyenne, tu retirerais sous $0{,}5$. Ici, battre quelqu'un qui a aussi une seconde chance demande plus d'audace.
+  - id: "23.21"
+    niveau: 3
+    titre: Will the family die out?
+    enonce: "Every minute, each cell independently dies with probability $1/4$, stays alone with probability $1/4$, becomes two cells with probability $1/4$, or becomes three cells with probability $1/4$. You start with one cell. What is the probability that the population eventually dies out?"
+    indices: ["Conditionne à la première minute : $p = \\frac{1 + p + p^2 + p^3}{4}$.", "$p = 1$ est une solution : factorise."]
+    reponse: { valeur: "sqrt(2) - 1", affichage: "$\\sqrt2 - 1 \\approx 0{,}414$" }
+    solution: |
+      $p^3 + p^2 - 3p + 1 = (p - 1)(p^2 + 2p - 1) = 0$, dont les racines entre 0 et 1 sont 1 et $\sqrt2 - 1$. La probabilité d'extinction est la **plus petite** racine positive : c'est la limite croissante des probabilités d'extinction en $n$ minutes, qui partent de 0.
+
+      Une cellule a en moyenne $1{,}5$ descendant. Si cette moyenne était inférieure ou égale à 1, l'extinction serait certaine, sauf si chaque cellule avait toujours exactement un descendant.
+  - id: "23.22"
+    niveau: 3
+    titre: One finger or two
+    enonce: "You and I show one or two fingers at the same time. If the total is even, you pay me the total in dollars. If it is odd, I pay you the total. We both play optimally. What is your expected gain per game, in dollars?"
+    indices: ["Si je montre un doigt avec probabilité $p$, calcule mon gain contre chacun de tes choix.", "Égalise $5p - 3$ et $4 - 7p$."]
+    reponse: { valeur: "1/12", affichage: "$\\frac{1}{12} \\approx 0{,}083$" }
+    solution: |
+      Mon gain vaut $2p - 3(1 - p) = 5p - 3$ si tu montres un doigt, et $-3p + 4(1 - p) = 4 - 7p$ si tu en montres deux. Au mieux pour moi, $p = \frac{7}{12}$, et mon gain est $-\frac{1}{12}$ : le tien est donc $+\frac{1}{12}$. Toi aussi, tu montres un doigt avec probabilité $\frac{7}{12}$.
+
+      Si nous jouions tous les deux à 50/50, la moyenne serait nulle : $\frac{2 - 3 - 3 + 4}{4} = 0$. Mais une moyenne nulle des quatre cases ne rend pas un jeu équitable : contre mon 50/50, tu montrerais toujours un doigt et gagnerais $0{,}50$ par partie. Calcule la valeur du jeu avant d'accepter.
+  - id: "23.23"
+    niveau: 3
+    titre: One signal after the other
+    enonce: "The truth is $Y = X_1 + X_2 + \\varepsilon$. Both signals have mean 0, variance 1 and a correlation of $0.6$, and the noise is independent of them. A colleague regresses $Y$ on $X_1$ alone, and then regresses the residuals on $X_2$ alone. With a very large sample, what coefficient does this give for $X_2$?"
+    indices: ["Première étape : la pente est $1{,}6$.", "Résidu : $X_2 - 0{,}6X_1 + \\varepsilon$."]
+    reponse: { valeur: "0.64", affichage: "$1 - 0{,}6^2 = 0{,}64$" }
+    solution: |
+      Le résidu est $X_2 - 0{,}6X_1 + \varepsilon$. Sa covariance avec $X_2$ vaut $1 - 0{,}36 = 0{,}64$, au lieu du vrai coefficient 1.
+
+      La première régression s'est approprié ce que les deux signaux partagent. Pour retrouver 1, il faut aussi retirer $X_1$ de $X_2$ (chapitre 12), ou faire une seule régression. La méthode par étapes peut se défendre quand on fait bien plus confiance à $X_1$, mais il faut le savoir.
+  - id: "23.24"
+    niveau: 3
+    titre: A company that may fail
+    enonce: "Interest rates are zero and there are no dividends. A company can fail at any time, at a constant rate of 5% per year under the pricing probability, and its stock is then worth 0 for ever. Until then, the stock is a geometric Brownian motion with a volatility of 20%. It trades at 100. What is the price of a one-year call struck at 100? An error of 1% is accepted."
+    indices: ["Pour que l'action reste une martingale, quelle tendance doit-elle avoir tant qu'elle survit ?", "Tendance 5 %, puis multiplier par la probabilité de survie $e^{-0{,}05}$."]
+    reponse: { valeur: "10.4505836", affichage: "$100N(0{,}35) - 95{,}12N(0{,}15) \\approx 10{,}45$", tolerance: 0.01 }
+    solution: |
+      Tant que l'entreprise survit, l'action monte de 5 % par an en moyenne, pour compenser le risque de tout perdre. Le call ne paie que si elle survit : son prix est $e^{-0{,}05}E[(S_T - 100)^+]$ avec une tendance de 5 %. C'est exactement Black-Scholes avec un taux de 5 % : $10{,}45$.
+
+      Sans ce risque, il vaudrait $7{,}97$. Le risque de faillite rend donc le call plus **cher**, à volatilité de diffusion égale. Par la parité, le put de même strike monte d'autant. L'effet pèse plus sur les strikes bas : dans ce modèle, la volatilité implicite est d'environ 41 % au strike 70, 26 % à 100 et 22,5 % à 140.
+  - id: "23.25"
+    niveau: 3
+    titre: The last fifteen minutes
+    enonce: |
+      The interviewer says: "I have a coin. I will toss it 20 times. Make me a market on the number of heads, for one dollar per head."
+
+      You quote. They buy. They toss five times: four heads. They ask for a new market. They buy again.
+
+      Play the scene aloud, with your numbers. Then answer: "What is your position, what do you think of my coin, and would you like to stop?"
+    indices: ["Que sais-tu de la pièce ? Qui l'a choisie ?", "Quelle est ta position, et comment veux-tu la réduire ?"]
+    solution: |
+      Il n'y a pas de réponse unique. Voici un déroulé solide.
+
+      **Premier marché.** « Avec une pièce équilibrée, la valeur est 10 et l'écart type $\sqrt5 \approx 2{,}2$. Mais c'est ta pièce. Je cote 9,5 – 10,5, pour une taille de 1. » Il achète à 10,5. Tu es **vendeur** de 1, et son achat est déjà une information.
+
+      **Après cinq lancers.** Avec une pièce équilibrée, la valeur serait $4 + 7{,}5 = 11{,}5$. Mais quatre faces sur cinq et un acheteur font douter. Avec un a priori Beta(10, 10) sur la probabilité de face, l'a posteriori est Beta(14, 11), de moyenne $0{,}56$ : la valeur devient $4 + 15 \times 0{,}56 = 12{,}4$. Tu peux prendre un a priori plus serré ou plus large, si tu l'expliques.
+
+      **Deuxième marché.** Tu es vendeur, et tu voudrais racheter : monte tes **deux** prix. Par exemple 12 – 13,2. Il achète à 13,2.
+
+      **Le bilan.** « Je suis vendeur de 2, à un prix moyen de 11,85. Contre ma valeur de 12,4, ma perte latente est d'environ 1,1 dollar. Avec une pièce équilibrée, je gagnerais en moyenne environ 0,7. »
+
+      **La pièce.** « Au moins quatre faces sur cinq arrivent 19 % du temps avec une pièce équilibrée : c'est peu de preuves. J'estime la probabilité de face à 0,56. Ce sont surtout tes deux achats qui m'inquiètent. »
+
+      **Arrêter ?** « Si je peux racheter près de ma valeur, je réduis. Je ne garde pas la position pour me refaire. Et je ne coterais une troisième fois que plus large, ou plus petit. »
+
+      **Ce qui est noté** : une position juste, des prix qui bougent dans le bon sens, une opinion révisée sans tout abandonner, et le calme. **Ce qui coûte cher** : oublier sa position, recoter autour de 10, ou refuser de coter.
+
+quiz:
+  minutes: 25
+  questions:
+    - id: q23-1
+      theme: Dénombrement
+      enonce: "How many different committees of 3 can you form from 8 people, if two of them refuse to sit together?"
+      choix: ["56", "36", "50", "44"]
+      bonne: 2
+      explication: "$\\binom83 = 56$, moins les 6 comités qui contiennent les deux : 50."
+    - id: q23-2
+      theme: Dénombrement
+      enonce: "You roll four fair dice. The probability that all four results are different is"
+      choix: ["$\\frac{5}{18}$", "$\\frac{5}{9}$", "$\\frac{1}{6}$", "$\\frac{15}{36}$"]
+      bonne: 0
+      explication: "$\\frac{6 \\times 5 \\times 4 \\times 3}{6^4} = \\frac{360}{1\\,296} = \\frac{5}{18}$."
+    - id: q23-3
+      theme: Conditionnement
+      enonce: "One client in five is informed and will certainly buy today. The others buy or sell with equal probability. You see a client buy. The probability that this client is informed is"
+      choix: ["$\\frac15$", "$\\frac13$", "$\\frac12$", "$\\frac23$"]
+      bonne: 1
+      explication: "Cotes a priori $1 : 4$, multipliées par 2 : $1 : 2$, soit $\\frac13$."
+    - id: q23-4
+      theme: Conditionnement
+      enonce: "Two fair dice are rolled. Given that at least one of them is a 6, the probability that the sum is at least 10 is"
+      choix: ["$\\frac12$", "$\\frac16$", "$\\frac{6}{11}$", "$\\frac{5}{11}$"]
+      bonne: 3
+      explication: "Onze couples contiennent un 6. Ceux de somme au moins 10 : (6,4), (6,5), (6,6), (4,6), (5,6), soit 5."
+    - id: q23-5
+      theme: Espérance
+      enonce: "You toss a fair coin 10 times. The expected number of times that a toss differs from the previous one is"
+      choix: ["5", "4.5", "9", "4"]
+      bonne: 1
+      explication: "Neuf paires consécutives, chacune différente avec probabilité $\\frac12$."
+    - id: q23-6
+      theme: Espérance
+      enonce: "You draw cards one by one from a shuffled deck of 4 red and 6 black cards until the first red card, included. The expected number of cards drawn is"
+      choix: ["2.5", "2", "2.2", "3"]
+      bonne: 2
+      explication: "Les 6 noires se répartissent également entre 5 intervalles : $1 + \\frac65 = 2{,}2$."
+    - id: q23-7
+      theme: Lois continues
+      enonce: "$X$, $Y$ and $Z$ are independent and uniform on $[0, 1]$. The probability that the middle one is below $0.5$ is"
+      choix: ["$\\frac12$", "$\\frac38$", "$\\frac18$", "$\\frac23$"]
+      bonne: 0
+      explication: "Par symétrie autour de $0{,}5$. Vérification : $3 \\times \\frac18 + \\frac18 = \\frac12$."
+    - id: q23-8
+      theme: Lois continues
+      enonce: "$X$ and $Y$ are jointly normal, each with mean 0 and variance 1, and their correlation is $0.6$. You observe $X = 2$. The conditional standard deviation of $Y$ is"
+      choix: ["0.4", "1.2", "0.64", "0.8"]
+      bonne: 3
+      explication: "$\\sqrt{1 - 0{,}6^2} = 0{,}8$, quelle que soit la valeur observée. La moyenne est $1{,}2$."
+    - id: q23-9
+      theme: Processus
+      enonce: "A symmetric random walk with steps $\\pm1$ starts at 0 and stops at $-2$ or $+8$. The expected number of steps is"
+      choix: ["10", "6", "16", "64"]
+      bonne: 2
+      explication: "$S_n^2 - n$ est une martingale : $E[T] = 2 \\times 8 = 16$."
+    - id: q23-10
+      theme: Processus
+      enonce: "A positive martingale starts at 5. The probability that it ever reaches 20 is"
+      choix: ["exactly $\\frac14$", "at most $\\frac14$", "at least $\\frac14$", "0"]
+      bonne: 1
+      explication: "Inégalité maximale : au plus $\\frac{5}{20}$. L'égalité demande de ne pas sauter par-dessus 20 et de finir à 0 sinon."
+    - id: q23-11
+      theme: Statistiques
+      enonce: "You test 40 useless signals at the 5% level, independently. The probability of at least one discovery is closest to"
+      choix: ["5%", "40%", "64%", "87%"]
+      bonne: 3
+      explication: "$1 - 0{,}95^{40} \\approx 0{,}87$."
+    - id: q23-12
+      theme: Statistiques
+      enonce: "Daily returns have positive autocorrelation, and you ignore it. The usual standard error of the mean return is then"
+      choix: ["too small", "too large", "correct", "equal to zero"]
+      bonne: 0
+      explication: "Les jours se répètent en partie : il y a moins d'information que de jours."
+    - id: q23-13
+      theme: Marchés et options
+      enonce: "Interest rates are zero, with no dividends. The stock is at 100, and the 105 put costs 9. The 105 call with the same expiry costs"
+      choix: ["14", "9", "4", "5"]
+      bonne: 2
+      explication: "Parité : $C = P + S - K = 9 + 100 - 105 = 4$."
+    - id: q23-14
+      theme: Marchés et options
+      enonce: "You buy a call and hedge its delta every day. You make money, before costs, mainly if"
+      choix: ["the stock rises", "realised volatility exceeds the implied one", "implied volatility falls", "time passes without any move"]
+      bonne: 1
+      explication: "Le gamma gagne sur les mouvements réalisés, le thêta fait payer la volatilité implicite."
+    - id: q23-15
+      theme: Décision et market making
+      enonce: "A bet pays 2 to 1 (you win twice your stake) with probability $0.4$. The Kelly fraction of your wealth is"
+      choix: ["40%", "20%", "5%", "10%"]
+      bonne: 3
+      explication: "$f = p - \\frac qb = 0{,}4 - \\frac{0{,}6}{2} = 0{,}1$."
+    - id: q23-16
+      theme: Décision et market making
+      enonce: "You are a market maker with a large long position. Without any new information, you should"
+      choix: ["lower both your bid and your ask", "raise both your bid and your ask", "raise your bid only", "stop quoting an ask"]
+      bonne: 0
+      explication: "Tu veux vendre plus souvent et acheter moins souvent."
+    - id: q23-17
+      theme: Portefeuille et backtest
+      enonce: "How many uncorrelated strategies, each with a Sharpe ratio of $0.5$, do you need for a portfolio with a Sharpe ratio of 2?"
+      choix: ["4", "8", "16", "64"]
+      bonne: 2
+      explication: "$0{,}5\\sqrt n = 2$ donne $n = 16$."
+    - id: q23-18
+      theme: Portefeuille et backtest
+      enonce: "A backtest trades at today's close, with a signal that uses today's close. The main problem is"
+      choix: ["survivorship bias", "look-ahead bias", "too few trades", "a wrong risk-free rate"]
+      bonne: 1
+      explication: "Au moment de traiter, le signal n'était pas encore connu. Décale l'exécution."
+
+cartes:
+  - { id: c23-1, recto: "Les cinq temps d'une réponse à voix haute ?", verso: "Reformuler, estimer, annoncer le plan, calculer, vérifier." }
+  - { id: c23-2, recto: "Les cinq critères de la grille ?", verso: "Compréhension, démarche, exactitude, vérification, communication." }
+  - { id: c23-3, recto: "Bloqué : que faire en premier ?", verso: "Dire où, puis traiter un cas plus simple." }
+  - { id: c23-4, recto: "« Combien de… en moyenne ? », « combien de temps ? » : quels outils ?", verso: "Comptage : indicatrices et linéarité. Durée : loi géométrique, première étape ou martingale." }
+  - { id: c23-5, recto: "« Avant que », « jusqu'à ce que » : quel outil ?", verso: "Équation de première étape, ou martingale." }
+  - { id: c23-6, recto: "« Le meilleur parmi » : quel réflexe ?", verso: "Statistiques d'ordre pour la valeur, biais de sélection pour la suite." }
+  - { id: c23-7, recto: "Erreur du type « je savais, mais je n'ai pas reconnu » : que faire ?", verso: "Écrire l'indice qui aurait dû t'alerter, et en faire une carte." }
+  - { id: c23-8, recto: "Marché sur une quantité que tu ignores : par où commencer ?", verso: "Un intervalle à 90 % que tu sais expliquer, puis une cotation plus serrée." }
+  - { id: c23-9, recto: "Avant d'écrire du code devant quelqu'un ?", verso: "Un exemple d'entrée et de sortie, les cas limites, puis la complexité visée." }
+  - { id: c23-10, recto: "Question déjà vue : que dire ?", verso: "Le dire. On t'en donnera souvent une autre, ou une variante." }
+  - { id: c23-11, recto: "Jeu dont les quatre cases ont une moyenne nulle : est-il équitable ?", verso: "Pas forcément. Seule compte sa valeur à l'équilibre." }
+  - { id: c23-12, recto: "Offre avec une date limite : que faire le jour même ?", verso: "Prévenir les autres entreprises, et demander un délai précis avec une raison." }
+  - { id: c23-13, recto: "Que noter pendant un jeu de marché ?", verso: "Chaque échange, ta position et ton prix moyen." }
+  - { id: c23-14, recto: "Quoi faire dans l'heure qui suit un entretien ?", verso: "Écrire les questions, tes réponses et la cause de chaque erreur." }
+
+python:
+  - id: p23-1
+    titre: The best stretch, in one pass
+    enonce: |
+      Write `best_stretch(x)` that returns `(total, start, end)`: the largest sum of consecutive elements of the non-empty list `x`, and the positions such that `sum(x[start:end]) == total`. At least one element must be taken. Do not modify `x`. If several stretches have the same total, return any of them. Read the list only once.
+    depart: |
+      def best_stretch(x):
+          ...
+    tests: |
+      import random, time
+      def check(x):
+          total, a, b = best_stretch(list(x))
+          assert 0 <= a < b <= len(x), "la période doit être non vide"
+          assert sum(x[a:b]) == total, "les positions ne donnent pas le total annoncé"
+          return total
+      assert check([3, -2, 5, -1, 4, -8, 6]) == 9
+      assert check([-4, -2, -7]) == -2, "tous les jours sont négatifs"
+      assert check([5]) == 5
+      for _ in range(300):
+          x = [random.randint(-5, 5) for _ in range(random.randint(1, 14))]
+          best = max(sum(x[i:j]) for i in range(len(x)) for j in range(i + 1, len(x) + 1))
+          assert check(x) == best, x
+      x = [random.randint(-9, 9) for _ in range(60000)]
+      s = time.perf_counter()
+      best_stretch(x)
+      assert time.perf_counter() - s < 1, "trop lent : une seule lecture suffit"
+      print(best_stretch([3, -2, 5, -1, 4, -8, 6]))
+    solution: |
+      def best_stretch(x):
+          best = (x[0], 0, 1)
+          total, start = 0, 0
+          for i, v in enumerate(x):
+              if total <= 0:          # what came before does not help
+                  total, start = 0, i
+              total += v
+              if total > best[0]:
+                  best = (total, start, i + 1)
+          return best
+  - id: p23-2
+    titre: A running median
+    enonce: |
+      Write `medians(x)` that returns the list of the medians of `x[:1]`, `x[:2]`, ..., `x`. With an even number of values, the median is the average of the two middle ones. Sorting again at each step is too slow: use two heaps from `heapq`, the method expected in an interview.
+    depart: |
+      import heapq
+
+      def medians(x):
+          ...
+    tests: |
+      import random, time
+      from statistics import median
+      assert medians([]) == []
+      assert medians([5, 1, 4, 4]) == [5, 3, 4, 4]
+      for _ in range(200):
+          x = [random.randint(-4, 4) for _ in range(random.randint(1, 25))]
+          assert medians(list(x)) == [median(x[:i + 1]) for i in range(len(x))], x
+      x = list(range(60000))
+      random.shuffle(x)
+      s = time.perf_counter()
+      m = medians(x)
+      t = time.perf_counter() - s
+      assert m[-1] == 29999.5 and t < 3, f"trop lent : {t:.1f} s"
+      print("Dernière médiane :", m[-1])
+    solution: |
+      import heapq
+
+      def medians(x):
+          low, high, out = [], [], []   # low holds the opposites of the smaller half
+          for v in x:
+              heapq.heappush(high, -heapq.heappushpop(low, -v))
+              if len(high) > len(low):
+                  heapq.heappush(low, -heapq.heappop(high))
+              out.append(-low[0] if len(low) > len(high) else (high[0] - low[0]) / 2)
+          return out
+  - id: p23-3
+    titre: What is the game worth?
+    enonce: |
+      You roll a fair die with `faces` faces as many times as you like and add up the results. You may stop at any time and receive the total. If you roll the highest face, you lose everything. Write `game_value(faces, start=0)`: the expected final payout with optimal play, `start` included, when the current total is `start`. `faces` is at most 20.
+    depart: |
+      def game_value(faces, start=0):
+          ...
+    tests: |
+      import random
+      assert abs(game_value(6, 15) - 15) < 1e-9 and abs(game_value(6, 40) - 40) < 1e-9, "à partir de 15, on s'arrête"
+      assert abs(game_value(6, 14) - 85 / 6) < 1e-9, "à 14, un lancer de plus"
+      assert abs(game_value(6) - 6.153737928) < 1e-6
+      assert abs(game_value(10) - 17.6804091492604) < 1e-6, "le seuil dépend du nombre de faces"
+      assert abs(game_value(2) - 0.5) < 1e-9 and abs(game_value(3, 1) - 16 / 9) < 1e-9
+      total, n = 0, 40000
+      for _ in range(n):
+          s = 0
+          while s < 15:
+              r = random.randint(1, 6)
+              if r == 6:
+                  s = 0
+                  break
+              s += r
+          total += s
+      assert abs(total / n - game_value(6)) < 0.25
+      print("Valeur du jeu :", round(game_value(6), 3), " Simulation :", round(total / n, 2))
+    solution: |
+      from functools import lru_cache
+
+      def game_value(faces, start=0):
+          limit = faces * (faces - 1) // 2   # stop from this total on
+
+          @lru_cache(None)
+          def value(s):
+              if s >= limit:
+                  return s
+              return max(s, sum(value(s + k) for k in range(1, faces)) / faces)
+
+          return value(start)

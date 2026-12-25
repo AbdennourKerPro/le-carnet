@@ -1,0 +1,438 @@
+exercices:
+  - id: "10.1"
+    niveau: 1
+    titre: Nine heads
+    enonce: "You toss a coin 10 times and get 9 heads. What is the exact two-sided p-value for the hypothesis that the coin is fair, counting as extreme every result at least as far from 5 heads as yours?"
+    indices: ["Les résultats au moins aussi extrêmes sont 0, 1, 9 et 10 faces."]
+    reponse: { valeur: "22/1024", affichage: "$\\frac{1 + 10 + 10 + 1}{1024} = \\frac{11}{512} \\approx 0{,}0215$" }
+    solution: |
+      Sous $H_0$, les $2^{10} = 1024$ suites sont équiprobables. Il y a $10 + 1$ suites avec 9 ou 10 faces, et autant avec 0 ou 1. La p-value vaut $\frac{22}{1024} \approx 2{,}1\,\%$.
+
+      En unilatéral, si l'on ne soupçonnait **d'avance** qu'un excès de faces, elle serait deux fois plus petite.
+  - id: "10.2"
+    niveau: 1
+    titre: From Sharpe to z
+    enonce: "A strategy has a measured annual Sharpe ratio of $0.8$ over 9 years, with independent days. Approximately how many standard errors is its average return above zero?"
+    indices: ["La statistique de test vaut $\\hat s \\sqrt T$."]
+    reponse: { valeur: "2.4", affichage: "$0{,}8 \\times \\sqrt 9 = 2{,}4$" }
+    solution: |
+      L'erreur type d'un ratio annuel mesuré sur $T$ années est d'environ $\frac{1}{\sqrt T} = \frac13$. Donc $z \approx \frac{0{,}8}{1/3} = 2{,}4$, soit une p-value bilatérale d'environ $1{,}6\,\%$. C'est convaincant si une seule stratégie a été testée, beaucoup moins si c'est la meilleure de cinquante.
+  - id: "10.3"
+    niveau: 1
+    titre: Twenty honest tests
+    enonce: "You run 20 independent tests, each with a probability of exactly 5% of rejecting a true null hypothesis. All 20 null hypotheses are true. What is the probability of at least one rejection?"
+    indices: ["Passe par le complémentaire."]
+    reponse: { valeur: "1 - 0.95^20", affichage: "$1 - 0{,}95^{20} \\approx 0{,}642$" }
+    solution: |
+      Aucun rejet avec probabilité $0{,}95^{20} \approx 0{,}358$, donc au moins un avec probabilité $0{,}642$. Le nombre moyen de rejets est $20 \times 0{,}05 = 1$, et l'approximation de Poisson donne $1 - e^{-1} \approx 0{,}632$.
+  - id: "10.4"
+    niveau: 1
+    titre: Adjusted p-value
+    enonce: "You tested 50 trading rules. The smallest p-value is $0.0004$. What is its Bonferroni-adjusted p-value?"
+    indices: ["Bonferroni compare $p$ à $\\frac{\\alpha}{m}$, donc $m\\,p$ à $\\alpha$."]
+    reponse: { valeur: "0.02", affichage: "$50 \\times 0{,}0004 = 0{,}02$" }
+    solution: |
+      Comparer $0{,}0004$ à $\frac{\alpha}{50}$ revient à comparer $0{,}02$ à $\alpha$. La règle reste significative à 5 %, mais plus à 1 %. Cela vaut même si les 50 règles sont dépendantes.
+  - id: "10.5"
+    niveau: 1
+    titre: Will it replicate?
+    enonce: "A z-test rejects its null hypothesis when $Z > 1.96$. The true mean of $Z$ is exactly $1.96$, and its standard deviation is 1. What is the power of the test?"
+    indices: ["La loi normale est symétrique autour de sa moyenne."]
+    reponse: { valeur: "1/2", affichage: "$\\frac12$" }
+    solution: |
+      $P(Z > 1{,}96) = \frac12$, puisque $1{,}96$ est la moyenne de $Z$. Conséquence surprenante : si un premier résultat est juste significatif et que le vrai effet est exactement celui mesuré, refaire la même expérience n'a qu'une chance sur deux de le confirmer.
+  - id: "10.6"
+    niveau: 1
+    titre: Is this die loaded?
+    enonce: "A die is rolled 60 times. The six faces appear 5, 8, 9, 8, 10 and 20 times. Compute Pearson's chi-square statistic for the hypothesis that the die is fair."
+    indices: ["L'effectif attendu est de 10 pour chaque face."]
+    reponse: { valeur: "13.4", affichage: "$\\frac{25 + 4 + 1 + 4 + 0 + 100}{10} = 13{,}4$" }
+    solution: |
+      Chaque écart au carré est divisé par 10 : $\frac{25 + 4 + 1 + 4 + 0 + 100}{10} = 13{,}4$. Avec 5 degrés de liberté, la moyenne sous $H_0$ est 5 et l'écart type $\sqrt{10} \approx 3{,}2$. Le seuil à 5 % est $11{,}07$ : on rejette. La p-value est d'environ 2 %.
+  - id: "10.7"
+    niveau: 1
+    titre: All heads
+    enonce: "You will toss a coin $n$ times, and call it unfair if all the tosses give the same side, and fair otherwise. What is the smallest $n$ for which a fair coin is called unfair with probability at most 1%?"
+    indices: ["Deux suites sur $2^n$ conduisent au rejet."]
+    reponse: { valeur: "8", affichage: "$\\frac{2}{2^n} \\le 0{,}01$, donc $n = 8$" }
+    solution: |
+      Il faut $2^{n-1} \ge 100$, donc $n - 1 = 7$ et $n = 8$. Le niveau exact est $\frac{1}{128} \approx 0{,}78\,\%$. Avec une loi discrète, on ne peut en général pas atteindre exactement 1 % : on reste en dessous.
+  - id: "10.8"
+    niveau: 1
+    titre: How many are false?
+    enonce: "Out of 1,000 strategies, 50 have a real edge. Each strategy is tested once. The test wrongly flags 5% of the strategies without edge, and correctly flags 80% of those with an edge. Divide the expected number of wrongly flagged strategies by the expected number of flagged strategies. What do you get?"
+    indices: ["Compte les stratégies signalées dans chaque groupe."]
+    reponse: { valeur: "19/35", affichage: "$\\frac{47{,}5}{47{,}5 + 40} = \\frac{19}{35} \\approx 0{,}543$" }
+    solution: |
+      À tort : $0{,}05 \times 950 = 47{,}5$. À raison : $0{,}8 \times 50 = 40$. Plus de la moitié des découvertes sont donc fausses, alors que chaque test a un niveau de 5 %. C'est le problème de la fréquence de base du chapitre 2.
+  - id: "10.9"
+    niveau: 2
+    titre: Two win rates
+    enonce: "Rule A won 60 of its 100 trades, and rule B won 45 of its 100 trades. All trades are independent. Compute the z-statistic for the hypothesis that both rules have the same win probability, using the pooled proportion for the standard error."
+    indices: ["La proportion commune est $\\frac{105}{200}$.", "L'erreur type est $\\sqrt{\\hat p(1 - \\hat p)\\left(\\frac1{100} + \\frac1{100}\\right)}$."]
+    reponse: { valeur: "0.15/sqrt(0.525*0.475*0.02)", affichage: "$\\frac{0{,}15}{\\sqrt{0{,}525 \\times 0{,}475 \\times 0{,}02}} \\approx 2{,}12$" }
+    solution: |
+      $\hat p = 0{,}525$, et l'erreur type vaut $\sqrt{0{,}525 \times 0{,}475 \times 0{,}02} \approx 0{,}0706$. Donc $z \approx \frac{0{,}15}{0{,}0706} \approx 2{,}12$.
+
+      De tête : l'erreur type d'une proportion sur 100 essais est d'environ $0{,}05$, celle d'une différence de $0{,}05\sqrt2 \approx 0{,}07$. Et un taux de réussite plus haut ne veut pas dire plus de profit : il faut la taille des gains et des pertes.
+  - id: "10.10"
+    niveau: 2
+    titre: A small edge
+    enonce: "You make independent bets that win 1 or lose 1. You want a one-sided test of \"win probability $1/2$\" at level 5%, with 80% power when the true win probability is $0.52$. Use the normal approximation, a standard deviation of $1/2$ for each win indicator in both cases, and the quantiles $1.645$ and $0.842$. What is the smallest number of bets?"
+    indices: ["L'effet à détecter est de $0{,}02$ sur la proportion.", "$n = \\left(\\frac{(1{,}645 + 0{,}842) \\times 0{,}5}{0{,}02}\\right)^2$"]
+    reponse: { valeur: "3866", affichage: "$\\left(\\frac{2{,}487 \\times 0{,}5}{0{,}02}\\right)^2 \\approx 3865{,}7$, donc $3866$" }
+    solution: |
+      $\frac{2{,}487 \times 0{,}5}{0{,}02} = 62{,}175$, dont le carré est d'environ $3865{,}7$. Il faut donc 3 866 paris. Des quantiles moins arrondis donneraient 3 865 : seul l'ordre de grandeur compte.
+
+      Avec un pari par jour, cela prend 15 ans ; avec mille par jour, moins d'une semaine. C'est tout l'intérêt des petits avantages répétés souvent.
+  - id: "10.11"
+    niveau: 2
+    titre: Benjamini-Hochberg by hand
+    enonce: "Ten tests give the p-values $0.001$, $0.011$, $0.014$, $0.019$, $0.041$, $0.27$, $0.45$, $0.60$, $0.74$ and $0.91$. How many hypotheses does the Benjamini-Hochberg procedure reject at a false discovery rate of 5%?"
+    indices: ["Les seuils sont $0{,}005$, $0{,}010$, $0{,}015$, $0{,}020$, $0{,}025$, etc.", "Cherche le **plus grand** rang qui respecte son seuil, pas le premier échec."]
+    reponse: { valeur: "4", affichage: "$4$" }
+    solution: |
+      La deuxième p-value dépasse son seuil ($0{,}011 > 0{,}010$), mais la troisième ($0{,}014 \le 0{,}015$) et la quatrième ($0{,}019 \le 0{,}020$) respectent le leur. À partir de la cinquième, toutes échouent. Le plus grand rang valable est 4, donc on rejette les **quatre** premières, y compris la deuxième.
+
+      Bonferroni, avec un seuil de $0{,}005$, n'en rejetterait qu'une.
+  - id: "10.12"
+    niveau: 2
+    titre: Holm by hand
+    enonce: "Four tests give the p-values $0.008$, $0.012$, $0.020$ and $0.030$. How many hypotheses does Holm's procedure reject with a family-wise error rate of 5%?"
+    indices: ["Les seuils successifs sont $\\frac{0{,}05}{4}$, $\\frac{0{,}05}{3}$, $\\frac{0{,}05}{2}$ et $0{,}05$."]
+    reponse: { valeur: "4", affichage: "$4$" }
+    solution: |
+      $0{,}008 \le 0{,}0125$, puis $0{,}012 \le 0{,}0167$, puis $0{,}020 \le 0{,}025$, puis $0{,}030 \le 0{,}05$ : on rejette tout. Bonferroni compare chacune à $0{,}0125$ et n'en rejette que deux. Pourtant, les deux méthodes ont la même garantie.
+  - id: "10.13"
+    niveau: 2
+    titre: Same days
+    enonce: "Two strategies ran on the same days. Their daily returns have the same volatility and a correlation of $0.9$. You test whether their average returns are equal. By what factor is the z-statistic multiplied when you use the true standard error of the difference, instead of treating the two series as independent?"
+    indices: ["$\\operatorname{Var}(X - Y) = 2\\sigma^2(1 - \\rho)$"]
+    reponse: { valeur: "sqrt(10)", affichage: "$\\sqrt{\\frac{1}{1 - 0{,}9}} = \\sqrt{10} \\approx 3{,}16$" }
+    solution: |
+      La variance d'une différence quotidienne est $2\sigma^2(1 - 0{,}9) = 0{,}2\,\sigma^2$, contre $2\sigma^2$ si l'on suppose l'indépendance. L'erreur type est divisée par $\sqrt{10}$, donc $z$ est multiplié par $\sqrt{10}$. Ignorer la corrélation reviendrait à jeter 90 % des données.
+  - id: "10.14"
+    niveau: 2
+    titre: Six numbers
+    enonce: "Three days with a new execution algorithm give scores of 7, 9 and 12. Three days with the old one give 3, 5 and 6. Higher is better. What is the exact one-sided p-value of the permutation test based on the difference of the two means?"
+    indices: ["De combien de façons peut-on choisir les trois jours « nouveaux » parmi les six ?", "Combien de ces choix donnent une différence au moins aussi grande ?"]
+    reponse: { valeur: "1/20", affichage: "$\\frac{1}{\\binom63} = \\frac{1}{20}$" }
+    solution: |
+      Sous $H_0$, les $\binom63 = 20$ répartitions des étiquettes sont équiprobables. Celle observée met les trois plus grandes valeurs ensemble : c'est la seule à donner une différence aussi grande. La p-value vaut $\frac{1}{20} = 5\,\%$.
+
+      C'est la plus petite possible avec 3 jours contre 3. Un plan aussi petit ne pourra donc jamais être convaincant.
+  - id: "10.15"
+    niveau: 2
+    titre: Significant, but true?
+    enonce: "A statistic $Z$ is normal with variance 1. Its mean is 0 if a strategy has no edge and $2.8$ if it has one. Half of the strategies you test have an edge. You observe $Z = 2$ for one of them. What is the probability that this strategy has no edge?"
+    indices: ["Écris le rapport des densités en 2.", "Il vaut $\\exp\\left(2{,}8 \\times 2 - \\frac{2{,}8^2}{2}\\right)$."]
+    reponse: { valeur: "1/(1 + exp(1.68))", affichage: "$\\frac{1}{1 + e^{1{,}68}} \\approx 0{,}157$" }
+    solution: |
+      Le rapport de vraisemblance en faveur de l'avantage vaut $e^{5{,}6 - 3{,}92} = e^{1{,}68} \approx 5{,}4$. Avec des cotes de départ de 1 contre 1, la probabilité de « pas d'avantage » est $\frac{1}{1 + 5{,}4} \approx 16\,\%$.
+
+      La p-value bilatérale vaut pourtant $4{,}6\,\%$. Les deux nombres répondent à des questions différentes. Et si seulement une stratégie sur dix avait un avantage, on trouverait $63\,\%$.
+  - id: "10.16"
+    niveau: 2
+    titre: The most powerful test
+    enonce: "You observe a single number $X$ in $[0, 1]$. Under $H_0$ it is uniform. Under $H_1$ its density is $2x$. What is the power of the most powerful test at level 5%?"
+    indices: ["Le rapport des densités est $2x$ : pour quelles valeurs de $X$ faut-il rejeter ?", "On rejette si $X > 0{,}95$."]
+    reponse: { valeur: "1 - 0.95^2", affichage: "$1 - 0{,}95^2 = 0{,}0975$" }
+    solution: |
+      D'après le lemme de Neyman-Pearson, on rejette quand $\frac{f_1}{f_0} = 2x$ est grand, donc quand $X > c$. Le niveau impose $c = 0{,}95$. La puissance est $\int_{0{,}95}^1 2x\,dx = 1 - 0{,}9025 = 9{,}75\,\%$.
+
+      Même le meilleur test ne détecte presque rien : une seule observation n'apporte pas assez d'information.
+  - id: "10.17"
+    niveau: 2
+    titre: The bar for the best one
+    enonce: "Thirty independent strategies without any edge are each observed for 4 years. Each measured annual Sharpe ratio is normal with mean 0 and standard deviation $1/2$. What Sharpe ratio does the best of the 30 exceed with probability 5%? Use the fact that a standard normal variable is below $2.93$ with probability $0.95^{1/30}$."
+    indices: ["Le maximum est sous $x$ si les 30 le sont.", "$P(\\text{un ratio} \\le x)^{30} = 0{,}95$"]
+    reponse: { valeur: "1.465", affichage: "$\\frac{2{,}93}{2} \\approx 1{,}465$" }
+    solution: |
+      Il faut $\Phi(2x)^{30} = 0{,}95$, donc $\Phi(2x) = 0{,}95^{1/30} \approx 0{,}9983$ et $2x = 2{,}93$. Le seuil est $1{,}465$, contre $0{,}82$ pour une seule stratégie ($\frac{1{,}645}{2}$).
+
+      Un ratio de $1{,}2$ sur 4 ans, qui paraît excellent, n'aurait donc rien d'exceptionnel ici.
+  - id: "10.18"
+    niveau: 2
+    titre: One star, no star
+    enonce: "Strategy A gained 25 with a standard error of 10, so it is \"significant\". Strategy B gained 10 with a standard error of 10, so it is not. The two estimates are independent and approximately normal. What is the z-statistic for the hypothesis that A and B have the same true gain?"
+    indices: ["Quelle est l'erreur type de la différence ?"]
+    reponse: { valeur: "15/sqrt(200)", affichage: "$\\frac{15}{\\sqrt{200}} \\approx 1{,}06$" }
+    solution: |
+      La différence vaut 15, avec une erreur type de $\sqrt{10^2 + 10^2} \approx 14{,}1$. Donc $z \approx 1{,}06$ : rien ne permet d'affirmer que A est meilleure que B. La différence entre « significatif » et « non significatif » n'est souvent pas elle-même significative.
+  - id: "10.19"
+    niveau: 3
+    titre: The lucky ones
+    enonce: "An effect is measured with a normal error of standard deviation 1. The true effect is 1. The result is published only if the measured value exceeds $1.96$. What is the average published value? You may use $\\varphi(0.96) = 0.2516$ and $\\Phi(0.96) = 0.8315$ for the standard normal density and distribution function."
+    indices: ["Si $Z$ est normale centrée réduite, $E[Z \\mid Z > a] = \\frac{\\varphi(a)}{1 - \\Phi(a)}$.", "La mesure est $1 + Z$, et la condition devient $Z > 0{,}96$."]
+    reponse: { valeur: "1 + 0.2516/(1 - 0.8315)", affichage: "$1 + \\frac{0{,}2516}{0{,}1685} \\approx 2{,}49$" }
+    solution: |
+      Comme $\int_a^\infty z\,\varphi(z)\,dz = \varphi(a)$, on a $E[Z \mid Z > a] = \frac{\varphi(a)}{1 - \Phi(a)}$. Avec $a = 0{,}96$, on trouve $\frac{0{,}2516}{0{,}1685} \approx 1{,}49$, donc une moyenne publiée de $2{,}49$.
+
+      Les résultats publiés exagèrent l'effet d'un facteur $2{,}5$, alors que chaque mesure est honnête. La puissance n'est que de 17 %. Plus le test est faible, plus la sélection déforme.
+  - id: "10.20"
+    niveau: 3
+    titre: Two weak signals
+    enonce: "Two independent tests with continuous statistics both give a p-value of exactly $0.10$. You combine them through the product of the two p-values, small products being evidence against the hypothesis that both nulls are true. What is the p-value of this combined test?"
+    indices: ["Il faut $P(UV \\le 0{,}01)$ pour $U$ et $V$ uniformes indépendantes.", "$P(UV \\le x) = x + \\int_x^1 \\frac xu\\,du$"]
+    reponse: { valeur: "0.01*(1 - ln(0.01))", affichage: "$0{,}01\\,(1 + \\ln 100) \\approx 0{,}0561$" }
+    solution: |
+      Pour $x$ dans $]0, 1]$, $P(UV \le x) = \int_0^1 \min\left(1, \frac xu\right) du = x - x\ln x$. En $x = 0{,}01$, cela donne $0{,}01 \times 5{,}605 \approx 5{,}6\,\%$.
+
+      Deux indices faibles se renforcent, mais bien moins que le produit $0{,}01$ ne le laisse croire. C'est la méthode de **Fisher** : $-2\sum \ln p_i$ suit un chi-deux à $2m$ degrés de liberté.
+  - id: "10.21"
+    niveau: 3
+    titre: Stop whenever you like
+    enonce: "You watch a coin being tossed, and you may stop at any time. You compare \"probability of heads $0.6$\" with \"fair coin\" by the likelihood ratio. When you stop, after 100 tosses, there have been 60 heads. Use the maximal inequality for nonnegative martingales to bound, whatever your stopping rule, the probability that a fair coin's likelihood ratio ever reaches the value you see. What bound do you get?"
+    indices: ["Sous $H_0$, le rapport de vraisemblance est une martingale positive de moyenne 1.", "Inégalité maximale du chapitre 8 : la borne est l'inverse du rapport observé."]
+    reponse: { valeur: "1/(1.2^60 * 0.8^40)", affichage: "$\\frac{1}{1{,}2^{60} \\times 0{,}8^{40}} \\approx 0{,}134$" }
+    solution: |
+      Chaque face multiplie le rapport par $\frac{0{,}6}{0{,}5} = 1{,}2$, chaque pile par $\frac{0{,}4}{0{,}5} = 0{,}8$. Après 60 faces et 40 piles, il vaut $1{,}2^{60} \times 0{,}8^{40} \approx 7{,}5$. La probabilité qu'il atteigne un jour cette valeur pour une pièce équilibrée est d'au plus $\frac{1}{7{,}5} \approx 13\,\%$.
+
+      Le test habituel, à nombre de lancers fixé d'avance, donnerait $z = 2$, et une p-value unilatérale exacte (binomiale) de $2{,}8\,\%$. Cette différence est le prix de la liberté de s'arrêter quand on veut.
+  - id: "10.22"
+    niveau: 3
+    titre: Nothing to find
+    enonce: "You apply the Benjamini-Hochberg procedure with a false discovery rate of $10\\%$ to 200 independent tests with continuous statistics. Unknown to you, all 200 null hypotheses are true. What is the probability that the procedure rejects at least one hypothesis?"
+    indices: ["Si toutes les hypothèses nulles sont vraies, que vaut $\\frac{V}{\\max(R, 1)}$ dès qu'il y a un rejet ?", "Le théorème donne la valeur exacte du FDR : $\\frac{m_0}{m}\\,q$."]
+    reponse: { valeur: "0.1", affichage: "$0{,}1$" }
+    solution: |
+      Ici tout rejet est une erreur, donc $\frac{V}{\max(R, 1)}$ vaut 1 s'il y a au moins un rejet et 0 sinon. Le FDR est donc la probabilité d'au moins un rejet. Avec $m_0 = m$ et des tests indépendants, il vaut exactement $q = 10\,\%$.
+
+      Quand il n'y a rien à trouver, contrôler le FDR revient à contrôler le FWER. La différence n'apparaît que s'il existe de vraies découvertes.
+  - id: "10.23"
+    niveau: 3
+    titre: Two chances
+    enonce: "You toss a coin 5 times. If all 5 tosses show the same side, you declare the coin unfair and stop. Otherwise, you toss it 5 more times, and you declare it unfair if at least 9 of the 10 tosses show the same side. What is the probability that you declare a fair coin unfair?"
+    indices: ["Première étape : $\\frac{2}{32}$.", "Parmi les suites de 10 lancers avec 9 côtés identiques, lesquelles n'ont pas déjà arrêté le jeu après 5 lancers ?"]
+    reponse: { valeur: "37/512", affichage: "$\\frac{1}{16} + \\frac{10}{1024} = \\frac{37}{512} \\approx 0{,}0723$" }
+    solution: |
+      Rejet à la première étape : $\frac{2}{32} = \frac{64}{1024}$. Pour un rejet à la seconde seulement, il faut exactement un lancer différent, situé parmi les 5 premiers : 5 positions, pour deux côtés possibles, soit 10 suites sur 1024. Total : $\frac{74}{1024} = \frac{37}{512} \approx 7{,}2\,\%$.
+
+      Le test à 10 lancers fixés, avec le même critère final, rejette avec probabilité $\frac{22}{1024} \approx 2{,}1\,\%$, et celui à 5 lancers avec $6{,}25\,\%$. Regarder deux fois augmente le risque de fausse alerte au-delà de chacun.
+  - id: "10.24"
+    niveau: 3
+    titre: Reading the flat part
+    enonce: "You test 100 independent signals. Twelve p-values are below $0.05$, and 45 are above $0.5$. Assume that p-values above $0.5$ come only from true null hypotheses, whose p-values are uniform. Estimate the fraction of false discoveries among the 12 signals."
+    indices: ["Combien d'hypothèses nulles vraies faut-il pour en voir 45 au-dessus de $0{,}5$ ?", "Combien de ces hypothèses donnent en moyenne une p-value sous $0{,}05$ ?"]
+    reponse: { valeur: "3/8", affichage: "$\\frac{0{,}05 \\times 90}{12} = \\frac38$" }
+    solution: |
+      La moitié des hypothèses nulles vraies donnent une p-value supérieure à $0{,}5$ : il y en a donc environ $\frac{45}{0{,}5} = 90$. Parmi elles, $0{,}05 \times 90 = 4{,}5$ en moyenne passent sous $0{,}05$. La proportion estimée de fausses découvertes est $\frac{4{,}5}{12} = 37{,}5\,\%$.
+
+      La partie plate de l'histogramme des p-values révèle donc la part de tests sans effet. C'est l'idée de l'estimateur de Storey.
+  - id: "10.25"
+    niveau: 3
+    titre: Fourteen discoveries
+    enonce: |
+      A researcher tested 200 signals on the same ten years of stock data and shows you the 14 that have a two-sided p-value below $0.05$. "At the 5% level, fewer than one of these 14 should be false," says the researcher. "And since they all worked in the same ten years, they confirm each other." What is wrong, and what do you ask for next?
+    indices: ["Combien de p-values sous $0{,}05$ attends-tu si aucun des 200 signaux ne marche ?", "Que se passe-t-il si les 200 signaux se ressemblent ?", "Comment séparer les vrais signaux des faux avec les données disponibles, puis avec de nouvelles données ?"]
+    solution: |
+      **L'erreur sur les 5 %.** Le niveau est la proportion de signaux **sans effet** qui passent le test, pas la proportion d'erreurs parmi ceux qui passent. Si aucun des 200 ne marchait, on en attendrait déjà $200 \times 0{,}05 = 10$. En voir 14 est à peine plus. Si presque tous les signaux sont sans effet, environ 10 des 14 seraient faux.
+
+      **Est-ce compatible avec le pur hasard ?** Si les tests étaient indépendants, l'écart type serait $\sqrt{200 \times 0{,}05 \times 0{,}95} \approx 3{,}1$. Observer 14 est à $1{,}3$ écart type : rien d'étonnant. Avec des signaux corrélés, le nombre de fausses découvertes varie bien plus encore, et 14 devient encore plus banal.
+
+      **« Ils se confirment ».** Non. Ils sont mesurés sur les mêmes années, souvent sur les mêmes actions, et peuvent profiter du même hasard. Quatorze versions d'une même idée comptent pour peu plus d'une.
+
+      **Ce que je demande.**
+      1. Les 200 p-values, pas seulement les 14. Une accumulation près de 0 serait un vrai indice ; un histogramme plat, non.
+      2. Une correction. Bonferroni exige $p \le 0{,}00025$, soit $\lvert z \rvert \ge 3{,}66$. Benjamini-Hochberg à 10 % donne une liste à vérifier.
+      3. Le vrai nombre d'essais : variantes abandonnées, périodes, filtres sur les actions.
+      4. La matrice de corrélation des signaux, et un test sur le maximum qui la conserve.
+      5. La qualité des données : actions disparues, informations connues seulement après coup, dépendance entre les jours.
+      6. La taille de chaque effet, avec un intervalle, comparée aux coûts.
+
+      **Et ensuite.** Choisir quelques signaux qui ont une raison d'exister, figer leur définition, et les tester **une fois** sur des données jamais utilisées : une autre période ou un autre marché. Attendre un effet plus faible que celui mesuré, à cause de la sélection.
+
+quiz:
+  minutes: 14
+  questions:
+    - id: q10-1
+      enonce: "A test gives a p-value of $0.03$. What does it mean?"
+      choix: ["The null hypothesis is true with probability 3%", "If the null hypothesis is true, a result at least this extreme has probability 3%", "The result is due to chance with probability 3%", "The alternative is true with probability 97%"]
+      bonne: 1
+      explication: "La p-value est calculée en supposant $H_0$ vraie. Les trois autres réponses inversent le conditionnement."
+    - id: q10-2
+      enonce: "You keep the same data and the same test, but lower the level from 5% to 1%. What happens?"
+      choix: ["Both types of error become less likely", "The power increases", "Type I errors become less likely and type II errors more likely", "Type I errors become more likely and type II errors less likely"]
+      bonne: 2
+      explication: "On rejette moins souvent, que $H_0$ soit vraie ou fausse. Seules plus de données réduisent les deux erreurs à la fois."
+    - id: q10-3
+      enonce: "With 10 million trades, the average profit differs from zero with a p-value of $10^{-6}$. What can you conclude from this alone?"
+      choix: ["The profit is large", "The strategy is worth trading after costs", "The profit will continue", "The average is probably not exactly zero, but it may be tiny"]
+      bonne: 3
+      explication: "Avec beaucoup de données, un effet minuscule devient significatif. Il faut regarder sa taille et la comparer aux coûts."
+    - id: q10-4
+      enonce: "A test statistic is continuous and its null hypothesis is true. The p-value is"
+      choix: ["uniform on $[0, 1]$", "close to 1", "close to $0.5$, with a normal distribution", "above $0.05$ with certainty"]
+      bonne: 0
+      explication: "C'est la répartition de la statistique appliquée à elle-même. Une p-value sous $0{,}05$ arrive donc 5 % du temps."
+    - id: q10-5
+      enonce: "A 95% confidence interval for a mean is $[0.1, 2.3]$. Which hypothesis is rejected by the corresponding two-sided test at the 5% level?"
+      choix: ["the mean is $0.5$", "the mean is $1$", "the mean is $0$", "the mean is $2$"]
+      bonne: 2
+      explication: "Le test rejette exactement les valeurs hors de l'intervalle : ici, seulement 0."
+    - id: q10-6
+      enonce: "One hundred independent tests at the 1% level are run on true null hypotheses. The probability of at least one rejection is closest to"
+      choix: ["$1\\%$", "$63\\%$", "$37\\%$", "$100\\%$"]
+      bonne: 1
+      explication: "$1 - 0{,}99^{100} \\approx 1 - e^{-1} \\approx 63\\,\\%$."
+    - id: q10-7
+      enonce: "You screen 500 signals and will check every selected one later on new data. You accept that about 10% of your list is wrong on average. Which method fits?"
+      choix: ["no correction, at the 10% level", "Bonferroni at the 10% level", "Holm at the 10% level", "Benjamini-Hochberg at the 10% level"]
+      bonne: 3
+      explication: "C'est le contrôle du FDR. Bonferroni et Holm limitent la probabilité d'au moins une erreur, ce qui est trop sévère ici. Sans correction, 10 % des signaux **sans effet** passent."
+    - id: q10-8
+      enonce: "A researcher checks the data every day and stops as soon as the usual two-sided p-value is below $0.05$, with no limit on time. There is no effect. The probability of eventually stopping is"
+      choix: ["$1$", "$0.05$", "about $0.44$", "$0.5$"]
+      bonne: 0
+      explication: "C'est une conséquence de la loi du logarithme itéré : le seuil sera franchi tôt ou tard. 44 % correspond à un an de regards quotidiens."
+    - id: q10-9
+      enonce: "Two strategies ran on the same 500 days, with strongly positively correlated returns. What is the best way to test whether their average returns differ?"
+      choix: ["A two-sample test that treats the series as independent", "Check whether only one of them is significantly positive", "A one-sample test on the 500 daily differences", "Compare their two confidence intervals and see whether they overlap"]
+      bonne: 2
+      explication: "Le test apparié enlève la partie commune des deux séries. Les autres méthodes ignorent la corrélation."
+    - id: q10-10
+      enonce: "You use Pearson's chi-square test to check whether a six-sided die is fair. How many degrees of freedom does the statistic have?"
+      choix: ["$6$", "$5$", "$4$", "the number of rolls minus 1"]
+      bonne: 1
+      explication: "Six catégories dont la somme est fixée : $6 - 1 = 5$. Aucun paramètre n'est estimé."
+
+cartes:
+  - { id: c10-1, recto: "Définition d'une p-value ?", verso: "La probabilité, si $H_0$ est vraie, d'un résultat au moins aussi extrême que celui observé." }
+  - { id: c10-2, recto: "Erreur de type I, erreur de type II, puissance ?", verso: "Rejeter $H_0$ vraie ; ne pas rejeter $H_0$ fausse ; probabilité de rejeter $H_0$ quand elle est fausse." }
+  - { id: c10-3, recto: "Loi d'une p-value sous $H_0$, pour une statistique continue ?", verso: "Uniforme sur $[0, 1]$." }
+  - { id: c10-4, recto: "Part de fausses découvertes, si une part $\\pi$ des hypothèses cache un vrai effet ?", verso: "$\\frac{\\alpha(1 - \\pi)}{\\alpha(1 - \\pi) + \\text{puissance} \\times \\pi}$" }
+  - { id: c10-5, recto: "Taille d'échantillon pour détecter un effet $\\delta$ (niveau 5 % bilatéral, puissance 80 %) ?", verso: "$n \\approx 8\\,\\frac{\\sigma^2}{\\delta^2}$, car $(1{,}96 + 0{,}84)^2 \\approx 8$." }
+  - { id: c10-6, recto: "Statistique de test d'un ratio de Sharpe annuel $\\hat s$ mesuré sur $T$ années ?", verso: "Environ $\\hat s \\sqrt T$, pour des jours i.i.d." }
+  - { id: c10-7, recto: "Que dit le lemme de Neyman-Pearson ?", verso: "Pour deux lois entièrement connues, le test le plus puissant à niveau donné rejette quand le rapport de vraisemblance est grand." }
+  - { id: c10-8, recto: "Chi-deux de Pearson : statistique et degrés de liberté ?", verso: "$\\sum \\frac{(O - E)^2}{E}$, avec $k - 1$ degrés de liberté, moins un par paramètre estimé." }
+  - { id: c10-9, recto: "Bonferroni ?", verso: "Rejeter si $p \\le \\frac\\alpha m$. Contrôle la probabilité d'au moins une erreur, quelle que soit la dépendance." }
+  - { id: c10-10, recto: "Holm ?", verso: "Comparer les p-values triées à $\\frac\\alpha m, \\frac{\\alpha}{m-1}, \\dots$ et s'arrêter au premier échec. Même garantie que Bonferroni, et au moins autant de rejets." }
+  - { id: c10-11, recto: "Benjamini-Hochberg ?", verso: "Trouver le plus grand $k$ tel que $p_{(k)} \\le \\frac km q$ et rejeter les $k$ premières. Contrôle la proportion moyenne de fausses découvertes." }
+  - { id: c10-12, recto: "Comment tester la meilleure de $m$ stratégies corrélées ?", verso: "Simuler la loi du maximum sans avantage, avec les mêmes jours pour toutes, et comparer." }
+  - { id: c10-13, recto: "Pourquoi un résultat significatif obtenu avec peu de puissance est-il exagéré ?", verso: "Seules les mesures chanceuses passent le seuil, donc leur moyenne dépasse le vrai effet." }
+  - { id: c10-14, recto: "Peut-on arrêter un test dès que $p < 0{,}05$ ?", verso: "Non : le risque de fausse alerte augmente à chaque regard. Fixer la date, prévoir les regards, ou utiliser un rapport de vraisemblance." }
+
+python:
+  - id: p10-1
+    titre: A permutation test
+    enonce: |
+      Write `permutation_p(a, b, B)`, the two-sided p-value for the hypothesis that the samples `a` and `b` come from the same distribution. The statistic is the absolute difference of the means. Shuffle the labels `B` times, and return `(1 + count) / (1 + B)`, where `count` is the number of shuffles whose statistic is at least the observed one (up to a tolerance of `1e-12`).
+    depart: |
+      import random
+
+      def permutation_p(a, b, B=5000):
+          ...
+    tests: |
+      import random
+      p = permutation_p([7, 9, 12], [3, 5, 6], 20_000)
+      assert abs(p - 2 / 20) < 0.012, "exercice 10.14, en bilatéral : 2 répartitions sur 20"
+      p = permutation_p([1, 1, 1, 5], [1, 1], 20_000)
+      assert abs(p - 1) < 1e-9, "ici, aucun mélange ne donne un écart plus petit"
+      p = permutation_p([10] * 20, [0] * 20, 99)
+      assert abs(p - 0.01) < 1e-9, "la p-value ne peut pas descendre sous 1 / (1 + B)"
+      # Level: without any effect, about 10% of the p-values are below 10%
+      low = 0
+      for _ in range(400):
+          x = [random.expovariate(1) for _ in range(12)]
+          low += permutation_p(x[:4], x[4:], 99) <= 0.10
+      print(f"Sans effet : {low / 400:.1%} des p-values sous 10 %")
+      assert 0.04 < low / 400 < 0.17, "le niveau doit être proche de 10 %"
+    solution: |
+      import random
+
+      def permutation_p(a, b, B=5000):
+          n, data = len(a), list(a) + list(b)
+          total = sum(data)
+          def stat(x):
+              s = sum(x[:n])
+              return abs(s / n - (total - s) / (len(data) - n))
+          observed = stat(data)
+          count = 0
+          for _ in range(B):
+              random.shuffle(data)
+              count += stat(data) >= observed - 1e-12
+          return (1 + count) / (1 + B)
+  - id: p10-2
+    titre: Two corrections
+    enonce: |
+      Write `holm(p, alpha)` and `bh(p, q)`. Each one takes a list of p-values in any order, and returns the sorted list of the **positions** of the rejected hypotheses.
+    depart: |
+      def holm(p, alpha):
+          ...
+
+      def bh(p, q):
+          ...
+    tests: |
+      import random
+      assert holm([0.030, 0.008, 0.020, 0.012], 0.05) == [0, 1, 2, 3], "exercice 10.12"
+      p = [0.74, 0.011, 0.45, 0.001, 0.019, 0.27, 0.014, 0.91, 0.041, 0.60]
+      assert bh(p, 0.05) == [1, 3, 4, 6], "exercice 10.11 : le plus grand rang valable compte, pas le premier échec"
+      assert holm(p, 0.05) == [3], "Holm s'arrête au premier échec"
+      assert holm([0.03, 0.04], 0.05) == [], "0,03 dépasse 0,05 / 2 : on s'arrête, même si 0,04 passe son propre seuil"
+      assert holm([0.04, 0.02, 0.9], 0.05) == [], "0,02 dépasse 0,05 / 3"
+      assert bh([0.3, 0.9], 0.05) == [] and holm([], 0.05) == [] and bh([], 0.05) == [], "aucun rejet possible"
+      assert bh([0.05, 0.05], 0.05) == [0, 1], "égalité avec le seuil : on rejette"
+      # 100 tests, 20 real effects of 3 standard errors
+      from statistics import NormalDist
+      N, runs, fdp, wrong = NormalDist(), 600, 0, 0
+      for _ in range(runs):
+          p = [1 - N.cdf(random.gauss(3 if i < 20 else 0, 1)) for i in range(100)]
+          r = bh(p, 0.2)
+          fdp += sum(i >= 20 for i in r) / max(len(r), 1)
+          wrong += any(i >= 20 for i in holm(p, 0.2))
+      print(f"Fausses découvertes, Benjamini-Hochberg : {fdp / runs:.1%} en moyenne (théorie : 16 %)")
+      print(f"Au moins une erreur, Holm : {wrong / runs:.1%} (garantie : 20 % au plus)")
+      assert abs(fdp / runs - 0.16) < 0.025 and wrong / runs < 0.25
+    solution: |
+      def holm(p, alpha):
+          m, rejected = len(p), []
+          for rank, i in enumerate(sorted(range(m), key=lambda i: p[i])):
+              if p[i] > alpha / (m - rank):
+                  break
+              rejected.append(i)
+          return sorted(rejected)
+
+      def bh(p, q):
+          m = len(p)
+          order = sorted(range(m), key=lambda i: p[i])
+          k = max((r for r in range(1, m + 1) if p[order[r - 1]] <= r * q / m), default=0)
+          return sorted(order[:k])
+  - id: p10-3
+    titre: Is the best one any good?
+    enonce: |
+      `returns[s][d]` is the return of strategy `s` on day `d`. Assume that without edge, days are independent and the vector of returns of a day has the same distribution as its opposite. Write `best_p(returns, B)`: the p-value of the largest average return among the strategies. Simulate by flipping the sign of **whole days**, the same days for every strategy, and return `(1 + count) / (1 + B)`, where `count` is the number of simulated maxima at least equal to the observed one.
+    depart: |
+      import random
+
+      def best_p(returns, B=200):
+          ...
+    tests: |
+      import random
+      from statistics import NormalDist
+      days = [random.gauss(0, 1) for _ in range(60)]
+      # Thirty copies of the same strategy: the correction must cost nothing
+      one = [x + 0.3 for x in days]
+      p1, p30 = best_p([one], 3000), best_p([one] * 30, 400)
+      assert abs(p1 - p30) < 0.09, "des copies parfaites ne comptent que pour un essai : retourne les mêmes jours pour toutes"
+      assert abs(best_p([[1, 1, 1]], 8000) - 1 / 8) < 0.02, "trois jours : un cas sur huit"
+      assert abs(best_p([[1, 1, 1], [-1, -1, -1]], 8000) - 2 / 8) < 0.025, "deux stratégies opposées : deux cas sur huit"
+      assert abs(best_p([[-1, -1, -1]], 2000) - 1) < 1e-9, "une perte n'est jamais un indice d'avantage"
+      assert abs(best_p([[1, 1, 1]] * 30, 2000) - 1 / 8) < 0.04, "trente copies : toujours un cas sur huit, si l'on retourne les mêmes jours pour toutes"
+      assert abs(best_p([[1] * 40], 99) - 0.01) < 1e-9, "la p-value ne peut pas descendre sous 1 / (1 + B)"
+      # Forty strategies without edge: the best one looks good alone
+      data = [[random.gauss(0, 1) for _ in range(120)] for _ in range(40)]
+      best = max(data, key=sum)
+      print(f"La meilleure des 40, testée seule : p = {best_p([best], 400):.3f}")
+      print(f"La même, en tenant compte des 40 : p = {best_p(data, 200):.3f}")
+    solution: |
+      import random
+
+      def best_p(returns, B=200):
+          n = len(returns[0])
+          observed = max(sum(r) for r in returns)
+          count = 0
+          for _ in range(B):
+              signs = random.choices([-1, 1], k=n)
+              best = max(sum(s * x for s, x in zip(signs, r)) for r in returns)
+              count += best >= observed - 1e-12
+          return (1 + count) / (1 + B)

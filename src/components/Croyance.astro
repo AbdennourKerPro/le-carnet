@@ -1,0 +1,62 @@
+---
+const reglages = [
+  { nom: 'mu', texte: 'Moyenne de l’a priori', min: 25, max: 75, pas: 1, val: 50 },
+  { nom: 'f', texte: 'Force de l’a priori, en essais', min: 4, max: 200, pas: 2, val: 20 },
+  { nom: 'n', texte: 'Essais observés', min: 0, max: 400, pas: 5, val: 20 },
+  { nom: 'k', texte: 'Réussites', min: 0, max: 100, pas: 1, val: 60 },
+];
+---
+<croyance-carnet class="ui">
+  <p class="res" role="status"></p>
+  <svg viewBox="0 0 640 270" role="img" aria-label="Densités de l’a priori et de l’a posteriori, et vraisemblance, selon la probabilité de réussite"></svg>
+  <p class="detail"></p>
+  <div class="reglages">
+    {reglages.map((r) => (
+      <label><span>{r.texte} : <output class="chiffres" name={`o-${r.nom}`}></output></span>
+        <input type="range" name={r.nom} min={r.min} max={r.max} step={r.pas} value={r.val} /></label>
+    ))}
+  </div>
+</croyance-carnet>
+<style>
+  .res { font-weight: 600; margin-bottom: .6rem; }
+  svg { width: 100%; height: auto; display: block; }
+  svg :global(.zone) { fill: var(--achat); opacity: .25; }
+  svg :global(.post) { fill: none; stroke: var(--achat); stroke-width: 3; }
+  svg :global(.prior) { fill: none; stroke: var(--vente); stroke-width: 2.5; }
+  svg :global(.vrais) { fill: none; stroke: var(--encre); stroke-width: 2; stroke-dasharray: 7 5; }
+  svg :global(.axe) { stroke: var(--encre); stroke-width: 1.5; }
+  svg :global(text) { fill: currentColor; font-size: 17px; text-anchor: middle; }
+  @media (max-width: 600px) { svg :global(text) { font-size: 25px; } }
+  .detail { margin: .4rem 0 1rem; }
+  .reglages { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .8rem 1.6rem; }
+  input { padding: 0; width: 100%; display: block; }
+</style>
+<script>
+  import { beta } from '../lib/lois';
+  customElements.define('croyance-carnet', class extends HTMLElement {
+    connectedCallback() {
+      const v = (n: string) => Number(this.querySelector<HTMLInputElement>(`[name=${n}]`)!.value);
+      const f = (x: number, d = 0) => Number(x.toFixed(d)).toLocaleString('fr-FR', { maximumFractionDigits: d });
+      const pc = (x: number, d = 0) => `${f(x * 100, d)}\u00a0%`;
+      const sur = (x: number) => x > 0.999 ? 'plus de 99,9\u00a0%' : x < 0.001 ? 'moins de 0,1\u00a0%' : pc(x, x > 0.99 || x < 0.1 ? 1 : 0);
+      const X = (p: number) => 40 + 550 * p;
+      const tracer = () => {
+        const mu = v('mu') / 100, force = v('f'), n = v('n'), k = Math.round((n * v('k')) / 100), a = mu * force, b = force - a;
+        const dire = (o: string, t: string) => { this.querySelector(`[name=o-${o}]`)!.textContent = t; };
+        dire('mu', pc(mu)); dire('f', f(force)); dire('n', f(n)); dire('k', n ? `${pc(v('k') / 100)}, soit ${f(k)}` : pc(v('k') / 100));
+        const prior = beta(a, b), post = beta(a + k, b + n - k), vrais = n ? beta(1 + k, 1 + n - k) : null;
+        const haut = Math.max(...prior.d, ...post.d, ...(vrais ? vrais.d : [0]));
+        const pts = (d: number[], i0 = 0, i1 = d.length - 1) => d.slice(i0, i1 + 1).map((h, i) => `${X(post.x[i + i0]).toFixed(1)},${(225 - (205 * h) / haut).toFixed(1)}`).join(' ');
+        const rang = (p: number) => Math.min(post.x.length - 1, Math.floor(post.q(p) * post.x.length)), i0 = rang(0.025), i1 = rang(0.975);
+        this.querySelector('svg')!.innerHTML =
+          `<polygon class="zone" points="${X(post.x[i0])},225 ${pts(post.d, i0, i1)} ${X(post.x[i1])},225" />` +
+          (vrais ? `<polyline class="vrais" points="${pts(vrais.d)}" />` : '') + `<polyline class="prior" points="${pts(prior.d)}" /><polyline class="post" points="${pts(post.d)}" />` +
+          '<line class="axe" x1="40" x2="590" y1="225" y2="225" />' + [0, 25, 50, 75, 100].map((p) => `<text x="${X(p / 100)}" y="255">${p}\u00a0%</text>`).join('');
+        this.querySelector('.res')!.textContent = `A posteriori : ${pc((a + k) / (force + n), 1)} en moyenne, et ${sur(post.auDela(0.5))} de chances de dépasser 50\u00a0%.`;
+        this.querySelector('.detail')!.textContent = `A priori en rouge, vraisemblance en pointillés, a posteriori en bleu. Intervalle de crédibilité à 95\u00a0% : de ${pc(post.q(0.025))} à ${pc(post.q(0.975))}. Poids des données dans la moyenne : ${pc(n / (n + force))}.`;
+      };
+      this.querySelectorAll('input').forEach((e) => e.addEventListener('input', tracer));
+      tracer();
+    }
+  });
+</script>

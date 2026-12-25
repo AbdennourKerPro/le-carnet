@@ -1,0 +1,57 @@
+---
+import type { ExoPython } from '../lib/donnees';
+import { md } from '../lib/md';
+interface Props { exercices: ExoPython[] }
+---
+<p>Le code s’exécute dans ton navigateur. Python est téléchargé depuis jsDelivr au premier lancement.</p>
+{(Astro.props as Props).exercices.map((e) => (
+  <python-carnet data-tests={e.tests}>
+    <h3><span lang="en">{e.titre}</span></h3>
+    <div lang="en" set:html={md(e.enonce)} />
+    <textarea spellcheck="false" autocapitalize="off" autocomplete="off" rows={Math.max(9, e.depart.split('\n').length + 2)} aria-label={`Code : ${e.titre}`} set:text={e.depart} />
+    <div class="actions">
+      <button type="button" class="plein lancer">Exécuter et tester</button>
+      <button type="button" class="stop" hidden>Arrêter</button>
+      <button type="button" class="remettre">Remettre le code de départ</button>
+    </div>
+    <pre class="sortie" role="status" hidden></pre>
+    <details><summary>Corrigé</summary><div class="replie code" set:html={md('```python\n' + e.solution + '\n```')} /></details>
+  </python-carnet>
+))}
+<style>
+  python-carnet { display: block; padding: 1.5rem 0; border-top: 1px solid var(--filet); }
+  python-carnet h3 { margin-top: 0; font-size: 1.125rem; }
+  .code { padding: 0; border: 0; } .code :global(pre) { margin: 0; }
+  textarea { width: 100%; display: block; background: var(--page); border-color: var(--filet); font: .9rem/1.55 ui-monospace, Menlo, monospace; tab-size: 4; resize: vertical; }
+  .sortie { background: var(--page); white-space: pre-wrap; }
+  details :global(pre) { background: var(--page); }
+</style>
+<script>
+  customElements.define('python-carnet', class extends HTMLElement {
+    connectedCallback() {
+      const zone = this.querySelector('textarea')!, sortie = this.querySelector<HTMLElement>('.sortie')!;
+      const lancer = this.querySelector<HTMLButtonElement>('.lancer')!, stop = this.querySelector<HTMLButtonElement>('.stop')!;
+      const depart = zone.value;
+      let worker: Worker | undefined, texte = '';
+      const occupe = (o: boolean) => { lancer.disabled = o; stop.hidden = !o; };
+      lancer.onclick = () => {
+        worker ??= new Worker(new URL('../scripts/python.worker.ts', import.meta.url), { type: 'module' });
+        worker.onmessage = ({ data }) => {
+          if (data.type === 'etat') sortie.textContent = data.texte;
+          if (data.type === 'pret') sortie.textContent = 'Exécution…';
+          if (data.type === 'sortie') sortie.textContent = texte += data.texte;
+          if (data.type === 'reussi') { sortie.textContent = texte + 'Tests réussis.'; occupe(false); }
+          if (data.type === 'erreur') { sortie.textContent = texte + data.texte; occupe(false); }
+        };
+        worker.onerror = () => { sortie.textContent = 'Python n’a pas pu se charger. Vérifie ta connexion, puis relance.'; worker?.terminate(); worker = undefined; occupe(false); };
+        texte = ''; sortie.hidden = false; sortie.textContent = 'Préparation…'; occupe(true);
+        worker.postMessage({ code: zone.value, tests: this.dataset.tests });
+      };
+      stop.onclick = () => { worker?.terminate(); worker = undefined; sortie.textContent = texte + 'Exécution arrêtée.'; occupe(false); };
+      this.querySelector<HTMLButtonElement>('.remettre')!.onclick = () => { zone.value = depart; };
+      zone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); if (!lancer.disabled) lancer.click(); }
+      });
+    }
+  });
+</script>

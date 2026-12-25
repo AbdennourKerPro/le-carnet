@@ -1,0 +1,481 @@
+exercices:
+  - id: "11.1"
+    niveau: 1
+    titre: A sceptical start
+    enonce: "Your prior for the probability $p$ of heads is a Beta$(10, 10)$ distribution. You then see 14 heads in 20 tosses. What is the posterior mean of $p$?"
+    indices: ["L'a priori compte comme 10 faces et 10 piles déjà vus."]
+    reponse: { valeur: "24/40", affichage: "$\\frac{10 + 14}{20 + 20} = \\frac35$" }
+    solution: |
+      L'a posteriori est une loi bêta$(24, 16)$, de moyenne $\frac{24}{40} = 0{,}6$.
+
+      C'est le milieu entre l'a priori, $0{,}5$, et la fréquence observée, $0{,}7$ : l'a priori vaut 20 lancers, autant que les données.
+  - id: "11.2"
+    niveau: 1
+    titre: The most likely value
+    enonce: "The prior for $p$ is Beta$(3, 3)$ and you observe 8 successes in 10 independent trials. What is the mode of the posterior distribution, also called the MAP estimate?"
+    indices: ["Écris l'a posteriori, puis cherche son maximum.", "La densité $p^{\\alpha - 1}(1-p)^{\\beta - 1}$ est maximale en $\\frac{\\alpha - 1}{\\alpha + \\beta - 2}$."]
+    reponse: { valeur: "5/7", affichage: "$\\frac{10}{14} = \\frac57 \\approx 0{,}714$" }
+    solution: |
+      L'a posteriori est une loi bêta$(11, 5)$, de densité proportionnelle à $p^{10}(1-p)^4$. En annulant la dérivée de $10\ln p + 4\ln(1-p)$, on trouve $p = \frac{10}{14}$.
+
+      La moyenne, $\frac{11}{16} \approx 0{,}69$, est un peu plus proche de $\frac12$, car la loi est asymétrique.
+  - id: "11.3"
+    niveau: 1
+    titre: Trades per minute
+    enonce: "Trades arrive as a Poisson process with unknown rate $\\lambda$ per minute. Your prior is a gamma distribution with density proportional to $\\lambda^{3} e^{-2\\lambda}$. You then count 11 trades in 3 minutes. What is the posterior mean of $\\lambda$?"
+    indices: ["La vraisemblance est proportionnelle à $\\lambda^{11}e^{-3\\lambda}$."]
+    reponse: { valeur: "3", affichage: "$\\frac{4 + 11}{2 + 3} = 3$" }
+    solution: |
+      L'a priori est une loi gamma$(4, 2)$ : comme 4 transactions vues en 2 minutes. Le produit est proportionnel à $\lambda^{14}e^{-5\lambda}$, donc l'a posteriori est une loi gamma$(15, 5)$, de moyenne $\frac{15}{5} = 3$.
+
+      Attention à l'exposant : une densité en $\lambda^{3}$ correspond à $a = 4$.
+  - id: "11.4"
+    niveau: 1
+    titre: Which coin is it?
+    enonce: "Three coins show heads with probabilities $\\frac14$, $\\frac12$ and $\\frac34$. You pick one at random and toss it twice: heads both times. What is the probability that the next toss of the same coin is heads?"
+    indices: ["Calcule d'abord la probabilité a posteriori de chaque pièce.", "Les poids sont proportionnels à $1$, $4$ et $9$."]
+    reponse: { valeur: "9/14", affichage: "$\\frac{9}{14} \\approx 0{,}643$" }
+    solution: |
+      Les vraisemblances sont $\frac{1}{16}$, $\frac{4}{16}$ et $\frac{9}{16}$, donc les probabilités a posteriori sont $\frac{1}{14}$, $\frac{4}{14}$ et $\frac{9}{14}$. La loi prédictive donne
+
+      $$
+      \frac{1}{14}\cdot\frac14 + \frac{4}{14}\cdot\frac12 + \frac{9}{14}\cdot\frac34 = \frac{36}{56} = \frac{9}{14}.
+      $$
+
+      Autre voie : $\frac{\sum p_i^3}{\sum p_i^2} = \frac{(1 + 8 + 27)/64}{(1 + 4 + 9)/16}$. L'égalité avec la probabilité de la troisième pièce est une coïncidence.
+  - id: "11.5"
+    niveau: 1
+    titre: A noisy edge
+    enonce: "Your prior for the edge of a signal, in basis points, is normal with mean 0 and standard deviation 1. A backtest measures 3, with an independent normal error of mean 0 and standard deviation 2. What is your new expected edge, in basis points?"
+    indices: ["Compare les précisions : $1$ pour l'a priori, $\\frac14$ pour la mesure."]
+    reponse: { valeur: "0.6", affichage: "$\\frac{1}{1 + 4} \\times 3 = 0{,}6$" }
+    solution: |
+      La fraction de la mesure à garder est $\frac{\tau^2}{\tau^2 + s^2} = \frac{1}{1 + 4} = \frac15$. L'avantage attendu passe de 0 à $0{,}6$ point de base (un centième de pour cent).
+
+      Une mesure deux fois plus dispersée que l'a priori ne mérite qu'un cinquième de confiance, pas un tiers : ce sont les **variances** qui comptent.
+  - id: "11.6"
+    niveau: 1
+    titre: How much is a prior worth?
+    enonce: "The average daily profit $\\mu$ of a strategy has a normal prior with standard deviation 0.5. Each day's profit is normal with mean $\\mu$ and standard deviation 10, independently given $\\mu$. After how many days does the sample average get the same weight as the prior mean in your estimate of $\\mu$?"
+    indices: ["À poids égaux, les précisions $\\frac{1}{\\tau^2}$ et $\\frac{n}{\\sigma^2}$ sont égales."]
+    reponse: { valeur: "400", affichage: "$\\frac{\\sigma^2}{\\tau^2} = \\frac{100}{0{,}25} = 400$" }
+    solution: |
+      La précision de l'a priori est $\frac{1}{0{,}25} = 4$, celle de la moyenne de $n$ jours est $\frac{n}{100}$. Elles sont égales pour $n = 400$, soit un peu plus d'un an et demi de bourse.
+  - id: "11.7"
+    niveau: 1
+    titre: Strong evidence, weak prior
+    enonce: "Before seeing any data, you give a strategy a 10% probability of having a real edge. The data give a Bayes factor of 18 in favour of a real edge. What is the posterior probability of a real edge?"
+    indices: ["Travaille avec les cotes : $1$ contre $9$ au départ."]
+    reponse: { valeur: "2/3", affichage: "$\\frac{18}{18 + 9} = \\frac23$" }
+    solution: |
+      La cote a priori est de $1$ contre $9$. Multipliée par 18, elle devient $18$ contre $9$, soit $2$ contre $1$. La probabilité est $\frac23$.
+
+      Un facteur de 18 paraît énorme, et il reste pourtant une chance sur trois que l'avantage n'existe pas.
+  - id: "11.8"
+    niveau: 1
+    titre: It has never failed
+    enonce: "A system fails on any given day with the same unknown probability $p$, independently of other days given $p$. Your prior for $p$ is uniform on $[0, 1]$. It has run for 98 days without a failure. What is the probability that it fails tomorrow?"
+    indices: ["C'est la règle de succession, avec 0 panne en 98 jours."]
+    reponse: { valeur: "1/100", affichage: "$\\frac{0 + 1}{98 + 2} = \\frac{1}{100}$" }
+    solution: |
+      L'a posteriori est une loi bêta$(1, 99)$, de moyenne $\frac{1}{100}$. Le maximum de vraisemblance répondrait 0, ce qui est imprudent.
+
+      Mais l'a priori uniforme supposait une panne un jour sur deux en moyenne : pour un système sérieux, c'est trop pessimiste. Avec si peu d'événements, la réponse dépend beaucoup de l'a priori.
+  - id: "11.9"
+    niveau: 2
+    titre: Better too low than too high
+    enonce: "Given your data, the value of an asset is uniform between 100 and 110. You must announce one number. Each unit by which it is above the true value costs you 3, and each unit by which it is below costs you 1. Which number minimises your expected cost?"
+    indices: ["Que gagnes-tu, et que perds-tu, en augmentant un peu ton annonce ?", "Le bon nombre est un quantile."]
+    reponse: { valeur: "102.5", affichage: "$100 + 10 \\times \\frac{1}{1 + 3} = 102{,}5$" }
+    solution: |
+      Augmenter l'annonce $a$ d'une petite quantité économise 1 par unité si la valeur est au-dessus, et coûte 3 par unité si elle est en dessous. À l'optimum, $1 \times P(V > a) = 3 \times P(V \le a)$, donc $P(V \le a) = \frac14$. Pour la loi uniforme, $a = 102{,}5$.
+
+      La moyenne, 105, ne serait optimale que pour des coûts symétriques.
+  - id: "11.10"
+    niveau: 2
+    titre: Better than a coin flip?
+    enonce: "Your prior for the success probability $p$ of a trader is uniform on $[0, 1]$. The first 4 trades, independent given $p$, are all successful. What is the posterior probability that $p > \\frac12$?"
+    indices: ["L'a posteriori a pour densité $5p^4$."]
+    reponse: { valeur: "31/32", affichage: "$1 - \\left(\\frac12\\right)^5 = \\frac{31}{32}$" }
+    solution: |
+      L'a posteriori est une loi bêta$(5, 1)$, de densité $5p^4$ et de répartition $p^5$. Donc $P\left(p > \frac12\right) = 1 - \frac{1}{32} \approx 97\,\%$.
+
+      Avec un a priori plus réaliste, serré autour de $\frac12$, quatre succès ne prouveraient presque rien.
+  - id: "11.11"
+    niveau: 2
+    titre: Two more heads
+    enonce: "A coin has an unknown probability of heads, uniform on $[0, 1]$. The first two tosses are heads. What is the probability that the next two are both heads?"
+    indices: ["Les deux prochains lancers ne sont pas indépendants : ils partagent la même probabilité inconnue.", "Calcule $E[p^2]$ sous l'a posteriori."]
+    reponse: { valeur: "3/5", affichage: "$\\frac34 \\times \\frac45 = \\frac35$" }
+    solution: |
+      L'a posteriori a pour densité $3p^2$, donc $E[p^2] = \int_0^1 3p^4\,dp = \frac35$.
+
+      Autre voie, avec la règle de succession appliquée deux fois : $\frac34$ pour le troisième face, puis $\frac45$ pour le quatrième. Le piège est de répondre $\left(\frac34\right)^2 = \frac{9}{16}$.
+  - id: "11.12"
+    niveau: 2
+    titre: Evidence for fairness
+    enonce: "You toss a coin 10 times and get exactly 5 heads. Hypothesis A says that the coin is fair. Hypothesis B says that its probability of heads is uniform on $[0, 1]$. What is the Bayes factor in favour of A against B?"
+    indices: ["Sous B, que vaut la probabilité d'obtenir 5 faces ?", "Sous B, les 11 nombres de faces possibles sont équiprobables."]
+    reponse: { valeur: "693/256", affichage: "$\\frac{252/1024}{1/11} = \\frac{693}{256} \\approx 2{,}71$" }
+    solution: |
+      Sous A, $P(5) = \frac{\binom{10}{5}}{2^{10}} = \frac{252}{1024}$. Sous B, $P(5) = \int_0^1 \binom{10}{5}p^5(1-p)^5\,dp = \frac{1}{11}$. Le rapport vaut environ $2{,}7$.
+
+      Un facteur de Bayes peut donc **soutenir** l'hypothèse simple, ce qu'une p-value ne fait jamais. Mais ce soutien reste faible avec 10 lancers.
+  - id: "11.13"
+    niveau: 2
+    titre: The silence before the next trade
+    enonce: "Trades arrive as a Poisson process with rate $\\lambda$ per minute. Your current distribution for $\\lambda$ has a density proportional to $\\lambda^2 e^{-6\\lambda}$. What is the probability that no trade arrives in the next 6 minutes?"
+    indices: ["Sachant $\\lambda$, cette probabilité vaut $e^{-6\\lambda}$.", "Compare deux intégrales de la forme $\\int \\lambda^2 e^{-c\\lambda}\\,d\\lambda = \\frac{2}{c^3}$."]
+    reponse: { valeur: "1/8", affichage: "$\\left(\\frac{6}{6 + 6}\\right)^3 = \\frac18$" }
+    solution: |
+      On fait la moyenne de $e^{-6\lambda}$ :
+
+      $$
+      \frac{\int \lambda^2 e^{-12\lambda}\,d\lambda}{\int \lambda^2 e^{-6\lambda}\,d\lambda} = \frac{2/12^3}{2/6^3} = \frac18.
+      $$
+
+      En remplaçant $\lambda$ par sa moyenne, $\frac36$, on trouverait $e^{-3} \approx 5\,\%$. L'incertitude sur la fréquence rend les longs silences bien plus probables.
+  - id: "11.14"
+    niveau: 2
+    titre: Two analysts, one source
+    enonce: "Your prior for a value $V$ is normal with mean 100 and variance 3. Two analysts give estimates whose errors are jointly normal, independent of $V$, each with mean 0 and variance 4, and have correlation $0.5$ with each other. The average of their two estimates is 108. What is your new expected value of $V$?"
+    indices: ["Par symétrie, seule la moyenne des deux avis compte. Quelle est la variance de son erreur ?", "$\\frac{4 + 4 + 2 \\times 2}{4} = 3$."]
+    reponse: { valeur: "104", affichage: "$100 + \\frac{3}{3 + 3} \\times 8 = 104$" }
+    solution: |
+      La covariance des erreurs vaut $0{,}5 \times 4 = 2$. L'erreur moyenne a donc pour variance $\frac{4 + 4 + 2 \times 2}{4} = 3$, autant que l'a priori. On se place au milieu : 104.
+
+      En traitant les analystes comme indépendants, on aurait pris une variance de 2 et répondu $104{,}8$ : trop de confiance dans une information en partie répétée.
+  - id: "11.15"
+    niveau: 2
+    titre: Shrinking ten strategies
+    enonce: "Ten strategies have measured Sharpe ratios with independent normal errors, each of mean 0 and standard deviation $0.5$. The sum of the squares of the ten measured ratios is 10. One of them measured $1.5$. What is its James-Stein estimate, shrinking towards 0?"
+    indices: ["Le facteur est $1 - \\frac{(m-2)s^2}{\\sum X_j^2}$."]
+    reponse: { valeur: "1.2", affichage: "$\\left(1 - \\frac{8 \\times 0{,}25}{10}\\right) \\times 1{,}5 = 1{,}2$" }
+    solution: |
+      Le facteur vaut $1 - \frac{(10 - 2) \times 0{,}25}{10} = 0{,}8$, et $0{,}8 \times 1{,}5 = 1{,}2$.
+
+      Interprétation : le carré moyen des mesures est de 1, dont environ $0{,}25$ vient du bruit. On garde donc à peu près les trois quarts restants ; le $m - 2$ corrige un léger biais de cette estimation.
+  - id: "11.16"
+    niveau: 2
+    titre: Learning the prior
+    enonce: "A firm has measured the Sharpe ratios of a large number of strategies. The measured values have mean $0.1$ and variance $0.41$. Each one contains an independent normal error of mean 0 and variance $0.25$, and the true ratios are normally distributed. One strategy measured $2.15$. Estimate the prior from these figures. What is your estimate of the true ratio of that strategy?"
+    indices: ["La variance mesurée est la somme de la vraie dispersion et du bruit.", "$\\tau^2 = 0{,}41 - 0{,}25 = 0{,}16$."]
+    reponse: { valeur: "0.9", affichage: "$0{,}1 + \\frac{0{,}16}{0{,}41} \\times 2{,}05 = 0{,}9$" }
+    solution: |
+      La vraie dispersion a pour variance $0{,}41 - 0{,}25 = 0{,}16$. La fraction à garder est $\frac{0{,}16}{0{,}41}$, et l'écart à la moyenne est $2{,}15 - 0{,}1 = 2{,}05$. On obtient $0{,}1 + 0{,}8 = 0{,}9$.
+
+      C'est la méthode bayésienne empirique : les autres stratégies servent d'a priori pour celle-ci.
+  - id: "11.17"
+    niveau: 2
+    titre: One step of a filter
+    enonce: "Your estimate of a fair price is normal with mean 50 and variance 3. Between two observations, the price moves by an independent normal amount of mean 0 and variance 1. You then observe 54, with an independent normal error of mean 0 and variance 12. What is your new estimate of the price?"
+    indices: ["Avant de lire l'observation, ta variance augmente.", "Le gain est $\\frac{4}{4 + 12}$."]
+    reponse: { valeur: "51", affichage: "$50 + \\frac{4}{16} \\times 4 = 51$" }
+    solution: |
+      **Prédire** : la moyenne reste 50, et la variance devient $3 + 1 = 4$. **Corriger** : le gain est $K = \frac{4}{4 + 12} = \frac14$, donc la nouvelle moyenne est $50 + \frac14 \times 4 = 51$. La nouvelle variance est $\left(1 - \frac14\right) \times 4 = 3$ : le filtre est ici à l'équilibre.
+  - id: "11.18"
+    niveau: 2
+    titre: The long-run gain
+    enonce: "A hidden price moves at each step by an independent normal amount of variance 1. At each step you observe it with an independent normal error of variance 6. After many steps, what fraction of the difference between the new observation and your previous estimate should you add to your estimate?"
+    indices: ["Écris l'équilibre : la variance avant observation, $M$, est la même à chaque étape.", "$M = \\frac{6M}{M + 6} + 1$."]
+    reponse: { valeur: "1/3", affichage: "$K = \\frac{3}{3 + 6} = \\frac13$" }
+    solution: |
+      Après l'observation, la variance est $(1 - K)M = \frac{6M}{M + 6}$. En ajoutant 1, on doit retrouver $M$, donc $M^2 = M + 6$ et $M = 3$. Le gain est $\frac{3}{3 + 6} = \frac13$.
+
+      C'est une moyenne exponentielle de poids $\frac13$. L'approximation $\sqrt{Q/R} \approx 0{,}41$ est grossière ici, car $Q$ n'est pas très petit devant $R$.
+  - id: "11.19"
+    niveau: 3
+    titre: Significant, but for whom?
+    enonce: "The average of 9,900 independent normal values with standard deviation 1 is exactly 2 standard errors above 0. Hypothesis A says that the true mean is 0. Hypothesis B says that the true mean is itself normal with mean 0 and standard deviation $0.1$. Both hypotheses had probability $\\frac12$ before the data. What is the posterior probability of A?"
+    indices: ["Quelle est la loi de $Z$ sous chaque hypothèse ?", "Sous B, $Z$ a pour variance $1 + 9900 \\times 0{,}01 = 100$."]
+    reponse: { valeur: "1/(1 + 0.1*exp(1.98))", affichage: "$\\frac{1}{1 + \\frac{1}{10}e^{1{,}98}} \\approx 0{,}58$" }
+    solution: |
+      Sous A, $Z$ suit $\mathcal N(0, 1)$ ; sous B, $\mathcal N(0, 100)$. Le facteur de Bayes de B contre A est
+
+      $$
+      \frac{\frac{1}{10}\,e^{-4/200}}{e^{-4/2}} = \frac{1}{10}\,e^{1{,}98} \approx 0{,}72.
+      $$
+
+      La probabilité de A vaut donc $\frac{1}{1{,}72} \approx 58\,\%$. Pourtant, la p-value bilatérale est de $4{,}6\,\%$ : c'est le paradoxe de Lindley. L'effet mesuré, $0{,}02$, est très petit par rapport à ce que B annonçait.
+  - id: "11.20"
+    niveau: 3
+    titre: The value of trying
+    enonce: "Machine A pays 1 dollar with known probability $s$ at each play. Machine B pays 1 dollar with a fixed unknown probability, uniform on $[0, 1]$. You play exactly twice in total, choosing a machine each time, and you want the highest expected total payoff. For which value of $s$ are you indifferent between the two machines for the first play?"
+    indices: ["Si B gagne au premier essai, sa probabilité de gagner au suivant devient $\\frac23$ ; sinon, $\\frac13$.", "Pour $s$ entre $\\frac12$ et $\\frac23$, commencer par A mène à jouer A deux fois."]
+    reponse: { valeur: "5/9", affichage: "$\\frac59 \\approx 0{,}556$" }
+    solution: |
+      Supposons $\frac12 \le s \le \frac23$. **Commencer par A** n'apprend rien : on rejoue A, pour un total de $2s$. **Commencer par B** rapporte $\frac12$ en moyenne. S'il gagne, on rejoue B, qui vaut alors $\frac23$ ; s'il perd, on passe à A. Le total est $\frac12 + \frac12 \cdot \frac23 + \frac12 s$.
+
+      L'égalité $2s = \frac56 + \frac s2$ donne $s = \frac59$. Pour $s < \frac12$, commencer par B est toujours meilleur, et pour $s > \frac23$, c'est A.
+
+      Une machine inconnue qui paie $\frac12$ en moyenne vaut donc mieux qu'une machine sûre à $0{,}55$ : l'information a un prix.
+  - id: "11.21"
+    niveau: 3
+    titre: How long is the ruler?
+    enonce: "Your prior for an unknown length $\\theta$ has density $\\frac{1}{\\theta^2}$ for $\\theta > 1$, and 0 otherwise. Given $\\theta$, you observe three independent uniform values on $[0, \\theta]$. The largest one is 5. What is the posterior mean of $\\theta$?"
+    indices: ["La vraisemblance est $\\frac{1}{\\theta^3}$ si $\\theta \\ge 5$, et 0 sinon.", "L'a posteriori est proportionnel à $\\theta^{-5}$ sur $[5, +\\infty[$."]
+    reponse: { valeur: "20/3", affichage: "$\\frac43 \\times 5 = \\frac{20}{3} \\approx 6{,}67$" }
+    solution: |
+      L'a posteriori est proportionnel à $\theta^{-2} \times \theta^{-3} = \theta^{-5}$ pour $\theta \ge 5$. Donc
+
+      $$
+      E[\theta \mid x] = \frac{\int_5^\infty \theta^{-4}\,d\theta}{\int_5^\infty \theta^{-5}\,d\theta} = \frac{5^{-3}/3}{5^{-4}/4} = \frac{20}{3}.
+      $$
+
+      L'a priori n'a pas de moyenne finie, mais l'a posteriori en a une. C'est une loi de **Pareto**, conjuguée à la loi uniforme. Les deux autres valeurs ne comptent pas : le maximum résume les données.
+  - id: "11.22"
+    niveau: 3
+    titre: The best of fifty
+    enonce: "The true edges of 50 strategies are independent, normal with mean 0 and variance 1. Each edge is measured once, with an independent normal error of mean 0 and variance 1. You keep the strategy with the highest measurement, which is $2.4$. Given all 50 measurements, what is the expected true edge of this strategy?"
+    indices: ["Les 49 autres mesures renseignent-elles sur la vraie valeur de celle-ci ?"]
+    reponse: { valeur: "1.2", affichage: "$\\frac12 \\times 2{,}4 = 1{,}2$" }
+    solution: |
+      Les 50 couples (vraie valeur, mesure) sont indépendants. Sachant toutes les mesures, la loi de la vraie valeur choisie ne dépend que de **sa** mesure : normale, de moyenne $\frac{1}{1 + 1} \times 2{,}4 = 1{,}2$. Le fait d'être la meilleure de 50 n'ajoute aucune correction.
+
+      Le rétrécissement a déjà fait le travail, **parce que** l'a priori est connu et juste. Sans lui, la mesure brute de $2{,}4$ vaut le double de l'avantage attendu.
+  - id: "11.23"
+    niveau: 3
+    titre: How often does it move?
+    enonce: "A Metropolis algorithm targets the distribution on $\\{1, 2, 3\\}$ with probabilities proportional to 1, 2 and 3. At each step it proposes one of the two other states, each with probability $\\frac12$. In the long run, what fraction of the proposals is accepted?"
+    indices: ["Calcule la probabilité d'acceptation depuis chaque état.", "Depuis 1, tout est accepté. Depuis 3, aller en 1 est accepté avec probabilité $\\frac13$."]
+    reponse: { valeur: "2/3", affichage: "$\\frac16 + \\frac13 \\cdot \\frac34 + \\frac12 \\cdot \\frac12 = \\frac23$" }
+    solution: |
+      Depuis 1, les deux propositions sont acceptées : 1. Depuis 2, aller en 1 est accepté une fois sur deux, aller en 3 toujours : $\frac34$. Depuis 3, les acceptations sont de $\frac13$ et $\frac23$ : $\frac12$.
+
+      La loi stationnaire est $\left(\frac16, \frac13, \frac12\right)$. La moyenne vaut $\frac16 + \frac14 + \frac14 = \frac23$.
+  - id: "11.24"
+    niveau: 3
+    titre: Three out of three, or one out of one?
+    enonce: "Traders A and B have unknown success probabilities, independent and uniform on $[0, 1]$. A has succeeded 3 times out of 3, and B once out of 1. All trades are independent given these probabilities. What is the probability that A's success probability is higher than B's?"
+    indices: ["Écris les deux densités a posteriori : $4p^3$ et $2p$.", "Sachant la probabilité $p$ de A, celle de B est plus petite avec probabilité $p^2$."]
+    reponse: { valeur: "2/3", affichage: "$\\int_0^1 4p^3 \\cdot p^2\\,dp = \\frac23$" }
+    solution: |
+      L'a posteriori de A a pour densité $4p^3$, et la répartition de celui de B est $p^2$. Donc $P(p_B < p_A) = \int_0^1 4p^3 \cdot p^2\,dp = \frac46 = \frac23$.
+
+      Autre voie, sans calcul : $p_A$ se comporte comme le plus grand de 4 nombres uniformes, et $p_B$ comme le plus grand de 2 autres. Le plus grand des 6 est dans le premier groupe avec probabilité $\frac46$.
+  - id: "11.25"
+    niveau: 3
+    titre: The interviewer keeps buying
+    enonce: |
+      An interviewer asks you to make a market on a quantity that you cannot look up. Your honest estimate is 100, with a standard deviation of 10. You quote 95 at 105. The interviewer immediately buys at 105.
+
+      How do you update your estimate, and where do you quote next? State your assumptions. What changes if they buy a second time?
+    indices: ["Pourquoi l'interviewer achète-t-il ? Compare une personne qui connaît la valeur et une personne qui joue au hasard.", "Si elle connaît la valeur, tu apprends que la valeur dépasse 105."]
+    solution: |
+      Il n'y a pas de réponse unique. Une bonne réponse dit **ce que signifie** l'achat, puis fait un calcul simple.
+
+      **A priori.** La valeur suit $\mathcal N(100, 10^2)$.
+
+      **Premier cas : la personne connaît la valeur.** L'achat dit seulement que $V > 105$, soit $0{,}5$ écart type au-dessus de la moyenne. La moyenne de la normale tronquée est $100 + 10 \times \frac{\varphi(0{,}5)}{1 - \Phi(0{,}5)} \approx 111{,}4$, où $\varphi$ est la densité normale.
+
+      **Second cas : elle achète ou vend au hasard**, une fois sur deux. L'achat n'apprend rien, et l'estimation reste 100.
+
+      **Entre les deux.** Supposons ces deux cas aussi probables. Un achat arrive avec probabilité $0{,}31$ dans le premier et $0{,}5$ dans le second. La probabilité que la personne soit informée **baisse** donc de 50 % à $\frac{0{,}31}{0{,}31 + 0{,}5} \approx 38\,\%$ : elle avait moins de raisons d'acheter à ce prix qu'un joueur au hasard. L'estimation devient $100 + 0{,}38 \times 11{,}4 \approx 104{,}4$.
+
+      **La cote suivante.** Centre-la autour de 104 ou 105, par exemple 100 à 110. Garder 95 à 105 inviterait la même personne à racheter. L'écart reste large, car l'incertitude n'a pas diminué : l'écart type est toujours d'environ 10, puisque tu ne sais pas si la personne est informée.
+
+      **Un second achat**, à 110. Une personne informée achète les deux fois avec probabilité $P(V > 110) \approx 0{,}16$, une personne qui joue au hasard avec probabilité $0{,}25$. La probabilité qu'elle soit informée reste donc proche de 39 %. Si elle l'est, la valeur moyenne est maintenant $100 + 10 \times \frac{\varphi(1)}{1 - \Phi(1)} \approx 115{,}3$, d'où une estimation d'environ $105{,}9$. Tu montes encore, mais moins qu'au premier achat.
+
+      Tu monterais plus vite si tu pensais qu'un joueur au hasard achète rarement deux fois de suite quand le prix monte. C'est cette hypothèse qu'il faut dire. Les deux achats ne sont pas des preuves indépendantes : la même personne peut répéter la même information, ou la même erreur.
+
+      **Ce qui fait la différence.** Dire l'a priori et l'hypothèse sur l'autre, donner un sens et un ordre de grandeur, et suivre ta **position** : après deux ventes, tu perds si la valeur monte. Tu peux coter un peu plus haut que ton estimation pour racheter. Le chapitre 17 construira ce modèle.
+
+quiz:
+  minutes: 14
+  questions:
+    - id: q11-1
+      enonce: "A Bayesian analysis gives a 95% credible interval of $[0.2, 0.9]$ for a parameter. What does it mean?"
+      choix: ["If the experiment were repeated many times, 95% of the intervals would contain the true value, whatever it is", "95% of the observations lie between $0.2$ and $0.9$", "Given the model, the prior and the data, the parameter lies in the interval with probability 95%", "Every value outside the interval has posterior density 0"]
+      bonne: 2
+      explication: "La première réponse décrit un intervalle de confiance. Celle-ci dépend de l'a priori et du modèle."
+    - id: q11-2
+      enonce: "The prior for $p$ is Beta$(2, 8)$. You observe 5 successes in 10 trials. The posterior mean is"
+      choix: ["$0.35$", "$0.5$", "$0.2$", "$0.4$"]
+      bonne: 0
+      explication: "$\\frac{2 + 5}{10 + 10} = 0{,}35$ : le milieu entre $0{,}2$ et $0{,}5$, car l'a priori et les données ont la même force."
+    - id: q11-3
+      enonce: "The prior for $p$ is uniform on $[0, 1]$. What is the prior probability that $p^2 \\le \\frac14$?"
+      choix: ["$\\frac14$", "$\\frac{1}{16}$", "$\\frac34$", "$\\frac12$"]
+      bonne: 3
+      explication: "$p^2 \\le \\frac14$ équivaut à $p \\le \\frac12$. Un a priori uniforme sur $p$ n'est pas uniforme sur $p^2$."
+    - id: q11-4
+      enonce: "You must report one number, and your loss is the absolute difference between this number and the true value. Which summary of a continuous posterior is optimal?"
+      choix: ["the mean", "the median", "the mode", "the maximum likelihood estimate"]
+      bonne: 1
+      explication: "La médiane minimise la perte absolue, la moyenne la perte quadratique."
+    - id: q11-5
+      enonce: "Observations are independent given the parameter. Ann updates the prior after each observation. Bob, with the same prior and model, updates once with all the data in reverse order. Their final posteriors are"
+      choix: ["identical", "different, because Ann used the data several times", "different, because the order matters", "identical only if the prior is conjugate"]
+      bonne: 0
+      explication: "Les deux multiplient l'a priori par le même produit de vraisemblances."
+    - id: q11-6
+      enonce: "A prior gives probability 0 to the hypothesis that a strategy loses money. After a very long series of losses, the posterior probability of this hypothesis is"
+      choix: ["close to 1", "equal to $\\frac12$", "still 0", "larger than 0, but small"]
+      bonne: 2
+      explication: "Zéro multiplié par n'importe quelle vraisemblance reste zéro. Ne donne zéro qu'à l'impossible."
+    - id: q11-7
+      enonce: "Your prior for a value is normal with standard deviation 1. You receive a measurement with an independent normal error, also with standard deviation 1. The posterior standard deviation is closest to"
+      choix: ["$1$", "$0.5$", "$1.4$", "$0.7$"]
+      bonne: 3
+      explication: "Les précisions s'ajoutent : $1 + 1 = 2$, donc l'écart type est $\\frac{1}{\\sqrt 2} \\approx 0{,}71$."
+    - id: q11-8
+      enonce: "In a one-dimensional Kalman filter, you learn that the observation noise is larger than you thought. Everything else is unchanged. The gain should"
+      choix: ["increase, to react faster", "decrease, to trust each observation less", "stay the same, since the hidden value moves as before", "become 1"]
+      bonne: 1
+      explication: "$K = \\frac{M}{M + R}$ diminue quand $R$ augmente, même en tenant compte de la hausse de $M$ à l'équilibre."
+    - id: q11-9
+      enonce: "Why is the Metropolis algorithm so useful in Bayesian statistics?"
+      choix: ["It only needs the posterior density up to a constant factor", "It produces independent draws", "It always converges in a few steps", "It removes the need for a prior"]
+      bonne: 0
+      explication: "Seul le rapport de deux densités intervient, donc l'intégrale du dénominateur disparaît. Les tirages sont dépendants, et la convergence peut être lente."
+    - id: q11-10
+      enonce: "A test of a zero mean gives $z = 1.96$. The alternative is a fixed normal prior for the mean, centred at 0, and both hypotheses start with probability $\\frac12$. As the sample size grows with $z$ fixed at $1.96$, the posterior probability of a zero mean"
+      choix: ["tends to $0.05$", "tends to 0", "tends to 1", "does not depend on the sample size"]
+      bonne: 2
+      explication: "C'est le paradoxe de Lindley : le facteur de Bayes en faveur de la moyenne nulle croît comme $\\sqrt n$."
+
+cartes:
+  - { id: c11-1, recto: "Formule de Bayes pour un paramètre, sans la constante ?", verso: "$\\pi(\\theta \\mid x) \\propto \\pi(\\theta)\\,L(\\theta)$ : a posteriori proportionnel à a priori × vraisemblance." }
+  - { id: c11-2, recto: "A priori bêta$(a, b)$, $k$ succès en $n$ essais : loi et moyenne a posteriori ?", verso: "Bêta$(a + k,\\ b + n - k)$, de moyenne $\\frac{a + k}{a + b + n}$." }
+  - { id: c11-3, recto: "A priori gamma$(a, b)$ sur une fréquence, $s$ événements de Poisson en une durée $t$ ?", verso: "Gamma$(a + s,\\ b + t)$, de moyenne $\\frac{a + s}{b + t}$." }
+  - { id: c11-4, recto: "A priori $\\mathcal N(m, \\tau^2)$ sur une moyenne : combien d'observations d'écart type $\\sigma$ vaut-il ?", verso: "$\\frac{\\sigma^2}{\\tau^2}$ observations." }
+  - { id: c11-5, recto: "Qu'est-ce qu'une loi prédictive a posteriori ?", verso: "La loi d'une nouvelle observation, moyennée sur toutes les valeurs du paramètre selon l'a posteriori." }
+  - { id: c11-6, recto: "Quel nombre annoncer pour une perte quadratique ? absolue ?", verso: "La moyenne ; la médiane de l'a posteriori." }
+  - { id: c11-7, recto: "Trop bas coûte $c_-$ par unité, trop haut $c_+$. Quel quantile annoncer ?", verso: "Celui d'ordre $\\frac{c_-}{c_- + c_+}$." }
+  - { id: c11-8, recto: "Intervalle de crédibilité ou de confiance : quelle différence ?", verso: "Crédibilité : le paramètre est dedans avec probabilité 95 % sachant les données et l'a priori. Confiance : la méthode réussit dans au moins 95 % des expériences." }
+  - { id: c11-9, recto: "A priori de Jeffreys ?", verso: "Proportionnel à $\\sqrt{I(\\theta)}$. Il ne dépend pas du paramétrage. Pour une proportion : bêta$\\left(\\frac12, \\frac12\\right)$." }
+  - { id: c11-10, recto: "Bayes empirique : comment estimer la vraie dispersion $\\tau^2$ de stratégies mesurées avec un bruit de variance $s^2$ ?", verso: "Variance des mesures moins $s^2$, ou 0 si c'est négatif. Puis on garde la fraction $\\frac{\\tau^2}{\\tau^2 + s^2}$ de chaque écart à la moyenne." }
+  - { id: c11-11, recto: "Que dit le théorème de James-Stein ?", verso: "Pour estimer au moins 3 moyennes normales (erreurs indépendantes, variance $s^2$ connue), multiplier les mesures par $1 - \\frac{(m-2)s^2}{\\sum X_j^2}$ réduit l'erreur quadratique totale moyenne, quelles que soient les vraies valeurs." }
+  - { id: c11-12, recto: "Facteur de Bayes ?", verso: "Rapport des probabilités des données sous deux hypothèses, chacune moyennée sur son a priori. Il multiplie la cote." }
+  - { id: c11-13, recto: "Une étape de Metropolis ?", verso: "Proposer $y$ de façon symétrique, l'accepter avec probabilité $\\min\\left(1, \\frac{f(y)}{f(x)}\\right)$, sinon compter $x$ une fois de plus." }
+  - { id: c11-14, recto: "Filtre de Kalman à une dimension : les deux étapes ?", verso: "Prédire : $M = P + Q$. Corriger : $K = \\frac{M}{M + R}$, moyenne $m + K(y - m)$, variance $(1 - K)M$." }
+
+python:
+  - id: p11-1
+    titre: Bayes on a grid
+    enonce: |
+      Write `grid_posterior(prior, loglik)`. Both lists refer to the same grid of parameter values: `prior[i]` is the prior weight (possibly 0, not necessarily summing to 1) and `loglik[i]` the logarithm of the likelihood (possibly `-inf`). Return the list of posterior probabilities, which must sum to 1. The likelihoods can be as small as `exp(-5000)`, so do not exponentiate them directly.
+    depart: |
+      import math
+
+      def grid_posterior(prior, loglik):
+          ...
+    tests: |
+      import math
+      def close(a, b): return len(a) == len(b) and all(abs(x - y) < 1e-9 for x, y in zip(a, b))
+      three = [2 * math.log(p) for p in (1/4, 1/2, 3/4)]
+      assert close(grid_posterior([1/3] * 3, three), [1/14, 4/14, 9/14]), "exercice 11.4"
+      assert close(grid_posterior([5] * 3, three), [1/14, 4/14, 9/14]), "l'a priori n'a pas besoin d'être normalisé"
+      def safe(prior, loglik):
+          try:
+              return grid_posterior(prior, loglik)
+          except (ZeroDivisionError, OverflowError):
+              return []
+      assert close(safe([1, 3], [-5000, -5000]), [0.25, 0.75]), "des vraisemblances minuscules ne doivent pas devenir 0"
+      assert close(safe([0, 1, 1], [0, -3000, -3000]), [0, 0.5, 0.5]), "retire le maximum parmi les valeurs possibles a priori seulement"
+      assert close(grid_posterior([1, 1], [-math.inf, -2]), [0, 1]), "une vraisemblance nulle est permise"
+      assert close(safe([1, 1], [4000, 4000]), [0.5, 0.5]), "une densité peut aussi être très grande"
+      # 6,000 tosses, 3,300 heads, prior Beta(10, 10)
+      n, k, grid = 6000, 3300, [(i + 0.5) / 2000 for i in range(2000)]
+      post = grid_posterior([(p * (1 - p)) ** 9 for p in grid], [k * math.log(p) + (n - k) * math.log(1 - p) for p in grid])
+      mean = sum(p * w for p, w in zip(grid, post))
+      print(f"Moyenne sur la grille : {mean:.6f} ; formule : {(k + 10) / (n + 20):.6f}")
+      assert abs(mean - (k + 10) / (n + 20)) < 1e-6
+    solution: |
+      import math
+
+      def grid_posterior(prior, loglik):
+          top = max(l for p, l in zip(prior, loglik) if p > 0)
+          w = [p * math.exp(l - top) if p > 0 else 0.0 for p, l in zip(prior, loglik)]
+          total = sum(w)
+          return [x / total for x in w]
+  - id: p11-2
+    titre: Metropolis
+    enonce: |
+      Write `metropolis(log_f, x0, step, n)`. `log_f(x)` is the logarithm of the target density, up to a constant; it returns `-inf` where the density is 0. Start at `x0`, where the density is positive. At each step, propose `x + random.gauss(0, step)`. Return the list of the `n` states occupied after each of the `n` steps: if a proposal is rejected, the current state appears once more.
+    depart: |
+      import math, random
+
+      def metropolis(log_f, x0, step, n):
+          ...
+    tests: |
+      import math, random
+      expo = lambda x: -x if x > 0 else -math.inf
+      chain = metropolis(expo, 1.0, 3.0, 60_000)
+      assert len(chain) == 60_000, "un état par étape, accepté ou non"
+      assert min(chain) > 0, "un point de densité nulle ne doit jamais être accepté"
+      m, above = sum(chain) / len(chain), sum(x > 2 for x in chain) / len(chain)
+      print(f"Exponentielle : moyenne {m:.3f} (exact : 1), P(X > 2) = {above:.3f} (exact : {math.exp(-2):.3f})")
+      assert abs(m - 1) < 0.09, "la moyenne doit être proche de 1 : comptes-tu les refus ?"
+      assert abs(above - math.exp(-2)) < 0.03
+      stay = sum(a == b for a, b in zip(chain, chain[1:])) / len(chain)
+      assert 0.3 < stay < 0.8, "avec un grand pas, beaucoup de propositions sont refusées"
+      # Posterior of the trader: Beta(22, 18), without its constant
+      log_post = lambda p: 21 * math.log(p) + 17 * math.log(1 - p) if 0 < p < 1 else -math.inf
+      chain = metropolis(log_post, 0.5, 0.2, 60_000)
+      m = sum(chain) / len(chain)
+      sd = math.sqrt(sum((p - m) ** 2 for p in chain) / len(chain))
+      better = sum(p > 0.5 for p in chain) / len(chain)
+      print(f"Trader : moyenne {m:.3f} (exact : 0,550), P(p > 1/2) = {better:.3f} (exact : 0,739)")
+      assert abs(m - 0.55) < 0.008 and abs(sd - 0.0777) < 0.006 and abs(better - 0.739) < 0.035
+      # Flat target: every proposal is accepted, so the moves show the step
+      flat = metropolis(lambda x: 0.0, 0.0, 0.5, 20_000)
+      assert flat[0] != 0.0, "le premier état est celui d'après la première étape, pas x0"
+      moves = [b - a for a, b in zip([0.0] + flat, flat)]
+      assert abs(math.sqrt(sum(d * d for d in moves) / len(moves)) - 0.5) < 0.02, "step est l'écart type de la proposition, pas sa variance"
+      assert max(abs(d) for d in moves) > 1.2, "la proposition doit être normale"
+      # Very small densities: work with logarithms
+      chain = metropolis(lambda x: -5000 - x * x / 2, 0.0, 2.4, 20_000)
+      assert abs(sum(x * x for x in chain) / len(chain) - 1) < 0.15, "compare les logarithmes, pas les densités"
+    solution: |
+      import math, random
+
+      def metropolis(log_f, x0, step, n):
+          x, lx, chain = x0, log_f(x0), []
+          for _ in range(n):
+              y = x + random.gauss(0, step)
+              ly = log_f(y)
+              if ly >= lx or random.random() < math.exp(ly - lx):
+                  x, lx = y, ly
+              chain.append(x)
+          return chain
+  - id: p11-3
+    titre: A Kalman filter with holes
+    enonce: |
+      A hidden value moves at each step by a normal amount of variance `Q`, and is then observed with a normal error of variance `R`. Before the first move, it is normal with mean `m0` and variance `P0`. Write `kalman(ys, Q, R, m0, P0)`, which returns the list of pairs `(mean, variance)` after each step. If an observation is `None`, it is missing: the value has moved, but you have learned nothing.
+    depart: |
+      def kalman(ys, Q, R, m0, P0):
+          ...
+    tests: |
+      import math, random
+      def close(a, b): return len(a) == len(b) and all(abs(x - y) < 1e-9 for p, q in zip(a, b) for x, y in zip(p, q))
+      assert close(kalman([54], 1, 12, 50, 3), [(51, 3)]), "exercice 11.17 : la variance augmente avant l'observation"
+      assert close(kalman([None, None], 1, 12, 50, 3), [(50, 4), (50, 5)]), "sans observation, la moyenne reste et la variance augmente"
+      assert close(kalman([None, 58], 1, 15, 50, 3), [(50, 4), (52, 3.75)]), "après un trou, l'observation compte davantage"
+      assert kalman([], 1, 1, 0, 1) == []
+      out = kalman([2, 4, 9], 0, 1, 0, 1e6)
+      assert abs(out[-1][0] - 5) < 1e-4 and abs(out[-1][1] - 1/3) < 1e-4, "si la valeur ne bouge pas, on retrouve la moyenne"
+      assert abs(kalman([0] * 200, 1, 6, 0, 50)[-1][1] - 2) < 1e-9, "exercice 11.18 : à l'équilibre, la variance vaut 3 avant et 2 après"
+      # Is the announced variance honest?
+      x, xs, ys = 0.0, [], []
+      for t in range(20_000):
+          x += random.gauss(0, 1)
+          xs.append(x)
+          ys.append(None if t % 5 == 4 else x + random.gauss(0, math.sqrt(6)))
+      out = kalman(ys, 1, 6, 0, 0)
+      real = sum((m - x) ** 2 for (m, _), x in zip(out, xs)) / len(xs)
+      said = sum(P for _, P in out) / len(out)
+      raw = sum((y - x) ** 2 for x, y in zip(xs, ys) if y is not None) / sum(y is not None for y in ys)
+      print(f"Erreur quadratique : {real:.2f} (annoncée : {said:.2f}) ; observation brute : {raw:.2f}")
+      assert abs(real / said - 1) < 0.12
+    solution: |
+      def kalman(ys, Q, R, m0, P0):
+          m, P, out = m0, P0, []
+          for y in ys:
+              P += Q
+              if y is not None:
+                  K = P / (P + R)
+                  m += K * (y - m)
+                  P *= 1 - K
+              out.append((m, P))
+          return out

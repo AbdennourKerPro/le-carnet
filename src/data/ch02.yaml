@@ -1,0 +1,426 @@
+exercices:
+  - id: "2.1"
+    niveau: 1
+    titre: Even, given large
+    enonce: You roll a fair die. Given that the result is greater than 3, what is the probability that it is even?
+    indices: ["Réduis l'univers à $\\{4, 5, 6\\}$."]
+    reponse: { valeur: "2/3", affichage: "$2/3$" }
+    solution: |
+      Sachant que le résultat dépasse 3, il reste trois issues équiprobables, 4, 5 et 6. Deux sont paires.
+  - id: "2.2"
+    niveau: 1
+    titre: Three aces
+    enonce: You draw three cards from a standard deck without replacement. What is the probability that all three are aces?
+    indices: ["Règle du produit : $P(A_1)\\,P(A_2 \\mid A_1)\\,P(A_3 \\mid A_1 \\cap A_2)$."]
+    reponse: { valeur: "1/5525", affichage: "$\\frac{4}{52}\\cdot\\frac{3}{51}\\cdot\\frac{2}{50} = \\frac{1}{5\\,525}$" }
+    solution: |
+      Chaque facteur se lit directement : après un as tiré, il en reste 3 parmi 51, puis 2 parmi 50. On retrouve $\binom43 / \binom{52}{3} = 4/22\,100$.
+  - id: "2.3"
+    niveau: 1
+    titre: Which box?
+    enonce: |
+      Box A holds 3 red balls and 1 blue ball. Box B holds 1 red ball and 3 blue balls. You pick a box at random, then draw one ball from it: it is red. What is the probability that you picked box A?
+    indices: ["Les deux boîtes ont le même a priori. Compare les vraisemblances."]
+    reponse: { valeur: "3/4", affichage: "$3/4$" }
+    solution: |
+      Cote a priori $1:1$, rapport de vraisemblance $\frac{3/4}{1/4} = 3$. La cote a posteriori est $3:1$, donc la probabilité vaut $3/4$.
+  - id: "2.4"
+    niveau: 1
+    titre: Two regimes
+    enonce: |
+      A market is in a bullish regime on 60% of days and in a bearish regime on the other 40%. It goes up with probability 0.7 on a bullish day and 0.4 on a bearish day. What is the probability that it goes up on a random day?
+    indices: ["Probabilités totales : une moyenne pondérée de 0,7 et 0,4."]
+    reponse: { valeur: "0.58", affichage: "$0{,}6 \\times 0{,}7 + 0{,}4 \\times 0{,}4 = 0{,}58$" }
+    solution: |
+      $P(H) = 0{,}42 + 0{,}16 = 0{,}58$. Le résultat est bien compris entre $0{,}4$ et $0{,}7$, et plus proche de $0{,}7$ puisque ce régime est plus fréquent.
+  - id: "2.5"
+    niveau: 1
+    titre: It went up
+    enonce: |
+      A market is in a bullish regime on 60% of days and in a bearish regime on the other 40%. It goes up with probability 0.7 on a bullish day and 0.4 on a bearish day. Today it went up. What is the probability that the regime is bullish?
+    indices: ["Cote a priori $3:2$, rapport de vraisemblance $7:4$."]
+    reponse: { valeur: "21/29", affichage: "$\\frac{0{,}42}{0{,}58} = \\frac{21}{29} \\approx 72{,}4\\,\\%$" }
+    solution: |
+      Par les cotes : $\frac32 \times \frac74 = \frac{21}{8}$, donc $\frac{21}{21+8} = \frac{21}{29}$. Une seule journée de hausse fait passer la probabilité de 60 % à 72 %.
+  - id: "2.6"
+    niveau: 1
+    titre: The error detector
+    enonce: |
+      2% of booked trades contain an error. A checker flags 90% of the faulty trades and 4% of the correct ones. A trade has just been flagged. What is the probability that it contains an error?
+    indices: ["Imagine 10 000 opérations : combien d'erronées signalées, combien de correctes signalées ?"]
+    reponse: { valeur: "45/143", affichage: "$\\frac{180}{180 + 392} = \\frac{45}{143} \\approx 31{,}5\\,\\%$" }
+    solution: |
+      Sur 10 000 opérations, 200 sont erronées et 180 d'entre elles sont signalées. Parmi les 9 800 correctes, 392 le sont aussi. La probabilité est $180/572 \approx 31{,}5\,\%$.
+
+      Par les cotes : $\frac{1}{49} \times \frac{0{,}90}{0{,}04} = \frac{22{,}5}{49}$.
+  - id: "2.7"
+    niveau: 1
+    titre: Updating with odds
+    enonce: |
+      You give a hypothesis a 20% chance. You then see evidence that is 6 times more likely if the hypothesis is true than if it is false. What is your new probability?
+    indices: ["Une probabilité de 20 % est une cote de $1:4$."]
+    reponse: { valeur: "3/5", affichage: "$3/5$" }
+    solution: |
+      Cote a priori $1:4$, multipliée par 6 : $6:4$. La probabilité devient $6/10$.
+  - id: "2.8"
+    niveau: 1
+    titre: Exactly one
+    enonce: "Events $A$ and $B$ are independent, with $P(A) = 0.3$ and $P(B) = 0.6$. What is the probability that exactly one of them occurs?"
+    indices: ["Si $A$ et $B$ sont indépendants, $A$ et $B^c$ le sont aussi."]
+    reponse: { valeur: "0.54", affichage: "$0{,}3 \\times 0{,}4 + 0{,}7 \\times 0{,}6 = 0{,}54$" }
+    solution: |
+      Les deux cas « $A$ seul » et « $B$ seul » sont incompatibles : on additionne $0{,}12$ et $0{,}42$.
+  - id: "2.9"
+    niveau: 2
+    titre: A second ball
+    enonce: |
+      Box A holds 3 red balls and 1 blue ball. Box B holds 1 red ball and 3 blue balls. You pick a box at random and draw a red ball. Without putting it back, you draw a second ball from the same box. What is the probability that it is also red?
+    indices: ["Conditionne sur la boîte, mais avec les poids mis à jour par la première boule.", "Que contient chaque boîte après le premier tirage ?"]
+    reponse: { valeur: "1/2", affichage: "$\\frac34 \\cdot \\frac23 + \\frac14 \\cdot 0 = \\frac12$" }
+    solution: |
+      Après une première rouge, la boîte est A avec probabilité $3/4$ (exercice 2.3). Il reste alors 2 rouges sur 3 dans A et aucune dans B. La réponse est $\frac34 \cdot \frac23 = \frac12$.
+
+      L'erreur classique est de garder les poids $\frac12, \frac12$, ce qui donnerait $\frac13$.
+  - id: "2.10"
+    niveau: 2
+    titre: At least one ace
+    enonce: |
+      A two-card hand is dealt from a standard deck. Among all hands containing at least one ace, what fraction contain two aces?
+    indices: ["Compte les mains de 2 cartes avec au moins un as.", "Passe par le complémentaire : $\\binom{52}{2} - \\binom{48}{2}$."]
+    reponse: { valeur: "1/33", affichage: "$\\frac{\\binom42}{\\binom{52}{2} - \\binom{48}{2}} = \\frac{6}{198} = \\frac{1}{33}$" }
+    solution: |
+      Il y a $1\,326 - 1\,128 = 198$ mains avec au moins un as, dont 6 avec deux as.
+
+      Compare avec les mains contenant **l'as de pique** : il y en a 51, dont 3 avec un second as, soit $1/17$. Une information plus précise change la réponse, car une main à deux as a deux fois plus de chances de contenir l'as de pique qu'une main à un seul as.
+  - id: "2.11"
+    niveau: 2
+    titre: Three cards
+    enonce: |
+      Three cards are in a hat: one is red on both sides, one is blue on both sides, one is red on one side and blue on the other. You draw a card at random and lay it on the table with a random side up. The visible side is red. What is the probability that the hidden side is also red?
+    indices: ["Les issues équiprobables sont les 6 faces, pas les 3 cartes."]
+    reponse: { valeur: "2/3", affichage: "$2/3$" }
+    solution: |
+      Il y a 3 faces rouges équiprobables. Deux appartiennent à la carte rouge-rouge. La réponse est $2/3$.
+
+      Répondre $1/2$ revient à dire que les deux cartes possibles sont équiprobables. Or la carte rouge-rouge montre du rouge à coup sûr, l'autre une fois sur deux.
+  - id: "2.12"
+    niveau: 2
+    titre: Four doors
+    enonce: |
+      A car is hidden uniformly at random behind one of four doors, goats behind the other three. You pick a door. The host, who knows where the car is, always opens a door that you did not pick and that hides a goat, choosing at random when several are possible. You then switch to one of the two remaining closed doors, chosen at random. What is the probability that you win the car?
+    indices: ["Si ton premier choix est bon, changer perd.", "Sinon, la voiture est derrière l'une des deux portes restantes."]
+    reponse: { valeur: "3/8", affichage: "$\\frac34 \\cdot \\frac12 = \\frac38$" }
+    solution: |
+      Avec probabilité $3/4$, ton premier choix est mauvais. La voiture est alors derrière l'une des deux autres portes fermées, et tu choisis la bonne une fois sur deux. D'où $3/8$, contre $1/4$ en gardant ta porte : changer reste préférable.
+  - id: "2.13"
+    niveau: 2
+    titre: The clumsy host
+    enonce: |
+      A car is hidden uniformly at random behind one of three doors, goats behind the other two. You pick door 1. The host does not know where the car is. He opens one of the other two doors at random, and it happens to reveal a goat. What is the probability that you win if you switch?
+    indices: ["Quelle est la probabilité que l'animateur montre une chèvre si ton choix est bon ? et s'il est mauvais ?"]
+    reponse: { valeur: "1/2", affichage: "$1/2$" }
+    solution: |
+      Si ta porte est la bonne ($1/3$), il montre une chèvre à coup sûr. Sinon ($2/3$), il en montre une seulement une fois sur deux. La cote « ta porte est mauvaise » contre « ta porte est bonne » vaut $2 \times \frac12 : 1 = 1:1$.
+
+      Ici, voir une chèvre est une petite bonne nouvelle pour ta porte. Dans le jeu classique, l'animateur montre toujours une chèvre : cela ne t'apprend rien sur elle.
+  - id: "2.14"
+    niveau: 2
+    titre: The two-headed coin
+    enonce: |
+      A jar holds 100 coins. One has heads on both sides, the other 99 are fair. You pick a coin at random and toss it 6 times: it lands heads every time. What is the probability that you hold the two-headed coin?
+    indices: ["Cote a priori $1:99$, rapport de vraisemblance $2^6$."]
+    reponse: { valeur: "64/163", affichage: "$\\frac{64}{64 + 99} = \\frac{64}{163} \\approx 39{,}3\\,\\%$" }
+    solution: |
+      La cote passe de $1:99$ à $64:99$. Il faudrait un septième lancer face pour dépasser 50 % : la cote serait alors $128:99$.
+  - id: "2.15"
+    niveau: 2
+    titre: One more toss
+    enonce: |
+      A jar holds 100 coins. One has heads on both sides, the other 99 are fair. You pick a coin at random and toss it 6 times: it lands heads every time. What is the probability that the seventh toss of the same coin is also heads?
+    indices: ["Conditionne sur le type de pièce, avec les probabilités a posteriori de l'exercice 2.14."]
+    reponse: { valeur: "227/326", affichage: "$\\frac{64}{163} + \\frac{99}{163}\\cdot\\frac12 = \\frac{227}{326} \\approx 69{,}6\\,\\%$" }
+    solution: |
+      Sachant les 6 faces, la pièce est truquée avec probabilité $\frac{64}{163}$ et donne alors face à coup sûr. Sinon, elle donne face une fois sur deux.
+
+      Les lancers sont indépendants sachant la pièce, mais pas sans cette information : le passé informe sur l'avenir.
+  - id: "2.16"
+    niveau: 2
+    titre: Race to six
+    enonce: |
+      Alice and Bob take turns rolling one fair die, Alice first. The first to roll a six wins. What is the probability that Alice wins?
+    indices: ["Soit $x$ la probabilité que celui qui va lancer gagne.", "S'il ne fait pas 6, il se retrouve à la place de l'autre : $x = \\frac16 + \\frac56(1 - x)$."]
+    reponse: { valeur: "6/11", affichage: "$6/11 \\approx 54{,}5\\,\\%$" }
+    solution: |
+      $x = \frac16 + \frac56(1-x)$ donne $\frac{11}{6}x = 1$, donc $x = \frac{6}{11}$.
+
+      Vérification : la probabilité que Bob gagne est $\frac56 \cdot \frac6{11} = \frac5{11}$, et la somme fait bien 1.
+  - id: "2.17"
+    niveau: 2
+    titre: Two analysts
+    enonce: |
+      You think a stock will beat its index next year with probability 40%. Two analysts each announce that it will. Each is right with probability 3/4 whatever the outcome, and their errors are independent given the outcome. What is your new probability?
+    indices: ["Chaque avis multiplie la cote par $\\frac{3/4}{1/4}$."]
+    reponse: { valeur: "6/7", affichage: "$6/7 \\approx 85{,}7\\,\\%$" }
+    solution: |
+      Cote a priori $2:3$. Chaque avis la multiplie par 3, donc par 9 au total : $18:3 = 6:1$, soit $6/7$.
+
+      Tout repose sur l'indépendance conditionnelle. Si le second analyste ne fait que recopier le premier, son avis n'apporte rien, et la cote reste à $2:1$, soit $2/3$.
+  - id: "2.18"
+    niveau: 3
+    titre: Born on a Tuesday
+    enonce: |
+      Each child is independently a boy or a girl with probability 1/2, and born on a uniformly random day of the week. Among all two-child families with at least one boy born on a Tuesday, what fraction have two boys?
+    indices: ["Il y a 14 types d'enfants équiprobables (sexe et jour), donc 196 familles équiprobables.", "Compte les familles avec au moins un « garçon du mardi » par le complémentaire."]
+    reponse: { valeur: "13/27", affichage: "$13/27 \\approx 48{,}1\\,\\%$" }
+    solution: |
+      Familles avec au moins un garçon du mardi : $14^2 - 13^2 = 27$. Parmi les familles de deux garçons ($7^2 = 49$), celles qui en ont au moins un sont $49 - 36 = 13$.
+
+      Sans le jour, la réponse serait $1/3$. Avec un critère très rare, elle tend vers $1/2$ : une famille à deux garçons a alors presque deux fois plus de chances de le satisfaire qu'une famille avec un seul garçon.
+  - id: "2.19"
+    niveau: 3
+    titre: The lost boarding pass
+    enonce: |
+      100 passengers board a plane with 100 seats, one at a time. The first has lost their boarding pass and sits in a seat chosen uniformly at random among all 100, possibly their own. Each later passenger takes their own seat if it is free, and otherwise a uniformly random free seat. What is the probability that the last passenger sits in their own seat?
+    indices: ["Essaie avec 2, puis 3 passagers.", "Quand le dernier passager arrive, quels sièges peuvent être libres ?", "Tant que ni le siège 1 ni le siège 100 n'est pris, quelqu'un devra encore choisir, et ces deux sièges jouent des rôles symétriques."]
+    reponse: { valeur: "1/2", affichage: "$1/2$" }
+    solution: |
+      Quand le dernier passager arrive, le siège libre est forcément le siège 1 ou le siège 100. En effet, le siège $k$, pour $2 \le k \le 99$, est occupé au plus tard par le passager $k$ lui-même.
+
+      Chaque fois qu'un passager choisit au hasard, les sièges 1 et 100 ont la même probabilité d'être pris. Le premier des deux à l'être décide de tout : si c'est le siège 1, chacun retrouve ensuite sa place ; si c'est le siège 100, le dernier perd la sienne. Par symétrie, la réponse est $1/2$, quel que soit le nombre de passagers (au moins 2).
+  - id: "2.20"
+    niveau: 3
+    titre: A slightly unfair game
+    enonce: |
+      You start with 10 chips and bet one chip per round. You win each round with probability 0.49, independently. You stop when you reach 20 chips or lose everything. What is the probability that you reach 20, to the nearest percent?
+    indices: ["Ruine du joueur avec $i = 10$, $N = 20$ et $r = q/p = 51/49$.", "$\\frac{1 - r^{10}}{1 - r^{20}} = \\frac{1}{1 + r^{10}}$", "$\\ln(51/49) \\approx 0{,}04$, donc $r^{10} \\approx e^{0{,}4}$."]
+    reponse: { valeur: "1/(1+(51/49)^10)", affichage: "$\\frac{1}{1 + (51/49)^{10}} \\approx 40{,}1\\,\\%$", tolerance: 0.015 }
+    solution: |
+      Avec $r = 51/49$ :
+      $$u_{10} = \frac{1 - r^{10}}{1 - r^{20}} = \frac{1}{1 + r^{10}}.$$
+      De tête, $r^{10} \approx e^{0{,}4} \approx 1{,}49$, donc $u_{10} \approx 1/2{,}49 \approx 40\,\%$.
+
+      Un désavantage d'un point de pourcentage par coup coûte ici près de 10 points sur le résultat final. Avec 100 jetons et un objectif de 200, la probabilité tomberait à 1,8 %.
+  - id: "2.21"
+    niveau: 3
+    titre: Craps
+    enonce: |
+      You roll two fair dice. If the sum is 7 or 11, you win. If it is 2, 3 or 12, you lose. Otherwise the sum becomes your "point": you keep rolling until you get the point again (you win) or a 7 (you lose). What is the probability that you win?
+    indices: ["Conditionne sur le premier lancer.", "Pour un point donné, ignore tous les lancers qui ne sont ni le point ni 7.", "Avec un point de 4 : 3 façons de faire 4, 6 façons de faire 7."]
+    reponse: { valeur: "244/495", affichage: "$244/495 \\approx 49{,}3\\,\\%$" }
+    solution: |
+      Victoire immédiate : $\frac{6 + 2}{36} = \frac{8}{36}$. Pour un point réalisable de $m$ façons, la probabilité de le refaire avant un 7 est $\frac{m}{m+6}$. Les points 4 et 10 ont $m = 3$, 5 et 9 ont $m = 4$, 6 et 8 ont $m = 5$. Donc
+
+      $$P = \frac{8}{36} + 2\left(\frac{3}{36}\cdot\frac39 + \frac{4}{36}\cdot\frac4{10} + \frac5{36}\cdot\frac5{11}\right) = \frac{244}{495}.$$
+  - id: "2.22"
+    niveau: 3
+    titre: Two buyers in a row
+    enonce: |
+      An asset is worth either 110 or 90, each with probability 1/2. Each client is, independently, informed with probability 20%: an informed client knows the value and buys if it is 110, sells if it is 90. An uninformed client buys or sells with probability 1/2 each. Your first two clients both buy. What is the expected value of the asset now? (Answer to within 0.1.)
+    indices: ["Calcule $P(\\text{achat} \\mid 110)$ et $P(\\text{achat} \\mid 90)$.", "Le rapport de vraisemblance d'un achat est $0{,}6 / 0{,}4 = 3/2$. Il y en a deux.", "La valeur moyenne est $90 + 20\\,P(110 \\mid \\text{deux achats})$."]
+    reponse: { valeur: "1350/13", affichage: "$90 + 20 \\cdot \\frac{9}{13} = \\frac{1\\,350}{13} \\approx 103{,}85$", tolerance: 0.001 }
+    solution: |
+      $P(\text{achat} \mid 110) = 0{,}2 + 0{,}8 \times 0{,}5 = 0{,}6$ et $P(\text{achat} \mid 90) = 0{,}4$. Sachant la valeur, les clients sont indépendants, donc la cote (partie de $1:1$) devient $\left(\frac32\right)^2 = \frac94$, soit $P(110) = \frac{9}{13}$.
+
+      La valeur moyenne est passée de 100 à 102 après le premier achat, puis à 103,85 après le second. Un market maker remonte donc ses prix quand on lui achète, même s'il ne sait pas qui est informé.
+  - id: "2.23"
+    niveau: 3
+    titre: At the edge of the cliff
+    enonce: |
+      A walker stands near the edge of a cliff: a single step towards the edge and they fall. At each step, independently, they move one step away from the edge with probability 2/3 or one step towards it with probability 1/3. The plateau is infinite. What is the probability that they eventually fall?
+    indices: ["Soit $x$ la probabilité de tomber depuis une distance de 1. Conditionne sur le premier pas.", "Depuis une distance de 2, il faut d'abord revenir à 1, puis tomber : probabilité $x^2$.", "Tu obtiens deux solutions. Laquelle est la bonne ?"]
+    reponse: { valeur: "1/2", affichage: "$\\frac{1/3}{2/3} = \\frac12$" }
+    solution: |
+      $x = \frac13 + \frac23 x^2$, soit $2x^2 - 3x + 1 = 0$, donc $x = \frac12$ ou $x = 1$.
+
+      Pour trancher, utilise la ruine du joueur avec un second bord en $N$ : la probabilité de tomber avant d'atteindre $N$ est $1 - \frac{1 - (1/2)}{1 - (1/2)^N}$, qui tend vers $\frac12$ quand $N \to \infty$. Par continuité croissante des événements, $x = \frac12$.
+
+      En général, si l'on s'éloigne avec probabilité $p > \frac12$, la probabilité de tomber est $\frac{1-p}{p}$. Si $p \le \frac12$, la chute est certaine.
+  - id: "2.24"
+    niveau: 3
+    titre: The first game of the series
+    enonce: |
+      Two equally strong teams play a best-of-seven series: the first to win 4 games takes it. Games are independent, each won by either team with probability 1/2. You learn that team A won the series. What is the probability that A had won the first game?
+    indices: ["Par Bayes et par symétrie, c'est la probabilité que A gagne la série sachant qu'elle a gagné le premier match.", "Fais comme si les 7 matchs étaient toujours joués : A doit alors en gagner au moins 3 sur les 6 restants."]
+    reponse: { valeur: "21/32", affichage: "$21/32 \\approx 65{,}6\\,\\%$" }
+    solution: |
+      Soit $S$ : « A gagne la série » et $G$ : « A gagne le premier match ». Par symétrie, $P(S) = P(G) = \frac12$, donc $P(G \mid S) = P(S \mid G)$.
+
+      Jouer les 7 matchs quoi qu'il arrive ne change pas le vainqueur. Sachant $G$, A doit gagner au moins 3 des 6 matchs restants :
+      $$\frac{\binom63 + \binom64 + \binom65 + \binom66}{2^6} = \frac{20 + 15 + 6 + 1}{64} = \frac{42}{64} = \frac{21}{32}.$$
+  - id: "2.25"
+    niveau: 3
+    titre: Ten heads in a row
+    enonce: |
+      A coin has just landed heads ten times in a row. One candidate says: "Tails is now more likely, it is due." Another says: "It is still 50/50, tosses are independent." A third says: "Heads is more likely." Under which assumptions, if any, is each of them right? How would you answer an interviewer who asks you to bet on the next toss?
+    indices: ["Distingue « indépendants » et « indépendants sachant le biais de la pièce ».", "Quel a priori faudrait-il pour que pile reste plus probable que face, même après la série ?"]
+    solution: |
+      **Le deuxième** a raison si l'on est *certain* que la pièce est équilibrée et les lancers indépendants. Aucune observation ne peut alors modifier la probabilité.
+
+      **Le troisième** a raison si l'on doute de la pièce sans pencher d'avance vers pile, par exemple avec un a priori symétrique. Sachant le biais, les lancers sont indépendants. Mais le biais est inconnu, et dix faces rendent toujours face au moins aussi probable qu'avant la série. Avec une chance sur 1 000 que la pièce ait deux côtés face, et sinon une pièce équilibrée, la probabilité a posteriori de la pièce truquée est d'environ 51 %, et celle d'un onzième face d'environ 75 %.
+
+      **Le premier** a tort dans ces deux modèles. Il n'aurait raison que si les lancers étaient négativement liés, comme des cartes tirées sans remise, ou si l'on pensait d'avance la pièce nettement biaisée vers pile. Même alors, la série rend pile moins probable qu'avant, pas plus : « it is due » reste un mauvais argument.
+
+      À l'oral, dis ton modèle, puis parie sur face. Si la pièce est équilibrée, ce choix ne coûte rien ; si elle est biaisée, la série désigne face comme le côté le plus plausible, sauf a priori fort en faveur de pile.
+
+quiz:
+  minutes: 14
+  questions:
+    - id: q2-1
+      enonce: "$P(A) = 0.4$, $P(B) = 0.5$ and $P(A \\cap B) = 0.2$. Which statement is true?"
+      choix: ["$A$ and $B$ are disjoint", "$A$ and $B$ are independent", "$B$ makes $A$ more likely", "$B$ makes $A$ less likely"]
+      bonne: 1
+      explication: "$0{,}4 \\times 0{,}5 = 0{,}2$, ou encore $P(A \\mid B) = 0{,}2/0{,}5 = 0{,}4 = P(A)$."
+    - id: q2-2
+      enonce: "$A$ and $B$ are disjoint, and both have positive probability. Then they are"
+      choix: ["always independent", "never independent", "independent only if $P(A) = P(B)$", "impossible to classify without more information"]
+      bonne: 1
+      explication: "$P(A \\cap B) = 0$ alors que $P(A)P(B) > 0$. Apprendre $B$ rend $A$ impossible."
+    - id: q2-3
+      enonce: Two fair dice are rolled and the sum is 6. What is the probability that at least one die shows a 1?
+      choix: ["$1/3$", "$2/5$", "$11/36$", "$1/2$"]
+      bonne: 1
+      explication: "Il reste 5 couples : $(1,5), (2,4), (3,3), (4,2), (5,1)$. Deux contiennent un 1."
+    - id: q2-4
+      enonce: Your prior odds are 1 to 9. You see evidence with a likelihood ratio of 9 in favour of the hypothesis. What is your posterior probability?
+      choix: ["$10\\%$", "$50\\%$", "$81\\%$", "$90\\%$"]
+      bonne: 1
+      explication: "$\\frac19 \\times 9 = 1$, donc une cote de $1:1$, soit 50 %."
+    - id: q2-5
+      enonce: "Exactly one of 10 million people left a trace at a scene, and each is equally likely a priori. The culprit always matches; an innocent person matches with probability one in a million. Someone picked at random matches. The probability that they are guilty is closest to"
+      choix: ["$99.9999\\%$", "$90\\%$", "$50\\%$", "$9\\%$"]
+      bonne: 3
+      explication: "On attend environ 10 innocents qui correspondent, plus le coupable : environ $1/11 \\approx 9\\,\\%$."
+    - id: q2-6
+      enonce: "Classic Monty Hall: a car is placed uniformly at random behind one of three doors. The host knows where the car is and always opens a losing door you did not pick. You switch. What is the probability that you win?"
+      choix: ["$1/3$", "$1/2$", "$2/3$", "$3/4$"]
+      bonne: 2
+      explication: "Changer gagne exactement quand le premier choix était mauvais, avec probabilité $2/3$."
+    - id: q2-7
+      enonce: You have 4 chips and bet one chip per round on a fair coin until you have 12 chips or none. What is the probability that you reach 12?
+      choix: ["$1/3$", "$1/2$", "$1/4$", "$(1/2)^8$"]
+      bonne: 0
+      explication: "Ruine du joueur équilibrée : $i/N = 4/12$."
+    - id: q2-8
+      enonce: "$P(A \\cap B) > 0$ and $P(A \\mid B) = P(B \\mid A)$. What must be true?"
+      choix: ["$A = B$", "$A$ and $B$ are independent", "$P(A) = P(B)$", "$P(A) + P(B) = 1$"]
+      bonne: 2
+      explication: "Les deux fractions ont le même numérateur non nul, $P(A \\cap B)$, donc le même dénominateur."
+    - id: q2-9
+      enonce: Two players take turns tossing a fair coin. The first to get heads wins. What is the probability that the player who starts wins?
+      choix: ["$1/2$", "$3/5$", "$2/3$", "$3/4$"]
+      bonne: 2
+      explication: "$x = \\frac12 + \\frac12(1 - x)$, donc $x = 2/3$."
+    - id: q2-10
+      enonce: Two trading signals are independent given the market regime. The regime is random and unobserved. Without knowing the regime, the two signals
+      choix: ["are always independent", "are never independent", "may be dependent", "are mutually exclusive"]
+      bonne: 2
+      explication: "Le premier signal informe sur le régime, qui informe sur le second. Ils restent indépendants dans certains cas, par exemple si l'un des signaux ne dépend pas du régime."
+
+cartes:
+  - { id: c2-1, recto: "Bayes sous forme de cotes ?", verso: "Cote a posteriori = cote a priori × rapport de vraisemblance $\\frac{P(E \\mid H)}{P(E \\mid H^c)}$" }
+  - { id: c2-2, recto: "Convertir une cote $a : b$ en probabilité ?", verso: "$\\frac{a}{a+b}$" }
+  - { id: c2-3, recto: "Formule des probabilités totales sous une condition $C$ ?", verso: "$P(A \\mid C) = \\sum_i P(A \\mid B_i, C)\\,P(B_i \\mid C)$. Les poids aussi sont conditionnés." }
+  - { id: c2-4, recto: "Deux événements incompatibles de probabilité non nulle peuvent-ils être indépendants ?", verso: "Non : $P(A \\cap B) = 0 \\ne P(A)P(B)$." }
+  - { id: c2-5, recto: "Exemple d'événements indépendants deux à deux, mais pas mutuellement ?", verso: "Deux pièces : « la première est face », « la seconde est face », « les deux sont pareilles »." }
+  - { id: c2-6, recto: "Monty Hall : probabilité de gagner en changeant, si l'animateur sait ? s'il ouvre au hasard et montre une chèvre ?", verso: "$2/3$, puis $1/2$" }
+  - { id: c2-7, recto: "Ruine du joueur équilibrée : probabilité d'atteindre $N$ depuis $i$ ?", verso: "$i/N$" }
+  - { id: c2-8, recto: "Ruine du joueur biaisée ($p \\ne \\frac12$) : probabilité d'atteindre $N$ depuis $i$ ?", verso: "$\\frac{1 - (q/p)^i}{1 - (q/p)^N}$" }
+  - { id: c2-9, recto: "À chaque tour, indépendamment, je gagne avec probabilité $a$, l'autre avec probabilité $b$, sinon on recommence. Probabilité que je gagne ?", verso: "$\\frac{a}{a+b}$ : on ignore les tours nuls." }
+  - { id: c2-10, recto: "Qu'est-ce que le sophisme du procureur ?", verso: "Confondre $P(\\text{preuve} \\mid \\text{innocent})$ et $P(\\text{innocent} \\mid \\text{preuve})$." }
+  - { id: c2-11, recto: "D'où vient le paradoxe de Simpson ?", verso: "Les totaux sont des moyennes pondérées avec des poids différents selon les groupes." }
+  - { id: c2-12, recto: "Deux causes indépendantes d'un même effet. Que se passe-t-il si l'on observe l'effet ?", verso: "Elles deviennent dépendantes en général : apprendre l'une rend souvent l'autre moins probable." }
+  - { id: c2-13, recto: "Pourquoi un market maker sans aucun coût garde-t-il un écart entre bid et ask ?", verso: "Antisélection : un achat est plus probable quand la valeur est haute. Vendre au prix moyen a priori ferait perdre." }
+  - { id: c2-14, recto: "Marche partant de 1, qui s'éloigne de 0 avec probabilité $p > \\frac12$. Probabilité de toucher 0 ?", verso: "$\\frac{1-p}{p}$" }
+
+python:
+  - id: p2-1
+    titre: Sequential Bayes
+    enonce: |
+      Write `update(prior, likelihoods)`. `prior` is a list of probabilities over hypotheses and `likelihoods` the list of $P(E \mid H_i)$ for one observation. Return the list of posterior probabilities. Then write `run(prior, observations)`, which applies `update` once per observation.
+    depart: |
+      def update(prior, likelihoods):
+          ...
+
+      def run(prior, observations):
+          ...
+    tests: |
+      def _proche(x, y):
+          return len(x) == len(y) and all(abs(a - b) < 1e-9 for a, b in zip(x, y))
+      assert _proche(update([0.01, 0.99], [0.99, 0.05]), [1/6, 5/6]), "test médical : on attend 1/6 et 5/6"
+      tete = [1, 0.5]
+      assert _proche(run([0.01, 0.99], [tete] * 6), [64/163, 99/163]), "exercice 2.14 : on attend 64/163"
+      a, b = [0.6, 0.4], [0.3, 0.5]
+      assert _proche(run([0.5, 0.5], [a, b]), run([0.5, 0.5], [b, a])), "l'ordre des observations ne doit rien changer"
+      assert _proche(run([0.2, 0.3, 0.5], []), [0.2, 0.3, 0.5]), "sans observation, l'a priori est inchangé"
+      print("Probabilité de la pièce truquée après 6 faces :", round(run([0.01, 0.99], [tete] * 6)[0], 4))
+    solution: |
+      def update(prior, likelihoods):
+          joint = [p * l for p, l in zip(prior, likelihoods)]
+          total = sum(joint)
+          return [j / total for j in joint]
+
+      def run(prior, observations):
+          for likelihoods in observations:
+              prior = update(prior, likelihoods)
+          return prior
+  - id: p2-2
+    titre: Monty Hall, two hosts
+    enonce: |
+      Write `switch_wins(host_knows, trials)`, which estimates by simulation the probability of winning by switching with three doors. If the host does not know where the car is, he opens one of the two other doors at random. **Discard** the games where he reveals the car: conditioning means keeping only the trials consistent with what you observed.
+    depart: |
+      import random
+
+      def switch_wins(host_knows, trials=60_000):
+          ...
+    tests: |
+      sait, hasard = switch_wins(True), switch_wins(False)
+      assert abs(sait - 2/3) < 0.02, f"animateur informé : on attend 2/3, obtenu {sait:.3f}"
+      assert abs(hasard - 1/2) < 0.02, f"animateur au hasard : on attend 1/2, obtenu {hasard:.3f}"
+      print(f"Il sait : {sait:.3f}   Au hasard : {hasard:.3f}")
+    solution: |
+      import random
+
+      def switch_wins(host_knows, trials=60_000):
+          wins = kept = 0
+          for _ in range(trials):
+              car = random.randrange(3)          # you always pick door 0
+              if host_knows:
+                  opened = random.choice([d for d in (1, 2) if d != car])
+              else:
+                  opened = random.choice([1, 2])
+                  if opened == car:
+                      continue                   # not what we observed
+              kept += 1
+              wins += (3 - opened) == car        # the other closed door
+          return wins / kept
+  - id: p2-3
+    titre: Gambler's ruin
+    enonce: |
+      Write `reach(i, N, p)`, the probability of reaching `N` before 0 starting from `i`, using the closed formula. Handle `p = 0.5` separately. Then write `iterate(i, N, p, sweeps)`, which starts from `u = [0, ..., 0, 1]` and repeatedly applies `u[k] = p*u[k+1] + (1-p)*u[k-1]` to the interior states.
+    depart: |
+      def reach(i, N, p):
+          ...
+
+      def iterate(i, N, p, sweeps=5_000):
+          ...
+    tests: |
+      assert abs(reach(3, 10, 0.5) - 0.3) < 1e-12, "jeu équilibré : on attend 3/10"
+      assert abs(reach(10, 20, 0.49) - 0.401299) < 1e-5, "exercice 2.20 : on attend environ 0,4013"
+      assert reach(0, 5, 0.4) == 0 and reach(5, 5, 0.4) == 1, "vérifie les deux bords"
+      for p in (0.3, 0.45, 0.5, 0.6):
+          for i in (1, 4, 9):
+              assert abs(reach(i, 10, p) - iterate(i, 10, p)) < 1e-8, f"désaccord pour i={i}, p={p}"
+      print("100 jetons, objectif 200, p = 0,49 :", round(reach(100, 200, 0.49), 4))
+    solution: |
+      def reach(i, N, p):
+          if p == 0.5:
+              return i / N
+          r = (1 - p) / p
+          return (1 - r**i) / (1 - r**N)
+
+      def iterate(i, N, p, sweeps=5_000):
+          u = [0.0] * N + [1.0]
+          for _ in range(sweeps):
+              for k in range(1, N):
+                  u[k] = p * u[k + 1] + (1 - p) * u[k - 1]
+          return u[i]

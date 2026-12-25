@@ -1,0 +1,49 @@
+<vraisemblance-carnet class="ui">
+  <p class="res" role="status"></p>
+  <svg viewBox="0 0 640 270" role="img" aria-label="Vraisemblance d’une probabilité, son approximation normale et l’intervalle à 95 %"></svg>
+  <p class="detail"></p>
+  <div class="reglages">
+    <label><span>Nombre d’essais : <output class="chiffres" name="o-n"></output></span><input type="range" name="n" min="5" max="200" step="1" value="20" /></label>
+    <label><span>Nombre de succès : <output class="chiffres" name="o-k"></output></span><input type="range" name="k" min="0" max="20" step="1" value="3" /></label>
+  </div>
+</vraisemblance-carnet>
+<style>
+  .res { font-weight: 600; margin-bottom: .6rem; }
+  svg { width: 100%; height: auto; display: block; }
+  svg :global(.zone) { fill: var(--achat); opacity: .22; }
+  svg :global(.courbe) { fill: none; stroke: var(--achat); stroke-width: 3; }
+  svg :global(.normale) { fill: none; stroke: currentColor; stroke-width: 2; stroke-dasharray: 6 5; opacity: .75; }
+  svg :global(.axe) { stroke: var(--encre); stroke-width: 1.5; }
+  svg :global(text) { fill: currentColor; font-size: 17px; text-anchor: middle; }
+  @media (max-width: 600px) { svg :global(text) { font-size: 25px; } }
+  .detail { margin: .4rem 0 1rem; }
+  .reglages { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .8rem 1.6rem; }
+  input { padding: 0; width: 100%; display: block; }
+</style>
+<script>
+  import { intervalles, logV } from '../lib/lois';
+  customElements.define('vraisemblance-carnet', class extends HTMLElement {
+    connectedCallback() {
+      const champ = (n: string) => this.querySelector<HTMLInputElement>(`[name=${n}]`)!;
+      const f = (x: number) => { const y = Number(x.toFixed(3)); return (y === 0 ? 0 : y).toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 }).replace('-', '−'); };
+      const de = ([a, b]: number[]) => `de ${f(a)} à ${f(b)}`;
+      const X = (p: number) => 30 + 580 * p, Y = (v: number) => 225 - 200 * v;
+      const tracer = () => {
+        const n = Number(champ('n').value); champ('k').max = String(n);
+        const k = Number(champ('k').value), e = k / n, s = Math.sqrt(e * (1 - e) / n), { wald, wilson, vrais } = intervalles(k, n);
+        this.querySelector('[name=o-n]')!.textContent = String(n); this.querySelector('[name=o-k]')!.textContent = String(k);
+        const L = (p: number) => (p <= 0 ? (k ? 0 : 1) : p >= 1 ? (k < n ? 0 : 1) : Math.exp(logV(k, n, p) - logV(k, n, e)));
+        const suite = (g: (p: number) => number, a: number, b: number) => Array.from({ length: 301 }, (_, i) => { const p = a + (b - a) * i / 300; return `${X(p).toFixed(1)},${Y(g(p)).toFixed(1)}`; }).join(' ');
+        this.querySelector('svg')!.innerHTML =
+          `<polygon class="zone" points="${X(vrais[0])},225 ${suite(L, vrais[0], vrais[1])} ${X(vrais[1])},225" />` +
+          (s > 0 ? `<polyline class="normale" points="${suite((p) => Math.exp(-((p - e) ** 2) / (2 * s * s)), 0, 1)}" />` : '') +
+          `<polyline class="courbe" points="${suite(L, 0, 1)}" /><line class="axe" x1="30" x2="610" y1="225" y2="225" />` +
+          [0, 0.25, 0.5, 0.75, 1].map((p) => `<text x="${X(p)}" y="255">${p.toLocaleString('fr-FR')}</text>`).join('');
+        this.querySelector('.res')!.textContent = `Maximum de vraisemblance : ${f(e)}. Intervalle à 95\u00a0% par la vraisemblance : ${de(vrais)}.`;
+        this.querySelector('.detail')!.textContent = `Intervalle de Wilson : ${de(wilson)}. Intervalle de Wald : ${s > 0 ? de(wald) : 'réduit à un point'}${s > 0 && (wald[0] < 0 || wald[1] > 1) ? ', donc en partie hors des valeurs possibles' : ''}.`;
+      };
+      this.querySelectorAll('input').forEach((i) => i.addEventListener('input', tracer));
+      tracer();
+    }
+  });
+</script>

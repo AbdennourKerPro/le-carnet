@@ -1,0 +1,348 @@
+---
+numero: 3
+duree: environ 7 heures avec les exercices
+objectifs:
+  - Reconnaître une loi discrète à son histoire
+  - Calculer une espérance par sa définition, par les queues ou par transfert
+  - Utiliser la linéarité et les indicatrices sans chercher la loi
+  - Calculer une variance, y compris quand les événements sont dépendants
+  - Poser une équation sur la première étape pour un temps d’attente
+  - Donner un prix à un jeu, avec ou sans droit d’arrêter
+sources:
+  - titre: Blitzstein et Hwang, Introduction to Probability, 2e édition
+    detail: Chapitre 3, « Random Variables and Their Distributions », et chapitre 4, « Expectation ». Les références principales.
+    url: http://probabilitybook.net
+  - titre: Harvard Stat 110, cours filmé de Joe Blitzstein
+    detail: Vidéos 7 à 11, dont « Expectation, Indicator Random Variables, Linearity » et « The Poisson distribution ».
+    url: https://www.youtube.com/playlist?list=PL2SOU6wwxB0uwwH80KTQ6ht66KWxbzTIo
+  - titre: MIT 6.041SC, Lecture 5, Discrete Random Variables; Probability Mass Functions; Expectations
+    detail: Cours et exercices corrigés. Les « Lectures » 6 et 7 poursuivent avec plusieurs variables discrètes.
+    url: https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/pages/unit-i/lecture-5/
+  - titre: Jane Street, Probability and Markets
+    detail: Sections « Random Variables », « Expected Value » et « Making Markets ».
+    url: https://www.janestreet.com/static/pdfs/trading-interview.pdf
+  - titre: Barbour et Hall (1984), On the rate of Poisson convergence
+    detail: Mathematical Proceedings of the Cambridge Philosophical Society, volume 95. Pour la précision de l’approximation de Poisson. En approfondissement.
+    url: https://doi.org/10.1017/S0305004100061806
+  - titre: Bernoulli (1738), Exposition of a New Theory on the Measurement of Risk
+    detail: Traduction anglaise dans Econometrica, volume 22, 1954, à partir de la page 23. L’article classique sur le paradoxe de Saint-Pétersbourg. En approfondissement.
+    url: https://doi.org/10.2307/1909829
+  - titre: Zhou, A Practical Guide to Quantitative Finance Interviews
+    detail: Chapitre 4, « Probability Theory », pour d’autres exercices d’entretien.
+---
+import Poisson from '../../components/Poisson.astro';
+
+« Je lance ce jeu, combien paies-tu pour y jouer ? » C’est une question type d’entretien de trading, et la réponse commence presque toujours par une espérance. Ce chapitre donne les outils pour la calculer vite, souvent **sans connaître la loi** de ce que l’on moyenne.
+
+## Décrire une variable aléatoire
+
+<Bloc genre="definition" titre="Variable aléatoire discrète">
+Une variable aléatoire réelle $X$ associe un nombre $X(\omega)$ à chaque issue $\omega \in \Omega$. Elle est **discrète** si elle prend ses valeurs dans un ensemble fini ou dénombrable. Sa **loi** est alors décrite par ses probabilités ponctuelles (*probability mass function*, PMF) :
+
+$$
+p_X(x) = P(X = x), \qquad p_X(x) \ge 0, \qquad \sum_x p_X(x) = 1.
+$$
+</Bloc>
+
+La **fonction de répartition** (*cumulative distribution function*, CDF) est $F_X(x) = P(X \le x)$. Elle est croissante, continue à droite, tend vers $0$ en $-\infty$ et vers $1$ en $+\infty$. Pour une variable discrète, elle monte par sauts, et le saut en $x$ vaut $P(X = x)$. Pour $a < b$, $P(a < X \le b) = F_X(b) - F_X(a)$.
+
+<Bloc genre="exemple" titre="Le maximum de deux dés">
+Soit $M$ le plus grand des deux résultats. On pourrait compter les cas $M = k$, mais la répartition va plus vite et se généralise à $n$ dés : $M \le k$ signifie que **les deux** dés sont inférieurs ou égaux à $k$, donc $P(M \le k) = (k/6)^2$ pour $k = 1, \dots, 6$. On en déduit $P(M = k) = \frac{k^2 - (k-1)^2}{36} = \frac{2k - 1}{36}$.
+</Bloc>
+
+Retiens le réflexe : **maximum, pense à $P(M \le k)$ ; minimum, pense à $P(m \ge k)$**.
+
+<Bloc genre="piege" titre="Même loi ne veut pas dire égales">
+Lance une pièce équilibrée. Soit $X = 1$ pour face et $0$ pour pile, et $Y = 1 - X$. Les deux variables ont exactement la même loi, et pourtant elles ne sont **jamais** égales.
+</Bloc>
+
+Deux variables discrètes $X$ et $Y$ sont **indépendantes** si $P(X = x, Y = y) = P(X = x)\,P(Y = y)$ pour tous $x$ et $y$. Comme pour les événements, $n$ variables sont mutuellement indépendantes si la probabilité jointe se factorise pour toutes les valeurs $(x_1, \dots, x_n)$. Des variables indépendantes et de même loi sont dites **i.i.d.** Des fonctions $g(X)$ et $h(Y)$ de variables indépendantes restent indépendantes.
+
+## Les lois à reconnaître par leur histoire
+
+N’apprends pas des formules isolées. Apprends quelle **expérience** produit chaque loi. On note $q = 1 - p$, avec $0 < p < 1$.
+
+- **Bernoulli$(p)$** : un essai, $1$ en cas de succès et $0$ sinon.
+- **Binomiale$(n, p)$** : nombre de succès en $n$ essais indépendants de même probabilité $p$.
+- **Hypergéométrique** : nombre de succès en $n$ tirages **sans remise** parmi $N$ objets dont $K$ sont des succès.
+- **Uniforme discrète** sur $\{a, \dots, b\}$ : toutes les valeurs entières se valent.
+- **Géométrique$(p)$** : nombre d’essais indépendants jusqu’au premier succès, **succès compris**.
+- **Binomiale négative$(r, p)$** : nombre d’essais jusqu’au $r$-ième succès, compris lui aussi.
+- **Poisson$(\lambda)$** : nombre d’événements rares parmi beaucoup d’occasions, avec $\lambda > 0$ événements en moyenne.
+
+<div class="defile">
+
+| Loi | $P(X = k)$ | Espérance | Variance |
+|---|---|---|---|
+| Bernoulli | $p$ si $k = 1$, $q$ si $k = 0$ | $p$ | $pq$ |
+| Binomiale | $\binom nk p^k q^{n-k}$ | $np$ | $npq$ |
+| Hypergéométrique | $\binom Kk \binom{N-K}{n-k} \big/ \binom Nn$ | $n\frac KN$ | $n \frac KN \left(1 - \frac KN\right) \frac{N-n}{N-1}$ |
+| Uniforme sur $a, \dots, b$ | $\frac{1}{b - a + 1}$ | $\frac{a+b}{2}$ | $\frac{(b-a+1)^2 - 1}{12}$ |
+| Géométrique | $q^{k-1} p$, $k \ge 1$ | $\frac 1p$ | $\frac{q}{p^2}$ |
+| Binomiale négative | $\binom{k-1}{r-1} p^r q^{k-r}$, $k \ge r$ | $\frac rp$ | $\frac{rq}{p^2}$ |
+| Poisson | $e^{-\lambda} \frac{\lambda^k}{k!}$, $k \ge 0$ | $\lambda$ | $\lambda$ |
+
+</div>
+
+<Bloc genre="piege" titre="Deux conventions pour la géométrique">
+Certains auteurs comptent les **échecs avant** le premier succès : la moyenne devient $q/p$, et la variance ne change pas. C’est le choix de Blitzstein et Hwang, qui appellent *First Success* notre version. Même différence pour la binomiale négative : ils comptent les échecs avant le $r$-ième succès, de moyenne $rq/p$. À l’oral, précise toujours : « en comptant le lancer gagnant ».
+</Bloc>
+
+Inutile de retenir tout le tableau : deux lignes se déduisent des autres. Une binomiale est une **somme** de $n$ Bernoulli indépendantes, et une binomiale négative une somme de $r$ géométriques indépendantes. Leurs moyennes et leurs variances s’additionnent donc, comme on le verra plus bas. De même, la somme d’une binomiale$(n, p)$ et d’une binomiale$(m, p)$ indépendantes est une binomiale$(n + m, p)$ : même $p$, plus d’essais.
+
+### Avec ou sans remise
+
+La binomiale et l’hypergéométrique ont **la même moyenne** pour une même proportion $p = K/N$. La variance, elle, diminue dès que $n \ge 2$ : elle est multipliée par $\frac{N-n}{N-1}$, car un succès tiré rend le suivant un peu moins probable. Si $n$ est petit devant $N$, ce facteur est proche de $1$ et la binomiale suffit.
+
+Le lien va aussi dans l’autre sens. Si $X$ et $Y$ sont des binomiales$(n, p)$ et $(m, p)$ indépendantes, alors sachant $X + Y = r$, $X$ est **hypergéométrique** : $r$ tirages parmi $n + m$ essais, dont $n$ sont ceux de $X$. Et $p$ a disparu.
+
+### L’absence de mémoire
+
+Si $T$ est géométrique, $P(T > m) = q^m$ : les $m$ premiers essais ont tous échoué. Donc
+
+$$
+P(T > m + n \mid T > m) = \frac{q^{m+n}}{q^m} = P(T > n).
+$$
+
+Après 20 lancers sans 6, il faut encore 6 lancers en moyenne pour en voir un. Le dé n’a pas de mémoire.
+
+### Poisson, la loi des événements rares
+
+<Bloc genre="theoreme" titre="Limite de Poisson">
+Si $n \to \infty$ et $p_n \to 0$ avec $n p_n \to \lambda > 0$, alors pour tout $k \ge 0$ la probabilité $P(X_n = k)$ d’une binomiale$(n, p_n)$ tend vers $e^{-\lambda} \lambda^k / k!$.
+</Bloc>
+
+<Preuve>
+On écrit $\binom nk p_n^k (1 - p_n)^{n-k} = \frac{n(n-1)\cdots(n-k+1)}{n^k} \cdot \frac{(n p_n)^k}{k!} \cdot (1 - p_n)^{n} \cdot (1 - p_n)^{-k}$. À $k$ fixé, le premier facteur tend vers $1$, le deuxième vers $\lambda^k / k!$ et le dernier vers $1$. Enfin $(1 - p_n)^n = \exp\big(n \ln(1 - p_n)\big) \to e^{-\lambda}$, car $n\ln(1-p_n) \sim -n p_n$.
+</Preuve>
+
+On peut même borner l’erreur : pour tout ensemble $A$, les probabilités $P(X \in A)$ données par la binomiale$(n, p)$ et par la loi de Poisson de moyenne $np$ diffèrent d’au plus $np^2$ (inégalité de Le Cam), et même d’au plus $p$ (Barbour et Hall, 1984). À $p$ fixé, augmenter $n$ ne dégrade donc pas cette garantie : c’est la petitesse de $p$ qui compte. Vérifie-le en faisant varier $n$ et $p$.
+
+<Poisson />
+
+<Bloc genre="methode" titre="L’approximation à faire de tête">
+Pour beaucoup d’événements rares et peu dépendants, le nombre $N$ de ceux qui se réalisent est à peu près de Poisson, de paramètre $\lambda = E[N]$. En particulier,
+
+$$
+P(\text{aucun}) \approx e^{-\lambda}.
+$$
+
+Avec 23 personnes, le nombre moyen de paires ayant le même anniversaire est $\binom{23}{2}/365 = 253/365 \approx 0{,}69$. La probabilité qu’il n’y ait aucune paire est donc proche de $e^{-0{,}69} \approx 0{,}50$. La valeur exacte est $0{,}493$.
+</Bloc>
+
+Deux propriétés servent souvent :
+
+- **Somme.** Si $X$ et $Y$ sont indépendantes, de lois de Poisson de paramètres $\lambda$ et $\mu$, alors $X + Y$ suit une loi de Poisson de paramètre $\lambda + \mu$.
+- **Tri** (*thinning*). Le nombre d’ordres suit une loi de Poisson$(\lambda)$, et chaque ordre est un achat avec probabilité $p$, indépendamment du reste. Alors le nombre d’achats suit une loi de Poisson$(\lambda p)$, le nombre de ventes une loi de Poisson$(\lambda q)$, et ces deux nombres sont **indépendants**.
+
+<Preuve titre="Preuve du tri">
+Pour observer $i$ achats et $j$ ventes, il faut $i + j$ ordres, puis $i$ achats parmi eux :
+
+$$
+e^{-\lambda} \frac{\lambda^{i+j}}{(i+j)!} \binom{i+j}{i} p^i q^j = \left(e^{-\lambda p} \frac{(\lambda p)^i}{i!}\right) \left(e^{-\lambda q} \frac{(\lambda q)^j}{j!}\right).
+$$
+
+La probabilité jointe se factorise : c’est exactement l’indépendance, et l’on lit les deux lois.
+</Preuve>
+
+Cette indépendance surprend. Elle est propre à la loi de Poisson : avec un nombre d’ordres **fixé**, plus d’achats impliquerait moins de ventes. C’est un modèle : en pratique, les ordres arrivent souvent par grappes.
+
+En sens inverse, si $X$ et $Y$ sont des Poisson indépendantes de paramètres $\lambda$ et $\mu$, alors sachant $X + Y = n$, $X$ suit une binomiale$\left(n, \frac{\lambda}{\lambda + \mu}\right)$.
+
+## L’espérance
+
+<Bloc genre="definition" titre="Espérance">
+Si $\sum_x |x|\, P(X = x) < \infty$, l’espérance de $X$ est
+
+$$
+E[X] = \sum_x x\, P(X = x).
+$$
+
+Si $X \ge 0$, on garde la même formule, en acceptant la valeur $+\infty$.
+</Bloc>
+
+C’est la moyenne des valeurs, pondérée par leurs probabilités. Pour un jeu, c’est la **valeur juste** (*fair value*) : le prix qui rend le jeu neutre en moyenne. Si tu paies moins, ton **avantage** (*edge*) est la différence.
+
+<Bloc genre="theoreme" titre="Formule des queues">
+Si $X$ est à valeurs dans $\{0, 1, 2, \dots\}$, alors $E[X] = \sum_{k \ge 1} P(X \ge k)$.
+</Bloc>
+
+<Preuve>
+La valeur $X = x$ est comptée une fois dans chacun des événements $X \ge 1, \dots, X \ge x$, donc $x$ fois au total. Plus précisément, $X = \sum_{k \ge 1} \mathbf 1_{X \ge k}$. Les termes étant positifs, on peut échanger somme et espérance.
+</Preuve>
+
+Pour la géométrique, $P(T \ge k) = q^{k-1}$, donc $E[T] = \sum_{k \ge 1} q^{k-1} = \frac{1}{1-q} = \frac 1p$, sans aucune dérivation de série.
+
+### L’espérance d’une fonction de X
+
+<Bloc genre="theoreme" titre="Formule de transfert (LOTUS)">
+Si $\sum_x |g(x)|\,P(X = x) < \infty$, alors $E[g(X)] = \sum_x g(x)\, P(X = x)$. Pas besoin de la loi de $g(X)$.
+</Bloc>
+
+<Bloc genre="piege" titre="La moyenne d’une fonction n’est pas la fonction de la moyenne">
+En général, $E[g(X)] \ne g(E[X])$. Si $g$ est **convexe**, l’inégalité de Jensen donne $E[g(X)] \ge g(E[X])$, dès que ces espérances existent.
+</Bloc>
+
+Exemple parlant pour la suite : un actif vaudra 90 ou 110, avec probabilité $1/2$ chacun. Un contrat paie $\max(S - 100, 0)$. À la valeur moyenne de l’actif, 100, il paierait 0. Mais sa valeur moyenne est $\frac12 \times 10 + \frac12 \times 0 = 5$. Ce contrat est un **call**, et c’est l’incertitude qui lui donne ici toute sa valeur. Le chapitre 15 part de là.
+
+## La linéarité, sans condition
+
+<Bloc genre="theoreme" titre="Linéarité de l’espérance">
+Si $X$ et $Y$ ont une espérance finie, alors $E[aX + bY + c] = a E[X] + b E[Y] + c$, **que $X$ et $Y$ soient indépendantes ou non**.
+</Bloc>
+
+<Preuve>
+Le couple $(X, Y)$ prend un ensemble au plus dénombrable de valeurs. La formule de transfert, appliquée au couple, donne
+
+$$
+E[aX + bY + c] = \sum_{x, y} (ax + by + c)\, P(X = x, Y = y).
+$$
+
+La convergence absolue permet de séparer les sommes. Comme $\sum_y P(X = x, Y = y) = P(X = x)$, et de même pour $Y$, on retrouve $aE[X] + bE[Y] + c$. La dépendance entre $X$ et $Y$ n’intervient jamais.
+</Preuve>
+
+C’est l’outil le plus rentable du chapitre. En revanche, le **produit** demande plus : si $X$ et $Y$ sont indépendantes et d’espérance finie, $E[XY] = E[X]\,E[Y]$. Sans indépendance, l’égalité est fausse en général, mais elle peut être vraie : pour $X$ uniforme sur $\{-1, 0, 1\}$ et $Y = X^2$, elle l’est, et pourtant $Y$ dépend de $X$.
+
+## Les indicatrices
+
+<Bloc genre="definition" titre="Indicatrice">
+L’indicatrice $\mathbf 1_A$ vaut $1$ si $A$ se produit, $0$ sinon. Donc $E[\mathbf 1_A] = P(A)$.
+</Bloc>
+
+Cette égalité banale transforme un problème de comptage en une somme de probabilités.
+
+<Bloc genre="methode" titre="« Combien en moyenne ? »">
+1. Écris le nombre cherché comme une somme : $N = \mathbf 1_{A_1} + \dots + \mathbf 1_{A_n}$.
+2. Calcule chaque $P(A_i)$. Par symétrie, elles sont souvent toutes égales.
+3. Additionne : $E[N] = P(A_1) + \dots + P(A_n)$. La dépendance entre les $A_i$ est sans effet.
+</Bloc>
+
+<Bloc genre="exemple" titre="Des lieux d’exécution vides">
+Dix ordres sont envoyés chacun vers une plateforme choisie au hasard parmi 5, indépendamment. Combien de plateformes ne reçoivent rien, en moyenne ? La plateforme $i$ reste vide avec probabilité $(4/5)^{10}$. Donc $E[N] = 5 \times (4/5)^{10} \approx 0{,}54$. Trouver la loi de $N$ demanderait une inclusion-exclusion.
+</Bloc>
+
+### Découper un temps d’attente
+
+La même idée s’applique aux durées. Tu tires au hasard, avec remise, l’une de $n$ vignettes. Combien de tirages faut-il pour les avoir toutes ? C’est le **collectionneur** (*coupon collector*). Quand il te manque $k$ vignettes, un tirage en apporte une nouvelle avec probabilité $k/n$, ce qui prend $n/k$ tirages en moyenne. On additionne :
+
+$$
+E[T] = \frac nn + \frac n{n-1} + \dots + \frac n1 = n\left(1 + \frac12 + \dots + \frac1n\right) \approx n (\ln n + 0{,}577).
+$$
+
+### Une moyenne prouve une existence
+
+Une variable d’espérance $m$ prend forcément, avec une probabilité non nulle, une valeur au moins égale à $m$, et aussi une valeur au plus égale à $m$. Pour montrer qu’une bonne configuration existe, il suffit donc parfois d’en tirer une au hasard et de calculer une moyenne.
+
+## La variance
+
+<Bloc genre="definition" titre="Variance et écart type">
+Si $E[X^2] < \infty$,
+
+$$
+\operatorname{Var}(X) = E\big[(X - E[X])^2\big] = E[X^2] - E[X]^2,
+$$
+
+et l’écart type est $\sigma_X = \sqrt{\operatorname{Var}(X)}$. Il s’exprime dans la même unité que $X$.
+</Bloc>
+
+Trois règles :
+
+- $\operatorname{Var}(aX + b) = a^2 \operatorname{Var}(X)$. Doubler une position multiplie la variance par 4 et l’écart type par 2.
+- Si $X$ et $Y$ sont **indépendantes**, $\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)$. Sans indépendance, il faut ajouter un terme de covariance (chapitre 5).
+- Si $X$ et $Y$ sont indépendantes, $\operatorname{Var}(X - Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)$ aussi : les variances s’ajoutent, même pour une différence.
+
+Pour $n$ paris i.i.d. d’espérance $\mu$ et d’écart type $\sigma$, le gain total a pour moyenne $n\mu$ et pour écart type $\sigma\sqrt n$. Le rapport entre les deux croît comme $\sqrt n$ : c’est pourquoi un petit avantage répété finit par se voir.
+
+### Quand les indicatrices sont dépendantes
+
+Pour $N = \sum_i \mathbf 1_{A_i}$, le produit $N(N-1)$ compte les **couples ordonnés** d’événements distincts réalisés. Donc
+
+$$
+E[N(N-1)] = \sum_{i \ne j} P(A_i \cap A_j), \qquad \operatorname{Var}(N) = E[N(N-1)] + E[N] - E[N]^2.
+$$
+
+Pour les plateformes vides, deux plateformes données le sont ensemble avec probabilité $(3/5)^{10}$. Donc $E[N(N-1)] = 20 \times (3/5)^{10} \approx 0{,}121$, et $\operatorname{Var}(N) \approx 0{,}121 + 0{,}537 - 0{,}288 = 0{,}370$.
+
+## Une équation sur la première étape
+
+Au chapitre 2, on conditionnait sur le premier coup pour trouver une probabilité. Cela marche aussi pour une espérance finie : si $B_1, \dots, B_n$ est une partition d’événements de probabilité non nulle, $E[X] = \sum_i E[X \mid B_i]\, P(B_i)$, où $E[X \mid B_i]$ est l’espérance calculée avec les probabilités sachant $B_i$.
+
+<Bloc genre="exemple" titre="Deux 6 de suite">
+Combien de lancers d’un dé faut-il en moyenne pour obtenir deux 6 consécutifs ? Soit $m$ le nombre moyen de lancers restants au départ ou après un résultat autre que 6, et $a$ juste après un 6. Alors
+
+$$
+m = 1 + \tfrac56 m + \tfrac16 a, \qquad a = 1 + \tfrac56 m + \tfrac16 \times 0.
+$$
+
+On substitue : $\frac1{36} m = \frac76$, donc $m = 42$. C’est $6 + 36$, et non $36$ : après un 6 isolé suivi d’un échec, il faut tout recommencer.
+</Bloc>
+
+Avant de résoudre, assure-toi que l’espérance est **finie** : sinon l’équation $m = \dots$ peut n’avoir que des solutions trompeuses. Ici, chaque bloc de deux lancers réussit avec probabilité $1/36$, indépendamment des autres blocs, donc l’attente est dominée par deux fois une variable géométrique.
+
+## Le droit de s’arrêter
+
+Tu lances un dé et tu reçois sa valeur en euros. Tu as le droit de **relancer une fois**, mais tu dois alors garder le second résultat. Combien vaut ce jeu ?
+
+Raisonne **depuis la fin**. Le second lancer vaut $3{,}5$ en moyenne. Tu gardes donc le premier s’il dépasse $3{,}5$, c’est-à-dire s’il vaut 4, 5 ou 6 :
+
+$$
+V = \tfrac12 \times \tfrac{4 + 5 + 6}{3} + \tfrac12 \times 3{,}5 = 4{,}25.
+$$
+
+Le droit de relancer vaut $0{,}75$ euro. Un droit que l’on n’est pas obligé d’exercer ne peut pas avoir une valeur négative : c’est le principe d’une **option**.
+
+<Bloc genre="methode" titre="Arrêt optimal, à l’envers">
+1. Calcule la valeur du jeu quand il ne reste plus de choix.
+2. Remonte d’une étape : à chaque décision, compare ce que tu as **maintenant** à la valeur moyenne de la **suite**.
+3. Remplace la situation par la plus grande des deux, et continue jusqu’au début.
+</Bloc>
+
+Si le jeu n’a pas de fin fixée, il n’y a pas de dernière étape. Cherche alors la valeur $V$ qui vérifie sa propre équation, comme dans l’exercice 3.22.
+
+## De l’espérance au prix
+
+L’espérance donne le centre de ta fourchette. Elle ne dit ni combien miser, ni si le jeu est raisonnable.
+
+**Elle peut être infinie.** On lance une pièce équilibrée jusqu’au premier face, au lancer $k$, et tu reçois $2^k$ euros. L’espérance est $\sum_k 2^{-k}\, 2^k = 1 + 1 + \dots = +\infty$. Personne ne paierait pourtant une fortune : c’est le **paradoxe de Saint-Pétersbourg**. Une réponse concrète : aucune contrepartie ne peut payer sans limite. Si le gain est plafonné à $2^{20} \approx 1$ million d’euros, le jeu ne vaut plus que $20 + 1 = 21$ euros.
+
+**Elle n’est pas la valeur typique.** Un placement gagne 50 % ou perd 40 % chaque année, avec probabilité $1/2$, indépendamment, et l’on réinvestit tout. Le rendement moyen est de $+5\,\%$ par an. Mais une bonne et une mauvaise année multiplient le capital par $1{,}5 \times 0{,}6 = 0{,}9$. Après 20 ans, le capital **moyen** est multiplié par $1{,}05^{20} \approx 2{,}65$, alors que le capital **médian** l’est par $0{,}9^{10} \approx 0{,}35$. Quelques trajectoires très chanceuses tirent la moyenne. Le chapitre 16 en déduit combien miser.
+
+**Elle dépend de la façon d’échantillonner.** Une école a deux classes, de 10 et 90 élèves. La taille moyenne des classes est 50. Mais si l’on interroge un élève au hasard, la taille moyenne de **sa** classe est $\frac{10 \times 10 + 90 \times 90}{100} = 82$ : les grandes classes sont surreprésentées.
+
+<Bloc genre="methode" titre="« Make me a market »">
+1. **Valeur juste** : calcule l’espérance, souvent par linéarité.
+2. **Écart type** : il mesure ce que tu risques sur une seule réalisation.
+3. **Fourchette** : un prix d’achat (*bid*) sous la valeur juste et un prix de vente (*ask*) au-dessus, d’autant plus écartés que l’incertitude ou l’information possible de l’autre est grande.
+4. **Après une transaction** : demande-toi ce qu’elle t’apprend (chapitre 2), puis ajuste.
+</Bloc>
+
+## La méthode à l’oral
+
+<Bloc genre="methode" titre="Face à une espérance">
+1. **Peut-on écrire une somme ?** Indicatrices et linéarité d’abord, sans te soucier de la dépendance.
+2. **Le jeu recommence-t-il ?** Équation sur la première étape.
+3. **Y a-t-il un choix ?** Raisonne depuis la fin.
+4. **Un entier positif ?** Essaie la formule des queues.
+5. **Contrôle** : la réponse est-elle entre le minimum et le maximum ? Que donne le cas $n = 1$ ou $n = 2$ ?
+</Bloc>
+
+## Lexique
+
+<div class="defile">
+
+| Français | Anglais |
+|---|---|
+| Variable aléatoire | Random variable |
+| Loi, probabilités ponctuelles | Distribution, probability mass function (PMF) |
+| Fonction de répartition | Cumulative distribution function (CDF) |
+| Espérance | Expectation, expected value (EV) |
+| Indicatrice | Indicator |
+| Formule de transfert | Law of the unconscious statistician (LOTUS) |
+| Écart type | Standard deviation |
+| Tirage sans remise | Sampling without replacement |
+| Absence de mémoire | Memoryless property |
+| Collectionneur de vignettes | Coupon collector |
+| Arrêt optimal | Optimal stopping |
+| Valeur juste, avantage | Fair value, edge |
+
+</div>

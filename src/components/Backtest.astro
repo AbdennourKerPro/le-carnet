@@ -1,0 +1,62 @@
+---
+const reglages = [
+  { nom: 'n', texte: 'Stratégies essayées', min: 1, max: 300, pas: 1, val: 100 },
+  { nom: 't', texte: 'Années de backtest', min: 1, max: 10, pas: 1, val: 4 },
+  { nom: 's', texte: 'Vrai Sharpe de chacune', min: 0, max: 1.5, pas: 0.1, val: 0 },
+];
+---
+<backtest-carnet class="ui">
+  <p class="res" role="status"></p>
+  <svg viewBox="0 0 640 270" role="img" aria-label="Gain cumulé de la meilleure stratégie, pendant puis après le backtest"></svg>
+  <p class="detail"></p>
+  <div class="reglages">
+    {reglages.map((r) => (
+      <label><span>{r.texte} : <output class="chiffres" name={`o-${r.nom}`}></output></span>
+        <input type="range" name={r.nom} min={r.min} max={r.max} step={r.pas} value={r.val} /></label>
+    ))}
+  </div>
+  <button type="button">Autre tirage</button>
+</backtest-carnet>
+<style>
+  .res { font-weight: 600; margin-bottom: .6rem; }
+  svg { width: 100%; height: auto; display: block; }
+  svg :global(.dans) { fill: none; stroke: var(--achat); stroke-width: 2.5; }
+  svg :global(.apres) { fill: none; stroke: var(--vente); stroke-width: 2.5; }
+  svg :global(.axe) { stroke: var(--encre); stroke-width: 1.5; }
+  svg :global(.k) { stroke: var(--encre); stroke-width: 1.5; stroke-dasharray: 5 5; }
+  svg :global(text) { fill: currentColor; font-size: 17px; text-anchor: middle; }
+  @media (max-width: 600px) { svg :global(text) { font-size: 24px; } }
+  .detail { margin: .4rem 0 1rem; }
+  .reglages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: .8rem 1.6rem; margin-bottom: 1rem; }
+  @media (max-width: 40rem) { .reglages { grid-template-columns: 1fr; } }
+  input { padding: 0; width: 100%; display: block; }
+</style>
+<script>
+  import { normales } from '../lib/lois';
+  customElements.define('backtest-carnet', class extends HTMLElement {
+    connectedCallback() {
+      const v = (n: string) => Number(this.querySelector<HTMLInputElement>(`[name=${n}]`)!.value);
+      const f = (x: number, d = 2) => (Math.abs(x) < 0.5 * 10 ** -d ? 0 : x).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '\u2212');
+      let graine = 7;   // un premier tirage typique : 1,28 pendant le backtest, environ 0 ensuite
+      const tracer = () => {
+        const n = v('n'), T = v('t'), s = v('s'), z = normales(graine), sem = 52, L = T * sem, H = 3 * sem;
+        this.querySelector('[name=o-n]')!.textContent = String(n); this.querySelector('[name=o-t]')!.textContent = String(T); this.querySelector('[name=o-s]')!.textContent = f(s, 1);
+        // Rendements hebdomadaires normaux, en écarts types annuels.
+        const tirer = (m: number) => Array.from({ length: m }, () => s / sem + z() / Math.sqrt(sem));
+        const sharpe = (r: number[]) => { const m = r.reduce((a, b) => a + b, 0) / r.length; return (m / Math.sqrt(r.reduce((a, b) => a + (b - m) ** 2, 0) / (r.length - 1))) * Math.sqrt(sem); };
+        let gagnant: number[] = [], max = -Infinity;
+        for (let i = 0; i < n; i++) { const r = tirer(L), x = sharpe(r); if (x > max) { max = x; gagnant = r; } }
+        const suite = tirer(H), c = [0]; for (const x of [...gagnant, ...suite]) c.push(c[c.length - 1] + x);
+        const lo = Math.min(...c), hi = Math.max(...c), X = (i: number) => 30 + (580 * i) / (L + H), Y = (x: number) => 225 - (205 * (x - lo)) / (hi - lo);
+        const pts = (a: number, b: number) => c.slice(a, b + 1).map((x, i) => `${X(a + i).toFixed(1)},${Y(x).toFixed(1)}`).join(' ');
+        this.querySelector('svg')!.innerHTML = `<line class="axe" x1="30" x2="610" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" /><line class="k" x1="${X(L)}" x2="${X(L)}" y1="10" y2="235" />` +
+          `<polyline class="dans" points="${pts(0, L)}" /><polyline class="apres" points="${pts(L, L + H)}" /><text x="${X(L / 2)}" y="262">Backtest</text><text x="${X(L + H / 2)}" y="262">Ensuite</text>`;
+        this.querySelector('.res')!.textContent = `Meilleur Sharpe du backtest : ${f(max)}. Sharpe des trois années suivantes : ${f(sharpe(suite))}.`;
+        this.querySelector('.detail')!.textContent = `Gain cumulé de la stratégie choisie, sans frais. Sharpe estimé sur trois ans avec une erreur type de ${f(1 / Math.sqrt(3))} : refais plusieurs tirages.`;
+      };
+      this.querySelectorAll('input').forEach((e) => e.addEventListener('input', tracer));
+      this.querySelector('button')!.addEventListener('click', () => { graine++; tracer(); });
+      tracer();
+    }
+  });
+</script>

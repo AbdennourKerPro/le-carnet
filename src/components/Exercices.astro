@@ -1,0 +1,139 @@
+---
+import type { Exercice } from '../lib/donnees';
+import { md, mdLigne } from '../lib/md';
+interface Props { exercices: Exercice[] }
+const { exercices } = Astro.props;
+const niveaux = [
+  { n: 1, nom: 'Niveau 1 : les réflexes', aide: 'Deux minutes par exercice au plus.' },
+  { n: 2, nom: 'Niveau 2 : l’entretien classique', aide: 'Cinq minutes, en expliquant à voix haute.' },
+  { n: 3, nom: 'Niveau 3 : pour se démarquer', aide: 'Dix à quinze minutes. Cherche vraiment avant d’ouvrir un indice.' },
+];
+---
+<nav class="apercu ui" aria-label="Tous les exercices du chapitre">
+  {niveaux.map(({ n }) => {
+    const liste = exercices.filter((e) => e.niveau === n);
+    return liste.length > 0 && (
+      <div class="rang">
+        <span class="discret">Niveau {n}</span>
+        <ol>{liste.map((e) => <li><a class="chiffres" href={`#exo-${e.id}`} data-id={e.id} aria-label={`Exercice ${e.id}`}>{e.id.split('.')[1]}</a></li>)}</ol>
+      </div>
+    );
+  })}
+  <p class="legende discret"><span class="pastille acquis"></span>Acquis <span class="pastille revoir"></span>À retravailler</p>
+</nav>
+{niveaux.map(({ n, nom, aide }) => {
+  const liste = exercices.filter((e) => e.niveau === n);
+  return liste.length > 0 && (
+    <section>
+      <h3>{nom}</h3>
+      <p class="discret aide">{aide}</p>
+      {liste.map((e) => (
+        <exo-carnet class="exo" id={`exo-${e.id}`} data-id={e.id} data-valeur={e.reponse?.valeur} data-tolerance={e.reponse?.tolerance}>
+          <h4><span class="chiffres num">{e.id}</span><span lang="en">{e.titre}</span><span class="etat ui"></span></h4>
+          <div lang="en" set:html={md(e.enonce)} />
+          {e.reponse && (
+            <form class="actions">
+              <label class="ui">Ta réponse <input name="r" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ex. 1/3 ou C(5,2)" /></label>
+              <button class="plein">Vérifier</button>
+            </form>
+          )}
+          <div class="retour" role="status" hidden></div>
+          <div class="aides">
+            {e.indices.map((texte, i) => <details><summary>Indice{e.indices.length > 1 ? ` ${i + 1}` : ''}</summary><div class="replie" set:html={md(texte)} /></details>)}
+            <details class="corrige">
+              <summary>Corrigé</summary>
+              <div class="replie">
+                {e.reponse && <p><strong>Réponse : </strong><Fragment set:html={mdLigne(e.reponse.affichage)} /></p>}
+                <div set:html={md(e.solution)} />
+                {e.source && <p class="discret source">Source : <Fragment set:html={mdLigne(e.source)} /></p>}
+                <div class="actions bilan ui">
+                  <span class="discret">Ton bilan</span>
+                  <button type="button" data-etat="acquis">Acquis</button>
+                  <button type="button" data-etat="a-revoir">À retravailler</button>
+                </div>
+              </div>
+            </details>
+          </div>
+        </exo-carnet>
+      ))}
+    </section>
+  );
+})}
+
+<style>
+  .apercu { margin: 1.5rem 0 0; padding: 1rem 1.25rem; border: 1px solid var(--filet); border-radius: 6px; font-size: .92rem; }
+  .rang { display: grid; grid-template-columns: 5rem 1fr; align-items: center; gap: .5rem; padding: .2rem 0; }
+  .apercu ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .35rem; }
+  .apercu li { margin: 0; }
+  .apercu a { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border: 1px solid var(--filet); border-radius: 4px; color: var(--encre); text-decoration: none; font-weight: 550; }
+  .apercu a:hover { border-color: var(--encre); }
+  .apercu a[data-etat='acquis'] { background: var(--achat); border-color: var(--achat); color: var(--feuille); }
+  .apercu a[data-etat='a-revoir'] { background: var(--vente-fond); border-color: var(--vente); color: var(--vente); }
+  .legende { margin: .7rem 0 0; padding-left: 5.5rem; display: flex; align-items: center; gap: .45rem; }
+  .pastille { width: .8rem; height: .8rem; border-radius: 2px; display: inline-block; }
+  .pastille.acquis { background: var(--achat); } .pastille.revoir { background: var(--vente-fond); border: 1px solid var(--vente); margin-left: .9rem; }
+  .aide { margin-top: -.3rem; font-size: 1rem; }
+  .exo { display: block; padding: 1.5rem 0 1.4rem; border-top: 1px solid var(--filet); }
+  .exo h4 { margin: 0 0 .6rem; font-size: 1.125rem; display: flex; align-items: baseline; gap: .7rem; }
+  .num { color: var(--discret); font-weight: 500; flex: none; }
+  .etat { font-size: .88rem; font-weight: 600; font-stretch: 100%; margin-left: auto; flex: none; padding: .12rem .5rem; border-radius: 4px; }
+  .etat:empty { display: none; }
+  .exo[data-etat='acquis'] .etat { background: var(--achat); color: var(--feuille); }
+  .exo[data-etat='a-revoir'] .etat { background: var(--vente-fond); color: var(--vente); }
+  input { width: 13rem; margin-left: .4rem; }
+  .aides { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+  .aides details { min-width: 0; max-width: 100%; }
+  .aides details[open] { flex: 0 0 100%; }
+  .bilan { margin: 1rem 0 0; padding-top: .9rem; border-top: 1px solid var(--filet); font-size: .95rem; }
+  .bilan button { font-size: .92rem; padding: .42rem .75rem; border: 1px solid var(--filet); }
+  .bilan button[aria-pressed='true'] { border-color: var(--encre); background: color-mix(in srgb, var(--encre) 10%, transparent); }
+  .source { font-size: .98rem; }
+  @media (max-width: 40rem) { .rang { grid-template-columns: 1fr; gap: .2rem; padding: .35rem 0; } .legende { padding-left: 0; } }
+</style>
+
+<script>
+  import { evaluer, juste } from '../scripts/calcul';
+  import { lire, modifier } from '../scripts/carnet';
+  const apercu = () => {
+    const c = lire();
+    document.querySelectorAll<HTMLElement>('.apercu a').forEach((a) => {
+      const etat = c.exos[a.dataset.id!]?.etat;
+      a.dataset.etat = etat ?? '';
+      a.setAttribute('aria-label', `Exercice ${a.dataset.id}${etat === 'acquis' ? ', acquis' : etat === 'a-revoir' ? ', à retravailler' : ''}`);
+    });
+  };
+  apercu(); document.addEventListener('carnet', apercu);
+  customElements.define('exo-carnet', class extends HTMLElement {
+    connectedCallback() {
+      const id = this.dataset.id!;
+      const corrige = this.querySelector<HTMLDetailsElement>('.corrige')!;
+      const retour = this.querySelector<HTMLElement>('.retour')!;
+      let corrigeVu = false;
+      corrige.addEventListener('toggle', () => { if (corrige.open) corrigeVu = true; });
+      const noter = (etat: 'acquis' | 'a-revoir') => modifier((c) => { c.exos[id] = { etat, t: Date.now() }; });
+      const afficher = () => {
+        const etat = lire().exos[id]?.etat;
+        this.dataset.etat = etat ?? '';
+        this.querySelector('.etat')!.textContent = etat === 'acquis' ? 'Acquis' : etat === 'a-revoir' ? 'À retravailler' : '';
+        this.querySelectorAll<HTMLElement>('.bilan button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.etat === etat)));
+      };
+      this.querySelectorAll<HTMLElement>('.bilan button').forEach((b) => b.addEventListener('click', () => noter(b.dataset.etat as any)));
+      this.querySelector('form')?.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const v = evaluer(new FormData(ev.target as HTMLFormElement).get('r') as string);
+        const attendu = evaluer(this.dataset.valeur!)!;
+        const tol = this.dataset.tolerance ? Number(this.dataset.tolerance) : undefined;
+        retour.hidden = false;
+        if (v === null) { retour.className = 'retour'; retour.textContent = 'Écriture non reconnue. Essaie 1/3, 0.25, 25%, 6! ou C(52,5).'; return; }
+        const ok = juste(v, attendu, tol);
+        retour.className = 'retour ' + (ok ? 'bon' : 'faux');
+        if (ok) {
+          retour.textContent = corrigeVu ? 'C’est juste. Tu avais ouvert le corrigé : refais-le dans quelques jours.' : 'C’est juste. Compare ta méthode à celle du corrigé.';
+          noter(corrigeVu ? 'a-revoir' : 'acquis');
+        } else retour.textContent = 'Ce n’est pas ça. Teste un petit cas ou vérifie l’ordre de grandeur, puis ouvre un indice si besoin.';
+      });
+      document.addEventListener('carnet', afficher);
+      afficher();
+    }
+  });
+</script>

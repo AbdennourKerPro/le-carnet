@@ -1,0 +1,302 @@
+---
+numero: 15
+duree: environ 7 heures avec les exercices
+objectifs:
+  - Dessiner le résultat à l’échéance de toute combinaison d’options
+  - Lire une figure et retrouver les options qui la composent
+  - Utiliser la parité entre calls et puts sans hésiter
+  - Repérer un prix impossible, et construire le portefeuille qui en profite
+  - Savoir quand un exercice anticipé peut avoir un sens
+  - Lire des probabilités dans des prix d’options
+sources:
+  - titre: Hull, Options, Futures, and Other Derivatives, 11e édition
+    detail: Chapitre 10, « Mechanics of options markets », chapitre 11, « Properties of stock options », et chapitre 12, « Trading strategies involving options ». La référence.
+    url: https://www.pearson.com/en-us/subject-catalog/p/options-futures-and-other-derivatives/P200000005938/9780136939917
+  - titre: MIT 15.401, Finance Theory I, automne 2008
+    detail: Cours « Options », en vidéo. Gratuit.
+    url: https://ocw.mit.edu/courses/15-401-finance-theory-i-fall-2008/pages/video-lectures-and-slides/options/
+  - titre: The Options Industry Council
+    detail: Cours et fiches gratuites sur les options cotées aux États-Unis, les stratégies et l’exercice.
+    url: https://www.optionseducation.org/
+  - titre: Merton (1973), Theory of Rational Option Pricing
+    detail: The Bell Journal of Economics and Management Science, volume 4, à partir de la page 141. Les bornes sans modèle viennent de sa première partie. En approfondissement.
+    url: https://doi.org/10.2307/3003143
+  - titre: Stoll (1969), The Relationship Between Put and Call Option Prices
+    detail: The Journal of Finance, volume 24, pages 801 à 824. La parité. En approfondissement.
+    url: https://doi.org/10.1111/j.1540-6261.1969.tb01694.x
+  - titre: Breeden et Litzenberger (1978), Prices of State-Contingent Claims Implicit in Option Prices
+    detail: The Journal of Business, volume 51, à partir de la page 621. En approfondissement.
+    url: https://doi.org/10.1086/296025
+---
+import Payoff from '../../components/Payoff.astro';
+
+« L’action vaut 100, le call 100 vaut 8, le put 100 vaut 10. Que fais-tu ? » On peut répondre sans aucun modèle, sans rien savoir de la volatilité, avec un crayon et une seule idée : **deux portefeuilles qui donnent toujours la même chose ont le même prix**. Ce chapitre ne parle que de cela. Les modèles viendront au chapitre 18.
+
+## Le contrat
+
+<Bloc genre="definition" titre="Call et put">
+- Un **call** donne le droit d’**acheter** le sous-jacent au prix d’exercice $K$ (*strike*). À l’échéance, il vaut $\max(S_T - K, 0)$.
+- Un **put** donne le droit de le **vendre** au prix $K$. À l’échéance, il vaut $\max(K - S_T, 0)$.
+
+L’acheteur paie une **prime**. Le vendeur la reçoit et subit la décision de l’acheteur.
+</Bloc>
+
+On note $(x)^+$ pour $\max(x, 0)$. Une option **européenne** s’exerce seulement à l’échéance, une option **américaine** à tout moment. Ces mots ne disent rien du lieu : beaucoup d’options américaines sont cotées en Europe.
+
+La **valeur intrinsèque** est ce que rapporterait un exercice immédiat, ou zéro. Le reste du prix est la **valeur temps**. Une option est **dans la monnaie** si l’exercer rapporterait quelque chose, **hors de la monnaie** sinon, et **à la monnaie** si $K$ est proche du prix actuel.
+
+<Bloc genre="piege" titre="Valeur à l’échéance et gain">
+Un call 100 acheté 4 **vaut** 9 si l’action finit à 109, mais il **rapporte** 5. L’exercer à 102 est normal, même si l’on perd 2 au total : ne pas le faire porterait la perte à 4. La prime est déjà dépensée.
+</Bloc>
+
+Aux États-Unis, une option sur action porte en général sur 100 titres. Une prime de 4 coûte donc 400 dollars par contrat.
+
+## Combiner
+
+Toute combinaison d’actions, d’argent et d’options de même échéance donne une ligne brisée. Pour la dessiner, regarde ce qui change à chaque prix d’exercice.
+
+<Bloc genre="methode" titre="De la figure aux options">
+1. Pars du côté des prix très bas, avec un portefeuille d’argent et d’actions qui donne la bonne valeur et la bonne pente.
+2. Avance vers la droite. À chaque angle, achète autant de calls que la pente augmente, ou vends-en autant qu’elle diminue.
+3. S’il y a un saut, il faut une option **digitale** : un écart entre deux calls de prix d’exercice très proches.
+</Bloc>
+
+Cette recette prouve un résultat important : toute fonction continue et affine par morceaux du prix final, avec un nombre fini d’angles, se **réplique** avec de l’argent, le sous-jacent et des calls. Son prix s’en déduit, sans modèle.
+
+<div class="defile">
+
+| Figure | Composition | On y croit si |
+|---|---|---|
+| Écart haussier | + call bas, − call haut | Hausse modérée |
+| Écart baissier | + put haut, − put bas | Baisse modérée |
+| Straddle | + call, + put, même $K$ | Grand mouvement |
+| Strangle | + put bas, + call haut | Très grand mouvement |
+| Papillon | + 1, − 2, + 1 calls | Prix final proche du centre |
+| Condor de fer vendu | − strangle, + strangle plus large | Peu de mouvement |
+| Put protecteur | + action, + put | Hausse, avec un plancher |
+| Vente couverte | + action, − call | Peu de mouvement |
+| Tunnel (*collar*) | + action, + put bas, − call haut | Protection à bas prix |
+
+</div>
+
+Construis une figure. Les primes sont calculées avec un modèle simple, où le prix final suit une loi normale de moyenne 100 et d’écart type 10, et un taux nul :
+
+<Payoff />
+
+Un « meilleur » portefeuille n’existe pas : sous la loi qui a servi à calculer les primes, le gain moyen est nul pour toutes les figures. Elles diffèrent par la **forme** du risque. Celui qui vend un straddle gagne souvent un peu et perd parfois beaucoup. Le **condor de fer** (*iron condor*) limite cette perte en rachetant des options plus éloignées : elle vaut au plus la largeur d’un des deux écarts, moins la prime reçue.
+
+## La parité
+
+<Bloc genre="theoreme" titre="Parité call-put">
+Pour deux options **européennes** de mêmes $K$ et $T$, sur une action sans dividende, avec un taux continu $r$ :
+
+$$
+C - P = S_0 - K e^{-rT}.
+$$
+</Bloc>
+
+<Preuve>
+Achète le call et vends le put. À l’échéance, si $S_T > K$, tu exerces et obtiens $S_T - K$ ; si $S_T < K$, tu dois $K - S_T$. Dans les deux cas, tu as $S_T - K$. Or, on obtient la même chose avec une action et un emprunt de $Ke^{-rT}$. Sans arbitrage, les deux portefeuilles coûtent le même prix.
+</Preuve>
+
+« Long call, short put », c’est donc un achat à terme au prix $K$. Avec le prix à terme $F$ du chapitre 14, la formule devient
+
+$$
+C - P = e^{-rT}(F - K),
+$$
+
+et elle tient alors aussi avec des dividendes connus ou un rendement continu. Avec des dividendes de valeur actuelle $D$, on a $C - P = S_0 - D - Ke^{-rT}$.
+
+À retenir :
+
+- Si $K = F$, le call et le put ont le même prix, **même si tu crois à la hausse**.
+- Un call, c’est un put plus une exposition à terme. Acheter un call en vendant l’action revient à acheter un put.
+- Un straddle peut donc s’acheter avec deux calls et une action vendue.
+- La **vente couverte** a la même forme que la vente d’un put. Elle n’est pas plus prudente parce que l’on possède l’action.
+
+La parité permet de lire dans les options un **prix à terme implicite**, donc un dividende ou un coût d’emprunt attendus.
+
+<Bloc genre="exemple" titre="Gagner sur un écart de parité">
+$S_0 = 100$, $K = 100$, taux nul, pas de dividende. Le call vaut 9 et le put 7 : $C - P = 2$ au lieu de 0. Vends le call, achète le put et achète l’action. Tu paies $100 + 7 - 9 = 98$ aujourd’hui et tu reçois 100 à l’échéance, quoi qu’il arrive. Cette opération s’appelle une **conversion** ; l’inverse est une **reverse conversion**, ou *reversal*.
+</Bloc>
+
+Deux calls et deux puts européens donnent même un prêt pur : une **box**, l’écart de calls $(K_1, K_2)$ plus l’écart de puts, vaut toujours $K_2 - K_1$ à l’échéance. Son prix donne donc un taux d’intérêt.
+
+## Ce qu’un prix ne peut pas être
+
+Dans cette partie, l’action ne verse pas de dividende et s’emprunte sans frais, les options sont européennes et de même échéance, et $r \ge 0$.
+
+### Des bornes
+
+<Bloc genre="theoreme" titre="Bornes d’un call et d’un put">
+$$
+\begin{gathered}
+\left(S_0 - Ke^{-rT}\right)^+ \le C \le S_0, \\[.3em]
+\left(Ke^{-rT} - S_0\right)^+ \le P \le Ke^{-rT}.
+\end{gathered}
+$$
+</Bloc>
+
+<Preuve>
+Un call ne vaut jamais plus que l’action, puisque $(S_T - K)^+ \le S_T$. Il vaut au moins zéro, et au moins l’achat à terme, puisque $(S_T - K)^+ \ge S_T - K$. Même raisonnement pour le put, dont la valeur finale est comprise entre $K - S_T$ et $K$.
+</Preuve>
+
+Tous les arguments sans modèle ont cette forme : si A donne **toujours** au moins autant que B, alors A coûte au moins autant que B.
+
+### Trois règles entre prix d’exercice
+
+<Bloc genre="theoreme" titre="Forme de la courbe des calls">
+Vu comme une fonction de $K$, le prix $C(K)$
+
+1. est **décroissant** ;
+2. ne baisse pas trop vite : pour $K_1 < K_2$, on a $C(K_1) - C(K_2) \le (K_2 - K_1)e^{-rT}$ ;
+3. est **convexe** : si $K_2 = wK_1 + (1 - w)K_3$ avec $0 < w < 1$, alors $C(K_2) \le wC(K_1) + (1 - w)C(K_3)$.
+</Bloc>
+
+<Preuve>
+L’écart entre les calls $K_1$ et $K_2$ donne à l’échéance un montant compris entre 0 et $K_2 - K_1$ : c’est (1) et (2). Pour (3), la fonction $K \mapsto (S_T - K)^+$ est convexe pour chaque $S_T$ : le portefeuille de $w$ calls $K_1$ et $1 - w$ calls $K_3$ donne toujours au moins autant qu’un call $K_2$.
+</Preuve>
+
+Avec trois prix d’exercice également espacés, (3) dit que le **papillon** $C(K_1) - 2C(K_2) + C(K_3)$ a un prix positif ou nul. Un papillon au prix négatif paie pour être acheté, et ne peut rien coûter ensuite.
+
+Pour les puts, le prix **augmente** avec $K$ et reste convexe. Comme un put de prix d’exercice 0 ne vaut rien, $\frac{P(K)}{K}$ augmente aussi avec $K$.
+
+### Avec des dividendes
+
+Si des dividendes connus, de valeur actuelle $D$, tombent avant l’échéance, remplace $S_0$ par $S_0 - D$ dans les bornes :
+
+$$
+\begin{gathered}
+C \ge \left(S_0 - D - Ke^{-rT}\right)^+, \\[.3em]
+P \ge \left(Ke^{-rT} + D - S_0\right)^+.
+\end{gathered}
+$$
+
+### Quand l’échéance s’éloigne
+
+Un call européen sans dividende vaut au moins autant si l’échéance est plus lointaine. Acheter le call lointain et vendre le proche, au même prix d’exercice, s’appelle un **écart calendaire** (*calendar spread*) : son prix ne peut donc pas être négatif. Ce n’est pas toujours vrai d’un put européen : s’il est très dans la monnaie, attendre retarde l’encaissement de $K$. Ni d’un call, si un dividende tombe entre les deux échéances.
+
+## Exercer avant l’échéance ?
+
+<Bloc genre="theoreme" titre="Un call sans dividende ne s’exerce pas en avance">
+Si l’action ne verse pas de dividende et s’emprunte sans frais, et si $r \ge 0$, un call américain n’a jamais plus de valeur exercé avant l’échéance que gardé. Son prix est celui du call européen.
+</Bloc>
+
+<Preuve>
+Garder le call vaut au moins $S - Ke^{-r\tau}$, où $\tau$ est la durée restante, donc au moins $S - K$, ce que donne l’exercice.
+</Preuve>
+
+L’intuition : exercer, c’est payer $K$ trop tôt et abandonner la protection contre une baisse. Pour se débarrasser d’un call, il faut le **vendre**.
+
+- **Avec des frais d’emprunt élevés**, le résultat ne tient plus : ils jouent le rôle d’un dividende, et le call peut valoir moins que $S - K$.
+- **Avec un dividende**, l’exercice peut avoir un sens **juste avant** son détachement. Il faut que le dividende dépasse la protection et les intérêts perdus, soit $D > P + K(1 - e^{-r\tau})$, où $P$ est le prix, après le détachement, du put européen de mêmes $K$ et échéance, s’il n’y a pas d’autre dividende.
+- **Pour un put**, l’exercice anticipé peut avoir un sens même sans dividende, si $r > 0$. Si la société a fait faillite, le put donne $K$ : autant l’avoir tout de suite.
+
+Pour des options américaines sans dividende, la parité devient un encadrement : $S_0 - K \le C - P \le S_0 - Ke^{-rT}$.
+
+## Lire des probabilités dans les prix
+
+Au chapitre 8, le prix d’un contrat était une moyenne sous une probabilité risque-neutre $Q$, actualisée :
+
+$$
+C(K) = e^{-rT}\, E_Q\left[(S_T - K)^+\right].
+$$
+
+Les prix de toutes les options d’une échéance suffisent à retrouver cette loi.
+
+<Bloc genre="theoreme" titre="Breeden-Litzenberger">
+Si $S_T$ a une densité continue $f$ sous $Q$,
+
+$$
+\begin{aligned}
+C'(K) &= -e^{-rT}\, Q(S_T > K), \\
+C''(K) &= e^{-rT} f(K).
+\end{aligned}
+$$
+</Bloc>
+
+<Preuve>
+La dérivée de $(S_T - K)^+$ par rapport à $K$ vaut $-1$ si $S_T > K$, et 0 si $S_T < K$. On passe à l’espérance, puis on dérive encore une fois.
+</Preuve>
+
+En pratique, avec un petit écart $h$ et un taux nul :
+
+- l’écart de calls $\frac{C(K - h) - C(K + h)}{2h}$ est à peu près la probabilité de finir au-dessus de $K$ : c’est le prix d’une option **digitale** qui paie 1 ;
+- le papillon $\frac{C(K - h) - 2C(K) + C(K + h)}{h^2}$ est à peu près la densité en $K$. Voilà pourquoi il ne peut pas être négatif.
+
+<Bloc genre="piege" titre="Ce n’est pas une prévision">
+Ces probabilités mélangent ce que les gens croient et ce qu’ils **craignent**. Un put très bas peut être cher parce qu’il paie quand tout va mal, et non parce que le krach est probable.
+</Bloc>
+
+Si le prix final ne peut prendre que quelques valeurs, quelques options suffisent à tout déterminer. Avec $S_T \in \{80, 100, 120\}$, un prix de 100, un taux nul et un call 100 à 5, on trouve $20\,q_{120} = 5$, donc $q_{120} = \frac14$. La moyenne vaut 100, donc $q_{80} = \frac14$ aussi.
+
+## De quoi dépend le prix
+
+Pour des options européennes, toutes choses égales par ailleurs :
+
+<div class="defile">
+
+| Ce qui augmente | Call | Put |
+|---|---|---|
+| Prix du sous-jacent | Monte | Baisse |
+| Prix d’exercice | Baisse | Monte |
+| Volatilité | Monte | Monte |
+| Taux d’intérêt | Monte | Baisse |
+| Dividendes attendus | Baisse | Monte |
+
+</div>
+
+La **volatilité** aide les deux : l’acheteur profite des grands mouvements favorables, et sa perte est limitée à la prime. C’est vrai dans les modèles usuels, et plus généralement si l’on ajoute au prix final un aléa de moyenne nulle : c’est alors l’inégalité de Jensen du chapitre 6. Mais deux lois quelconques ne se comparent pas par leur seul écart type. Comme les dividendes futurs, la volatilité ne s’observe pas ; la parité donne les dividendes implicites, et ce sont les options qui donnent un prix à la volatilité (chapitre 19).
+
+### Un ordre de grandeur de tête
+
+Supposons un taux nul, et un prix final normal de moyenne $S_0$ et d’écart type $s$. Une option à la monnaie vaut alors
+
+$$
+E\left[(S_T - S_0)^+\right] = \frac{s}{\sqrt{2\pi}} \approx 0{,}4\, s,
+$$
+
+et le straddle le double, soit $0{,}8\,s$ : c’est le mouvement absolu moyen. Avec une action à 100 et une volatilité de 20 % par an, un trimestre donne $s \approx 10$, donc un call à environ 4. Cette valeur varie comme $\sqrt T$ : il faut quatre fois plus de temps pour doubler la prime.
+
+## Sur le marché
+
+- **Les fourchettes** sont larges, et une figure en paie plusieurs. Un écart de parité entre les mids disparaît souvent quand on achète à l’ask et vend au bid.
+- **L’assignation.** Le vendeur d’une option américaine peut être exercé à tout moment. Une position « couverte » peut se retrouver découverte le lendemain matin.
+- **Le risque d’épinglage** (*pin risk*). Si l’action clôture tout près de $K$ à l’échéance, le vendeur ne sait pas s’il sera exercé, donc pas quelle position il aura à l’ouverture suivante.
+- **Le financement.** Une conversion immobilise presque le prix de l’action : un écart de parité se compare à ton coût de financement et au coût d’emprunt du titre.
+
+Avant de crier à l’arbitrage, passe en revue ce que la parité suppose : pas de dividende oublié, options européennes, titre empruntable, même échéance, prix du même instant.
+
+## La méthode à l’oral
+
+<Bloc genre="methode" titre="Face à des prix d’options">
+1. **Pose les hypothèses** : taux, dividendes, option européenne ou américaine.
+2. **Dessine** la valeur à l’échéance, avec les pentes entre les prix d’exercice.
+3. **Teste la parité**, puis les trois règles : décroissance, pente, convexité.
+4. **Construis le portefeuille** : achète ce qui est trop bon marché, vends sa copie.
+5. **Vérifie chaque cas à l’échéance**, sans oublier l’argent placé ou emprunté.
+6. **Cherche l’explication** avant de parler d’arbitrage.
+</Bloc>
+
+## Lexique
+
+<div class="defile">
+
+| Français | Anglais |
+|---|---|
+| Prix d’exercice | Strike price |
+| Prime | Premium |
+| Valeur intrinsèque, valeur temps | Intrinsic value, time value |
+| Dans, à, hors de la monnaie | In, at, out of the money |
+| Valeur à l’échéance | Payoff |
+| Parité call-put | Put-call parity |
+| Écart (haussier, baissier) | (Bull, bear) spread |
+| Papillon | Butterfly |
+| Vente couverte | Covered call |
+| Put protecteur | Protective put |
+| Exercice anticipé | Early exercise |
+| Assignation | Assignment |
+| Option digitale | Digital, binary option |
+| Risque-neutre | Risk-neutral |
+
+</div>

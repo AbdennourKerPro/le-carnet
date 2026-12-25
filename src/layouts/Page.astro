@@ -1,0 +1,32 @@
+---
+import '../styles/global.css';
+import { lien } from '../lib/md';
+interface Props { titre: string; description?: string }
+const { titre, description = 'Parcours de préparation aux entretiens de quantitative trading.' } = Astro.props;
+const gauche = [['Programme', '/'], ['Calcul mental', '/calcul-mental/']], droite = [['Révisions', '/revisions/'], ['Progression', '/progression/']];
+const courant = (c: string) => (ici === lien(c) || (c === '/' && ici.includes('/chapitres/')) ? 'page' : undefined);
+const ici = Astro.url.pathname.replace(/\/?$/, '/');
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titre === 'Le Carnet' ? titre : `${titre} | Le Carnet`}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={lien('favicon.svg')} />
+  </head>
+  <body>
+    <a class="saut" href="#contenu">Aller au contenu</a>
+    <header class="entete">
+      <nav aria-label="Navigation principale">
+        <ul>{gauche.map(([nom, c]) => <li><a href={lien(c)} aria-current={courant(c)}>{nom === 'Calcul mental' ? <>Calcul<span class="large"> mental</span></> : nom}</a></li>)}</ul>
+        <a class="marque" href={lien('/')}>Le Carnet</a>
+        <ul>{droite.map(([nom, c]) => <li><a href={lien(c)} aria-current={courant(c)}>{nom}</a></li>)}</ul>
+      </nav>
+    </header>
+    <main id="contenu"><slot /></main>
+    <footer class="pied">Support de travail personnel. Rien ici n’est un conseil en investissement.</footer>
+    <script>import { demarrer } from '../scripts/synchro'; demarrer();</script>
+  </body>
+</html>

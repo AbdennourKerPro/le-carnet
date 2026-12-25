@@ -1,0 +1,418 @@
+---
+numero: 12
+duree: environ 8 heures avec les exercices
+objectifs:
+  - Calculer et interpréter une régression, à une ou plusieurs variables
+  - Dire ce que vaut un coefficient, et quand son erreur type est fausse
+  - Repérer les variables oubliées, bruitées ou redondantes
+  - Régulariser avec ridge et lasso, et savoir ce que chacun fait
+  - Choisir la complexité d’un modèle sans regarder l’avenir
+  - Traduire un R² minuscule en ratio de Sharpe
+sources:
+  - titre: James, Witten, Hastie et Tibshirani, An Introduction to Statistical Learning
+    detail: Chapitre 3, « Linear Regression », chapitre 4 pour la régression logistique, chapitre 5, « Resampling Methods », et chapitre 6, « Linear Model Selection and Regularization ». Le plus accessible, en accès libre.
+    url: https://www.statlearning.com/
+  - titre: Hastie, Tibshirani et Friedman, The Elements of Statistical Learning, 2e édition
+    detail: Chapitre 3, « Linear Methods for Regression », et chapitre 7, « Model Assessment and Selection ». La référence, en accès libre.
+    url: https://hastie.su.domains/ElemStatLearn/
+  - titre: Wasserman, All of Statistics
+    detail: Chapitre 13, « Linear and Logistic Regression ». Le plus court.
+    url: https://doi.org/10.1007/978-0-387-21736-9
+  - titre: White (1980), A Heteroskedasticity-Consistent Covariance Matrix Estimator and a Direct Test for Heteroskedasticity
+    detail: Econometrica, volume 48, à partir de la page 817. En approfondissement.
+    url: https://doi.org/10.2307/1912934
+  - titre: Newey et West (1987), A Simple, Positive Semi-Definite, Heteroskedasticity and Autocorrelation Consistent Covariance Matrix
+    detail: Econometrica, volume 55, à partir de la page 703. En approfondissement.
+    url: https://doi.org/10.2307/1913610
+  - titre: Hoerl et Kennard (1970), Ridge Regression. Biased Estimation for Nonorthogonal Problems
+    detail: Technometrics, volume 12, pages 55 à 67. En approfondissement.
+    url: https://doi.org/10.1080/00401706.1970.10488634
+  - titre: Tibshirani (1996), Regression Shrinkage and Selection via the Lasso
+    detail: Journal of the Royal Statistical Society, série B, volume 58, pages 267 à 288. En approfondissement.
+    url: https://doi.org/10.1111/j.2517-6161.1996.tb02080.x
+---
+import Regularisation from '../../components/Regularisation.astro';
+
+Tu as 40 signaux et deux ans de rendements quotidiens. Une régression explique 12 % de la variance du lendemain. Est-ce un trésor ou du bruit ? La régression est l’outil le plus utilisé de la finance quantitative, et le plus facile à mal lire. Ce chapitre montre d’abord ce qu’elle calcule, puis ce qui la trompe, enfin comment la brider.
+
+## La droite des moindres carrés
+
+On observe des couples $(x_i, y_i)$, pour $i = 1, \dots, n$. On cherche la droite $a + bx$ qui minimise la somme des carrés des écarts $\sum_i (y_i - a - b x_i)^2$. Notons
+
+$$
+\begin{aligned}
+S_{xx} &= \sum_i (x_i - \bar x)^2, \\
+S_{xy} &= \sum_i (x_i - \bar x)(y_i - \bar y).
+\end{aligned}
+$$
+
+<Bloc genre="theoreme" titre="Pente et ordonnée à l’origine">
+Si les $x_i$ ne sont pas tous égaux,
+
+$$
+\hat b = \frac{S_{xy}}{S_{xx}}, \qquad \hat a = \bar y - \hat b\, \bar x.
+$$
+
+La droite passe donc par le point moyen $(\bar x, \bar y)$.
+</Bloc>
+
+<Preuve>
+À $b$ fixé, le meilleur $a$ est la moyenne des $y_i - b x_i$, soit $\bar y - b\bar x$. Il reste à minimiser $\sum_i \big((y_i - \bar y) - b(x_i - \bar x)\big)^2 = S_{yy} - 2b S_{xy} + b^2 S_{xx}$, un polynôme du second degré en $b$.
+</Preuve>
+
+C’est la version « échantillon » de la pente $\frac{\operatorname{Cov}(X, Y)}{\operatorname{Var}(X)}$ du chapitre 5. Avec les écarts types et la corrélation de l’échantillon, elle s’écrit $\hat b = r\,\frac{s_y}{s_x}$. En finance, la pente de la régression des rendements d’une action sur ceux du marché s’appelle son **bêta** : c’est le ratio de couverture.
+
+### La part expliquée
+
+Les **résidus** sont les écarts $e_i = y_i - \hat a - \hat b x_i$. La dispersion totale se coupe en deux :
+
+$$
+\underbrace{\sum_i (y_i - \bar y)^2}_{\text{totale}} = \underbrace{\sum_i (\hat y_i - \bar y)^2}_{\text{expliquée}} + \underbrace{\sum_i e_i^2}_{\text{résiduelle}}.
+$$
+
+<Bloc genre="definition" titre="Coefficient de détermination">
+$R^2$ est la part expliquée : $R^2 = 1 - \frac{\sum e_i^2}{\sum (y_i - \bar y)^2}$. Avec une seule variable et une constante, $R^2 = r^2$, le carré de la corrélation.
+</Bloc>
+
+Le produit des deux pentes, de $y$ sur $x$ et de $x$ sur $y$, vaut $r^2$. Les deux droites ne coïncident que si les points sont alignés.
+
+<Bloc genre="piege" titre="Ce que R² ne dit pas">
+Un $R^2$ élevé ne prouve ni que le modèle est juste, ni que $x$ cause $y$. Un $R^2$ faible n’empêche pas la relation d’être utile : pour prévoir le rendement de demain, 1 % serait déjà énorme.
+</Bloc>
+
+## Plusieurs variables
+
+Range les observations dans une matrice $X$ de $n$ lignes et $k$ colonnes, dont une colonne de 1 pour la constante. Le modèle s’écrit $y = X\beta + \varepsilon$.
+
+<Bloc genre="theoreme" titre="Équations normales">
+Si les colonnes de $X$ sont linéairement indépendantes, le minimum de $\lVert y - X\beta \rVert^2$ est atteint en un seul point :
+
+$$
+\hat\beta = (X^\top X)^{-1} X^\top y.
+$$
+</Bloc>
+
+<Preuve titre="Preuve par la géométrie">
+Les vecteurs $X\beta$ décrivent un sous-espace. Le point de ce sous-espace le plus proche de $y$ est sa projection orthogonale : le résidu $e = y - X\hat\beta$ est orthogonal à chaque colonne, donc $X^\top(y - X\hat\beta) = 0$.
+</Preuve>
+
+Il faut garder cette image : **régresser, c’est projeter**. Elle donne sans calcul plusieurs résultats utiles.
+
+- Les résidus sont orthogonaux à chaque variable du modèle. S’il y a une constante, leur somme est nulle, et leur corrélation avec chaque variable aussi.
+- Ajouter une variable ne peut pas faire baisser $R^2$ : on projette sur un espace plus grand. Si deux variables donnent chacune 10 % seules, le $R^2$ des deux ensemble peut aller de 10 % (elles se répètent) à 100 % (elles se complètent).
+- La matrice $H = X(X^\top X)^{-1}X^\top$ transforme $y$ en $\hat y$. Sa trace vaut $k$, le nombre de coefficients.
+
+### Ce que veut dire un coefficient
+
+Le coefficient $\hat\beta_j$ mesure l’effet de $x_j$ **les autres variables du modèle étant fixées**.
+
+<Bloc genre="theoreme" titre="Frisch-Waugh">
+On obtient exactement $\hat\beta_j$ en deux temps : régresse $x_j$ sur les autres variables et garde le résidu ; puis régresse $y$ sur ce résidu.
+</Bloc>
+
+<Preuve>
+Écris $x_j = \text{combinaison des autres} + r$, avec $r$ orthogonal aux autres. Dans $y = \sum_l \hat\beta_l x_l + e$, fais le produit scalaire avec $r$ : les autres variables et $e$ disparaissent. Il reste $\langle y, r \rangle = \hat\beta_j \langle x_j, r \rangle = \hat\beta_j \lVert r \rVert^2$.
+</Preuve>
+
+Pour deux variables, avec des données centrées et réduites, cela donne
+
+$$
+\hat\beta_1 = \frac{r_{y1} - r_{12}\, r_{y2}}{1 - r_{12}^2}.
+$$
+
+Le numérateur retire à $x_1$ ce que $x_2$ explique déjà. Son signe peut donc être différent de celui de $r_{y1}$.
+
+<Bloc genre="theoreme" titre="Variable oubliée">
+Si le vrai modèle est $y = \beta_1 x_1 + \beta_2 x_2 + \varepsilon$, avec $\varepsilon$ non corrélé aux deux variables, et si l’on oublie $x_2$, la pente estimée tend vers
+
+$$
+\beta_1 + \beta_2\, \frac{\operatorname{Cov}(x_1, x_2)}{\operatorname{Var}(x_1)}.
+$$
+</Bloc>
+
+Le biais est l’effet de la variable oubliée, multiplié par la pente de cette variable sur celle que l’on garde. Il est nul si les deux ne sont pas corrélées. Exemple courant : un signal qui semble prévoir une action, alors qu’il est seulement corrélé à un facteur oublié, comme le marché ou le secteur, qui la fait bouger.
+
+### Les variables indicatrices
+
+Seule avec une constante, une variable qui vaut 1 le lundi et 0 sinon mesure l’écart moyen entre le lundi et les autres jours. Pour cinq jours, mets quatre indicatrices et une constante : la cinquième serait la constante moins les quatre autres, et $X^\top X$ ne serait plus inversible. Chaque coefficient mesure alors l’écart avec le jour **laissé de côté**, et la constante est la moyenne de ce jour.
+
+## Ce que valent les coefficients
+
+Les hypothèses habituelles, avec $X$ fixée : les erreurs ont une moyenne nulle, la même variance $\sigma^2$, et ne sont pas corrélées entre elles.
+
+<Bloc genre="theoreme" titre="Loi des coefficients">
+Sous ces hypothèses, $E[\hat\beta] = \beta$ et
+
+$$
+\operatorname{Var}(\hat\beta) = \sigma^2 (X^\top X)^{-1}.
+$$
+
+De plus, $s^2 = \frac{\sum e_i^2}{n - k}$ estime $\sigma^2$ sans biais. Si les erreurs sont normales, $\frac{\hat\beta_j - \beta_j}{\text{erreur type}}$ suit une loi de Student à $n - k$ degrés de liberté.
+</Bloc>
+
+<Preuve titre="Preuve de la variance">
+$\hat\beta = \beta + (X^\top X)^{-1}X^\top \varepsilon$. La variance de $A\varepsilon$ est $\sigma^2 AA^\top$ (chapitre 5), et ici $AA^\top = (X^\top X)^{-1}$. Pour $s^2$ : $e = (I - H)\varepsilon$, dont la somme des carrés a pour moyenne $\sigma^2 \operatorname{tr}(I - H) = \sigma^2(n - k)$.
+</Preuve>
+
+**Gauss-Markov** : parmi les estimateurs linéaires en $y$ et sans biais, les moindres carrés ont la plus petite variance (admis). Un estimateur **biaisé** peut faire mieux : c’est tout l’intérêt de la régularisation.
+
+Avec une seule variable, $\operatorname{Var}(\hat b) = \frac{\sigma^2}{S_{xx}}$. Trois leviers donnent une pente précise : peu de bruit, beaucoup de points, et des $x$ **étalés**. L’erreur type est $\frac{s}{\sqrt{S_{xx}}}$, et l’intervalle à 95 % est la pente plus ou moins 2 erreurs types environ, dès quelques dizaines de points.
+
+Trois formules à connaître :
+
+- **$t$ et $R^2$**, avec une variable et une constante : $t^2 = (n - 2)\,\frac{R^2}{1 - R^2}$. Pour $R^2$ petit, $t \approx r\sqrt n$.
+- **Du bruit pur** : avec $p$ variables sans aucun lien avec $y$, plus une constante, et des erreurs normales, $R^2$ vaut en moyenne $\frac{p}{n-1}$.
+- **Test global** : pour savoir si les $p$ variables servent ensemble à quelque chose, $F = \frac{R^2/p}{(1 - R^2)/(n - p - 1)}$ doit dépasser nettement 1. Sous l’hypothèse nulle, avec des erreurs normales, il suit une loi de Fisher. Pour tester seulement $q$ variables ajoutées à un modèle, compare les sommes des carrés des résidus, $\text{RSS}_0$ sans elles et $\text{RSS}_1$ avec elles et $k$ coefficients en tout : $F = \frac{(\text{RSS}_0 - \text{RSS}_1)/q}{\text{RSS}_1/(n - k)}$. Pour $q = 1$, c’est $t^2$.
+
+Le **$R^2$ ajusté** corrige l’effet du nombre de variables : $1 - (1 - R^2)\frac{n-1}{n-p-1}$. Sous le bruit pur, sa moyenne est nulle.
+
+### Des variables presque identiques
+
+Avec deux variables de corrélation $r_{12}$, la variance de chaque coefficient est multipliée par $\frac{1}{1 - r_{12}^2}$ par rapport à des variables non corrélées. En général, ce facteur d’**inflation de la variance** (VIF) vaut $\frac{1}{1 - R_j^2}$, où $R_j^2$ est le $R^2$ de $x_j$ régressée sur les autres.
+
+La **colinéarité** rend les coefficients instables : l’un très positif, l’autre très négatif. Mais la prévision, elle, reste souvent bonne tant que les variables gardent entre elles la même relation.
+
+### Prévoir un nouveau point
+
+L’erreur d’une prévision en $x_0$ a deux sources, le bruit du nouveau point et l’incertitude sur la droite :
+
+$$
+\sigma^2\left(1 + \frac1n + \frac{(x_0 - \bar x)^2}{S_{xx}}\right).
+$$
+
+Plus on s’éloigne de $\bar x$, plus l’incertitude augmente, même si la droite est la bonne.
+
+## Ce qui trompe une régression
+
+### Les erreurs types sont fausses
+
+**Variance inégale.** Les jours agités ont des erreurs plus grandes. La pente reste sans biais, mais la formule $\sigma^2(X^\top X)^{-1}$ ne tient plus. L’estimateur de **White** la remplace par
+
+$$
+(X^\top X)^{-1}\Big(\sum_i e_i^2\, x_i x_i^\top\Big)(X^\top X)^{-1},
+$$
+
+où $x_i$ est la $i$-ième ligne de $X$, écrite en colonne. Si l’on connaît les variances $\sigma_i^2$, il vaut mieux pondérer chaque observation par $\frac{1}{\sigma_i^2}$ : c’est la règle des précisions du chapitre 5.
+
+**Erreurs corrélées dans le temps.** Si tu régresses chaque jour le rendement des 20 jours **suivants**, deux observations voisines partagent 19 jours. Si le signal évolue lentement, 500 points n’en valent qu’à peu près 25 d’indépendants. S’il n’a lui-même aucune autocorrélation, l’erreur type habituelle reste à peu près juste : c’est le produit du signal et de l’erreur qui compte. L’estimateur de **Newey-West** ajoute à celui de White les produits voisins de ces termes, avec des poids décroissants ; ici, il faut remonter à au moins 19 jours.
+
+**Titres corrélés.** Mille actions observées le même jour ne sont pas mille observations indépendantes. Regroupe les erreurs par date, ou fais une régression par jour puis étudie la suite des coefficients. Si l’on connaît la covariance $\Omega$ des erreurs, les moindres carrés **généralisés** donnent $(X^\top\Omega^{-1}X)^{-1}X^\top\Omega^{-1}y$ : on transforme les données pour rendre les erreurs non corrélées, puis on régresse comme d’habitude.
+
+<Bloc genre="piege" titre="Copier les données">
+Si chaque ligne est copiée quatre fois, la pente ne change pas, mais la statistique $t$ affichée double à peu près. Des observations très dépendantes ont le même effet, en moins visible.
+</Bloc>
+
+### La pente est fausse
+
+**Une variable mesurée avec du bruit.** Si l’on observe $x + u$ au lieu de $x$, avec $u$ indépendant de tout le reste, la pente est tirée vers zéro. Elle tend vers
+
+$$
+b \cdot \frac{\operatorname{Var}(x)}{\operatorname{Var}(x) + \operatorname{Var}(u)}.
+$$
+
+C’est l’**atténuation**. Avec plusieurs variables corrélées, le bruit de l’une fausse aussi les coefficients des autres, dans un sens ou dans l’autre. Un bruit sur $y$, lui, ne biaise pas la pente : il la rend moins précise.
+
+**Une cause commune ou inversée.** Si l’erreur est corrélée avec $x$, aucune quantité de données ne corrige la pente. Un gros ordre fait monter le prix, mais une hausse du prix attire aussi les ordres.
+
+**Un mélange de groupes.** Dans chaque groupe, la pente peut être positive, et devenir négative quand on les réunit : c’est le paradoxe de Simpson du chapitre 2.
+
+**Un point influent.** Un point loin des autres en $x$ a un fort **levier** $h_{ii}$, l’élément diagonal de $H$. Il attire la droite à lui, et son résidu paraît petit. Regarde toujours le nuage de points. Une perte moins sensible, comme la valeur absolue, limite l’effet des $y$ aberrants, mais pas celui des leviers.
+
+**Deux tendances.** Deux séries qui dérivent sans rapport donnent souvent un $R^2$ élevé et un grand $t$. Le chapitre 13 en parle en détail : régresse des **rendements**, pas des prix.
+
+## Régulariser
+
+### Biais et variance
+
+L’erreur moyenne d’une prévision $\hat f(x)$ d’un nouveau $y = f(x) + \varepsilon$ se décompose, comme au chapitre 9 :
+
+$$
+\underbrace{\sigma^2}_{\text{bruit}} + \underbrace{\big(E[\hat f(x)] - f(x)\big)^2}_{\text{biais au carré}} + \underbrace{\operatorname{Var}(\hat f(x))}_{\text{variance}}.
+$$
+
+Un modèle plus souple a en général moins de biais et plus de variance. Avec beaucoup de variables et un signal faible, la variance domine : accepter un peu de biais fait gagner.
+
+### Ridge
+
+<Bloc genre="definition" titre="Régression ridge">
+On pénalise la somme des carrés des coefficients, avec $\lambda \ge 0$ :
+
+$$
+\min_\beta\ \lVert y - X\beta \rVert^2 + \lambda \lVert \beta \rVert^2.
+$$
+
+La solution est $\hat\beta = (X^\top X + \lambda I)^{-1}X^\top y$. Elle existe toujours si $\lambda > 0$, même avec plus de variables que d’observations.
+</Bloc>
+
+Avec une seule variable centrée, la pente devient $\frac{S_{xy}}{S_{xx} + \lambda}$ : c’est un rétrécissement vers 0, comme au chapitre 11. Avec plusieurs, ridge rétrécit surtout les directions où les données varient **peu**. Dans la direction de la $j$-ième composante principale, de valeur singulière $d_j$, l’ajustement est multiplié par
+
+$$
+\frac{d_j^2}{d_j^2 + \lambda}.
+$$
+
+La somme de ces facteurs s’appelle le nombre **effectif** de paramètres. Il passe du nombre de variables, pour $\lambda = 0$, à 0 quand $\lambda$ grandit. Deux signaux presque identiques reçoivent des poids presque égaux, au lieu de poids énormes et opposés.
+
+<Bloc genre="theoreme" titre="Ridge est un a priori normal">
+Si les erreurs suivent $\mathcal N(0, \sigma^2)$ et si les coefficients sont a priori indépendants, de loi $\mathcal N(0, \tau^2)$, la moyenne a posteriori de $\beta$ est la solution ridge avec $\lambda = \frac{\sigma^2}{\tau^2}$.
+</Bloc>
+
+<Preuve>
+Le logarithme de l’a posteriori vaut $-\frac{1}{2\sigma^2}\lVert y - X\beta\rVert^2 - \frac{1}{2\tau^2}\lVert\beta\rVert^2$, plus une constante. En multipliant par $-2\sigma^2$, on retrouve le critère ridge. L’a posteriori est normal : son mode est sa moyenne.
+</Preuve>
+
+### Lasso
+
+<Bloc genre="definition" titre="Lasso">
+On pénalise la somme des valeurs absolues :
+
+$$
+\min_\beta\ \tfrac12\lVert y - X\beta \rVert^2 + \lambda \sum_j \lvert \beta_j \rvert.
+$$
+</Bloc>
+
+Avec une seule variable centrée, la solution est un **seuillage doux** : on retire $\lambda$ à $\lvert S_{xy} \rvert$, on s’arrête à zéro, puis on divise par $S_{xx}$.
+
+$$
+\hat\beta = \operatorname{signe}(S_{xy})\, \frac{\max(\lvert S_{xy} \rvert - \lambda,\ 0)}{S_{xx}}
+$$
+
+<Preuve>
+Prenons $S_{xy} \ge 0$ ; la solution est alors positive ou nulle. Pour $\beta > 0$, la dérivée du critère est $S_{xx}\beta - S_{xy} + \lambda$. Elle s’annule en $\frac{S_{xy} - \lambda}{S_{xx}}$ si cette valeur est positive. Sinon, le critère augmente dès que l’on quitte 0.
+</Preuve>
+
+Le lasso met donc des coefficients **exactement à zéro** : il choisit des variables. C’est le mode a posteriori avec un a priori de Laplace, très pointu en 0.
+
+<div class="defile">
+
+| | Ridge | Lasso |
+|---|---|---|
+| Pénalité | Carrés | Valeurs absolues |
+| Coefficients nuls | Presque jamais | Souvent |
+| Variables très corrélées | Partage le poids | En garde souvent une seule |
+| À préférer si | Beaucoup de petits effets | Quelques vrais effets |
+
+</div>
+
+L’**elastic net** mélange les deux pénalités. Une autre voie, l’**analyse en composantes principales**, remplace les variables par leurs quelques combinaisons non corrélées de plus grande variance, puis régresse sur elles. Elle suppose que les directions qui varient le plus sont aussi les plus utiles, ce que rien ne garantit.
+
+<Bloc genre="methode" titre="Avant de pénaliser">
+1. **Mets les variables à la même échelle** : la pénalité dépend des unités.
+2. **Ne pénalise pas la constante** : centre $y$ et les variables.
+3. **Calcule moyennes et écarts types sur les données d’apprentissage seulement.**
+4. **Vérifie la convention de $\lambda$** : selon les logiciels, l’erreur est divisée par 2, par $n$ ou par $2n$.
+</Bloc>
+
+## Choisir la complexité
+
+Ajuste un polynôme à 14 points bruités. La courbe pleine est l’ajustement, la courbe en pointillés est la vérité :
+
+<Regularisation />
+
+Monte le degré sans pénalité : l’erreur sur les points baisse toujours, l’erreur sur de nouveaux points finit par remonter. Ajoute ensuite de la pénalité.
+
+### L’erreur d’apprentissage ment
+
+<Bloc genre="theoreme" titre="Optimisme">
+Si le modèle est juste, avec $k$ coefficients et $X$ fixée, l’erreur quadratique moyenne vaut en moyenne
+
+- $\sigma^2\left(1 - \frac kn\right)$ sur les données d’apprentissage ;
+- $\sigma^2\left(1 + \frac kn\right)$ sur de nouveaux $y$, tirés aux mêmes $x$.
+</Bloc>
+
+<Preuve>
+La première est $\frac1n E\lVert (I - H)\varepsilon \rVert^2 = \sigma^2\frac{n - k}{n}$. Pour la seconde, les nouvelles erreurs $\varepsilon'$ sont indépendantes : $\frac1n E\lVert \varepsilon' - H\varepsilon \rVert^2 = \sigma^2 + \sigma^2\frac kn$.
+</Preuve>
+
+L’écart, $\frac{2k\sigma^2}{n}$, est le prix des $k$ coefficients estimés, soit $\frac{2\sigma^2}{n}$ chacun. Avec des erreurs normales de variance connue, c’est la pénalité de l’**AIC**, qui ajoute $2k$ à moins deux fois la log-vraisemblance. Le **BIC** ajoute $k \ln n$ : il est plus sévère dès que $n \ge 8$.
+
+### La validation croisée
+
+<Bloc genre="methode" titre="Validation croisée en K blocs">
+1. Coupe les données en $K$ blocs, souvent 5 ou 10.
+2. Pour chaque bloc, estime le modèle sur les autres et mesure l’erreur sur celui-ci.
+3. Fais la moyenne des erreurs, pour chaque valeur de $\lambda$.
+4. Garde la meilleure, ou la plus simple qui en est proche, puis réestime sur toutes les données.
+</Bloc>
+
+Pour les moindres carrés, enlever une seule observation à la fois ne demande qu’une régression : l’erreur de prévision du point $i$, estimée sans lui, vaut $\frac{e_i}{1 - h_{ii}}$.
+
+<Bloc genre="piege" titre="Trois fuites classiques">
+- **Le temps.** Avec des blocs mélangés, le modèle apprend sur demain pour prévoir hier. Apprends toujours sur le passé et teste sur la suite (*walk-forward*).
+- **Le chevauchement.** Si la cible couvre 20 jours, retire les observations d’apprentissage dont la période empiète sur celle du test.
+- **Le choix fait avant.** Sélectionner les 10 meilleures variables sur **toutes** les données, puis valider, donne une erreur trop belle. La sélection fait partie du modèle : elle doit être refaite dans chaque bloc.
+</Bloc>
+
+Garde enfin un échantillon de **test** que tu n’utilises qu’une fois. Si tu y reviens pour ajuster le modèle, il devient un échantillon d’apprentissage (chapitre 21).
+
+## Prévoir une probabilité
+
+Si $y$ vaut 0 ou 1, une droite peut sortir de $[0, 1]$. La **régression logistique** modélise la cote :
+
+$$
+\begin{gathered}
+\ln\frac{p(x)}{1 - p(x)} = \beta_0 + \beta^\top x, \\[.4em]
+p(x) = \frac{1}{1 + e^{-(\beta_0 + \beta^\top x)}}.
+\end{gathered}
+$$
+
+Augmenter $x_j$ de 1 multiplie la **cote** par $e^{\beta_j}$, pas la probabilité. On estime $\beta$ par maximum de vraisemblance. La log-vraisemblance est concave et son gradient est simple :
+
+$$
+\sum_i \big(y_i - p(x_i)\big)\, x_i.
+$$
+
+Il n’y a pas de formule, mais la méthode de Newton converge en général en quelques étapes. Si une droite sépare parfaitement les 0 et les 1, le maximum n’existe pas : les coefficients partent à l’infini. Une pénalité ridge règle le problème.
+
+## Un R² minuscule peut suffire
+
+<Bloc genre="theoreme" titre="De la corrélation au ratio de Sharpe">
+Soit $s$ un signal et $r$ le rendement de la période suivante. On suppose que $(s, r)$ est un couple normal, de moyennes nulles et de corrélation $\rho$. Si l’on prend une position proportionnelle à $s$, le ratio de Sharpe par période, sans coûts, vaut
+
+$$
+\frac{\rho}{\sqrt{1 + \rho^2}} \approx \rho.
+$$
+</Bloc>
+
+<Preuve>
+Prenons $s$ d’écart type 1, et écrivons $r = \rho\sigma s + u$, avec $u$ indépendant de $s$, de variance $\sigma^2(1 - \rho^2)$. Le gain est $sr = \rho\sigma s^2 + su$. Sa moyenne est $\rho\sigma$. Comme $\operatorname{Var}(s^2) = 2$, sa variance est $2\rho^2\sigma^2 + \sigma^2(1 - \rho^2) = \sigma^2(1 + \rho^2)$.
+</Preuve>
+
+<Bloc genre="exemple" titre="Un quart de pour cent">
+Un signal quotidien de corrélation $0{,}05$ avec le rendement du lendemain a un $R^2$ de $0{,}25\,\%$. Si les jours sont indépendants, son ratio de Sharpe annuel est d’environ $0{,}05 \times \sqrt{252} \approx 0{,}79$, **avant les coûts**. Mais pour atteindre $t = 2$, il faut environ $\left(\frac{2}{0{,}05}\right)^2 = 1\,600$ jours, soit plus de six ans.
+</Bloc>
+
+Cela résume le métier : les relations utiles sont trop faibles pour se voir à l’œil, et il faut beaucoup de paris peu corrélés pour qu’elles comptent. Le chapitre 20 en tirera une méthode.
+
+## La méthode à l’oral
+
+<Bloc genre="methode" titre="Face à une régression">
+1. **Dis ce qui est projeté sur quoi** : la cible, les variables, l’unité et la fréquence.
+2. **Interprète le coefficient** avec « les autres variables étant fixées ».
+3. **Compare $R^2$ au bruit** : que donneraient $\frac{p}{n-1}$ et le test $F$ ?
+4. **Doute des erreurs types** : chevauchement, jours agités, titres corrélés.
+5. **Doute de la pente** : variable oubliée, mesure bruitée, causalité inversée.
+6. **Demande une mesure hors échantillon**, dans l’ordre du temps, et après les coûts.
+</Bloc>
+
+## Lexique
+
+<div class="defile">
+
+| Français | Anglais |
+|---|---|
+| Moindres carrés ordinaires | Ordinary least squares (OLS) |
+| Résidu | Residual |
+| Ordonnée à l’origine, constante | Intercept |
+| Variable explicative | Regressor, predictor, feature |
+| Biais de variable omise | Omitted variable bias |
+| Colinéarité | Multicollinearity |
+| Variance inégale | Heteroskedasticity |
+| Atténuation | Attenuation bias |
+| Levier | Leverage |
+| Surapprentissage | Overfitting |
+| Seuillage doux | Soft thresholding |
+| Validation croisée | Cross-validation |
+| Hors échantillon | Out of sample |
+| Fuite d’information | Data leakage, look-ahead bias |
+
+</div>

@@ -1,0 +1,192 @@
+---
+numero: 23
+duree: environ 14 heures sur deux semaines
+objectifs:
+  - Passer un entretien blanc dans des conditions réalistes
+  - Noter ta prestation avec une grille simple
+  - Transformer chaque erreur en une action précise
+  - Mesurer tes progrès depuis le test de départ
+  - Organiser les derniers jours et le jour J
+  - Gérer un refus, une offre et une date limite
+sources:
+  - titre: Jane Street, entretien blanc filmé
+    detail: À regarder en mettant la vidéo en pause avant chaque réponse.
+    url: https://www.janestreet.com/mock-interview/
+  - titre: Jane Street, Probability and Markets
+    detail: Guide officiel. Relis la section « Interview Thoughts ».
+    url: https://www.janestreet.com/static/pdfs/trading-interview.pdf
+  - titre: IMC, How to prepare for an interview
+    detail: Étapes et conseils de l’entreprise (page de la zone Asie-Pacifique).
+    url: https://www.imc.com/ap/articles/how-to-prepare-for-an-interview-at-imc
+  - titre: Zhou, A Practical Guide to Quantitative Finance Interviews
+    detail: Pour une réserve de questions neuves. Garde-en une partie pour ces deux semaines.
+  - titre: Crack, Heard on the Street
+    detail: Autre recueil de questions, avec une partie non technique.
+---
+import Tirage from '../../components/Tirage.astro';
+
+Tu n’apprends plus rien de nouveau dans ce chapitre, et c’est voulu. Pendant deux semaines, tu t’entraînes à **montrer** ce que tu sais, à voix haute, avec un chronomètre et quelqu’un en face. Commence par le test final en bas de page : il te dira quoi réviser.
+
+## Passer un entretien blanc
+
+<Bloc genre="methode" titre="Le protocole, en une heure">
+1. **Deux minutes** pour t’installer : une feuille, un stylo, pas de téléphone ni de notes.
+2. **Cinq minutes** pour te présenter et parler d’un projet.
+3. **Trente-cinq minutes** de questions, toujours à voix haute (cinquante-cinq pour l’entretien 5).
+4. **Trois minutes** pour poser tes propres questions.
+5. **Quinze minutes** de bilan, avec la grille ci-dessous.
+</Bloc>
+
+L’idéal est une personne en face, même débutante : elle a les corrigés sous les yeux, et peut demander « pourquoi ? » ou donner un indice. Seul, enregistre-toi. Réécouter est pénible, et c’est là que tu entendras les silences de 40 secondes.
+
+Consignes pour la personne qui interroge :
+
+- laisse 30 secondes de silence, puis demande « où en es-tu ? » ;
+- donne un seul indice, après 3 minutes de blocage ;
+- pose une question de plus après chaque réponse : « et si… ? » ou « en es-tu sûr ? ».
+
+Alterne les rôles si tu peux. **Faire passer** un entretien montre très vite ce qui rend une réponse facile ou pénible à suivre.
+
+### Cinq entretiens prêts à l’emploi
+
+Les exercices de ce chapitre forment cinq entretiens. Ne lis pas les énoncés d’avance. L’entretien 3 se termine par du code : les deux premiers exercices Python, 15 minutes chacun, écran partagé et à voix haute.
+
+<div class="defile">
+
+| Entretien | Exercices, dans l’ordre |
+|---|---|
+| **1. Appel téléphonique** | 23.1, 23.2, 23.9, 23.10, 23.19 |
+| **2. Market making** | 23.3, 23.8, 23.12, 23.13, 23.22 |
+| **3. Fonds systématique** | 23.4, 23.7, 23.14, 23.18, 23.23 |
+| **4. Banque** | 23.5, 23.6, 23.16, 23.17, 23.24 |
+| **5. Journée finale** | 23.11, 23.15, 23.20, 23.21, 23.25 |
+
+</div>
+
+### Un entretien au hasard
+
+Pour la suite, cet outil choisit cinq questions dans les chapitres 1 à 21, en évitant si possible celles que tu as déjà acquises. Les énoncés s’ouvrent dans un nouvel onglet, pour que le chronomètre continue.
+
+<Tirage />
+
+## Noter ta prestation
+
+Note chaque question sur ces cinq lignes, de 0 à 2 : absent, partiel, solide.
+
+<div class="defile">
+
+| Critère | Ce qu’est un 2 |
+|---|---|
+| **Compréhension** | Tu as reformulé la question et dit tes hypothèses |
+| **Démarche** | Tu as annoncé un plan avant de calculer |
+| **Exactitude** | La réponse est juste, ou corrigée par toi |
+| **Vérification** | Tu as testé un cas limite ou un ordre de grandeur |
+| **Communication** | On pouvait te suivre sans lire ta feuille |
+
+</div>
+
+Le total importe moins que la **ligne la plus basse**, qui revient souvent d’un entretien à l’autre. C’est elle que tu travailles en premier. Ne retourne au chapitre que si la cause était « je ne savais pas ».
+
+<Bloc genre="methode" titre="D’une erreur à une action">
+Écris une ligne par erreur, avec sa **cause** :
+
+- **Je ne savais pas** : relis la section, puis refais deux exercices du chapitre.
+- **Je savais, mais je n’ai pas reconnu** : écris l’indice qui aurait dû t’alerter. Fais-en une carte.
+- **Erreur de calcul** : ajoute une vérification, et 5 minutes de calcul mental par jour.
+- **J’ai paniqué ou je me suis tu** : refais la **même** question demain, à voix haute.
+</Bloc>
+
+## Quand tu ne sais pas
+
+Tu ne sauras pas répondre à tout. Les questions sont souvent prolongées jusqu’à ce que tu bloques. Une bonne séquence :
+
+1. **Dis où tu en es** : « Je sais traiter le cas indépendant, c’est la dépendance qui me gêne. »
+2. **Simplifie** : deux cartes au lieu de cinq, une seule période, un taux nul.
+3. **Encadre** : « La réponse est entre un quart et un demi, parce que… »
+4. **Cherche l’outil** : symétrie, conditionnement, linéarité, martingale, simulation.
+5. **Accepte l’indice**, et dis ce qu’il change.
+
+<Bloc genre="exemple" titre="Reconnaître l’outil">
+- « Combien de… en moyenne ? », pour un comptage : indicatrices et linéarité (chapitre 3).
+- « Combien de temps en moyenne ? » : loi géométrique ou première étape (chapitres 3 et 7).
+- « Avant », « jusqu’à ce que » : première étape encore, ou martingale (chapitres 7 et 8).
+- « Sachant que », « on observe » : Bayes, en cotes (chapitres 2 et 11).
+- « Le plus grand », « le meilleur parmi » : statistiques d’ordre et biais de sélection (chapitres 4 et 21).
+- « Quel prix ? » : réplication si c’est possible, espérance sinon (chapitres 14 à 18).
+- « À combien coterais-tu ? » : valeur, incertitude, puis qui est en face (chapitre 17).
+- « Es-tu convaincu ? » : combien d’essais, combien de données, quels coûts (chapitres 10 et 21).
+</Bloc>
+
+Ne prétends jamais connaître une question que tu découvres, ni l’inverse. Si tu l’as **déjà vue**, dis-le : on t’en donnera souvent une autre, ou une variante, et tu auras gagné la confiance de la personne en face.
+
+### Quand personne ne connaît la réponse
+
+« Fais-moi un marché sur le nombre de stations du métro de Paris. » Ces questions testent ta calibration. Donne un intervalle à 90 %, explique d’où il vient, puis cote plus serré que lui et prépare-toi à déplacer tes prix. Entraîne-toi sur trois quantités par jour, choisies par quelqu’un d’autre, et vérifie : 9 intervalles sur 10 doivent contenir la réponse.
+
+## Les deux dernières semaines
+
+<div class="defile">
+
+| Jours | À faire |
+|---|---|
+| 1 | Test final. Choisis trois thèmes en croisant ce test, tes quiz et tes exercices « À retravailler » |
+| 2 à 4 | Ces trois thèmes, un par jour. Le jour 3, une simulation complète de test en ligne |
+| 5 | Entretien blanc 1, puis celui d’une autre voie que la tienne, bilan |
+| 6 | Reprise des erreurs, quatre réponses personnelles (chapitre 22) |
+| 7 | Repos, cartes seulement |
+| 8 | Entretien blanc de ta voie (2, 3 ou 4), bilan |
+| 9 et 10 | Exercices « À retravailler » de tout le parcours. Le jour 10, une seconde simulation de test |
+| 11 | Entretien blanc 5, avec une personne en face |
+| 12 | L’entreprise : produits, actualité, questions à poser |
+| 13 | Cartes et calcul mental, une heure au plus |
+| 14 | Rien de nouveau. Sommeil. |
+
+</div>
+
+Une **simulation de test en ligne**, c’est 80 calculs puis 20 suites, chronométrés, sans pause : la page [Calcul mental](../../calcul-mental/) sert à la première partie.
+
+Garde chaque jour 10 minutes de calcul mental et les [cartes du jour](../../revisions/). Arrête les chapitres nouveaux : une notion apprise la veille se retourne souvent contre toi.
+
+## Le jour J
+
+- **Avant.** Vérifie l’heure, le fuseau, le lien ou l’adresse. Réchauffe-toi 10 minutes avec des questions **faciles**.
+- **Au téléphone.** Un casque, du papier, et tu décris ce que tu écris : on ne voit pas ta feuille.
+- **En vidéo ou sur un éditeur partagé.** Teste le partage d’écran la veille. Écris un exemple d’entrée et de sortie avant de coder, puis parle en codant.
+- **Pendant un jeu de marché.** Note ta position et tes échanges au fur et à mesure. Au milieu, on te demandera sûrement ton résultat.
+- **Après une question ratée.** La suivante est notée séparément. Respire, et passe.
+- **À la fin.** Demande la suite du processus et les délais.
+- **Dans l’heure.** Écris les questions posées et ce que tu as répondu. Garde ces notes pour toi : l’entreprise peut te demander de ne pas les diffuser.
+
+## Refus, offres et dates limites
+
+**Un refus** est le résultat le plus fréquent, même pour ceux qui réussissent ensuite. Un entretien est une mesure bruitée : avec 5 % de chances par candidature, un chiffre pris pour l’exemple, il en faut 45 pour dépasser 90 % de chances d’avoir au moins une offre. Et davantage si tes refus ont une cause commune : trouve-la et corrige-la. Demande un retour, sans insister, et respecte les délais avant de recandidater (chapitre 0).
+
+**Une offre avec une date limite** se gère avec franchise. Préviens tout de suite les autres entreprises : beaucoup peuvent accélérer. Demande un délai à la première, avec une raison et une date précise.
+
+**Pour comparer deux offres**, regarde d’abord ce que tu apprendras, avec qui, et ce que font ceux qui étaient là il y a deux ans. Lis aussi la clause de **non-concurrence** et les conditions du bonus. Fais relire un contrat que tu ne comprends pas.
+
+<Bloc genre="piege" titre="Trois erreurs de la dernière ligne droite">
+- **Commencer par l’entreprise de tes rêves.** Postule tôt partout, car des places se remplissent vite. C’est l’ordre des **entretiens** que tu règles, quand on te laisse choisir, et seulement avec des entreprises que tu accepterais vraiment.
+- **Apprendre des réponses par cœur.** Une variante suffit à te perdre, et cela s’entend.
+- **Accepter une offre en prévoyant de te dédire.** Le milieu est petit.
+</Bloc>
+
+## Lexique
+
+<div class="defile">
+
+| Français | Anglais |
+|---|---|
+| Entretien blanc | Mock interview |
+| Entretien téléphonique | Phone screen |
+| Journée finale, sur place | Final round, on-site, superday |
+| Retour, bilan | Feedback, debrief |
+| Offre, date limite | Offer, deadline |
+| Clause de non-concurrence | Non-compete clause |
+| Prime de signature | Sign-on bonus |
+
+</div>
+
+## Le test final
+
+Le test est en bas de page : 18 questions en 25 minutes. Six thèmes sont ceux du [test de départ](../0-mise-en-route/), avec d’autres questions, et trois sont nouveaux. À la fin, tu verras tes deux résultats thème par thème. Avec deux questions par thème, ne prends pas une note isolée trop au sérieux : c’est la leçon du chapitre 9.

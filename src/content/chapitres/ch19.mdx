@@ -1,0 +1,246 @@
+---
+numero: 19
+duree: environ 8 heures avec les exercices
+objectifs:
+  - Lire et calculer les grecques, avec leurs unités
+  - Expliquer d’où vient le gain d’une option couverte
+  - Comparer volatilité implicite et volatilité réalisée
+  - Lire un smile, une pente et une structure par terme
+  - Neutraliser un portefeuille en delta, en gamma et en vega
+  - Prévoir ce qui fait mal à un vendeur d’options
+sources:
+  - titre: Hull (2021), Options, Futures, and Other Derivatives, 11e édition
+    detail: Pearson, chapitre 19 pour les grecques et chapitre 20 pour les smiles.
+  - titre: Natenberg (2014), Option Volatility and Pricing, 2e édition
+    detail: McGraw-Hill. Le livre des traders d’options. Lis les chapitres sur les mesures de risque, la couverture dynamique et les skews.
+  - titre: Gatheral (2006), The Volatility Surface
+    detail: Wiley. Pour comprendre les modèles derrière le smile. En approfondissement.
+    url: https://doi.org/10.1002/9781119202073
+  - titre: Cboe, Volatility Index Methodology
+    detail: Le calcul exact du VIX, avec un exemple chiffré. Gratuit.
+    url: https://cdn.cboe.com/api/global/us_indices/governance/Volatility_Index_Methodology_Cboe_Volatility_Index.pdf
+  - titre: Leland (1985), Option Pricing and Replication with Transactions Costs
+    detail: Journal of Finance, volume 40, pages 1283 à 1301. Le coût de la couverture, traduit en volatilité.
+    url: https://doi.org/10.1111/j.1540-6261.1985.tb02383.x
+---
+import Couverture from '../../components/Couverture.astro';
+
+Tu achètes un call à la monnaie, et tu vends aussitôt assez d’actions pour ne plus dépendre de la direction. L’action monte de 3 : tu réajustes ta couverture en vendant quelques actions de plus. Puis elle redescend de 3. Elle est revenue à son départ, et tu as gagné de l’argent. Pourquoi ? Et pourquoi, un autre jour, sans aucun mouvement, en perds-tu ? La réponse tient en une ligne de calcul, et c’est le cœur du métier de trader d’options : **on n’achète pas une direction, on achète du mouvement**.
+
+## Les grecques
+
+Le prix $V$ d’une option dépend du prix de l’action $S$, du temps, de la volatilité $\sigma$ et du taux. Chaque **grecque** est une dérivée.
+
+<div class="defile">
+
+| Grecque | Dérivée | Call sans dividende | À lire comme |
+|---|---|---|---|
+| Delta | $\partial_SV$ | $N(d_1)$ | Nombre d’actions équivalent |
+| Gamma | $\partial_{SS}V$ | $\frac{\varphi(d_1)}{S\sigma\sqrt T}$ | Variation du delta pour 1 de hausse |
+| Vega | $\partial_\sigma V$ | $S\sqrt T\,\varphi(d_1)$ | Gain pour $+1$ (100 points) de volatilité |
+| Theta | $\partial_tV$ | $-\frac{S\varphi(d_1)\sigma}{2\sqrt T} - rKe^{-rT}N(d_2)$ | Gain par an, sans aucun mouvement |
+| Rho | $\partial_rV$ | $KTe^{-rT}N(d_2)$ | Gain pour $+1$ (100 points) de taux |
+
+</div>
+
+Un put de mêmes strike et échéance a le **même gamma et le même vega** que le call : la parité dit que leur différence est un forward, qui n’a ni l’un ni l’autre. Son delta est $N(d_1) - 1$.
+
+Les **unités** sont la première source d’erreurs. Un vega de 20 par unité de volatilité est un vega de $0{,}20$ par point : on divise par 100. Un theta de $-7{,}3$ par an est un theta de $-0{,}02$ par jour **calendaire**, en divisant par 365. Annonce toujours l’unité.
+
+### Où sont-elles grandes ?
+
+- **Delta** : proche de 0 loin en dessous du strike, d’environ $\frac12$ à la monnaie, proche de 1 loin au-dessus. Les traders nomment les options par leur delta : « le put 25 delta ». Attention, le delta $N(d_1)$ n’est pas la probabilité de finir au-dessus du strike, $N(d_2)$. Pour un call à un an, à la monnaie à terme, avec 80 % de volatilité, le delta est de 0,66 et la probabilité risque-neutre de 0,34.
+- **Gamma** : maximal près de la monnaie. Là, il est d’autant plus grand que l’échéance est **proche**, et varie comme $\frac{1}{\sqrt T}$. Loin du strike, il tend au contraire vers 0 à l’approche de l’échéance.
+- **Vega** : maximal près de la monnaie aussi, mais d’autant plus grand que l’échéance est **lointaine**. À la monnaie, il varie comme $\sqrt T$.
+
+Les deux dernières sont liées par $\text{vega} = \Gamma S^2\sigma T$. Une option à échéance proche est un pari sur les **mouvements** à venir. Une option à échéance lointaine est surtout un pari sur la **volatilité cotée**.
+
+## D’où vient le gain d’une option couverte
+
+Achète une option, vends $\Delta$ actions, et regarde un petit instant $dt$, avec un taux nul. Par Taylor, ton gain est
+
+$$
+\Theta\,dt + \tfrac12\Gamma\,(dS)^2.
+$$
+
+L’équation de Black-Scholes dit que $\Theta = -\frac12\Gamma S^2\sigma_i^2$, où $\sigma_i$ est la volatilité utilisée pour le prix. Donc :
+
+<Bloc genre="theoreme" titre="Gain d’une option couverte">
+Pendant une courte durée $dt$, à taux nul :
+
+$$
+\text{gain} \approx \tfrac12\,\Gamma S^2\left[\left(\frac{dS}{S}\right)^2 - \sigma_i^2\,dt\right].
+$$
+</Bloc>
+
+Tout est là. Tu gagnes si le mouvement, **au carré**, dépasse celui que tu as payé. Le sens du mouvement ne compte pas. Le mouvement d’équilibre d’une journée est $S\sigma_i\sqrt{dt}$, soit un écart type.
+
+- **Acheteur d’options** (*long gamma*) : un petit loyer chaque jour, le theta, et un gain les jours agités. En se couvrant, il achète bas et vend haut.
+- **Vendeur d’options** (*short gamma*) : il encaisse le loyer, et perd les jours agités. En se couvrant, il achète haut et vend bas.
+
+<Bloc genre="exemple" titre="Une journée">
+Une action vaut 100, l’option a un gamma de $0{,}05$ et une volatilité implicite de 16 %. Avec 256 jours de bourse par an, l’écart type quotidien est de 1 % : le loyer d’un jour est $\frac12 \times 0{,}05 \times 1^2 = 0{,}025$. Si l’action bouge de 3, le gain brut est $\frac12 \times 0{,}05 \times 9 = 0{,}225$. Il reste $0{,}20$.
+</Bloc>
+
+La **règle de 16** vient de là : $\sqrt{256} = 16$, donc une volatilité annuelle de 16 % correspond à un écart type de 1 % par jour. Une volatilité de 32 %, à 2 % par jour. Attention, le mouvement **moyen** en valeur absolue est plus petit : environ $0{,}8$ écart type.
+
+### Sur toute la vie de l’option
+
+En additionnant les jours, le gain est la somme des $\frac12\Gamma S^2(\sigma_r^2 - \sigma_i^2)dt$, où $\sigma_r$ est la volatilité réalisée à cet instant. Deux conséquences importantes :
+
+1. **Le gain dépend du chemin.** Les mouvements comptent quand le gamma est grand : près du strike, et près de l’échéance. On peut acheter de la volatilité à 20 %, voir 25 % se réaliser, et perdre, si l’agitation est venue loin du strike.
+2. **Si tu connaissais $\sigma_r$ constante** et te couvrais avec elle, ton gain total serait certain : la différence entre les deux prix, $V(\sigma_r) - V(\sigma_i)$.
+
+On ne se couvre pas en continu. L’erreur qui reste a une moyenne presque nulle et un écart type qui diminue comme $\frac{1}{\sqrt n}$ avec le nombre d’ajustements. Mais les frais, eux, augmentent comme $\sqrt n$. Il y a donc une fréquence raisonnable, et beaucoup de traders ajustent plutôt quand le delta a trop dérivé.
+
+Essaie :
+
+<Couverture />
+
+<Bloc genre="theoreme" titre="Leland">
+Si chaque transaction coûte une fraction $\frac k2$ du montant échangé, et que l’on ajuste tous les $\Delta t$, le vendeur d’une option doit la facturer avec une volatilité $\hat\sigma$ :
+
+$$
+\hat\sigma^2 = \sigma^2\left(1 + \sqrt{\frac2\pi}\;\frac{k}{\sigma\sqrt{\Delta t}}\right).
+$$
+</Bloc>
+
+<Preuve titre="Idée de la preuve">
+À chaque ajustement, on échange environ $\Gamma|\Delta S|$ actions, pour un coût moyen de $\frac k2S\,\Gamma\,S\sigma\sqrt{\Delta t}\sqrt{\frac2\pi}$. On cherche $\hat\sigma$ telle que le loyer supplémentaire, $\frac12\Gamma S^2(\hat\sigma^2 - \sigma^2)\Delta t$, paie ce coût.
+</Preuve>
+
+## La volatilité implicite
+
+Le prix de Black-Scholes augmente avec $\sigma$. À chaque prix d’option, entre ses bornes d’arbitrage, correspond donc **une seule** volatilité : la volatilité implicite. Les traders comparent les options en volatilité plutôt qu’en prix, comme on compare des obligations en taux.
+
+Ce n’est pas une prévision pure. Elle est en moyenne **supérieure** à la volatilité qui se réalise ensuite, sur les grands indices : les acheteurs de puts paient une assurance. Vendre cette prime rapporte souvent, et coûte très cher dans les crises.
+
+### Structure par terme
+
+La variance s’additionne dans le temps. Si l’implicite est $\sigma_1$ jusqu’à $T_1$ et $\sigma_2$ jusqu’à $T_2$, la volatilité **forward** entre les deux vérifie
+
+$$
+\sigma_{12}^2 = \frac{\sigma_2^2T_2 - \sigma_1^2T_1}{T_2 - T_1}.
+$$
+
+Le numérateur doit être positif, sinon il y a un arbitrage de calendrier. La même addition isole un **événement** : si une annonce tombe avant l’échéance, on retire la variance des jours ordinaires, et ce qui reste est celle de l’annonce.
+
+### Smile et pente
+
+Si Black-Scholes était vrai, toutes les options d’une même échéance auraient la même volatilité implicite. Ce n’est pas le cas.
+
+- Sur les **indices actions**, l’implicite **baisse** quand le strike augmente : c’est la **pente** (*skew*). Les krachs vont vers le bas, la volatilité monte quand le marché baisse, et la demande d’assurance est forte. Cette pente est devenue marquée après le krach d’octobre 1987.
+- Sur les **devises**, la forme ressemble davantage à un sourire (*smile*) : les deux côtés sont plus chers que le centre.
+
+Toute la courbe se lit comme une **loi**. Des ailes chères signifient des extrêmes plus probables que selon une loi log-normale, sous la probabilité risque-neutre : ces prix contiennent aussi une prime d’assurance. La loi complète s’obtient avec les papillons du chapitre 15.
+
+<Bloc genre="exemple" titre="Une option numérique avec une pente">
+Une option qui paie 1 au-dessus de $K$ est la limite d’un écart de calls : son prix est $-\frac{dC}{dK}$. À taux nul, si l’implicite dépend du strike,
+
+$$
+-\frac{dC}{dK} = N(d_2) - \text{vega} \times \frac{d\sigma}{dK}.
+$$
+
+Avec une pente négative, l’option numérique vaut **plus** que $N(d_2)$. Oublier ce terme est une erreur classique, parfois de plusieurs points.
+</Bloc>
+
+### Quand l’action bouge, que fait la volatilité ?
+
+Deux conventions simplifiées :
+
+- ***Sticky strike*** : chaque strike garde sa volatilité. Le delta de Black-Scholes est alors le bon.
+- ***Sticky delta*** : la courbe se déplace avec l’action. L’option à la monnaie garde sa volatilité.
+
+Le bon ratio de couverture est $\Delta + \text{vega} \times \frac{d\sigma}{dS}$, où $\sigma$ est la volatilité **de ce strike fixé**. Sur un indice qui baisse, elle monte en général plus que ne le prévoit la première convention : $\frac{d\sigma}{dS} < 0$, et le bon ratio est **plus petit** que celui de Black-Scholes. Selon la seconde convention, avec une pente négative, ce serait l’inverse. Demande toujours quel delta est affiché à l’écran.
+
+## Négocier la volatilité
+
+<Bloc genre="definition" titre="Swap de variance">
+Un **swap de variance** paie, à l’échéance, un montant fixe multiplié par $\sigma_r^2 - K_{var}$, où $\sigma_r^2$ est la variance réalisée annualisée et $K_{var}$ est fixé au départ.
+</Bloc>
+
+Itô donne la réplication : $\int_0^T\sigma^2dt = 2\int_0^T\frac{dS}{S} - 2\ln\frac{S_T}{S_0}$. Le premier terme est une position dynamique en actions. Le second, un contrat qui paie un logarithme, se construit avec un panier d’options de **tous les strikes**, en quantité proportionnelle à $\frac{1}{K^2}$. L’argument suppose des trajectoires sans saut.
+
+Le **VIX** est calculé sur ce principe. C’est la racine de la variance à 30 jours tirée des options sur le S&P 500, exprimée en points de volatilité annuelle. Un VIX à 16 correspond à un écart type d’environ 1 % par jour.
+
+Comme $\sqrt{E[\sigma^2]} \ge E[\sigma]$, le prix d’un swap de variance dépasse le **carré** du prix d’un swap de volatilité. L’écart mesure l’**incertitude sur la volatilité** elle-même.
+
+<Bloc genre="exemple" titre="Le 5 février 2018">
+Ce jour-là, le VIX a pris environ 116 %, sa plus forte hausse en une journée à cette date. Un produit coté, le XIV, promettait l’inverse des variations quotidiennes de contrats à terme sur le VIX. [Sa valeur indicative est tombée à 4,22](https://www.etf.com/sections/news/inverse-vix-etn-shuts-down), soit environ 96 % de perte en une séance, et il a été fermé.
+
+Pour tenir leur promesse, de tels produits doivent **racheter** de la volatilité quand elle monte. Tout le monde connaissait le sens et l’heure de leurs ordres. Être *short gamma* à la fermeture avec des tailles connues est une position dangereuse.
+</Bloc>
+
+## Gérer un portefeuille d’options
+
+Les grecques s’**additionnent**. Un portefeuille de mille options se résume en quelques nombres, à chaque niveau de prix.
+
+<Bloc genre="methode" titre="Neutraliser dans le bon ordre">
+1. **Gamma et vega d’abord**, avec d’autres options : une action n’a ni l’un ni l’autre.
+2. **Delta ensuite**, avec l’action ou le contrat à terme.
+3. **Vérifie** en déplaçant le prix de 1, 5 et 20 %. Les grecques sont **locales** : elles ne disent rien d’un krach.
+</Bloc>
+
+<Bloc genre="exemple" titre="Neutraliser gamma et vega ensemble">
+Ton portefeuille a un gamma de $-900$ et un vega de $-2\,200$ par point. L’option A, à un mois, a un gamma de $0{,}07$ et un vega de $0{,}12$. L’option B, à trois mois : $0{,}04$ et $0{,}20$. Avec $a$ et $b$ options achetées,
+
+$$
+\begin{aligned}0{,}07\,a + 0{,}04\,b &= 900,\\ 0{,}12\,a + 0{,}20\,b &= 2\,200,\end{aligned}
+$$
+
+donc $a = 10\,000$ et $b = 5\,000$. Le delta de ces options s’ajoute au tien : couvre le total avec l’action, en dernier. Il faut **deux** options, car il y a deux risques. Regarde aussi le vega **par échéance** : un total nul peut cacher un grand pari sur la structure par terme.
+</Bloc>
+
+### Quelle position pour quelle idée ?
+
+<div class="defile">
+
+| Tu penses que | Position | Ce que tu achètes vraiment |
+|---|---|---|
+| L’action va beaucoup bouger | Achat d’un straddle | Gamma et vega |
+| La pente est trop forte | Vente du put et achat du call hors de la monnaie (*risk reversal*) | Vanna, avec du delta à couvrir |
+| Les extrêmes sont trop chers | Achat d’un papillon (*butterfly*) | Du calme, avec une perte limitée |
+| Les échéances lointaines sont trop bon marché | Achat de l’échéance lointaine, vente de la proche (*calendar*) | Du vega, contre du gamma |
+
+</div>
+
+Les dérivées croisées comptent dans les grands mouvements : la ***vanna*** (le delta change quand la volatilité change) et la ***volga*** (le vega change quand la volatilité change).
+
+À l’échéance, un portefeuille peut sembler neutre et ne pas l’être. Si l’action finit tout près du strike, le vendeur ne sait pas s’il sera exercé, et se réveille avec trop d’actions ou pas assez : c’est le risque d’épinglage (*pin risk*).
+
+<Bloc genre="piege" titre="Quatre erreurs fréquentes">
+- **« Theta positif, donc argent gratuit. »** À taux nul et pour une position couverte en delta, c’est le loyer d’un gamma négatif.
+- **« Neutre en delta, donc sans risque. »** Seulement pour un petit mouvement, tout de suite.
+- **« Réalisée supérieure à implicite, donc j’ai gagné. »** Cela dépend du moment où le mouvement est venu.
+- **« L’implicite a monté, donc mon option a gagné. »** Pas si le temps ou la direction ont coûté davantage.
+</Bloc>
+
+## La méthode à l’oral
+
+<Bloc genre="methode" titre="Face à une position d’options">
+1. Donne le **signe** de delta, gamma, vega et theta.
+2. Dis dans quel **scénario** elle gagne : grand mouvement, calme, hausse de la volatilité.
+3. Calcule le **mouvement d’équilibre** d’une journée.
+4. Compare avec la **parité** : un put est un call moins un forward.
+5. Cherche le **pire cas**, au-delà des dérivées.
+6. Propose une **couverture**, et ce qu’elle coûte.
+</Bloc>
+
+## Lexique
+
+<div class="defile">
+
+| Français | Anglais |
+|---|---|
+| Grecques | Greeks |
+| Couverture en delta | Delta hedging |
+| Volatilité implicite, réalisée | Implied, realised volatility |
+| Loyer du temps | Time decay |
+| Pente de volatilité | Skew |
+| Surface de volatilité | Volatility surface |
+| Structure par terme | Term structure |
+| Swap de variance | Variance swap |
+| Risque d’épinglage | Pin risk |
+| Mouvement d’équilibre | Breakeven move |
+
+</div>

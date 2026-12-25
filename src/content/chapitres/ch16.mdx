@@ -1,0 +1,282 @@
+---
+numero: 16
+duree: environ 7 heures avec les exercices
+objectifs:
+  - Passer d’une cote à une probabilité et mesurer un avantage
+  - Calculer la mise de Kelly et expliquer d’où elle vient
+  - Dire pourquoi miser trop détruit un pari gagnant
+  - Trouver un équilibre, en stratégies pures ou mixtes
+  - Raisonner à rebours dans un jeu à plusieurs étapes
+  - Choisir son prix dans une enchère
+sources:
+  - titre: Kelly (1956), A New Interpretation of Information Rate
+    detail: The Bell System Technical Journal, volume 35, pages 917 à 926. L’article d’origine, court et lisible.
+    url: https://www.princeton.edu/~wbialek/rome/refs/kelly_56.pdf
+  - titre: Thorp, The Kelly Criterion in Blackjack, Sports Betting, and the Stock Market
+    detail: Handbook of Asset and Liability Management, volume 1, chapitre 9, pages 385 à 428. Le plus complet sur la pratique.
+    url: https://doi.org/10.1016/b978-044453248-0.50015-0
+  - titre: Yale, ECON 159, Game Theory, par Ben Polak
+    detail: Cours en vidéo, gratuit. Équilibre de Nash et stratégies mixtes, puis raisonnement à rebours.
+    url: https://oyc.yale.edu/economics/econ-159
+  - titre: Cover et Thomas, Elements of Information Theory, 2e édition
+    detail: Chapitre 6, « Gambling and Data Compression », pour les courses de chevaux et la divergence de Kullback-Leibler.
+    url: https://doi.org/10.1002/047174882X
+  - titre: Haghani et Dewey (2016), Rational Decision-Making Under Uncertainty
+    detail: Une expérience de paris sur une pièce biaisée, en accès libre sur arXiv.
+    url: https://arxiv.org/abs/1701.01427
+  - titre: MacLean, Thorp et Ziemba (2010), Long-term capital growth
+    detail: Quantitative Finance, volume 10, pages 681 à 687. Qualités et défauts du critère de Kelly. En approfondissement.
+    url: https://doi.org/10.1080/14697688.2010.506108
+  - titre: Vickrey (1961), Counterspeculation, Auctions, and Competitive Sealed Tenders
+    detail: The Journal of Finance, volume 16, pages 8 à 37. En approfondissement.
+    url: https://doi.org/10.1111/j.1540-6261.1961.tb02789.x
+---
+import Kelly from '../../components/Kelly.astro';
+
+On te propose de parier sur une pièce qui tombe sur pile 60 fois sur 100. Tout le monde accepte. La vraie question est la suivante : **combien** ? Mise trop peu et tu n’en profites pas ; mise trop et tu te ruines sur un pari pourtant excellent. La première moitié du chapitre répond à cette question. La seconde ajoute un adversaire, qui réfléchit lui aussi.
+
+## Les cotes
+
+<Bloc genre="definition" titre="Cote décimale et cote nette">
+Une **cote décimale** $o$ rend $o$ euros pour 1 euro misé, mise comprise. La **cote nette** est $b = o - 1$ : le gain pour 1 euro misé. « 3 contre 1 » veut dire $b = 3$, donc $o = 4$.
+</Bloc>
+
+Un pari de probabilité $p$ a une espérance de gain de $po - 1$ par euro misé. Il est équitable si $p = \frac1o$ : c’est la **probabilité implicite** de la cote. Ton **avantage** (*edge*) est l’espérance de gain par euro misé, $po - 1$.
+
+Chez un bookmaker, la somme des probabilités implicites dépasse 1. L’excédent est sa **marge**. Pour en tirer des probabilités, on divise souvent par la somme ; c’est une approximation, car la marge pèse en général davantage sur les issues peu probables.
+
+<Bloc genre="exemple" titre="Deux bookmakers en désaccord">
+Sur un match sans nul, l’un offre 2,10 sur le premier joueur, l’autre 2,05 sur le second. La somme $\frac{1}{2{,}10} + \frac{1}{2{,}05} \approx 0{,}964$ est inférieure à 1. En misant des montants proportionnels à $\frac1{o_i}$, on reçoit la même chose dans les deux cas : 3,7 % de plus que le total misé.
+</Bloc>
+
+C’est le même calcul qu’avec la fourchette du chapitre 14 : on prend le meilleur prix de chaque côté. Et les mêmes pièges reviennent : un pari annulé, une limite de mise, une cote qui bouge entre les deux.
+
+## Combien miser
+
+### Pourquoi l’espérance ne suffit pas
+
+Si tu maximises l’espérance de ton capital, tu mises **tout** à chaque fois. Avec une pièce à 60 %, l’espérance croît de 20 % par pari, et tu es ruiné dès le premier échec. Après dix paris, il te reste quelque chose avec probabilité $0{,}6^{10} \approx 0{,}6\,\%$.
+
+Quand on réinvestit, le capital est un **produit**. Son logarithme est une somme, et la loi des grands nombres s’applique à elle (chapitre 6). Ce qui compte à long terme est donc la moyenne du **logarithme**.
+
+<Bloc genre="theoreme" titre="Critère de Kelly">
+On mise à chaque tour une fraction $f$ de son capital, avec une probabilité $p$ de gagner $b$ par euro misé, et $q = 1 - p$ de perdre sa mise. Le taux de croissance
+
+$$
+g(f) = p\ln(1 + bf) + q\ln(1 - f)
+$$
+
+est maximal en
+
+$$
+f^* = p - \frac qb = \frac{bp - q}{b},
+$$
+
+si ce nombre est positif. Sinon, on ne mise pas.
+</Bloc>
+
+<Preuve>
+$g'(f) = \frac{pb}{1 + bf} - \frac{q}{1 - f}$ s’annule quand $pb(1 - f) = q(1 + bf)$, soit $bf(p + q) = pb - q$. La fonction $g$ est concave : c’est bien un maximum.
+</Preuve>
+
+À retenir sous la forme **avantage divisé par cote nette**. À cotes égales ($b = 1$), $f^* = p - q = 2p - 1$ : 20 % pour une pièce à 60 %.
+
+Le nombre $g(f)$ est la croissance par pari, en logarithme : après $n$ paris, le capital typique est multiplié par environ $e^{n g(f)}$, et il double en environ $\frac{\ln 2}{g(f)}$ paris.
+
+Fais varier la mise et regarde où la croissance devient négative :
+
+<Kelly />
+
+### Miser trop est pire que miser trop peu
+
+La courbe est plate autour de son maximum, puis elle plonge. Quand l’avantage est petit, la croissance retombe à zéro pour une mise d’environ le **double** de Kelly. Au-delà, on perd de l’argent à long terme sur un pari favorable.
+
+<Bloc genre="theoreme" titre="Version continue">
+Pour un actif de rendement moyen $\mu$ (au-dessus du taux sans risque) et de volatilité $\sigma$, avec une exposition $f$ réajustée en continu, la croissance supplémentaire est
+
+$$
+g(f) = \mu f - \frac{\sigma^2 f^2}{2}.
+$$
+
+Elle est maximale pour $f^* = \frac{\mu}{\sigma^2}$, et vaut alors $\frac{\mu^2}{2\sigma^2}$, soit la **moitié du carré du ratio de Sharpe**.
+</Bloc>
+
+Le terme $-\frac{\sigma^2f^2}{2}$ est l’écart entre moyenne et moyenne géométrique du chapitre 3. Avec une fraction $c$ de Kelly, la croissance est multipliée par $c(2 - c)$ : la **moitié** de Kelly garde les trois quarts de la croissance, pour la moitié de la volatilité.
+
+<Bloc genre="methode" titre="Une approximation pour tout petit pari">
+Dès que l’avantage est petit et que le pari a beaucoup d’issues (dés, cartes, prix), mise environ
+
+$$
+f^* \approx \frac{\text{espérance du gain}}{\text{variance du gain}},
+$$
+
+les deux calculées pour 1 euro misé. Avec $p = 0{,}55$ à cotes égales, cela donne 10,1 % au lieu de 10 %.
+</Bloc>
+
+### Les pertes en chemin
+
+Même avec la mise optimale, le trajet est brutal. Dans le modèle continu, la probabilité que le capital, compté au-dessus du taux sans risque, descende **un jour** à une fraction $x$ de son niveau de départ est
+
+$$
+x^{\frac2c - 1},
+$$
+
+où $c$ est la fraction de Kelly utilisée, avec $0 < c < 2$. À Kelly entier, on a une chance sur deux de voir son capital divisé par deux un jour ; à demi-Kelly, une chance sur huit.
+
+<Preuve>
+Le logarithme du capital est une marche de pente $m = c\left(1 - \frac c2\right)\frac{\mu^2}{\sigma^2}$ et de variance $s^2 = c^2\frac{\mu^2}{\sigma^2}$ par unité de temps. La probabilité qu’elle descende un jour de $h = -\ln x$ est $e^{-2mh/s^2}$ (la version continue du résultat du chapitre 8), avec $\frac{2m}{s^2} = \frac2c - 1$.
+</Preuve>
+
+<Bloc genre="piege" titre="Ton avantage est une estimation">
+Kelly suppose $p$ connu. Or, une erreur sur $p$ est amplifiée dans la mise : à cotes égales, elle est doublée. Et si miser trop peu ou miser trop coûte à peu près la même croissance, miser trop donne en plus des pertes bien plus violentes. Un avantage choisi parce qu’il paraissait grand est en moyenne surestimé (chapitres 10 et 11). Avec les pertes en chemin, c’est la grande raison de miser **la moitié ou le quart** de Kelly.
+</Bloc>
+
+Si tu hésites entre plusieurs valeurs de $p$ et ne fais qu’un seul pari, seule leur **moyenne** compte, car $g$ est linéaire en $p$. Si tu répètes le pari, tu apprends : mets $p$ à jour entre deux mises (chapitre 11).
+
+### Plusieurs paris
+
+**Plusieurs issues exclusives.** Dans une course où le cheval $i$ gagne avec probabilité $p_i$ et paie $o_i$, si l’on doit miser **tout** son capital, la meilleure répartition est $f_i = p_i$, quelles que soient les cotes. La croissance est
+
+$$
+\sum_i p_i \ln(p_i\, o_i).
+$$
+
+Quand $\sum \frac1{o_i} = 1$, c’est exactement la divergence de Kullback-Leibler du chapitre 6 entre tes probabilités et celles des cotes. Tu gagnes ce que tu sais de plus que le marché. Si $\sum \frac1{o_i} > 1$, comme chez un bookmaker, il vaut mieux garder du liquide et ne miser que sur une partie des issues.
+
+**Des paris simultanés.** Deux paris indépendants permettent une exposition totale plus grande, mais chaque mise est un peu plus petite que s’il était seul. S’ils sont corrélés **positivement**, il faut réduire encore ; une corrélation négative permet au contraire de miser plus. Dans le cas continu, le vecteur optimal est $\Sigma^{-1}\mu$, à comparer au portefeuille du chapitre 5.
+
+### Et si je n’aime pas le risque ?
+
+Maximiser $E[\ln W]$ revient à avoir une **utilité logarithmique**. Rien n’y oblige. L’**équivalent certain** d’un pari est la somme sûre que l’on juge aussi bonne. Avec une utilité logarithmique, un pari à pile ou face qui porte ton capital **total** à 50 ou à 150 vaut $\sqrt{50 \times 150} \approx 86{,}6$, alors que son espérance est 100. Avec 10 000 de côté, le même pari vaudrait $99{,}9$ : pour de petites sommes, on est presque neutre au risque.
+
+Une entreprise qui fait des milliers de petits paris indépendants devant son capital peut raisonner en espérance. Un entretien aussi, si les sommes sont petites. Dis lequel des deux tu fais.
+
+## Quand l’autre réfléchit aussi
+
+<Bloc genre="definition" titre="Jeu, dominance, équilibre">
+Un jeu donne à chaque joueur des **stratégies**, et un gain qui dépend des choix de tous.
+
+- Une stratégie est **strictement dominée** si une autre fait mieux quoi que fassent les adversaires. On ne la joue jamais.
+- Un **équilibre de Nash** est un choix pour chacun, tel que personne n’a intérêt à changer **seul**.
+</Bloc>
+
+Un équilibre n’est ni le meilleur résultat collectif, ni une prévision sûre. Dans le dilemme du prisonnier, trahir domine, et tout le monde y perd. Deux teneurs de marché qui réduisent leur fourchette à tour de rôle vivent la même histoire.
+
+### Se rendre imprévisible
+
+Certains jeux n’ont pas d’équilibre sans hasard, comme pierre-feuille-ciseaux. On joue alors une **stratégie mixte**, c’est-à-dire que l’on tire son choix au sort. Nash a montré que tout jeu fini a au moins un équilibre, si l’on accepte les stratégies mixtes (admis).
+
+<Bloc genre="methode" titre="Trouver un équilibre mixte à deux choix">
+1. Cherche d’abord les choix dominés et les équilibres purs. Un équilibre mixte peut exister en plus.
+2. Choisis **tes** probabilités pour que l’**adversaire** soit indifférent entre ses deux choix.
+3. Fais de même pour les siennes, avec tes gains.
+4. Calcule le gain de chacun avec l’un de ses deux choix.
+</Bloc>
+
+L’étape 2 surprend : ta fréquence dépend des gains de l’autre. Si ton adversaire avait une préférence, il jouerait toujours le même choix, et tu devrais changer le tien.
+
+Dans un jeu à **somme nulle**, ce que l’un gagne, l’autre le perd. Chacun peut alors garantir un résultat, et ces deux garanties se rejoignent :
+
+$$
+\max_x \min_y\, x^\top A\, y = \min_y \max_x\, x^\top A\, y.
+$$
+
+C’est le théorème du **minimax** de von Neumann (admis). La valeur commune s’appelle la **valeur du jeu**.
+
+<Bloc genre="exemple" titre="Pourquoi il faut bluffer">
+Au dernier tour d’un poker, tu mises une somme égale au pot, disons 100. La main de ton adversaire bat tes bluffs et perd contre tes bonnes mains. Ton adversaire risque 100 pour en gagner 200 : il suit si tu bluffes plus d’une fois sur trois. Si tu ne bluffes jamais, il se couche toujours, et tes bonnes mains ne rapportent rien de plus que le pot. À l’équilibre, si tu as assez de mauvaises mains, un **tiers** de tes mises sont des bluffs, et il suit la moitié du temps.
+</Bloc>
+
+### Raisonner depuis la fin
+
+Quand les joueurs jouent à tour de rôle et voient tout, on résout le jeu **à rebours** : on commence par la dernière décision. C’est la méthode du chapitre 3 pour l’arrêt optimal, où chacun maximise son propre gain. En somme nulle, l’adversaire minimise donc le tien.
+
+<Bloc genre="exemple" titre="Dire 21">
+Deux joueurs ajoutent chacun leur tour 1, 2 ou 3 à un total qui part de 0. Celui qui atteint 21 gagne. Qui laisse 17 gagne, car l’autre ne peut pas finir et tu compléteras à 21. De même pour 13, 9, 5 et 1. Le premier joueur commence donc par 1, puis complète à 4 chaque coup adverse.
+</Bloc>
+
+Le même raisonnement règle beaucoup d’énigmes : cherche les **positions perdantes**, celles d’où tout coup mène à une position gagnante pour l’autre.
+
+Le raisonnement à rebours élimine aussi les **menaces non crédibles** : si exécuter une menace coûte à celui qui la fait, personne n’a de raison d’y croire, sauf s’il s’est lié les mains d’avance. Et quand un jeu se **répète** sans fin connue, la peur de représailles futures peut soutenir une coopération impossible en un seul coup. Deux teneurs de marché se retrouvent tous les jours : c’est pourquoi le droit de la concurrence leur interdit de s’entendre sur leurs prix.
+
+### Deviner ce que pensent les autres
+
+Chacun choisit un nombre réel de 0 à 100 ; le plus proche des **deux tiers** de la moyenne gagne. Le seul équilibre est 0 : personne ne devrait dépasser 67, donc personne 45, et ainsi de suite. Mais celui qui répond 0 perd presque toujours. Dans les expériences de Nagel (1995), les réponses se regroupaient autour de 33 et de 22 : un ou deux pas de raisonnement à partir de 50.
+
+La bonne réponse dépend donc de la **salle**, pas du théorème. C’est aussi vrai d’un marché : avoir raison deux pas trop tôt coûte cher.
+
+## Les enchères
+
+Chaque acheteur connaît sa propre valeur $v$, indépendante de celle des autres. Deux règles sous pli fermé :
+
+- **Au second prix** : le plus offrant gagne et paie la deuxième offre.
+- **Au premier prix** : le plus offrant gagne et paie son offre.
+
+<Bloc genre="theoreme" titre="Au second prix, on dit la vérité">
+Proposer exactement sa valeur est au moins aussi bon que toute autre offre, quoi que fassent les autres.
+</Bloc>
+
+<Preuve>
+Soit $m$ la meilleure offre des autres. Ton offre ne change pas ce que tu paies, $m$, mais seulement **si** tu gagnes. Tu veux gagner quand $m < v$, et perdre quand $m > v$ : proposer $v$ fait exactement cela.
+</Preuve>
+
+Au premier prix, proposer sa valeur garantit un gain nul. Il faut proposer moins, et le bon rabais dépend de la concurrence.
+
+<Bloc genre="theoreme" titre="Au premier prix, valeurs uniformes">
+Avec $n$ acheteurs neutres au risque, dont les valeurs sont indépendantes et uniformes sur $[0, 1]$, chacun propose à l’équilibre
+
+$$
+\frac{n - 1}{n}\, v.
+$$
+</Bloc>
+
+<Preuve>
+Supposons que les autres jouent ainsi. Une offre $\beta \le \frac{n-1}{n}$ l’emporte avec probabilité $\left(\frac{n}{n-1}\beta\right)^{n-1}$. Le gain moyen est proportionnel à $(v - \beta)\beta^{n-1}$, maximal quand $(n - 1)(v - \beta) = \beta$.
+</Preuve>
+
+Dans ce modèle, le vendeur reçoit en moyenne la même chose avec les deux règles : $\frac{n-1}{n+1}$, l’espérance de la deuxième valeur (chapitre 4). Ce résultat tombe si les acheteurs craignent le risque ou si leurs valeurs sont liées. Quand la valeur est **commune** mais mal connue, la malédiction du vainqueur du chapitre 4 s’ajoute, et il faut baisser son offre encore plus.
+
+## Les jeux de trading en entretien
+
+Beaucoup d’entretiens se terminent par un jeu : parier sur des dés, coter une quantité inconnue, négocier avec d’autres candidats. On n’attend pas une solution parfaite, mais un comportement.
+
+- **Demande les règles** : capital, nombre de tours, plafond de gain, qui voit quoi. Un plafond ou une fin proche changent la mise optimale.
+- **Annonce l’avantage, puis la taille.** « L’espérance est de 20 % par euro ; à cotes égales, Kelly donne 20 % ; comme je ne suis pas sûr de $p$, je mise 10 %. »
+- **Mets à jour.** Quand quelqu’un accepte ton prix, demande-toi pourquoi.
+- **Ne rattrape pas une perte** en augmentant la mise. Le capital a baissé : la mise doit baisser aussi.
+- **Ne sois pas exploitable.** Si tu réponds toujours de la même façon, quelqu’un finira par s’en servir.
+
+## La méthode à l’oral
+
+<Bloc genre="methode" titre="Face à un pari ou à un jeu">
+1. **Un pari** : espérance, puis variance, puis taille. Dans cet ordre.
+2. **Une cote** : passe tout de suite en probabilité implicite.
+3. **Un jeu simultané** : élimine ce qui est dominé, cherche un équilibre pur, puis mélange.
+4. **Un jeu à étapes** : pars de la fin.
+5. **Une enchère** : demande ce que l’on paie, et si la valeur est privée ou commune.
+6. **Distingue** l’équilibre de ce que feront de vrais joueurs.
+</Bloc>
+
+## Lexique
+
+<div class="defile">
+
+| Français | Anglais |
+|---|---|
+| Cote | Odds |
+| Probabilité implicite | Implied probability |
+| Marge du bookmaker | Overround, vig |
+| Avantage | Edge |
+| Critère de Kelly | Kelly criterion |
+| Taux de croissance | Growth rate |
+| Perte depuis le plus haut | Drawdown |
+| Équivalent certain | Certainty equivalent |
+| Stratégie dominée | Dominated strategy |
+| Stratégie mixte | Mixed strategy |
+| Équilibre de Nash | Nash equilibrium |
+| Jeu à somme nulle | Zero-sum game |
+| Raisonnement à rebours | Backward induction |
+| Enchère sous pli fermé | Sealed-bid auction |
+| Prix de réserve | Reserve price |
+
+</div>

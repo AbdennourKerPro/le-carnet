@@ -1,0 +1,380 @@
+---
+numero: 7
+duree: environ 7 heures avec les exercices
+objectifs:
+  - Choisir un état qui rend un problème markovien
+  - Calculer une probabilité d’absorption et un temps moyen d’atteinte
+  - Trouver le temps d’attente d’un motif, et dire quel motif sort en premier
+  - Trouver une loi stationnaire, souvent sans résoudre de système
+  - Prévoir ce que fait une marche aléatoire, avec ses maximums et ses retours à zéro
+  - Éviter les intuitions fausses sur les longues séries de gains
+sources:
+  - titre: Blitzstein et Hwang, Introduction to Probability, 2e édition
+    detail: Chapitre 11, « Markov Chains ». La référence principale.
+    url: http://probabilitybook.net
+  - titre: Harvard Stat 110, cours filmé de Joe Blitzstein
+    detail: Vidéos 31 à 33, « Markov Chains » et ses deux suites.
+    url: https://www.youtube.com/playlist?list=PL2SOU6wwxB0uwwH80KTQ6ht66KWxbzTIo
+  - titre: MIT 6.041SC, Lecture 16, Markov Chains - I
+    detail: Cours et exercices corrigés. Les « Lectures 17 et 18 » sont la suite.
+    url: https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/pages/unit-iii/lecture-16/
+  - titre: Norris, Markov Chains
+    detail: Chapitre 1, « Discrete-time Markov chains », en particulier les sections 1.3 (temps d’atteinte), 1.6 (marches aléatoires), 1.7 et 1.8 (loi invariante et convergence). Extraits en ligne sur le site de l’auteur.
+    url: https://www.statslab.cam.ac.uk/~james/Markov/
+  - titre: Levin et Peres, Markov Chains and Mixing Times, 2e édition
+    detail: Pour la vitesse de convergence. PDF offert par les auteurs. En approfondissement.
+    url: https://pages.uoregon.edu/dlevin/MARKOV/
+  - titre: Pólya (1921), Über eine Aufgabe der Wahrscheinlichkeitsrechnung betreffend die Irrfahrt im Straßennetz
+    detail: Mathematische Annalen, volume 84, pages 149 à 160. L’article d’origine sur le retour des marches aléatoires. En approfondissement.
+    url: https://doi.org/10.1007/BF01458701
+  - titre: Cont, Stoikov et Talreja (2010), A Stochastic Model for Order Book Dynamics
+    detail: Operations Research, volume 58, pages 549 à 563. Un carnet d’ordres décrit par une chaîne de Markov. En approfondissement.
+    url: https://doi.org/10.1287/opre.1090.0780
+  - titre: Zhou, A Practical Guide to Quantitative Finance Interviews
+    detail: Chapitre 5, « Stochastic Process and Stochastic Calculus », pour d’autres exercices d’entretien.
+---
+import Marche from '../../components/Marche.astro';
+
+Aux chapitres 2 et 3, tu as résolu des jeux en conditionnant sur la première étape. Ce chapitre explique pourquoi cela marche, et jusqu’où : il suffit que l’avenir ne dépende du passé qu’à travers l’**état présent**. C’est une hypothèse forte, mais elle couvre une grande part des questions d’entretien : fourmis sur un cube, motifs de pile ou face, ruine, files d’attente. C’est aussi le premier modèle d’un prix.
+
+## L’état suffit
+
+<Bloc genre="definition" titre="Chaîne de Markov">
+Une suite $X_0, X_1, \dots$ à valeurs dans un ensemble fini ou dénombrable d’**états** est une chaîne de Markov (homogène) si, pour tous les états et toute date $n$,
+
+$$
+\begin{aligned}
+&P(X_{n+1} = j \mid X_n = i,\ \text{passé}) \\
+&\quad = P(X_{n+1} = j \mid X_n = i) = p_{ij}.
+\end{aligned}
+$$
+
+La **matrice de transition** $P = (p_{ij})$ a des coefficients positifs ou nuls, et chaque **ligne** a pour somme 1.
+</Bloc>
+
+Sachant le présent, le passé et l’avenir sont indépendants. Attention : cela ne veut pas dire que $X_{n+1}$ est indépendante de $X_{n-1}$. Elles le sont **sachant** $X_n$.
+
+La propriété vaut aussi à certaines dates aléatoires, comme le premier passage en un état : la chaîne y repart de zéro. C’est la propriété de Markov **forte**, qu’on admet et qu’on utilisera souvent.
+
+### Plusieurs étapes
+
+En sommant sur l’état intermédiaire, la probabilité d’aller de $i$ à $j$ en deux étapes est $\sum_k p_{ik}\, p_{kj}$ : c’est un produit de matrices. En général,
+
+$$
+P(X_n = j \mid X_0 = i) = (P^n)_{ij}.
+$$
+
+Si la loi de $X_0$ est un vecteur **ligne** $\lambda$, celle de $X_n$ est $\lambda P^n$.
+
+<Bloc genre="exemple" titre="Marché calme, marché agité">
+Un modèle très simple : un jour est calme (C) ou agité (A). On appelle **régime** cet état du marché. Un jour calme est suivi d’un jour agité avec probabilité $0{,}1$, un jour agité d’un jour calme avec probabilité $0{,}3$ :
+
+$$
+P = \begin{pmatrix} 0{,}9 & 0{,}1 \\ 0{,}3 & 0{,}7 \end{pmatrix}.
+$$
+
+Si aujourd’hui est calme, la probabilité qu’après-demain soit agité est $0{,}9 \times 0{,}1 + 0{,}1 \times 0{,}7 = 0{,}16$.
+
+Une période agitée dure un nombre **géométrique** de jours, de moyenne $\frac{1}{0{,}3} \approx 3{,}3$. En général, on reste en moyenne $\frac{1}{1 - p_{ii}}$ étapes de suite dans l’état $i$.
+</Bloc>
+
+<Bloc genre="methode" titre="Choisir l’état">
+L’état doit contenir **tout** ce qui compte pour la suite, et rien d’autre.
+
+- Le hasard dépend des deux derniers jours ? Prends pour état le **couple** des deux derniers jours.
+- Tu attends un motif ? L’état est la longueur du plus long début de motif qui **termine** la suite des lancers déjà faits.
+- La figure est symétrique ? Regroupe les états qui jouent le même rôle, par exemple par distance à la cible.
+
+Regrouper n’est permis que si tous les états d’un groupe ont la même probabilité d’aller vers chaque autre groupe.
+</Bloc>
+
+## Atteindre un état
+
+### Deux systèmes d’équations
+
+Soit $A$ un ensemble d’états cibles, $h_i$ la probabilité d’atteindre $A$ en partant de $i$, et $t_i$ le nombre moyen d’étapes pour l’atteindre.
+
+<Bloc genre="theoreme" titre="Équations de la première étape">
+Pour $i \in A$, $h_i = 1$ et $t_i = 0$. Pour $i \notin A$,
+
+$$
+\begin{aligned}
+h_i &= \sum_j p_{ij}\, h_j, \\
+t_i &= 1 + \sum_j p_{ij}\, t_j.
+\end{aligned}
+$$
+</Bloc>
+
+<Bloc genre="piege" titre="Plusieurs solutions">
+Le système a parfois plusieurs solutions. La bonne est la plus **petite** solution positive ou nulle (éventuellement infinie pour $t$). Avec un nombre fini d’états, il suffit d’ajouter $h_i = 0$ pour les états d’où $A$ est inaccessible, et $t_i = +\infty$ pour ceux d’où l’on peut manquer $A$. La solution devient unique.
+</Bloc>
+
+Sous forme matricielle, si $Q$ est la matrice de transition restreinte aux états **transitoires** d’une chaîne finie qui finit absorbée, les temps moyens d’absorption sont
+
+$$
+t = (I - Q)^{-1} \mathbf 1.
+$$
+
+Le coefficient $(i, j)$ de $(I - Q)^{-1} = I + Q + Q^2 + \cdots$ est le nombre moyen de visites en $j$ en partant de $i$ (la date 0 compte si $j = i$). À l’oral, tu résoudras le système à la main. Sur ordinateur, c’est cette formule.
+
+<Bloc genre="exemple" titre="La fourmi sur un carré">
+Une fourmi part d’un sommet d’un carré et suit à chaque étape une des deux arêtes au hasard. Combien d’étapes en moyenne pour atteindre le sommet opposé ? Regroupe par distance à la cible : 2, 1 ou 0. On a $t_2 = 1 + t_1$ et $t_1 = 1 + \frac12 t_2$. Donc $t_2 = 4$. L’exercice 7.10 traite le cube.
+</Bloc>
+
+### Attendre un motif
+
+On lance une pièce équilibrée jusqu’à voir un motif, par exemple face-pile-face (HTH en anglais). L’état est l’avancement dans le motif. Le point délicat est ce qui reste **après un échec** : si tu as HT et que tu obtiens T, tout est perdu. Si tu as H et que tu obtiens H, tu gardes un H.
+
+Il existe un raccourci pour une pièce équilibrée. Pour chaque longueur $k$ telle que les $k$ premiers symboles du motif sont aussi les $k$ derniers, ajoute $2^k$ (la longueur totale compte toujours) :
+
+$$
+E[T] = \sum_{k \,:\, \text{début}_k \,=\, \text{fin}_k} 2^k.
+$$
+
+<div class="defile">
+
+| Motif | Longueurs $k$ | Attente moyenne |
+|---|---|---|
+| HT | 2 | 4 |
+| HH | 1 et 2 | 6 |
+| HTT | 3 | 8 |
+| HTH | 1 et 3 | 10 |
+| HHH | 1, 2 et 3 | 14 |
+
+</div>
+
+Un motif qui se chevauche lui-même arrive en **grappes** : il faut donc l’attendre plus longtemps, puisque sa fréquence est la même. Le chapitre 8 démontre ce raccourci en deux lignes, avec une martingale.
+
+<Bloc genre="piege" titre="Plus rapide en moyenne ne veut pas dire premier">
+Deux motifs de même longueur peuvent avoir la même attente moyenne sans avoir une chance sur deux d’arriver en premier. HHT et HTT attendent tous deux 8 lancers en moyenne, mais HHT arrive avant HTT avec probabilité $\frac23$ : après le premier H, il suffit d’un second H pour que HHT soit certain. C’est le **jeu de Penney**. Plus étonnant encore : HTHT attend 20 lancers en moyenne et THTT seulement 18, et pourtant HTHT arrive le premier avec probabilité $\frac{9}{14}$. Pour trois lancers, quel que soit le motif de ton adversaire, tu peux en choisir un qui a l’avantage.
+</Bloc>
+
+## Le comportement à long terme
+
+### Classer les états
+
+- Deux états **communiquent** si l’on peut aller de chacun à l’autre. La chaîne est **irréductible** si tous communiquent.
+- Un état est **récurrent** si, en partant de lui, on y revient avec probabilité 1. Sinon il est **transitoire**, et on ne le visite qu’un nombre fini de fois.
+- La **période** d’un état est le plus grand diviseur commun des durées de retour possibles. La chaîne est **apériodique** si toutes les périodes valent 1. Il suffit pour cela qu’elle soit irréductible et qu’un état puisse se succéder à lui-même.
+
+Dans une chaîne **finie** et irréductible, tous les états sont récurrents. Avec une infinité d’états, ce n’est plus garanti : on le verra avec les marches.
+
+### La loi stationnaire
+
+<Bloc genre="definition" titre="Loi stationnaire">
+Une loi $\pi = (\pi_i)$ sur les états est stationnaire si $\pi P = \pi$, c’est-à-dire, pour tout $j$,
+
+$$
+\pi_j = \sum_i \pi_i\, p_{ij}.
+$$
+
+Si $X_0$ suit $\pi$, alors $X_n$ suit $\pi$ pour tout $n$.
+</Bloc>
+
+<Bloc genre="theoreme" titre="Chaîne finie irréductible">
+1. Il existe **une seule** loi stationnaire, et tous les $\pi_i$ sont strictement positifs.
+2. **Temps de retour** : en partant de $i$, le temps moyen avant d’y revenir est $\frac{1}{\pi_i}$.
+3. **Moyennes** : avec probabilité 1, la proportion du temps passée en $i$ tend vers $\pi_i$. Pour toute fonction $f$, $\frac1n \sum_{k=1}^n f(X_k) \to \sum_i \pi_i f(i)$.
+4. **Convergence** : si la chaîne est de plus **apériodique**, $P(X_n = j) \to \pi_j$, quel que soit le départ.
+</Bloc>
+
+Ce théorème est admis. Le point 3 est la loi des grands nombres des chaînes de Markov : les termes sont dépendants, mais la chaîne repart de zéro à chaque retour en $i$. Les tronçons entre deux retours sont indépendants et de même loi, et on leur applique la loi des grands nombres du chapitre 6. Seul le point 4 demande l’apériodicité. Une chaîne qui alterne entre deux états passe bien la moitié du temps dans chacun, mais $P(X_n = j)$ oscille sans converger.
+
+Sans irréductibilité, une chaîne finie a toujours au moins une loi stationnaire, mais elle peut en avoir plusieurs. Dans la ruine du joueur, rester en 0 et rester en $N$ en sont deux.
+
+<Bloc genre="exemple" titre="Retour au marché calme ou agité">
+Avec deux états, l’équation $\pi P = \pi$ dit que les passages de C vers A et de A vers C ont la même fréquence : $0{,}1\,\pi_C = 0{,}3\,\pi_A$. Donc $\pi_C = \frac34$ et $\pi_A = \frac14$.
+
+Partant de C, on peut même tout calculer :
+
+$$
+P(X_n = A) = \tfrac14\left(1 - 0{,}6^n\right).
+$$
+
+Le facteur $0{,}6 = 1 - 0{,}1 - 0{,}3$ est la seconde valeur propre de $P$. Plus elle est proche de 1, plus les régimes sont persistants. Après 10 jours, $0{,}6^{10} \approx 0{,}6\,\%$ : le départ est oublié.
+</Bloc>
+
+Pour une chaîne finie, irréductible et apériodique, la vitesse de convergence est géométrique, et elle est gouvernée par la plus grande valeur propre en module autre que 1.
+
+### Trouver π sans résoudre de système
+
+<Bloc genre="theoreme" titre="Réversibilité">
+Si une loi $\pi$ vérifie, pour tous $i$ et $j$,
+
+$$
+\pi_i\, p_{ij} = \pi_j\, p_{ji},
+$$
+
+alors $\pi$ est stationnaire. La chaîne est dite **réversible**.
+</Bloc>
+
+<Preuve>
+On somme sur $i$ : $\sum_i \pi_i p_{ij} = \pi_j \sum_i p_{ji} = \pi_j$.
+</Preuve>
+
+Lis $\pi_i p_{ij}$ comme un **flux** de $i$ vers $j$. La stationnarité dit que le flux entrant total égale le flux sortant total. La réversibilité demande plus : l’équilibre sur **chaque** lien. Elle n’est pas toujours vraie, mais quand elle l’est, le calcul est immédiat.
+
+<Bloc genre="methode" titre="Quatre cas à reconnaître">
+1. **Marche sur un graphe** connexe, en choisissant une arête au hasard : $\pi_i = \frac{d_i}{2m}$, où $d_i$ est le nombre d’arêtes du sommet $i$ et $m$ le nombre total d’arêtes.
+2. **Matrice dont les colonnes ont aussi pour somme 1** (par exemple symétrique), avec $N$ états : la loi uniforme $\frac1N$ est stationnaire.
+3. **Passages entre voisins seulement** : toute chaîne irréductible sur $0, 1, \dots, N$ qui avance d’un pas, recule d’un pas ou reste sur place est réversible, donc $\pi_i\, p_{i,i+1} = \pi_{i+1}\, p_{i+1,i}$. On calcule $\pi$ de proche en proche.
+4. **Deux états** : $\pi$ est proportionnelle aux probabilités d’arrivée, $(b, a)$ si l’on quitte le premier état avec probabilité $a$ et le second avec probabilité $b$.
+</Bloc>
+
+<Bloc genre="exemple" titre="Un carnet d’ordres en miniature">
+Le **carnet d’ordres** est la liste des ordres d’achat et de vente en attente, classés par prix. Regarde la file des acheteurs au meilleur prix, c’est-à-dire au prix d’achat le plus élevé. Dans un modèle simple où tous les ordres ont la même taille, elle varie de $\pm 1$ à chaque événement : un ordre arrive, ou un ordre part (exécuté ou annulé). Avec une taille maximale, c’est le cas 3.
+
+Supposons que, tant que la file n’est pas vide, l’événement suivant soit une arrivée avec probabilité $0{,}4$ et un départ avec probabilité $0{,}6$. La file perd donc en moyenne $0{,}2$ ordre par événement. En partant de 5 ordres, sans limite de taille, elle met en moyenne $\frac{5}{0{,}6 - 0{,}4} = 25$ événements à se vider. C’est la formule de la durée, plus bas, quand $N$ tend vers l’infini. Quand la file se vide, le meilleur prix d’achat baisse.
+
+Cont, Stoikov et Talreja (2010) construisent sur cette idée un modèle complet du carnet, en temps continu.
+</Bloc>
+
+La réversibilité sert aussi à l’envers : on **fabrique** une chaîne qui a pour loi stationnaire une loi difficile à simuler, puis on la laisse tourner. C’est la méthode de Monte-Carlo par chaînes de Markov (MCMC), que le chapitre 11 utilisera. Le classement PageRank de Google reposait aussi sur une loi stationnaire : celle d’un internaute qui clique au hasard.
+
+## Les marches aléatoires
+
+La **marche simple** part de $S_0 = 0$ et fait à chaque étape un pas de $+1$ avec probabilité $p$, ou de $-1$ avec probabilité $q = 1 - p$. Elle est **symétrique** si $p = \frac12$. C’est la version discrète du mouvement brownien (chapitre 18).
+
+Au bout de $n$ pas, $E[S_n] = n(p - q)$ et $\operatorname{Var}(S_n) = 4npq$. Pour la marche symétrique, l’écart type est donc $\sqrt n$.
+
+### Revient-elle toujours ?
+
+Au bout de $2n$ pas, la marche symétrique est en 0 avec probabilité
+
+$$
+P(S_{2n} = 0) = \binom{2n}{n} \frac{1}{4^n} \approx \frac{1}{\sqrt{\pi n}},
+$$
+
+par Stirling (ici $\pi$ est bien le nombre $3{,}14\dots$).
+
+<Bloc genre="theoreme" titre="Récurrence des marches">
+- La marche simple sur les entiers est récurrente si $p = \frac12$ et transitoire sinon.
+- **Pólya (1921)** : la marche symétrique sur la grille est récurrente en dimension 1 et 2, transitoire à partir de la dimension 3. En dimension 3, la probabilité de revenir au départ est d’environ $34\,\%$.
+</Bloc>
+
+<Preuve titre="Preuve en dimension 1, idée ensuite">
+Soit $r$ la probabilité de retour. Le nombre $R$ de retours vérifie $P(R \ge k) = r^k$, car chaque retour remet la marche à son point de départ. Si $r < 1$, sa moyenne $\sum_{k \ge 1} r^k = \frac{r}{1-r}$ est finie. Or ce nombre moyen est $\sum_n P(S_{2n} = 0)$, qui se comporte comme $\sum \frac{1}{\sqrt n}$ et diverge. Donc $r = 1$. En dimension 2, le terme général est de l’ordre de $\frac1n$ et la somme diverge encore. En dimension 3, il est de l’ordre de $n^{-3/2}$ et elle converge (ces deux ordres de grandeur sont admis). Enfin, si $p \ne \frac12$, la loi des grands nombres donne $S_n \to \pm\infty$ : la marche ne passe en 0 qu’un nombre fini de fois.
+</Preuve>
+
+<Bloc genre="piege" titre="Sûr, mais infiniment long">
+La marche symétrique atteint $+1$ avec probabilité 1, et pourtant le temps **moyen** pour l’atteindre est infini. « Je joue jusqu’à être gagnant de 1 » réussit donc presque sûrement, à condition d’avoir un capital et un temps illimités. Avec un capital fini, l’argument s’effondre : c’est l’exercice 7.25.
+
+On dit que cette marche est **récurrente nulle** : elle revient toujours, mais en un temps moyen infini. Elle n’a pas de loi stationnaire : le théorème précédent ne vaut que pour les chaînes finies.
+</Bloc>
+
+### Entre deux barrières
+
+Le chapitre 2 a donné la probabilité d’atteindre $N$ avant 0 en partant de $i$ : $\frac iN$ dans le cas équilibré, et $\frac{1 - r^i}{1 - r^N}$ avec $r = \frac qp$ sinon. Il manquait la **durée**.
+
+<Bloc genre="theoreme" titre="Durée de la partie">
+Soit $T$ le nombre de coups avant d’atteindre 0 ou $N$ en partant de $i$. Si $p = \frac12$,
+
+$$
+E[T] = i\,(N - i).
+$$
+
+Si $p \ne \frac12$, avec $h_i$ la probabilité d’atteindre $N$ avant 0,
+
+$$
+E[T] = \frac{N h_i - i}{p - q}.
+$$
+</Bloc>
+
+<Preuve>
+Cas équilibré : $t_i = i(N - i)$ vérifie $t_0 = t_N = 0$, et $\frac{t_{i-1} + t_{i+1}}{2} = t_i - 1$. C’est l’équation de la première étape, dont la solution est unique. Cas biaisé : la même vérification fonctionne, car $h$ vérifie $h_i = p h_{i+1} + q h_{i-1}$. Pour retenir la formule, lis-la ainsi : le gain moyen total, $N h_i - i$, est le gain moyen par coup, $p - q$, multiplié par la durée moyenne. Le chapitre 8 en fait un théorème.
+</Preuve>
+
+Cette formule démontre le piège précédent. Avec un capital $i$ et une cible $i + 1$, la partie réussit avec probabilité $\frac{i}{i+1}$ et dure en moyenne $i \times 1 = i$ coups. Sans limite de capital, l’attente est au moins aussi longue, et cela pour tout $i$ : la réussite est donc certaine, et le temps moyen infini.
+
+Avec 100 euros, une cible de 200 et un jeu équilibré à 1 euro le coup, la partie dure en moyenne $100 \times 100 = 10\,000$ coups. L’échelle est toujours la même : pour parcourir une distance $d$, une marche sans tendance met un temps de l’ordre de $d^2$.
+
+Choisis l’avantage et le capital de départ. La cible est fixée à 20 :
+
+<Marche />
+
+En faisant tendre $N$ vers l’infini, on obtient deux formules utiles. Contre un casino infiniment riche, un joueur qui a l’avantage ($p > \frac12$) et un capital $i$ se ruine quand même avec probabilité $\left(\frac qp\right)^i$. Et une marche défavorable ($p < \frac12$) atteint un jour la hauteur $a$ avec probabilité
+
+$$
+\left(\frac pq\right)^a.
+$$
+
+Son maximum $M$ vérifie donc $P(M \ge a) = \left(\frac pq\right)^a$ : c’est une loi géométrique comptée à partir de 0, et il est fini.
+
+### Le maximum
+
+<Bloc genre="theoreme" titre="Loi du maximum">
+Soit $M_n = \max(S_0, \dots, S_n)$ pour la marche symétrique. Pour tout entier $a \ge 1$,
+
+$$
+\begin{aligned}
+P(M_n \ge a) &= P(S_n \ge a) \\
+&\quad + P(S_n > a).
+\end{aligned}
+$$
+</Bloc>
+
+<Preuve>
+Si $S_n \ge a$, le maximum atteint forcément $a$. Sinon, réfléchis la trajectoire après son premier passage en $a$ : les chemins qui touchent $a$ et finissent **sous** $a$ sont aussi nombreux que ceux qui finissent **au-dessus**. C’est le principe de réflexion du chapitre 1.
+</Preuve>
+
+Pour $n$ grand, retiens $P(M_n \ge a) \approx 2\,P(S_n \ge a)$. Une stratégie **sans avantage** a environ 16 % de chances de finir l’année à plus d’un écart type annuel au-dessus de zéro, mais environ 32 % de chances d’y être **passée** à un moment. Par symétrie, il en va de même pour les pertes. Le premier passage a aussi une loi simple, qu’on admet. Si $T_a$ est le numéro du premier pas où la marche atteint $a \ge 1$,
+
+$$
+P(T_a = n) = \frac an\, P(S_n = a).
+$$
+
+Regarder le meilleur moment d’une courbe de gains, au lieu de sa fin, double donc les fausses découvertes.
+
+### De longues séries du même côté
+
+On imagine qu’une marche symétrique passe à peu près la moitié du temps au-dessus de zéro. C’est faux.
+
+<Bloc genre="theoreme" titre="Loi de l’arc sinus">
+Soit $A_n$ la proportion du temps que la marche symétrique passe au-dessus de zéro pendant $n$ pas. Pour $0 \le x \le 1$,
+
+$$
+P(A_n \le x) \to \frac2\pi \arcsin \sqrt x.
+$$
+
+De plus, $P(S_1 \ne 0, \dots, S_{2n} \ne 0) = P(S_{2n} = 0)$.
+</Bloc>
+
+On l’admet. La densité limite $\frac{1}{\pi\sqrt{x(1-x)}}$ est la plus **faible** en $\frac12$ et la plus forte aux deux extrémités. Dans presque 3 cas sur 10, la marche passe plus de 95 % du temps du même côté.
+
+Conséquence pour toi : une stratégie sans aucun avantage peut rester gagnante pendant presque toute l’année. Une courbe longtemps au-dessus de zéro n’est donc pas une preuve. Le nombre de jours où le gain **cumulé** est positif impressionne, mais il ne prouve rien : c’est le résultat final rapporté à son écart type qui compte (chapitre 6). Ne le confonds pas avec le nombre de jours gagnants, pris un par un.
+
+<Bloc genre="piege" titre="Un prix est-il une marche aléatoire ?">
+C’est un bon modèle de départ, pas une vérité. Des rendements non corrélés ne sont pas forcément indépendants : la volatilité, elle, est persistante, comme dans l’exemple du marché calme ou agité. Un prix n’est donc pas une chaîne de Markov si l’on oublie de mettre le **régime** dans l’état. Et comme on n’observe pas ce régime directement, il faut l’estimer : ce sont les modèles à états cachés.
+</Bloc>
+
+## La méthode à l’oral
+
+<Bloc genre="methode" titre="Face à un processus par étapes">
+1. **Quel est l’état ?** Le plus petit qui suffise pour prévoir la suite. Utilise les symétries.
+2. **Atteindre quelque chose ?** Équations de la première étape, pour $h$ ou pour $t$.
+3. **À long terme ?** Loi stationnaire. Essaie d’abord la réversibilité, le degré ou la symétrie.
+4. **Temps de retour ?** C’est $\frac{1}{\pi_i}$, sans autre calcul.
+5. **Une marche ?** Ruine $\frac iN$, durée $i(N-i)$, réflexion pour le maximum.
+6. **Contrôle** : la parité. Certaines rencontres ou certains retours sont impossibles.
+</Bloc>
+
+## Lexique
+
+<div class="defile">
+
+| Français | Anglais |
+|---|---|
+| Matrice de transition | Transition matrix |
+| Loi stationnaire, invariante | Stationary, invariant distribution |
+| Temps d’atteinte | Hitting time |
+| État absorbant | Absorbing state |
+| Récurrent, transitoire | Recurrent, transient |
+| Irréductible, apériodique | Irreducible, aperiodic |
+| Réversible | Reversible |
+| Équilibre détaillé (flux égaux sur chaque lien) | Detailed balance |
+| Carnet d’ordres | Order book |
+| Marche aléatoire | Random walk |
+| Loi de l’arc sinus | Arcsine law |
+| Régime de marché | Market regime |
+
+</div>

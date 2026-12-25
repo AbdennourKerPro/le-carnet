@@ -1,0 +1,463 @@
+exercices:
+  - id: "7.1"
+    niveau: 1
+    titre: Rain in two days
+    enonce: "Each day is either sunny or rainy. A sunny day is followed by a rainy day with probability $0.2$, and a rainy day is followed by a sunny day with probability $0.4$, whatever happened before. Today is sunny. What is the probability that it rains in two days?"
+    indices: ["Conditionne sur le temps de demain."]
+    reponse: { valeur: "0.28", affichage: "$0{,}8 \\times 0{,}2 + 0{,}2 \\times 0{,}6 = 0{,}28$" }
+    solution: |
+      Demain est ensoleillé (probabilité $0{,}8$) puis il pleut (probabilité $0{,}2$), ou demain est pluvieux ($0{,}2$) et la pluie continue ($0{,}6$). C'est le coefficient (soleil, pluie) de $P^2$.
+  - id: "7.2"
+    niveau: 1
+    titre: Rain in the long run
+    enonce: "Each day is either sunny or rainy. A sunny day is followed by a rainy day with probability $0.2$, and a rainy day is followed by a sunny day with probability $0.4$, whatever happened before. In the long run, what fraction of days are rainy?"
+    indices: ["À long terme, les passages de soleil à pluie sont aussi fréquents que les passages inverses."]
+    reponse: { valeur: "1/3", affichage: "$\\frac{0{,}2}{0{,}2 + 0{,}4} = \\frac13$" }
+    solution: |
+      L'équilibre des flux s'écrit $0{,}2\,\pi_S = 0{,}4\,\pi_R$, donc $\pi_S = 2\pi_R$ et $\pi_R = \frac13$. La loi stationnaire est proportionnelle aux probabilités d'**arrivée** dans chaque état.
+  - id: "7.3"
+    niveau: 1
+    titre: How long does it last?
+    enonce: "A market is in a calm or a volatile regime. Each day, a volatile regime continues the next day with probability $0.85$, independently of the past. A volatile period has just started today. What is its expected total length in days, counting today?"
+    indices: ["Chaque jour, la période s'arrête avec probabilité $0{,}15$."]
+    reponse: { valeur: "20/3", affichage: "$\\frac{1}{0{,}15} = \\frac{20}{3} \\approx 6{,}7$ jours" }
+    solution: |
+      La durée est géométrique de paramètre $0{,}15$, comptée à partir de 1. Sa moyenne est $\frac{1}{1 - 0{,}85} \approx 6{,}7$. Comme la loi géométrique est sans mémoire, une période déjà entamée depuis dix jours a encore la même durée moyenne devant elle, aujourd'hui compris.
+  - id: "7.4"
+    niveau: 1
+    titre: How long is the game?
+    enonce: "You start with 3 chips and bet 1 chip per round on a fair coin. You stop when you have 0 or 10 chips. What is the expected number of rounds?"
+    indices: ["$E[T] = i(N - i)$."]
+    reponse: { valeur: "21", affichage: "$3 \\times 7 = 21$" }
+    solution: |
+      Avec $i = 3$ et $N = 10$, $E[T] = 3 \times 7 = 21$. Pour retrouver la formule : $t_i$ est nulle en 0 et en $N$, et l'équation $t_i = 1 + \frac12(t_{i-1} + t_{i+1})$ impose une parabole de courbure $-2$.
+  - id: "7.5"
+    niveau: 1
+    titre: A triangle with a tail
+    enonce: "Four rooms A, B, C, D are connected by corridors A–B, B–C, C–A and C–D. Every minute, a robot picks one of the corridors of its current room uniformly at random and moves to the other end. In the long run, what fraction of the time is it in room C?"
+    indices: ["C'est une marche sur un graphe : compte les couloirs de chaque pièce."]
+    reponse: { valeur: "3/8", affichage: "$\\frac{3}{2 + 2 + 3 + 1} = \\frac38$" }
+    solution: |
+      Les degrés sont 2, 2, 3 et 1, de somme 8 (deux fois les 4 couloirs). La loi stationnaire est proportionnelle au degré : $\pi_C = \frac38$. On le vérifie par l'équilibre des flux : chaque couloir est parcouru avec la même fréquence, $\frac18$, dans chaque sens.
+  - id: "7.6"
+    niveau: 1
+    titre: Back to zero
+    enonce: "A walk starts at 0 and moves by $+1$ or $-1$ with equal probability, independently at each step. What is the probability that it is at 0 after 8 steps?"
+    indices: ["Il faut exactement 4 pas vers le haut."]
+    reponse: { valeur: "35/128", affichage: "$\\frac{\\binom84}{2^8} = \\frac{70}{256} = \\frac{35}{128}$" }
+    solution: |
+      Il y a $\binom84 = 70$ chemins sur $256$, soit environ $27\,\%$. L'approximation $\frac{1}{\sqrt{\pi n}}$ avec $2n = 8$ donne $\frac{1}{\sqrt{4\pi}} \approx 28\,\%$ : elle est déjà bonne.
+  - id: "7.7"
+    niveau: 1
+    titre: An edge is not enough
+    enonce: "You have 2 chips and bet 1 chip per round, winning each round with probability $0.6$, independently. You play for ever unless you go broke. What is the probability that you eventually go broke?"
+    indices: ["Contre un adversaire infiniment riche, la probabilité de ruine est $(q/p)^i$."]
+    reponse: { valeur: "4/9", affichage: "$\\left(\\frac{0{,}4}{0{,}6}\\right)^2 = \\frac49$" }
+    solution: |
+      La probabilité de perdre un jour un jeton de plus qu'on n'en a gagné est $\frac qp = \frac23$. Il faut que cela arrive deux fois de suite, de façon indépendante : $\left(\frac23\right)^2 = \frac49$. Malgré un avantage énorme, le joueur se ruine dans 44 % des cas : il mise trop par rapport à son capital. Avec 20 jetons, le risque tombe à $0{,}03\,\%$.
+  - id: "7.8"
+    niveau: 1
+    titre: Waiting for HTHH
+    enonce: "You toss a fair coin until the pattern HTHH appears in four consecutive tosses. What is the expected number of tosses?"
+    indices: ["Pour quelles longueurs $k$ les $k$ premiers symboles sont-ils aussi les $k$ derniers ?"]
+    reponse: { valeur: "18", affichage: "$2^4 + 2^1 = 18$" }
+    solution: |
+      Longueur 1 : H et H, oui. Longueur 2 : HT et HH, non. Longueur 3 : HTH et THH, non. Longueur 4 : toujours. Donc $E[T] = 2 + 16 = 18$.
+  - id: "7.9"
+    niveau: 2
+    titre: The knight comes home
+    enonce: "A knight starts in a corner of an empty $8 \\times 8$ chessboard. At each step it makes one of its legal moves, chosen uniformly at random. What is the expected number of moves until it first returns to its starting corner?"
+    indices: ["Le temps moyen de retour est $\\frac{1}{\\pi_i}$.", "Pour une marche sur un graphe, $\\pi_i$ est le degré divisé par la somme des degrés.", "Compte les coups possibles de chaque case : 2, 3, 4, 6 ou 8."]
+    reponse: { valeur: "168", affichage: "$\\frac{336}{2} = 168$" }
+    solution: |
+      Les cases ont 2 coups possibles (4 cases), 3 (8 cases), 4 (20 cases), 6 (16 cases) ou 8 (16 cases). La somme est $8 + 24 + 80 + 96 + 128 = 336$.
+
+      Le cavalier peut aller de n'importe quelle case à n'importe quelle autre : la chaîne est irréductible. Le coin a donc $\pi = \frac{2}{336}$, et le temps moyen de retour est $168$. La chaîne a pour période 2, mais la formule du temps de retour n'en souffre pas.
+  - id: "7.10"
+    niveau: 2
+    titre: The ant on a cube
+    enonce: "An ant starts at a vertex of a cube. Every minute it walks along one of the three edges at its current vertex, chosen uniformly at random. What is the expected number of minutes until it first reaches the opposite vertex?"
+    indices: ["Regroupe les sommets par distance à la cible : 3, 2, 1, 0.", "À distance 2, deux arêtes sur trois rapprochent. À distance 1, une seule."]
+    reponse: { valeur: "10", affichage: "$t_3 = 10$" }
+    solution: |
+      Avec $t_d$ le temps moyen à distance $d$ et $t_0 = 0$ :
+
+      $$
+      \begin{aligned}
+      t_3 &= 1 + t_2 \\
+      t_2 &= 1 + \tfrac23 t_1 + \tfrac13 t_3 \\
+      t_1 &= 1 + \tfrac23 t_2
+      \end{aligned}
+      $$
+
+      En remplaçant $t_1$ et $t_3$ dans la deuxième équation, $t_2 = 2 + \frac49 t_2 + \frac13 t_2$, donc $\frac29 t_2 = 2$ et $t_2 = 9$. Alors $t_3 = 10$. À titre de comparaison, le temps moyen de retour au départ est 8, puisque la loi stationnaire est uniforme.
+  - id: "7.11"
+    niveau: 2
+    titre: A race between patterns
+    enonce: "A fair coin is tossed repeatedly. What is the probability that the pattern HTH appears before the pattern HHT?"
+    indices: ["Rien ne compte avant le premier H.", "Après HH, que va-t-il forcément arriver en premier ?"]
+    reponse: { valeur: "1/3", affichage: "$\\frac13$" }
+    solution: |
+      Soit $x$ la probabilité que HTH gagne juste après un H isolé. Si H suit, on a HH : le premier T donnera HHT, et HTH ne peut plus gagner. Si T suit, on a HT : un H donne la victoire à HTH, un T ramène au départ, donc à $x$ dès le prochain H. Ainsi
+
+      $$
+      x = \tfrac12 \times 0 + \tfrac12\left(\tfrac12 + \tfrac12 x\right),
+      $$
+
+      d'où $x = \frac13$.
+  - id: "7.12"
+    niveau: 2
+    titre: All on the left again
+    enonce: "Ten balls are all in the left box. At each step, one of the ten balls is chosen uniformly at random and moved to the other box. What is the expected number of steps until all ten balls are in the left box again for the first time?"
+    indices: ["Suis chaque boule séparément : l'état est une liste de 10 positions, gauche ou droite.", "Toutes les configurations jouent le même rôle."]
+    reponse: { valeur: "1024", affichage: "$2^{10} = 1024$" }
+    solution: |
+      Décris l'état par la position de chaque boule : il y a $2^{10}$ configurations, et chacune a 10 voisines. C'est une marche sur un graphe régulier (un cube en dimension 10), donc la loi stationnaire est uniforme et le temps moyen de retour est $\frac{1}{\pi} = 1024$.
+
+      Si l'on ne compte que le nombre de boules à gauche, la loi stationnaire est binomiale $(10, \frac12)$, ce qui donne le même résultat. C'est le modèle d'Ehrenfest : le retour au départ est certain, mais son attente explose avec le nombre de boules.
+  - id: "7.13"
+    niveau: 2
+    titre: Two days of memory
+    enonce: "A stock goes up or down each day. After two consecutive up days, it goes up with probability $0.7$. In every other case, it goes up with probability $0.5$. In the long run, what fraction of days are up days?"
+    indices: ["Le jour courant ne suffit pas comme état : prends le couple des deux derniers jours.", "Les couples (hausse, baisse) et (baisse, hausse) ont la même fréquence à long terme."]
+    reponse: { valeur: "4/7", affichage: "$\\frac47 \\approx 57\\,\\%$" }
+    solution: |
+      États : UU, UD, DU, DD, le dernier jour étant à droite. Pose $\pi_{DU} = 1$, puis équilibre les flux.
+
+      - UU est alimenté par UU (probabilité $0{,}7$) et par DU ($0{,}5$) : $0{,}3\,\pi_{UU} = 0{,}5$, donc $\pi_{UU} = \frac53$.
+      - UD et DU ont la même fréquence, car on alterne entre séries de hausses et séries de baisses : $\pi_{UD} = 1$.
+      - DD est alimenté par UD ($0{,}5$) et par DD ($0{,}5$) : $\pi_{DD} = 1$.
+
+      La part des hausses est $\frac{\pi_{UU} + \pi_{DU}}{\text{total}} = \frac{8/3}{14/3} = \frac47$.
+  - id: "7.14"
+    niveau: 2
+    titre: The highest point of a losing game
+    enonce: "A walk starts at 0. Each step is $+1$ with probability $0.4$ and $-1$ with probability $0.6$, independently. The walk drifts to $-\\infty$. What is the expected value of its all-time maximum (which is at least 0, the starting point)?"
+    indices: ["Quelle est la probabilité d'atteindre un jour $+1$ ?", "$E[M] = \\sum_{a \\ge 1} P(M \\ge a)$"]
+    reponse: { valeur: "2", affichage: "$\\sum_{a \\ge 1} \\left(\\frac23\\right)^a = 2$" }
+    solution: |
+      La probabilité d'atteindre un jour la hauteur $a$ est $\left(\frac pq\right)^a = \left(\frac23\right)^a$. En sommant les queues, $E[M] = \frac{2/3}{1 - 2/3} = 2$.
+
+      Un jeu clairement perdant passe donc, en moyenne, par un gain de 2. Celui qui raconte son meilleur moment aura souvent une belle histoire.
+  - id: "7.15"
+    niveau: 2
+    titre: Touching four
+    enonce: "A walk starts at 0 and moves by $+1$ or $-1$ with equal probability, independently at each step. What is the probability that it reaches $+4$ at some point during the first 10 steps?"
+    indices: ["$P(M_n \\ge a) = P(S_n \\ge a) + P(S_n > a)$", "$S_{10} \\ge 4$ demande au moins 7 pas vers le haut."]
+    reponse: { valeur: "29/128", affichage: "$\\frac{176 + 56}{1024} = \\frac{29}{128}$" }
+    solution: |
+      $S_{10} \ge 4$ : au moins 7 hausses, soit $120 + 45 + 10 + 1 = 176$ chemins. $S_{10} > 4$, donc $S_{10} \ge 6$ : au moins 8 hausses, soit $56$ chemins. Le total est $\frac{232}{1024} \approx 22{,}7\,\%$, contre $17{,}2\,\%$ pour finir à 4 ou plus.
+  - id: "7.16"
+    niveau: 2
+    titre: A tiny order queue
+    enonce: "The number of orders in a queue is always 0, 1, 2 or 3 and changes by exactly one at each event. From 1 or 2 orders, it goes up with probability $1/3$ and down with probability $2/3$. From 0 it always goes to 1, and from 3 it always goes to 2. In the long run, after what fraction of events are there 3 orders in the queue?"
+    indices: ["Des pas de $\\pm 1$ : écris l'équilibre sur chaque lien.", "$\\pi_0 \\times 1 = \\pi_1 \\times \\frac23$"]
+    reponse: { valeur: "1/14", affichage: "$\\frac{1/4}{7/2} = \\frac{1}{14}$" }
+    solution: |
+      Pose $\pi_0 = 1$, puis avance de lien en lien :
+
+      - $\pi_0 \times 1 = \pi_1 \times \frac23$, donc $\pi_1 = \frac32$ ;
+      - $\pi_1 \times \frac13 = \pi_2 \times \frac23$, donc $\pi_2 = \frac34$ ;
+      - $\pi_2 \times \frac13 = \pi_3 \times 1$, donc $\pi_3 = \frac14$.
+
+      La somme vaut $\frac72$, et $\pi_3$ normalisée vaut $\frac{1/4}{7/2} = \frac{1}{14}$. Contrôle de parité : les états pairs, 0 et 2, pèsent $\frac74$, soit bien la moitié du total.
+  - id: "7.17"
+    niveau: 2
+    titre: Deuce
+    enonce: "Two players are at deuce: the first to lead by 2 points wins the game. The stronger player wins each point with probability $0.6$, independently. What is the expected number of points still to be played?"
+    indices: ["Regarde les points deux par deux.", "Après deux points, le jeu est fini ou revenu à égalité."]
+    reponse: { valeur: "50/13", affichage: "$\\frac{2}{0{,}52} = \\frac{50}{13} \\approx 3{,}85$" }
+    solution: |
+      Après deux points, le jeu est fini avec probabilité $0{,}36 + 0{,}16 = 0{,}52$, sinon on est revenu à égalité. Le nombre de paires est géométrique, de moyenne $\frac{1}{0{,}52}$, donc le nombre de points est en moyenne $\frac{2}{0{,}52} = \frac{50}{13}$.
+
+      La formule de la durée donne la même chose. Avec $i = 2$, $N = 4$ et $h = \frac{0{,}36}{0{,}52} = \frac{9}{13}$, on trouve $\frac{4h - 2}{0{,}2} = \frac{50}{13}$.
+  - id: "7.18"
+    niveau: 3
+    titre: The last hour
+    enonce: "A token starts at 12 on a clock face. At each step it moves to one of the two neighbouring hours with equal probability. It continues until all twelve hours have been visited, counting 12 as already visited. What is the probability that 6 is the last hour to be visited?"
+    indices: ["Pour que 6 soit la dernière, le jeton doit atteindre 5 et 7 avant 6.", "Place-toi au premier instant où le jeton arrive en 5 ou en 7. Que doit-il se passer ensuite ?", "La réponse dépend-elle de l'heure choisie ?"]
+    reponse: { valeur: "1/11", affichage: "$\\frac{1}{11}$" }
+    solution: |
+      Prends n'importe quelle heure $h$ autre que 12. Le jeton atteint forcément une voisine de $h$ avant $h$. À ce moment, $h$ sera la dernière visitée si et seulement si le jeton fait tout le tour pour atteindre l'autre voisine avant de toucher $h$.
+
+      C'est une ruine du joueur : il est à distance 1 de $h$ d'un côté et à distance 10 de l'autre voisine. La probabilité est $\frac{1}{11}$, quelle que soit $h$. Les onze heures ont donc la même chance d'être la dernière, ce qui surprend presque toujours.
+  - id: "7.19"
+    niveau: 3
+    titre: Stopped out
+    enonce: "A strategy without edge gains or loses 1 per trade with equal probability, independently. It is stopped the first time its cumulative profit is 3 below its highest level so far (the starting level 0 counts as a level). What is the expected number of trades before it is stopped?"
+    indices: ["Découpe la partie à chaque nouveau record.", "Depuis un record, le jeu consiste à gagner 1 avant de perdre 3.", "Combien d'étapes de ce genre en moyenne, et combien dure chacune ?"]
+    reponse: { valeur: "12", affichage: "$4 \\times 3 = 12$" }
+    solution: |
+      Depuis un record, la marche gagne 1 (nouveau record) avant de perdre 3 (arrêt) avec probabilité $\frac34$. Une telle phase dure en moyenne $1 \times 3 = 3$ opérations.
+
+      Le nombre de phases est géométrique, de probabilité d'arrêt $\frac14$, donc de moyenne 4. On peut multiplier les moyennes, car les phases se succèdent indépendamment et la décision de continuer ne dépend que des phases passées (identité de Wald, chapitre 8) : $4 \times 3 = 12$. Pour une perte maximale $d$, on trouve $d(d+1)$.
+
+      Au moment de l'arrêt, le record vaut en moyenne 3, et le gain final est nul en moyenne. Une règle d'arrêt ne crée pas d'avantage.
+  - id: "7.20"
+    niveau: 3
+    titre: Always ahead
+    enonce: "A strategy without edge gains or loses 1 per day with equal probability, independently. What is the probability that its cumulative profit is strictly positive at the end of every one of the first 10 days?"
+    indices: ["Combien de chemins de 10 pas ne reviennent jamais en 0 ? Le cours donne leur probabilité.", "Ces chemins restent d'un seul côté : lequel ?"]
+    reponse: { valeur: "63/512", affichage: "$\\frac12 \\times \\frac{\\binom{10}{5}}{2^{10}} = \\frac{63}{512}$" }
+    solution: |
+      Un chemin qui ne revient pas en 0 reste toujours du même côté. La probabilité de ne jamais revenir en 10 pas est $P(S_{10} = 0) = \frac{252}{1024}$. Par symétrie, la moitié de ces chemins restent au-dessus : $\frac{126}{1024} = \frac{63}{512} \approx 12{,}3\,\%$.
+
+      Une stratégie sur huit, sans aucun avantage, n'aura donc connu que des soldes positifs pendant dix jours. Si tu en testes huit, tu en trouveras une en moyenne.
+  - id: "7.21"
+    niveau: 3
+    titre: Mostly under water
+    enonce: "A strategy without edge makes a very large number of independent trades, each gaining or losing 1 with equal probability. In the limit, what is the probability that its cumulative profit is above zero less than a quarter of the time?"
+    indices: ["Loi de l'arc sinus.", "$\\arcsin \\frac12 = \\frac\\pi6$"]
+    reponse: { valeur: "1/3", affichage: "$\\frac2\\pi \\arcsin\\sqrt{\\tfrac14} = \\frac2\\pi \\cdot \\frac\\pi6 = \\frac13$" }
+    solution: |
+      La loi de l'arc sinus donne $\frac2\pi \arcsin\sqrt{0{,}25} = \frac13$. Par symétrie, elle est au-dessus de zéro plus des trois quarts du temps avec probabilité $\frac13$ aussi. Le cas qu'on croit typique, entre un quart et trois quarts du temps, n'arrive donc qu'une fois sur trois.
+  - id: "7.22"
+    niveau: 3
+    titre: Bold play
+    enonce: "You have 1 euro and need 5 euros. Each round, you can bet any whole number of euros you own. You win the amount bet with probability $0.4$ and lose it otherwise, independently. You always bet everything you have, or just what you need to reach 5 if that is less. What is the probability that you reach 5 euros?"
+    indices: ["Quels montants peux-tu atteindre avec cette stratégie ?", "De 1 tu vas en 2, de 2 en 4. De 4 tu mises 1, de 3 tu mises 2.", "Écris quatre équations et remplace de proche en proche."]
+    reponse: { valeur: "64/589", affichage: "$\\frac{64}{589} \\approx 10{,}9\\,\\%$" }
+    solution: |
+      Soit $f_k$ la probabilité de réussir avec $k$ euros. Avec cette stratégie :
+
+      $$
+      \begin{aligned}
+      f_1 &= 0{,}4 f_2, & f_2 &= 0{,}4 f_4, \\
+      f_4 &= 0{,}4 + 0{,}6 f_3, & f_3 &= 0{,}4 + 0{,}6 f_1.
+      \end{aligned}
+      $$
+
+      Donc $f_1 = 0{,}16\,(0{,}64 + 0{,}36 f_1)$, puis $f_1 = \frac{0{,}1024}{0{,}9424} = \frac{64}{589} \approx 10{,}9\,\%$.
+
+      En misant toujours 1 euro, la probabilité ne serait que de $\frac{1 - 1{,}5}{1 - 1{,}5^5} \approx 7{,}6\,\%$. Dans un jeu défavorable, jouer longtemps laisse agir la loi des grands nombres contre toi : pour atteindre une cible, il vaut mieux peu de coups, et gros. Ne pas jouer reste la meilleure façon de ne rien perdre. Avec un avantage, c'est l'inverse : mise petit et longtemps.
+  - id: "7.23"
+    niveau: 3
+    titre: Two regimes, one fat tail
+    enonce: "Each day, the market is calm or volatile. A calm day is followed by a volatile day with probability $0.1$, and a volatile day is followed by a calm day with probability $0.3$. Given the regime, the daily return is normal with mean 0 and standard deviation 1% on a calm day and 3% on a volatile day. In the long run, what is the kurtosis $E[R^4] / E[R^2]^2$ of a daily return? (It equals 3 for any normal variable with mean 0.)"
+    indices: ["Trouve d'abord la part du temps passée dans chaque régime.", "Conditionne sur le régime : $E[R^2]$ et $E[R^4]$ sont des moyennes pondérées.", "Pour une normale centrée, $E[R^4] = 3\\sigma^4$."]
+    reponse: { valeur: "7", affichage: "$\\frac{3 \\times 21}{3^2} = 7$" }
+    solution: |
+      La loi stationnaire est $\left(\frac34, \frac14\right)$. En pourcentage :
+
+      - $E[R^2] = \frac34 \times 1 + \frac14 \times 9 = 3$ ;
+      - $E[R^4] = 3\left(\frac34 \times 1 + \frac14 \times 81\right) = 63$.
+
+      Le rapport vaut $\frac{63}{9} = 7$. Chaque jour est normal sachant le régime, et pourtant le rendement a des queues bien plus épaisses qu'une normale. Si, une fois les régimes connus, les rendements des différents jours sont indépendants, ils sont non corrélés, mais pas indépendants : une forte variation annonce d'autres fortes variations.
+  - id: "7.24"
+    niveau: 3
+    titre: Landing on a big number
+    enonce: "You roll a fair die again and again and keep the running total. What is the limit, as $n$ tends to infinity, of the probability that the running total is exactly $n$ at some point?"
+    indices: ["En moyenne, de combien le total avance-t-il à chaque lancer ?", "Quelle proportion des entiers est touchée à long terme ?"]
+    reponse: { valeur: "2/7", affichage: "$\\frac{1}{3{,}5} = \\frac27$" }
+    solution: |
+      Le total avance en moyenne de $3{,}5$ par lancer, donc il touche à long terme une fraction $\frac{1}{3{,}5} = \frac27$ des entiers.
+
+      Pour passer de cette proportion à une limite, avance d'entier en entier et prends pour état la distance jusqu'au prochain total touché : 0, 1, …, 5. C'est une chaîne finie, irréductible et apériodique (l'état 0 se succède à lui-même quand le dé donne 1). Le temps moyen de retour en 0 est $3{,}5$, donc la probabilité d'être en 0 à la date $n$ tend vers $\frac27$.
+  - id: "7.25"
+    niveau: 3
+    titre: Free money?
+    enonce: |
+      A friend says: "I bet 1 euro per round on a fair coin and I stop as soon as I am 1 euro ahead. A symmetric random walk reaches $+1$ with probability 1, so this is free money." Is your friend right about the probability? What happens with a capital of 1,000 euros? And if the coin wins only 49% of the time?
+    indices: ["Que vaut le temps moyen pour atteindre $+1$ ?", "Avec 1 000 euros, c'est une ruine du joueur avec $i = 1000$ et $N = 1001$.", "Compare le gain fréquent et la perte rare."]
+    solution: |
+      **La probabilité.** L'énoncé est vrai, mais il suppose un capital **et** un temps illimités. Le temps moyen pour atteindre $+1$ est infini, et les pertes en cours de route n'ont pas de limite.
+
+      **Avec 1 000 euros.** C'est une ruine du joueur entre 0 et 1 001. Ton ami gagne 1 euro avec probabilité $\frac{1000}{1001}$ et perd 1 000 euros avec probabilité $\frac{1}{1001}$. L'espérance est exactement nulle :
+
+      $$
+      \tfrac{1000}{1001} \times 1 - \tfrac{1}{1001} \times 1000 = 0.
+      $$
+
+      La partie dure en moyenne $1000 \times 1 = 1000$ coups. La plupart durent un ou quelques coups, et quelques-unes sont interminables.
+
+      **Avec 49 %.** Le rapport $r = \frac{51}{49}$ donne une probabilité de succès d'environ $\frac1r = \frac{49}{51} \approx 96{,}1\,\%$. L'espérance devient $0{,}961 - 0{,}039 \times 1000 \approx -38$ euros. Un désavantage minuscule par coup coûte cher, parce que les parties perdues sont très longues.
+
+      **La leçon.** Dans un jeu équilibré, une règle d'arrêt ne change pas l'espérance quand les gains **et** les pertes possibles sont bornés, comme ici entre 0 et 1 001 euros. Avec un capital fini, aucune règle ne la rend positive. S'arrêter à $+1$ échange des gains fréquents et petits contre une perte rare et énorme. Une stratégie qui gagne 99,9 % du temps n'est donc pas forcément bonne : demande toujours ce qui se passe le reste du temps. Doubler sa mise après chaque perte repose sur la même illusion. Le chapitre 8 en donne l'énoncé général.
+
+quiz:
+  minutes: 14
+  questions:
+    - id: q7-1
+      enonce: "$X_0, X_1, X_2, \\dots$ is a Markov chain. Which statement is always true?"
+      choix: ["$X_2$ is independent of $X_0$", "$X_2$ is independent of $X_0$ given $X_1$", "$X_2$ and $X_1$ have the same distribution", "$X_2$ is uncorrelated with $X_1$"]
+      bonne: 1
+      explication: "Le passé n'agit sur l'avenir qu'à travers le présent. Sans connaître $X_1$, $X_0$ informe en général sur $X_2$."
+    - id: q7-2
+      enonce: "A two-state chain leaves state A with probability $0.2$ and leaves state B with probability $0.3$ at each step. In the long run, the fraction of time spent in B is"
+      choix: ["$0.2$", "$0.3$", "$0.4$", "$0.6$"]
+      bonne: 2
+      explication: "$\\pi_B = \\frac{0{,}2}{0{,}2 + 0{,}3}$ : on divise la probabilité d'**arriver** en B par la somme."
+    - id: q7-3
+      enonce: "With a fair coin, which pattern takes the longest to appear on average?"
+      choix: ["HTT", "HHT", "HTH", "THH"]
+      bonne: 2
+      explication: "HTH commence et finit par H : $8 + 2 = 10$ lancers. Les trois autres ne se chevauchent pas : 8 lancers."
+    - id: q7-4
+      enonce: "Two ants start at opposite vertices of a cube. Every minute, both move at the same time along a random edge. The probability that they are ever on the same vertex at the same time is"
+      choix: ["$0$", "$1/4$", "$1/2$", "$1$"]
+      bonne: 0
+      explication: "Colorie les sommets en deux couleurs alternées. Les fourmis partent de couleurs différentes, et chacune change de couleur à chaque minute : elles ne sont jamais sur la même couleur."
+    - id: q7-5
+      enonce: "You bet 1 chip per round on a fair coin, starting with 5 chips, until you have 0 or 20. The probability of reaching 20 and the expected number of rounds are"
+      choix: ["$1/4$ and $25$", "$1/4$ and $75$", "$1/3$ and $75$", "$1/4$ and $100$"]
+      bonne: 1
+      explication: "$\\frac iN = \\frac14$ et $i(N - i) = 5 \\times 15 = 75$."
+    - id: q7-6
+      enonce: "A strategy without edge makes many small independent trades over a year. It has a 16% chance of ending the year above $+1$ annual standard deviation. The probability that it is above that level at some point during the year is closest to"
+      choix: ["$16\\%$", "$24\\%$", "$32\\%$", "$68\\%$"]
+      bonne: 2
+      explication: "Principe de réflexion : une fois le niveau atteint, la marche finit au-dessus une fois sur deux. La probabilité double."
+    - id: q7-7
+      enonce: "A chain jumps from state 0 to state 1 and from state 1 to state 0, with probability 1 each time. Which statement is true?"
+      choix: ["It has no stationary distribution", "It has infinitely many stationary distributions", "It has a unique stationary distribution, and $P(X_n = 0)$ converges to $1/2$ from any start", "It has a unique stationary distribution, but $P(X_n = 0)$ does not converge if $X_0 = 0$"]
+      bonne: 3
+      explication: "La loi $(\\frac12, \\frac12)$ est la seule stationnaire, mais la chaîne a pour période 2 : $P(X_n = 0)$ alterne entre 1 et 0."
+    - id: q7-8
+      enonce: "A finite irreducible chain has a state with stationary probability $0.04$. Starting from this state, the expected number of steps until the first return is"
+      choix: ["$4$", "$24$", "$25$", "$96$"]
+      bonne: 2
+      explication: "$\\frac{1}{\\pi_i} = \\frac{1}{0{,}04} = 25$."
+    - id: q7-9
+      enonce: "A symmetric random walk on the integer grid starts at the origin. The probability that it eventually returns to the origin is"
+      choix: ["1 in every dimension", "1 in dimension 1, less than 1 in dimensions 2 and 3", "1 in dimensions 1 and 2, less than 1 in dimension 3", "less than 1 in every dimension"]
+      bonne: 2
+      explication: "Théorème de Pólya. En dimension 3, elle vaut environ $34\\,\\%$."
+    - id: q7-10
+      enonce: "A symmetric random walk starts at 0. The time needed to reach $+1$ is"
+      choix: ["finite with probability 1, with mean 1", "finite with probability 1, with mean 2", "finite with probability 1, with an infinite mean", "infinite with positive probability"]
+      bonne: 2
+      explication: "Le passage en $+1$ est sûr, mais les longues excursions du mauvais côté sont assez fréquentes pour rendre la moyenne infinie."
+
+cartes:
+  - { id: c7-1, recto: "Propriété de Markov, en une phrase ?", verso: "Sachant l'état présent, l'avenir est indépendant du passé." }
+  - { id: c7-2, recto: "Probabilité d'aller de $i$ à $j$ en $n$ étapes ?", verso: "Le coefficient $(i, j)$ de la matrice $P^n$." }
+  - { id: c7-3, recto: "Équations pour la probabilité $h_i$ et le temps moyen $t_i$ d'atteinte ?", verso: "Hors de la cible : $h_i = \\sum_j p_{ij} h_j$ et $t_i = 1 + \\sum_j p_{ij} t_j$. Sur la cible : $h = 1$, $t = 0$." }
+  - { id: c7-4, recto: "Attente moyenne d'un motif avec une pièce équilibrée ?", verso: "$\\sum 2^k$ sur les longueurs $k$ telles que le début de longueur $k$ égale la fin de longueur $k$. HH : 6, HT : 4." }
+  - { id: c7-5, recto: "Loi stationnaire : définition ?", verso: "$\\pi P = \\pi$ avec $\\sum_i \\pi_i = 1$ : le flux entrant dans chaque état égale le flux sortant." }
+  - { id: c7-6, recto: "Temps moyen de retour en $i$, chaîne finie irréductible ?", verso: "$\\frac{1}{\\pi_i}$" }
+  - { id: c7-7, recto: "Que faut-il pour que $P(X_n = j) \\to \\pi_j$, quel que soit le départ ?", verso: "Chaîne finie, irréductible **et** apériodique. Sans apériodicité, seules les proportions de temps convergent." }
+  - { id: c7-8, recto: "Loi stationnaire d'une marche au hasard sur un graphe connexe ?", verso: "Proportionnelle au degré : $\\pi_i = \\frac{d_i}{2m}$, avec $m$ arêtes." }
+  - { id: c7-9, recto: "Condition de réversibilité ?", verso: "$\\pi_i p_{ij} = \\pi_j p_{ji}$ pour tous $i, j$. Elle suffit pour que $\\pi$ soit stationnaire." }
+  - { id: c7-10, recto: "Chaîne à deux états, quittés avec probabilités $a$ et $b$ : loi stationnaire ?", verso: "$\\left(\\frac{b}{a+b}, \\frac{a}{a+b}\\right)$" }
+  - { id: c7-11, recto: "Jeu équilibré de $i$ jusqu'à 0 ou $N$ : durée moyenne ?", verso: "$i(N - i)$" }
+  - { id: c7-12, recto: "Avantage $p > \\frac12$, capital $i$, sans limite de temps : probabilité de ruine ?", verso: "$\\left(\\frac{1-p}{p}\\right)^i$" }
+  - { id: c7-13, recto: "Maximum d'une marche symétrique sur $n$ pas ?", verso: "$P(M_n \\ge a) = P(S_n \\ge a) + P(S_n > a) \\approx 2P(S_n \\ge a)$" }
+  - { id: c7-14, recto: "Part du temps passée au-dessus de zéro par une marche symétrique ?", verso: "Loi de l'arc sinus : $P(A \\le x) \\approx \\frac2\\pi \\arcsin\\sqrt x$. Les extrêmes sont les plus probables, la moitié l'est le moins." }
+
+python:
+  - id: p7-1
+    titre: The long run
+    enonce: |
+      `P` is the transition matrix of a finite irreducible chain, given as a list of rows. Write `stationary(P)`, which returns its stationary distribution as a list. It must also work for a periodic chain.
+    depart: |
+      def stationary(P):
+          ...
+    tests: |
+      def close(a, b):
+          return len(a) == len(b) and all(abs(x - y) < 1e-6 for x, y in zip(a, b))
+      assert close(stationary([[0.9, 0.1], [0.3, 0.7]]), [0.75, 0.25]), "marché calme ou agité : (3/4, 1/4)"
+      assert close(stationary([[0, 1], [1, 0]]), [0.5, 0.5]), "chaîne périodique : (1/2, 1/2)"
+      assert close(stationary([[0, 1, 0], [0.5, 0, 0.5], [0, 1, 0]]), [0.25, 0.5, 0.25]), "chemin de trois états, périodique : (1/4, 1/2, 1/4)"
+      queue = [[0, 1, 0, 0], [2/3, 0, 1/3, 0], [0, 2/3, 0, 1/3], [0, 0, 1, 0]]
+      assert close(stationary(queue), [2/7, 3/7, 3/14, 1/14]), "exercice 7.16"
+      cycle = [[0, 1, 0], [0, 0, 1], [0.5, 0, 0.5]]
+      assert close(stationary(cycle), [0.25, 0.25, 0.5]), "chaîne non réversible"
+      steps = [(1, 2), (2, 1), (-1, 2), (-2, 1), (1, -2), (2, -1), (-1, -2), (-2, -1)]
+      cells = [(x, y) for x in range(8) for y in range(8)]
+      moves = [[cells.index((x + a, y + b)) for a, b in steps if 0 <= x + a < 8 and 0 <= y + b < 8] for x, y in cells]
+      knight = [[1 / len(m) if j in m else 0 for j in range(64)] for m in moves]
+      pi = stationary(knight)
+      assert abs(1 / pi[0] - 168) < 0.01, "exercice 7.9 : retour du cavalier en 168 coups"
+      print("Cavalier : retour au coin en", round(1 / pi[0], 2), "coups, au centre en", round(1 / pi[27], 2))
+    solution: |
+      def stationary(P):
+          n = len(P)
+          # Solve pi (P - I) = 0 with the last equation replaced by sum(pi) = 1
+          A = [[P[i][j] - (i == j) for i in range(n)] + [0.0] for j in range(n - 1)]
+          A.append([1.0] * (n + 1))
+          for c in range(n):
+              best = max(range(c, n), key=lambda r: abs(A[r][c]))
+              A[c], A[best] = A[best], A[c]
+              A[c] = [x / A[c][c] for x in A[c]]
+              for r in range(n):
+                  if r != c and A[r][c]:
+                      f = A[r][c]
+                      A[r] = [x - f * y for x, y in zip(A[r], A[c])]
+          return [row[n] for row in A]
+  - id: p7-2
+    titre: Penney's game
+    enonce: |
+      Two different patterns `a` and `b` have the same length and are made of the letters H and T. Write `first(a, b)`, the probability that `a` appears before `b` when a fair coin is tossed repeatedly.
+    depart: |
+      def first(a, b):
+          ...
+    tests: |
+      from itertools import product
+      assert abs(first("HH", "HT") - 1/2) < 1e-6, "HH contre HT : tout se joue après le premier H"
+      assert abs(first("HH", "TH") - 1/4) < 1e-6, "HH contre TH : HH ne gagne que d'entrée"
+      assert abs(first("HHT", "HTT") - 2/3) < 1e-6, "exemple du cours"
+      assert abs(first("HTH", "HHT") - 1/3) < 1e-6, "exercice 7.11"
+      assert abs(first("HHH", "THH") - 1/8) < 1e-6, "HHH contre THH : 1/8"
+      assert abs(first("HTHT", "THTT") - 9/14) < 1e-6, "quatre lettres : HTHT contre THTT"
+      patterns = ["".join(p) for p in product("HT", repeat=3)]
+      for a in patterns:
+          win, reply = max((first(b, a), b) for b in patterns if b != a)
+          assert win > 0.6, "chaque motif doit avoir une réponse gagnante"
+          print(f"Contre {a}, joue {reply} : {win:.1%}")
+    solution: |
+      def first(a, b):
+          n = len(a)
+          live, win = {"": 1.0}, 0.0      # recent letters -> probability
+          while sum(live.values()) > 1e-12:
+              new = {}
+              for past, p in live.items():
+                  for c in "HT":
+                      s = (past + c)[-n:]
+                      if s == a:
+                          win += p / 2
+                      elif s != b:
+                          new[s] = new.get(s, 0) + p / 2
+              live = new
+          return win
+  - id: p7-3
+    titre: Time above zero
+    enonce: |
+      A symmetric walk makes `n` steps. A step counts as **above zero** if the walk is strictly positive just before or just after it. Write `time_above(n)`, a list of length `n + 1` whose entry `k` is the exact probability that exactly `k` steps are above zero.
+    depart: |
+      def time_above(n):
+          ...
+    tests: |
+      import math
+      from itertools import product
+      def near(a, b):
+          return len(a) == len(b) and all(abs(x - y) < 1e-9 for x, y in zip(a, b))
+      assert near(time_above(1), [0.5, 0.5]), "un pas"
+      assert near(time_above(2), [0.5, 0, 0.5]), "deux pas : +1 puis -1 compte deux pas au-dessus"
+      brute = [0] * 8
+      for path in product((1, -1), repeat=7):
+          s = k = 0
+          for x in path:
+              k += s > 0 or s + x > 0
+              s += x
+          brute[k] += 1 / 128
+      assert near(time_above(7), brute), "sept pas, comparés à l'énumération"
+      law = time_above(60)
+      exact = [0 if k % 2 else math.comb(k, k // 2) * math.comb(60 - k, 30 - k // 2) / 2**60 for k in range(61)]
+      assert near(law, exact), "soixante pas, comparés à la loi exacte"
+      for low in range(0, 60, 10):
+          print(f"{low:2} à {low + 9} pas au-dessus : " + "#" * round(100 * sum(law[low:low + 10])))
+      print("les 60 pas au-dessus :", f"{law[60]:.1%}")
+    solution: |
+      def time_above(n):
+          states = {(0, 0): 1.0}          # (position, steps above) -> probability
+          for _ in range(n):
+              new = {}
+              for (s, k), p in states.items():
+                  for t in (s + 1, s - 1):
+                      key = (t, k + (s > 0 or t > 0))
+                      new[key] = new.get(key, 0) + p / 2
+              states = new
+          law = [0.0] * (n + 1)
+          for (s, k), p in states.items():
+              law[k] += p
+          return law

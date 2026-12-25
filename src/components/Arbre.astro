@@ -1,0 +1,62 @@
+---
+const reglages = [
+  { nom: 'n', texte: 'Nombre de pas', min: 1, max: 60, pas: 1, val: 5 },
+  { nom: 's', texte: 'Volatilité annuelle', min: 5, max: 80, pas: 1, val: 20 },
+  { nom: 'k', texte: 'Strike', min: 70, max: 130, pas: 1, val: 100 },
+];
+---
+<arbre-carnet class="ui">
+  <p class="res" role="status"></p>
+  <svg viewBox="0 0 640 280" role="img" aria-label="Prix du call dans l’arbre selon le nombre de pas"></svg>
+  <p class="detail"></p>
+  <div class="reglages">
+    {reglages.map((r) => (
+      <label><span>{r.texte} : <output class="chiffres" name={`o-${r.nom}`}></output></span>
+        <input type="range" name={r.nom} min={r.min} max={r.max} step={r.pas} value={r.val} /></label>
+    ))}
+  </div>
+</arbre-carnet>
+<style>
+  .res { font-weight: 600; margin-bottom: .6rem; }
+  svg { width: 100%; height: auto; display: block; }
+  svg :global(.g) { fill: none; stroke: var(--achat); stroke-width: 2; }
+  svg :global(.p) { fill: var(--achat); }
+  svg :global(.k) { stroke: var(--encre); stroke-width: 1.5; stroke-dasharray: 5 5; }
+  svg :global(.ici) { fill: var(--vente); }
+  svg :global(.axe) { stroke: var(--encre); stroke-width: 1.5; }
+  svg :global(text) { fill: currentColor; font-size: 17px; text-anchor: middle; }
+  @media (max-width: 600px) { svg :global(text) { font-size: 24px; } }
+  .detail { margin: .4rem 0 1rem; }
+  .reglages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: .8rem 1.6rem; }
+  @media (max-width: 40rem) { .reglages { grid-template-columns: 1fr; } }
+  input { padding: 0; width: 100%; display: block; }
+</style>
+<script>
+  import { Phi } from '../lib/lois';
+  customElements.define('arbre-carnet', class extends HTMLElement {
+    connectedCallback() {
+      const v = (n: string) => Number(this.querySelector<HTMLInputElement>(`[name=${n}]`)!.value);
+      const f = (x: number, d = 2) => x.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '\u2212');
+      // Call européen à un an, action à 100, taux nul.
+      const arbre = (n: number, s: number, K: number) => {
+        const u = Math.exp(s / Math.sqrt(n)), d = 1 / u, q = (1 - d) / (u - d);
+        let V = Array.from({ length: n + 1 }, (_, i) => Math.max(0, 100 * u ** (2 * i - n) - K));
+        while (V.length > 1) V = V.slice(1).map((h, i) => q * h + (1 - q) * V[i]);
+        return { prix: V[0], u, d, q };
+      };
+      const tracer = () => {
+        const n = v('n'), s = v('s') / 100, K = v('k'), d1 = Math.log(100 / K) / s + s / 2, bs = 100 * Phi(d1) - K * Phi(d1 - s), ici = arbre(n, s, K);
+        this.querySelector('[name=o-n]')!.textContent = String(n); this.querySelector('[name=o-s]')!.textContent = `${v('s')}\u00a0%`; this.querySelector('[name=o-k]')!.textContent = String(K);
+        const prix = Array.from({ length: 60 }, (_, i) => arbre(i + 1, s, K).prix), E = Math.max(0.02, ...prix.map((p) => Math.abs(p - bs))) * 1.1;
+        const X = (i: number) => 50 + (550 * (i - 1)) / 59, Y = (p: number) => 125 - (110 * (p - bs)) / E;
+        this.querySelector('svg')!.innerHTML = `<line class="axe" x1="50" x2="600" y1="240" y2="240" /><line class="k" x1="50" x2="600" y1="125" y2="125" />` +
+          `<polyline class="g" points="${prix.map((p, i) => `${X(i + 1).toFixed(1)},${Y(p).toFixed(1)}`).join(' ')}" />` + prix.map((p, i) => `<circle class="p" cx="${X(i + 1).toFixed(1)}" cy="${Y(p).toFixed(1)}" r="2.5" />`).join('') +
+          `<circle class="ici" cx="${X(n).toFixed(1)}" cy="${Y(ici.prix).toFixed(1)}" r="8" />` + [1, 15, 30, 45, 60].map((i) => `<text x="${X(i)}" y="270">${i}</text>`).join('');
+        this.querySelector('.res')!.textContent = `Arbre à ${n} pas : ${f(ici.prix, 3)}. Black-Scholes : ${f(bs, 3)}.`;
+        this.querySelector('.detail')!.textContent = `En bas, le nombre de pas ; en pointillé, Black-Scholes. Call à un an, action à 100, taux nul. À chaque pas : hausse de ${f(100 * (ici.u - 1), 1)}\u00a0%, baisse de ${f(100 * (1 - ici.d), 1)}\u00a0%, et q = ${f(ici.q, 3)}.`;
+      };
+      this.querySelectorAll('input').forEach((e) => e.addEventListener('input', tracer));
+      tracer();
+    }
+  });
+</script>

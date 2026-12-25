@@ -1,0 +1,401 @@
+---
+numero: 5
+duree: environ 7 heures avec les exercices
+objectifs:
+  - Calculer covariance et corrélation, et savoir ce qu’elles ne disent pas
+  - Trouver la volatilité d’un portefeuille et sa limite de diversification
+  - Conditionner un vecteur gaussien de tête
+  - Utiliser l’espérance conditionnelle comme meilleure prévision
+  - Décomposer une espérance et une variance par conditionnement
+  - Mettre à jour une estimation avec un signal bruité
+sources:
+  - titre: Blitzstein et Hwang, Introduction to Probability, 2e édition
+    detail: Chapitre 7, sections « Covariance and correlation » et « Multivariate Normal », et chapitre 9, « Conditional Expectation ». Les références principales.
+    url: http://probabilitybook.net
+  - titre: Harvard Stat 110, cours filmé de Joe Blitzstein
+    detail: Vidéos 21 et 25 à 27, dont « Covariance and Correlation » et « Conditional Expectation given an R.V. ».
+    url: https://www.youtube.com/playlist?list=PL2SOU6wwxB0uwwH80KTQ6ht66KWxbzTIo
+  - titre: MIT 6.041SC, Lecture 12, Iterated Expectations; Sum of a Random Number of Random Variables
+    detail: Cours et exercices corrigés. La « Lecture 11 » traite de la covariance et de la corrélation.
+    url: https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/pages/unit-ii/lecture-12/
+  - titre: Markowitz (1952), Portfolio Selection
+    detail: The Journal of Finance, volume 7, pages 77 à 91. L’article fondateur de la théorie moderne du portefeuille. En approfondissement.
+    url: https://doi.org/10.1111/j.1540-6261.1952.tb01525.x
+  - titre: Longin et Solnik (2001), Extreme Correlation of International Equity Markets
+    detail: The Journal of Finance, volume 56, pages 649 à 676. Les corrélations dans les marchés baissiers. En approfondissement.
+    url: https://doi.org/10.1111/0022-1082.00340
+  - titre: Galton (1886), Regression Towards Mediocrity in Hereditary Stature
+    detail: The Journal of the Anthropological Institute of Great Britain and Ireland, volume 15, à partir de la page 246. L’origine du mot « régression ». En approfondissement.
+    url: https://doi.org/10.2307/2841583
+  - titre: Zhou, A Practical Guide to Quantitative Finance Interviews
+    detail: Chapitre 4, « Probability Theory », pour d’autres exercices d’entretien.
+---
+import Gaussien from '../../components/Gaussien.astro';
+
+Un trader détient rarement une seule position, et ne reçoit jamais un signal parfait. Deux questions reviennent donc sans cesse : comment des risques se **combinent**-ils, et que devient ma **prévision** quand j’observe quelque chose ? La covariance répond à la première, l’espérance conditionnelle à la seconde. Les vecteurs gaussiens les réunissent.
+
+Dans tout le chapitre, les variables dont on prend la variance ou la covariance ont un carré d’espérance finie.
+
+## La covariance
+
+<Bloc genre="definition" titre="Covariance">
+$$
+\begin{aligned}
+\operatorname{Cov}(X, Y) &= E\big[(X - \mu_X)(Y - \mu_Y)\big] \\
+&= E[XY] - \mu_X\, \mu_Y,
+\end{aligned}
+$$
+
+où $\mu_X = E[X]$ et $\mu_Y = E[Y]$.
+</Bloc>
+
+Elle est positive quand $X$ et $Y$ ont tendance à s’écarter de leur moyenne **dans le même sens**. Trois règles suffisent pour presque tous les calculs :
+
+- $\operatorname{Cov}(X, X) = \operatorname{Var}(X)$, et $\operatorname{Cov}(X, Y) = \operatorname{Cov}(Y, X)$.
+- Les constantes disparaissent : $\operatorname{Cov}(X + c, Y) = \operatorname{Cov}(X, Y)$.
+- Elle est **bilinéaire** : $\operatorname{Cov}(aX + bY, Z) = a\operatorname{Cov}(X, Z) + b\operatorname{Cov}(Y, Z)$.
+
+On développe donc une covariance comme un produit. En particulier,
+
+$$
+\operatorname{Var}(X + Y) = \sigma_X^2 + \sigma_Y^2 + 2\operatorname{Cov}(X, Y),
+$$
+
+et pour $n$ variables
+
+$$
+\operatorname{Var}\Big(\sum X_i\Big) = \sum_i \sigma_i^2 + \sum_{i \ne j} \operatorname{Cov}(X_i, X_j).
+$$
+
+<Bloc genre="exemple" titre="Des effectifs qui se disputent la place">
+On lance $n$ fois un dé. Soit $X$ le nombre de 1 et $Y$ le nombre de 6. Écris $X = \sum_i A_i$ et $Y = \sum_j B_j$ avec des indicatrices. Si $i \ne j$, les lancers sont indépendants et la covariance est nulle. Si $i = j$, $A_i B_i = 0$, donc $\operatorname{Cov}(A_i, B_i) = 0 - \frac16 \times \frac16$. Au total, $\operatorname{Cov}(X, Y) = -\frac{n}{36}$ : un 1 de plus, c’est une place de moins pour un 6.
+</Bloc>
+
+<Bloc genre="exemple" titre="Tirer sans remise">
+On tire $n$ nombres sans remise parmi $N \ge 2$ nombres de variance $\sigma^2$. Par symétrie, toutes les covariances entre tirages sont égales à un même $c$. Si l’on tire **tout**, la somme est constante : $N\sigma^2 + N(N-1)c = 0$, donc $c = -\frac{\sigma^2}{N-1}$. On en déduit la variance de la somme de $n$ tirages :
+
+$$
+n\sigma^2 + n(n-1)c = n\sigma^2\,\frac{N - n}{N - 1}.
+$$
+
+C’est le facteur correctif de la loi hypergéométrique du chapitre 3.
+</Bloc>
+
+<Bloc genre="piege" titre="Covariance nulle ne veut pas dire indépendance">
+Si $X$ et $Y$ sont indépendantes, leur covariance est nulle. La réciproque est fausse. Prends $X$ de loi $\mathcal N(0, 1)$ et $Y = X^2$ : $\operatorname{Cov}(X, Y) = E[X^3] = 0$, et pourtant $Y$ est entièrement déterminée par $X$. La covariance ne voit que la partie **linéaire** d’un lien.
+
+Une exception utile : deux **indicatrices** de covariance nulle sont indépendantes, car $E[1_A 1_B] = P(A \cap B)$.
+</Bloc>
+
+## La corrélation
+
+<Bloc genre="definition" titre="Corrélation">
+Si $\sigma_X > 0$ et $\sigma_Y > 0$,
+
+$$
+\rho(X, Y) = \frac{\operatorname{Cov}(X, Y)}{\sigma_X\, \sigma_Y}.
+$$
+</Bloc>
+
+C’est la covariance des variables standardisées. Elle n’a pas d’unité, et changer d’unité ou d’origine ne la modifie pas : $\rho(aX + b, Y) = \rho(X, Y)$ si $a > 0$, et elle change de signe si $a < 0$.
+
+<Bloc genre="theoreme" titre="Une corrélation est entre −1 et 1">
+$-1 \le \rho(X, Y) \le 1$. De plus, $\rho = \pm 1$ si et seulement si $Y = aX + b$ presque sûrement, avec $a$ non nul du signe de $\rho$.
+</Bloc>
+
+<Preuve>
+Soit $X'$ et $Y'$ les variables standardisées, de variance 1. Alors $0 \le \operatorname{Var}(X' \pm Y') = 2 \pm 2\rho$, d’où $-1 \le \rho \le 1$. Si $\rho = 1$, $\operatorname{Var}(X' - Y') = 0$ : la différence est presque sûrement constante, donc $Y$ est une fonction affine croissante de $X$. Le cas $\rho = -1$ est semblable avec $X' + Y'$. La réciproque est un calcul direct.
+</Preuve>
+
+Avec les écarts types, la variance d’une somme devient une formule à connaître par cœur :
+
+$$
+\begin{aligned}
+\operatorname{Var}(aX + bY) ={}& a^2\sigma_X^2 + b^2\sigma_Y^2 \\
+& + 2ab\,\rho\,\sigma_X\sigma_Y.
+\end{aligned}
+$$
+
+### La corrélation n’est pas transitive
+
+Si $A$ est corrélée positivement à $B$, et $B$ à $C$, $A$ et $C$ peuvent être corrélées **négativement**. Combien au minimum ? Une matrice de corrélation ne peut pas donner de variance négative, donc son déterminant est positif ou nul. Pour trois variables, avec $a = \rho_{AB}$ et $b = \rho_{BC}$, cela donne
+
+$$
+\lvert \rho_{AC} - ab \rvert \le \sqrt{(1 - a^2)(1 - b^2)}.
+$$
+
+Moyen de t’en souvenir : une corrélation se comporte comme le **cosinus d’un angle** entre deux vecteurs. Si $a = \cos\alpha$ et $b = \cos\beta$, avec des angles entre $0$ et $\pi$, les bornes sont $\cos(\alpha + \beta)$ et $\cos(\alpha - \beta)$.
+
+## Le risque d’un portefeuille
+
+Un **portefeuille** est un ensemble de positions. Le **poids** $w_i$ est la part du capital placée dans l’actif $i$. On peut aussi vendre un actif que l’on ne possède pas, en l’empruntant : c’est la vente **à découvert**, et le poids est alors négatif.
+
+Soit $X = (X_1, \dots, X_n)$ les rendements de $n$ actifs. On range leurs covariances dans la **matrice de covariance** $\Sigma$, avec $\Sigma_{ij} = \operatorname{Cov}(X_i, X_j)$. Le portefeuille de poids $w$ a pour rendement $w^\top X$, et
+
+$$
+\operatorname{Var}(w^\top X) = w^\top \Sigma\, w = \sum_{i,j} w_i w_j \Sigma_{ij}.
+$$
+
+Une variance n’est jamais négative : $\Sigma$ est donc symétrique et **semi-définie positive**. C’est la seule contrainte : toute matrice de ce type est la covariance d’un vecteur aléatoire.
+
+<Bloc genre="exemple" titre="La limite de la diversification">
+Prends $n$ actifs de même volatilité $\sigma$, avec la même corrélation $\rho$ entre chaque paire, et un poids $\frac1n$ sur chacun. Il y a $n$ termes de variance et $n(n-1)$ termes de covariance :
+
+$$
+\operatorname{Var} = \frac{\sigma^2}{n} + \left(1 - \frac1n\right)\rho\,\sigma^2.
+$$
+
+Quand $n$ augmente, le premier terme disparaît, pas le second. Avec $\rho = 0{,}25$ et $\sigma = 20\,\%$, la volatilité ne descend jamais sous $\sqrt{0{,}25} \times 20\,\% = 10\,\%$, même avec mille actifs.
+</Bloc>
+
+La formule montre aussi que $\rho \ge -\frac{1}{n-1}$ : trois actifs ne peuvent pas être tous corrélés à $-0{,}9$ entre eux.
+
+<Bloc genre="methode" titre="Couvrir une position">
+**Couvrir** une position, c’est en prendre une autre dont les gains compensent une partie de ses pertes. Ta position a pour gain $X$, et tu vends une quantité $h$ d’un instrument de gain $Y$ (si $h$ est négatif, tu l’achètes). La variance de $X - hY$ est un polynôme du second degré en $h$, minimal pour
+
+$$
+\begin{gathered}
+h^* = \frac{\operatorname{Cov}(X, Y)}{\operatorname{Var}(Y)} = \rho\, \frac{\sigma_X}{\sigma_Y}, \\[.6em]
+\operatorname{Var}(X - h^* Y) = \sigma_X^2 (1 - \rho^2).
+\end{gathered}
+$$
+
+Ce coefficient est le **bêta** de $X$ par rapport à $Y$. Même une corrélation de $0{,}9$ laisse $\sqrt{1 - 0{,}81} \approx 44\,\%$ de l’écart type initial.
+</Bloc>
+
+Pour deux actifs, les poids $w$ et $1 - w$ qui minimisent la variance sont donnés par $w = \frac{\sigma_2^2 - \rho\sigma_1\sigma_2}{\sigma_1^2 + \sigma_2^2 - 2\rho\sigma_1\sigma_2}$, si le dénominateur n’est pas nul. Sans corrélation, chaque poids est proportionnel à $1/\sigma_i^2$.
+
+<Bloc genre="piege" titre="Une corrélation n’est pas une constante">
+Une corrélation estimée sur le passé est un nombre bruité, et elle change avec les périodes. Longin et Solnik (2001) trouvent, sur de grands marchés d’actions, que les corrélations des mouvements extrêmes augmentent dans les marchés **baissiers**, pas dans les marchés haussiers. La diversification peut donc faiblir au moment où l’on en a le plus besoin.
+</Bloc>
+
+## Les vecteurs gaussiens
+
+<Bloc genre="definition" titre="Vecteur gaussien">
+$X = (X_1, \dots, X_n)$ est un vecteur gaussien si **toute** combinaison linéaire $t_1 X_1 + \dots + t_n X_n$ suit une loi normale (en comptant une constante comme une normale de variance nulle). Sa loi est entièrement déterminée par le vecteur des moyennes $\mu$ et la matrice de covariance $\Sigma$. On la note $\mathcal N(\mu, \Sigma)$.
+</Bloc>
+
+Si $\Sigma$ est inversible, la densité est
+
+$$
+f(x) = \frac{e^{-\frac12 (x - \mu)^\top \Sigma^{-1} (x - \mu)}}{\sqrt{(2\pi)^n \det \Sigma}}.
+$$
+
+Trois propriétés expliquent son succès :
+
+1. **Stabilité.** Si $X$ suit $\mathcal N(\mu, \Sigma)$, alors $AX + b$ suit $\mathcal N(A\mu + b, A\Sigma A^\top)$. En particulier, une partie des coordonnées forme encore un vecteur gaussien.
+2. **Indépendance.** Si $(X, Y)$ est un vecteur gaussien, alors $X$ et $Y$ sont indépendantes **si et seulement si** leur covariance est nulle.
+3. **Conditionnement.** La loi de $Y$ sachant $X = x$ est encore normale.
+
+Le premier exemple : des normales indépendantes forment un vecteur gaussien. C’est le résultat admis au chapitre 4.
+
+<Preuve titre="Pourquoi une somme de normales indépendantes est normale">
+Soit $Z_1, Z_2$ indépendantes de loi $\mathcal N(0, 1)$. Leur densité jointe $\frac{1}{2\pi} e^{-(x^2 + y^2)/2}$ ne dépend que de la distance à l’origine : elle est invariante par rotation. Si $a^2 + b^2 = 1$, $aZ_1 + bZ_2$ est la première coordonnée du point après une rotation, donc suit aussi $\mathcal N(0, 1)$. Pour $a$ et $b$ quelconques, non tous deux nuls, on divise par $\sqrt{a^2 + b^2}$ : $aZ_1 + bZ_2$ suit $\mathcal N(0, a^2 + b^2)$. Le cas de $n$ variables se traite par récurrence.
+</Preuve>
+
+<Bloc genre="piege" titre="Deux normales ne font pas un vecteur gaussien">
+Soit $X$ de loi $\mathcal N(0, 1)$, et $S = \pm 1$ à pile ou face, indépendant de $X$. Alors $Y = SX$ suit aussi $\mathcal N(0, 1)$, et $\operatorname{Cov}(X, Y) = E[S]\,E[X^2] = 0$. Pourtant $\lvert X \rvert = \lvert Y \rvert$ : elles ne sont pas indépendantes. Le couple n’est pas gaussien, car $X + Y$ vaut 0 une fois sur deux. Pour des normales, « non corrélées donc indépendantes » n’est garanti que si le **couple** est gaussien : il ne suffit pas que chaque variable le soit.
+</Bloc>
+
+### Fabriquer une corrélation
+
+Pars de $Z_1, Z_2$ indépendantes de loi $\mathcal N(0, 1)$, et pose
+
+$$
+X = Z_1, \qquad Y = \rho Z_1 + \sqrt{1 - \rho^2}\, Z_2.
+$$
+
+Alors $Y$ est de variance $\rho^2 + 1 - \rho^2 = 1$, et $\operatorname{Cov}(X, Y) = \rho$. Cette écriture sert à simuler, et surtout à **raisonner** : $Y$ est une part de $X$, plus un bruit indépendant de $X$. En dimension $n$, on écrit $\Sigma = LL^\top$ (décomposition de Cholesky) et l’on prend $X = \mu + LZ$.
+
+### Conditionner
+
+L’écriture précédente donne le résultat sans intégrale. Sachant $X = x$, $Y$ vaut $\rho x$ plus un bruit de variance $1 - \rho^2$. En remettant les unités :
+
+<Bloc genre="theoreme" titre="Conditionnement gaussien à deux variables">
+Si $(X, Y)$ est gaussien avec $\sigma_X, \sigma_Y > 0$ et une corrélation $\rho$, alors sachant $X = x$, $Y$ suit une loi normale de moyenne et de variance
+
+$$
+\begin{gathered}
+E[Y \mid X = x] = \mu_Y + \rho \frac{\sigma_Y}{\sigma_X}(x - \mu_X) \\[.6em]
+\operatorname{Var}(Y \mid X = x) = \sigma_Y^2 (1 - \rho^2).
+\end{gathered}
+$$
+</Bloc>
+
+La moyenne est **affine** en $x$, et la variance **ne dépend pas** de $x$. Pour des blocs, avec $\Sigma_{XX}$ inversible, la même idée donne la moyenne $\mu_Y + \Sigma_{YX}\Sigma_{XX}^{-1}(x - \mu_X)$ et la covariance $\Sigma_{YY} - \Sigma_{YX}\Sigma_{XX}^{-1}\Sigma_{XY}$.
+
+Change la corrélation et la valeur observée de $X$ :
+
+<Gaussien />
+
+### La régression vers la moyenne
+
+En unités d’écart type, la prévision de $Y$ est $\rho x$ : **plus proche de la moyenne** que $x$, dès que $\lvert \rho \rvert < 1$ et $x \ne 0$. Un gérant dont la performance dépasse la moyenne de 2 écarts types cette année, avec une corrélation de $0{,}3$ d’une année à l’autre, sera en moyenne à $0{,}6$ écart type l’an prochain, si les deux années forment un couple gaussien. Aucune cause particulière n’est nécessaire : sa première année contenait une part de chance.
+
+L’effet est symétrique dans le temps : ceux qui seront excellents l’an prochain étaient, en moyenne, plus ordinaires cette année. Galton l’a décrit dans un article de 1886, en comparant la taille des parents et celle de leurs enfants devenus adultes, et c’est de ses travaux que vient le mot « régression ».
+
+### Deux variables du même signe
+
+Pour un couple gaussien centré, de variances non nulles et de corrélation $\rho$,
+
+$$
+P(X > 0,\, Y > 0) = \frac14 + \frac{\arcsin \rho}{2\pi}.
+$$
+
+<Preuve>
+On peut supposer les variances égales à 1. Avec l’écriture en $Z_1, Z_2$, les conditions deviennent $Z_1 > 0$ et $\rho Z_1 + \sqrt{1 - \rho^2} Z_2 > 0$. Avec $\rho = \sin\theta$ et $\theta \in [-\frac\pi2, \frac\pi2]$, la seconde s’écrit $Z_1 \sin\theta + Z_2\cos\theta > 0$ : les directions d’angle compris entre $-\theta$ et $\pi - \theta$. L’intersection avec le demi-plan $Z_1 > 0$ est un secteur d’angle $\frac\pi2 + \theta$. Par invariance par rotation, on divise par $2\pi$.
+</Preuve>
+
+C’est l’exercice 4.23 en général : entre le premier semestre et l’année entière, $\rho = \frac{1}{\sqrt2}$, et l’on retrouve $\frac14 + \frac18 = \frac38$.
+
+## L’espérance conditionnelle
+
+### Une variable aléatoire
+
+Pour chaque valeur $x$, $g(x) = E[Y \mid X = x]$ est un nombre : la moyenne de $Y$ calculée avec sa loi sachant $X = x$. Tant que $X$ n’est pas connue, $E[Y \mid X] = g(X)$ est donc une **variable aléatoire**, fonction de $X$.
+
+<Bloc genre="exemple" titre="Deux bâtons">
+On casse un bâton de longueur 1 en un point uniforme $X$, puis on casse le morceau de longueur $X$ en un point uniforme $Y$. Sachant $X = x$, $Y$ est uniforme sur $[0, x]$, donc $E[Y \mid X = x] = \frac x2$ et $E[Y \mid X] = \frac X2$.
+</Bloc>
+
+<Bloc genre="theoreme" titre="Règles de calcul">
+Pour des variables d’espérance finie (y compris les produits qui apparaissent) :
+
+1. **Linéarité** : $E[aY + bZ \mid X] = a E[Y \mid X] + b E[Z \mid X]$.
+2. **Sortir ce qui est connu** : $E[h(X)\,Y \mid X] = h(X)\, E[Y \mid X]$.
+3. **Indépendance** : si $Y$ est indépendante de $X$, $E[Y \mid X] = E[Y]$.
+4. **Espérance totale** (*tower property*) : $E\big[E[Y \mid X]\big] = E[Y]$.
+5. **Version générale** : $E\big[E[Y \mid X, Z] \mid X\big] = E[Y \mid X]$.
+</Bloc>
+
+La règle 4 est la formule des probabilités totales, version espérance : la moyenne des moyennes, pondérée par les probabilités des cas. Pour les deux bâtons, $E[Y] = E\left[\frac X2\right] = \frac14$, sans calculer la loi de $Y$.
+
+<Preuve titre="Preuve de la règle 4, cas discret">
+$E\big[E[Y \mid X]\big] = \sum_x E[Y \mid X = x]\, P(X = x) = \sum_x \sum_y y\, P(Y = y \mid X = x)\, P(X = x) = \sum_y y\, P(Y = y)$. La convergence absolue permet d’échanger les sommes.
+</Preuve>
+
+La règle 5 dit que ta prévision d’aujourd’hui est la moyenne de tes prévisions de demain, quand tu en sauras plus. Autrement dit, tu ne peux pas t’attendre, en moyenne, à changer d’avis dans un sens plutôt que dans l’autre. Le chapitre 8 en fera l’idée centrale des martingales.
+
+Les liens entre les trois notions vont dans un seul sens. Si $X$ et $Y$ sont indépendantes, alors $E[Y \mid X] = E[Y]$. Si $E[Y \mid X] = E[Y]$, alors la covariance est nulle. Aucune des deux réciproques n’est vraie en général.
+
+La symétrie évite souvent tout calcul. Si $X_1, \dots, X_n$ sont i.i.d. d’espérance finie et de somme $S$, les $E[X_i \mid S]$ sont tous égaux et leur somme est $S$. Donc $E[X_i \mid S] = \frac Sn$, **quelle que soit la loi**.
+
+### La meilleure prévision
+
+<Bloc genre="theoreme" titre="Projection">
+Si $E[Y^2] < \infty$, $E[Y \mid X]$ est la fonction de $X$ qui minimise l’erreur quadratique $E\big[(Y - h(X))^2\big]$. L’erreur $Y - E[Y \mid X]$ est de moyenne nulle, et non corrélée avec toute fonction $h(X)$ de carré intégrable.
+</Bloc>
+
+<Preuve>
+Soit $\varepsilon = Y - E[Y \mid X]$. Par les règles 2 et 4, $E[\varepsilon\, h(X)] = E\big[h(X)\, E[\varepsilon \mid X]\big] = 0$ : c’est la non-corrélation, et $h = 1$ donne la moyenne nulle. En posant $d(X) = E[Y \mid X] - h(X)$, le terme croisé s’annule donc, et $E[(Y - h(X))^2] = E[\varepsilon^2] + E[d(X)^2] \ge E[\varepsilon^2]$.
+</Preuve>
+
+Un signal de trading, au fond, est une estimation de $E[\text{rendement} \mid \text{information}]$.
+
+Si l’on se limite aux prévisions **affines** $a + bX$, la meilleure est $E[Y] + \beta (X - E[X])$ avec $\beta = \frac{\operatorname{Cov}(X, Y)}{\operatorname{Var}(X)}$ : c’est la droite de régression. La part de variance qu’elle explique est $\rho^2$, le $R^2$. Pour un couple gaussien, la meilleure prévision est justement affine ; en général, non.
+
+<Bloc genre="piege" titre="On n’inverse pas une régression">
+Si $E[Y \mid X = x] = 2x$, il est faux d’en déduire $E[X \mid Y = y] = \frac y2$. Les pentes des deux droites de régression valent $\rho\frac{\sigma_Y}{\sigma_X}$ et $\rho\frac{\sigma_X}{\sigma_Y}$. Leur produit est $\rho^2$, qui ne vaut 1 que si $\rho = \pm 1$.
+</Bloc>
+
+### La variance conditionnelle
+
+<Bloc genre="theoreme" titre="Décomposition de la variance">
+Avec $\operatorname{Var}(Y \mid X) = E\big[(Y - E[Y \mid X])^2 \mid X\big]$,
+
+$$
+\begin{aligned}
+\operatorname{Var}(Y) ={}& E\big[\operatorname{Var}(Y \mid X)\big] \\
+& + \operatorname{Var}\big(E[Y \mid X]\big).
+\end{aligned}
+$$
+</Bloc>
+
+Le premier terme est l’incertitude qui **reste** une fois $X$ connue, le second celle que $X$ **explique**. C’est le théorème de Pythagore : l’écart type joue le rôle d’une longueur, la covariance celui d’un produit scalaire, et l’erreur de prévision est orthogonale à la prévision. Blitzstein et Hwang appellent cette formule la loi d’Ève, et l’espérance totale la loi d’Adam.
+
+<Bloc genre="exemple" titre="Un nombre aléatoire de transactions">
+Tu réalises $N$ transactions, de gains $X_i$ i.i.d. d’espérance $\mu$ et de variance $\sigma^2$, indépendants de $N$. Soit $S = X_1 + \dots + X_N$. Sachant $N$, $S$ a pour moyenne $N\mu$ et pour variance $N\sigma^2$. Donc
+
+$$
+\begin{gathered}
+E[S] = \mu\, E[N], \\[.4em]
+\operatorname{Var}(S) = \sigma^2 E[N] + \mu^2 \operatorname{Var}(N).
+\end{gathered}
+$$
+
+Si $N$ suit une loi de Poisson$(\lambda)$, cela donne $\operatorname{Var}(S) = \lambda(\sigma^2 + \mu^2) = \lambda\, E[X_1^2]$.
+</Bloc>
+
+La covariance se décompose de la même façon :
+
+$$
+\begin{aligned}
+\operatorname{Cov}(X, Y) ={}& E[\operatorname{Cov}(X, Y \mid Z)] \\
+& + \operatorname{Cov}(E[X \mid Z], E[Y \mid Z]).
+\end{aligned}
+$$
+
+Deux stratégies indépendantes sachant l’état $Z$ du marché peuvent donc être corrélées, si leurs gains moyens dépendent tous deux de $Z$. C’est l’idée de **facteur commun**.
+
+## Mettre à jour une estimation
+
+Voici le calcul le plus utile du chapitre pour un market maker. Tu penses que la valeur $V$ suit $\mathcal N(\mu, \tau^2)$. Tu observes $S = V + \varepsilon$, où le bruit $\varepsilon$ suit $\mathcal N(0, s^2)$ et est indépendant de $V$. Comme $(V, S)$ est gaussien, avec $\operatorname{Cov}(V, S) = \tau^2$ et $\operatorname{Var}(S) = \tau^2 + s^2$,
+
+$$
+\begin{gathered}
+E[V \mid S] = \mu + k\,(S - \mu), \quad k = \frac{\tau^2}{\tau^2 + s^2}, \\[.6em]
+\operatorname{Var}(V \mid S) = (1 - k)\,\tau^2.
+\end{gathered}
+$$
+
+Tu te déplaces d’une **fraction** $k$ de la surprise. Si le signal est très bruité, $k$ est proche de 0 ; s’il est très précis, proche de 1.
+
+<Bloc genre="methode" titre="Raisonner en précisions">
+La **précision** est l’inverse de la variance. Avec plusieurs signaux $S_i = V + \varepsilon_i$, de bruits **gaussiens**, centrés, indépendants entre eux et de $V$ :
+
+- les précisions s’**ajoutent** : $\frac{1}{\operatorname{Var}(V \mid S_1, \dots, S_n)} = \frac{1}{\tau^2} + \sum_i \frac{1}{s_i^2}$ ;
+- la nouvelle moyenne est la moyenne de l’a priori et des signaux, **pondérée par leurs précisions**.
+
+Sans a priori, ces mêmes poids donnent la moyenne pondérée sans biais de plus petite variance, même si les erreurs ne sont pas gaussiennes.
+</Bloc>
+
+Exemple : ta croyance sur la valeur d’un actif est normale, de moyenne 100 et d’écart type 2. Un signal dit 106, avec un bruit normal indépendant d’écart type 4. Les précisions sont $\frac14$ et $\frac1{16}$, dans un rapport de 4 à 1. La nouvelle estimation est $\frac{4 \times 100 + 106}{5} = 101{,}2$, d’écart type $\sqrt{1 / (5/16)} \approx 1{,}79$.
+
+Si les bruits sont corrélés **positivement**, les signaux se répètent en partie. Garder ces poids et additionner les précisions surestime alors ta certitude : c’est l’analogue de l’erreur du chapitre 2, compter deux fois la même information. Avec une corrélation négative, c’est l’inverse, car les erreurs se compensent. Dans les deux cas, les bons poids viennent de la formule par blocs.
+
+## Le piège des deux enveloppes
+
+Deux enveloppes contiennent des sommes $m$ et $2m$. Tu en prends une au hasard et y trouves $x$. L’autre contient $2x$ ou $\frac x2$ « avec probabilité $\frac12$ », donc $\frac54 x$ en moyenne : il faudrait toujours changer. Absurde, puisque les deux enveloppes jouent le même rôle.
+
+L’erreur est de remplacer $P(\text{autre} = 2x \mid \text{tu vois } x)$ par $\frac12$ pour **tout** $x$. Cette probabilité dépend de la loi de $m$. Si elle valait $\frac12$ partout, on aurait $E[\text{autre} \mid X] = \frac54 X$, puis, par l’espérance totale, $E[\text{autre}] = \frac54 E[X]$. Or les deux enveloppes ont la même loi : c’est impossible si cette espérance est finie. En fait, aucune loi de $m$ ne convient, même d’espérance infinie : il faudrait que $m$ ait autant de chances d’être entre 1 et 2, entre 2 et 4, entre 4 et 8, et ainsi de suite sans fin. Pour certains montants, typiquement les plus élevés, l’autre enveloppe est plus probablement la plus petite. L’exercice 5.22 en donne un exemple calculable.
+
+## La méthode à l’oral
+
+<Bloc genre="methode" titre="Face à des variables liées">
+1. **Une somme ?** Développe la variance par bilinéarité, sans oublier les covariances.
+2. **Symétrie ?** Des variables i.i.d. jouent le même rôle sachant leur somme.
+3. **Couple gaussien ?** Écris $Y = \rho X + \text{bruit indépendant}$, en unités standardisées.
+4. **Aléa en deux étapes ?** Conditionne sur la première, puis utilise les formules totales.
+5. **Un signal ?** Raisonne en précisions.
+6. **Contrôle** : que donnent $\rho = 0$, $\rho = 1$ et $\rho = -1$ ?
+</Bloc>
+
+## Lexique
+
+<div class="defile">
+
+| Français | Anglais |
+|---|---|
+| Covariance, corrélation | Covariance, correlation |
+| Semi-définie positive | Positive semi-definite |
+| Vecteur gaussien | Multivariate normal, jointly normal |
+| Espérance totale | Law of total expectation, tower property |
+| Décomposition de la variance | Law of total variance |
+| Prévision | Forecast, prediction |
+| Régression vers la moyenne | Regression to the mean |
+| Ratio de couverture | Hedge ratio |
+| Diversification | Diversification |
+| Bruit, signal | Noise, signal |
+| Précision | Precision |
+
+</div>

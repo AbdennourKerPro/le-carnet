@@ -1,0 +1,63 @@
+---
+const reglages = [
+  { nom: 'd', texte: 'Degré du polynôme', min: 1, max: 11, pas: 1, val: 9 },
+  { nom: 'l', texte: 'Pénalité ridge', min: 0, max: 20, pas: 1, val: 0 },
+  { nom: 'e', texte: 'Échantillon', min: 1, max: 30, pas: 1, val: 1 },
+];
+---
+<regularisation-carnet class="ui">
+  <p class="res" role="status"></p>
+  <svg viewBox="0 0 640 300" role="img" aria-label="Points observés, polynôme ajusté et vraie courbe"></svg>
+  <p class="detail"></p>
+  <div class="reglages">
+    {reglages.map((r) => (
+      <label><span>{r.texte} : <output class="chiffres" name={`o-${r.nom}`}></output></span>
+        <input type="range" name={r.nom} min={r.min} max={r.max} step={r.pas} value={r.val} /></label>
+    ))}
+  </div>
+</regularisation-carnet>
+<style>
+  .res { font-weight: 600; margin-bottom: .6rem; }
+  svg { width: 100%; height: auto; display: block; }
+  svg :global(.aj) { fill: none; stroke: var(--achat); stroke-width: 3; }
+  svg :global(.vrai) { fill: none; stroke: var(--encre); stroke-width: 2; stroke-dasharray: 7 5; }
+  svg :global(.pt) { fill: var(--vente); }
+  svg :global(.axe) { stroke: var(--encre); stroke-width: 1.5; }
+  .detail { margin: .4rem 0 1rem; }
+  .reglages { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .8rem 1.6rem; }
+  input { padding: 0; width: 100%; display: block; }
+</style>
+<script>
+  import { normales, resoudre } from '../lib/lois';
+  customElements.define('regularisation-carnet', class extends HTMLElement {
+    connectedCallback() {
+      const v = (n: string) => Number(this.querySelector<HTMLInputElement>(`[name=${n}]`)!.value);
+      const f = (x: number, d = 2) => x > 99 ? 'plus de 99' : x.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
+      const N = 14, BRUIT = 0.35, vraie = (x: number) => Math.sin(2.6 * x) + 0.4 * x;
+      const xs = Array.from({ length: N }, (_, i) => -1 + (2 * i) / (N - 1));
+      // Base de Legendre, normalisée : même espace que les polynômes ordinaires, mais calcul stable.
+      const base = (x: number, d: number) => { const p = [1, x]; for (let k = 2; k <= d; k++) p.push(((2 * k - 1) * x * p[k - 1] - (k - 1) * p[k - 2]) / k); return p.slice(0, d + 1).map((q, k) => q * Math.sqrt(2 * k + 1)); };
+      const X = (x: number) => 320 + 290 * x, Y = (y: number) => 150 - 62 * Math.max(-2.6, Math.min(2.6, y));
+      const tracer = () => {
+        const d = v('d'), lam = v('l') ? 10 ** (-2 + v('l') / 5) : 0, g = normales(100 + v('e'));
+        for (let i = 0; i < 20; i++) g();
+        const ys = xs.map((x) => vraie(x) + BRUIT * g()), P = xs.map((x) => base(x, d));
+        const A = Array.from({ length: d + 1 }, (_, a) => Array.from({ length: d + 1 }, (_, b) => P.reduce((s, p) => s + p[a] * p[b], 0) + (a === b && a ? lam : 0)));
+        const c = resoudre(A, Array.from({ length: d + 1 }, (_, a) => P.reduce((s, p, i) => s + p[a] * ys[i], 0)));
+        const aj = (x: number) => base(x, d).reduce((s, p, k) => s + p * c[k], 0);
+        const grille = Array.from({ length: 201 }, (_, i) => -1 + i / 100);
+        const app = Math.sqrt(xs.reduce((s, x, i) => s + (ys[i] - aj(x)) ** 2, 0) / N);
+        const nouv = Math.sqrt(BRUIT ** 2 + grille.reduce((s, x) => s + (aj(x) - vraie(x)) ** 2, 0) / 201);
+        const dire = (o: string, t: string) => { this.querySelector(`[name=o-${o}]`)!.textContent = t; };
+        dire('d', String(d)); dire('l', lam ? lam.toLocaleString('fr-FR', { maximumSignificantDigits: 2 }) : 'aucune'); dire('e', `n°\u00a0${v('e')}`);
+        const trait = (h: (x: number) => number) => grille.map((x) => `${X(x).toFixed(1)},${Y(h(x)).toFixed(1)}`).join(' ');
+        this.querySelector('svg')!.innerHTML = `<line class="axe" x1="20" x2="620" y1="150" y2="150" /><polyline class="vrai" points="${trait(vraie)}" /><polyline class="aj" points="${trait(aj)}" />` +
+          xs.map((x, i) => `<circle class="pt" cx="${X(x).toFixed(1)}" cy="${Y(ys[i]).toFixed(1)}" r="6" />`).join('');
+        this.querySelector('.res')!.textContent = `Erreur typique : ${f(app)} sur les points, ${f(nouv)} sur de nouveaux points.`;
+        this.querySelector('.detail')!.textContent = `Le bruit seul vaut ${f(BRUIT)}\u00a0: aucune méthode ne peut faire mieux en moyenne sur de nouveaux points.`;
+      };
+      this.querySelectorAll('input').forEach((e) => e.addEventListener('input', tracer));
+      tracer();
+    }
+  });
+</script>

@@ -1,0 +1,66 @@
+---
+const reglages = [
+  { nom: 'i', texte: 'Volatilité payée', min: 5, max: 60, pas: 1, val: 20 },
+  { nom: 'r', texte: 'Volatilité réalisée', min: 5, max: 60, pas: 1, val: 20 },
+  { nom: 'n', texte: 'Nombre d’ajustements', min: 1, max: 120, pas: 1, val: 12 },
+];
+---
+<couverture-carnet class="ui">
+  <p class="res" role="status"></p>
+  <svg viewBox="0 0 640 260" role="img" aria-label="Répartition des gains de 500 couvertures simulées"></svg>
+  <p class="detail"></p>
+  <div class="reglages">
+    {reglages.map((r) => (
+      <label><span>{r.texte} : <output class="chiffres" name={`o-${r.nom}`}></output></span>
+        <input type="range" name={r.nom} min={r.min} max={r.max} step={r.pas} value={r.val} /></label>
+    ))}
+  </div>
+</couverture-carnet>
+<style>
+  .res { font-weight: 600; margin-bottom: .6rem; }
+  svg { width: 100%; height: auto; display: block; }
+  svg :global(.plus) { fill: var(--achat); }
+  svg :global(.moins) { fill: var(--vente); }
+  svg :global(.axe) { stroke: var(--encre); stroke-width: 1.5; }
+  svg :global(text) { fill: currentColor; font-size: 17px; text-anchor: middle; }
+  @media (max-width: 600px) { svg :global(text) { font-size: 24px; } }
+  .detail { margin: .4rem 0 1rem; }
+  .reglages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: .8rem 1.6rem; }
+  @media (max-width: 40rem) { .reglages { grid-template-columns: 1fr; } }
+  input { padding: 0; width: 100%; display: block; }
+</style>
+<script>
+  import { Phi, normales } from '../lib/lois';
+  customElements.define('couverture-carnet', class extends HTMLElement {
+    connectedCallback() {
+      const v = (n: string) => Number(this.querySelector<HTMLInputElement>(`[name=${n}]`)!.value);
+      const f = (x: number, d = 2) => (Math.abs(x) < 0.5 * 10 ** -d ? 0 : x).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '\u2212');
+      const N = 500, T = 0.25;
+      const tracer = () => {
+        const si = v('i') / 100, sr = v('r') / 100, n = v('n'), tirer = normales(7), z = Array.from({ length: N * n }, tirer), h = T / n;
+        for (const k of ['i', 'r']) this.querySelector(`[name=o-${k}]`)!.textContent = `${v(k)}\u00a0%`;
+        this.querySelector('[name=o-n]')!.textContent = String(n);
+        const prix = 100 * (2 * Phi((si * Math.sqrt(T)) / 2) - 1);
+        // Achat d’un call à la monnaie à trois mois, couvert avec le delta de la volatilité payée, taux nul.
+        const g = Array.from({ length: N }, (_, j) => {
+          let S = 100, gain = -prix;
+          for (let k = 0; k < n; k++) {
+            const e = si * Math.sqrt(T - k * h), delta = Phi(Math.log(S / 100) / e + e / 2), S1 = S * Math.exp((-sr * sr * h) / 2 + sr * Math.sqrt(h) * z[j * n + k]);
+            gain -= delta * (S1 - S); S = S1;
+          }
+          return gain + Math.max(0, S - 100);
+        });
+        const moy = g.reduce((a, b) => a + b, 0) / N, et = Math.sqrt(g.reduce((a, b) => a + (b - moy) ** 2, 0) / (N - 1)), pos = g.filter((x) => x > 0).length / N;
+        const B = 10, c = Array(2 * B).fill(0) as number[];
+        for (const x of g) c[Math.min(2 * B - 1, Math.max(0, Math.floor(x) + B))]++;
+        const m = Math.max(...c), L = 580 / (2 * B);
+        this.querySelector('svg')!.innerHTML = c.map((k, i) => `<rect class="${i < B ? 'moins' : 'plus'}" x="${(30 + i * L + 1).toFixed(1)}" width="${(L - 2).toFixed(1)}" y="${(215 - (195 * k) / m).toFixed(1)}" height="${((195 * k) / m).toFixed(1)}" />`).join('') +
+          `<line class="axe" x1="30" x2="610" y1="215" y2="215" />` + [-10, -5, 0, 5, 10].map((x) => `<text x="${30 + (x + B) * L}" y="246">${x < 0 ? '\u2212' : ''}${Math.abs(x)}</text>`).join('');
+        this.querySelector('.res')!.textContent = `Gain moyen : ${f(moy)}. Écart type : ${f(et)}. Gagnant dans ${Math.round(100 * pos)}\u00a0% des cas.`;
+        this.querySelector('.detail')!.textContent = `Gain final de ${N} achats d’un call à trois mois, couverts en delta. Action à 100, call payé ${f(prix)}. Les valeurs extrêmes sont regroupées au bord.`;
+      };
+      this.querySelectorAll('input').forEach((e) => e.addEventListener('input', tracer));
+      tracer();
+    }
+  });
+</script>

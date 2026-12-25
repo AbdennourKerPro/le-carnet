@@ -1,0 +1,380 @@
+---
+numero: 10
+duree: environ 7 heures avec les exercices
+objectifs:
+  - Poser un test, avec ses deux types d’erreur
+  - Dire ce qu’est une p-value, et surtout ce qu’elle n’est pas
+  - Choisir le bon test selon les données
+  - Calculer une puissance et une taille d’échantillon
+  - Corriger pour des tests multiples, par Bonferroni, Holm ou Benjamini-Hochberg
+  - Repérer un résultat obtenu à force de chercher
+sources:
+  - titre: Wasserman, All of Statistics
+    detail: Chapitre 10, « Hypothesis Testing and p-values ». La référence principale.
+    url: https://doi.org/10.1007/978-0-387-21736-9
+  - titre: MIT 18.05, Introduction to Probability and Statistics, printemps 2022
+    detail: Cours 17 à 19, « NHST » I à III, et cours 20, qui les compare à l’approche bayésienne. Le plus accessible.
+    url: https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/pages/classes-reading-and-in-class-materials/
+  - titre: Efron et Hastie, Computer Age Statistical Inference
+    detail: Chapitre 15, « Large-Scale Hypothesis Testing and FDRs ». En approfondissement.
+    url: https://hastie.su.domains/CASI/
+  - titre: Wasserstein et Lazar (2016), The ASA Statement on p-Values
+    detail: The American Statistician, volume 70, pages 129 à 133. Six principes sur l’usage des p-values, en quelques pages.
+    url: https://doi.org/10.1080/00031305.2016.1154108
+  - titre: Benjamini et Hochberg (1995), Controlling the False Discovery Rate
+    detail: Journal of the Royal Statistical Society, série B, volume 57, pages 289 à 300. L’origine de la procédure. En approfondissement.
+    url: https://doi.org/10.1111/j.2517-6161.1995.tb02031.x
+  - titre: Harvey, Liu et Zhu (2016), … and the Cross-Section of Expected Returns
+    detail: Review of Financial Studies, volume 29, pages 5 à 68. Les tests multiples appliqués à la recherche en finance. En approfondissement.
+    url: https://doi.org/10.1093/rfs/hhv059
+  - titre: White (2000), A Reality Check for Data Snooping
+    detail: Econometrica, volume 68, pages 1097 à 1126. Tester la meilleure de plusieurs stratégies. En approfondissement.
+    url: https://doi.org/10.1111/1468-0262.00152
+---
+import Decouvertes from '../../components/Decouvertes.astro';
+
+Une stratégie a gagné de l’argent l’an dernier. Talent ou hasard ? Un test répond à une question plus modeste : **si tout n’était que hasard, ce résultat serait-il surprenant ?** Bien utilisé, il protège des fausses découvertes. Mal utilisé, il en fabrique.
+
+## Poser un test
+
+<Bloc genre="definition" titre="Hypothèses et région de rejet">
+- L’**hypothèse nulle** $H_0$ est celle que l’on garde tant que les données ne la contredisent pas nettement : « la stratégie n’a pas d’avantage ».
+- L’**alternative** $H_1$ est ce que l’on espère montrer : « elle en a un ».
+- Une **statistique de test** est un nombre calculé sur les données, dont on connaît la loi sous $H_0$.
+- On **rejette** $H_0$ si cette statistique tombe dans une région choisie d’avance.
+</Bloc>
+
+<div class="defile">
+
+| | On garde $H_0$ | On rejette $H_0$ |
+|---|---|---|
+| $H_0$ est vraie | Correct | **Erreur de type I** : fausse découverte |
+| $H_0$ est fausse | **Erreur de type II** : découverte manquée | Correct |
+
+</div>
+
+Le **niveau** $\alpha$ est la probabilité maximale de rejeter $H_0$ quand elle est vraie. On le fixe avant de regarder les données, souvent à 5 % ou 1 %. La **puissance** est la probabilité de rejeter $H_0$ quand elle est fausse. Elle dépend de la taille du vrai effet. Avec les mêmes données, abaisser $\alpha$ réduit aussi la puissance.
+
+Si $H_0$ regroupe plusieurs valeurs, par exemple « la moyenne est négative ou nulle », on retient la pire : ici, le risque de fausse découverte est le plus grand pour une moyenne exactement nulle, et c’est elle qui fixe le niveau.
+
+Un test est **unilatéral** (*one-sided*) si l’on ne cherche l’effet que dans un sens, **bilatéral** (*two-sided*) si l’on accepte les deux. Le choix se fait avant de voir le résultat.
+
+<Bloc genre="exemple" titre="Une pièce lancée 100 fois">
+$H_0$ : la pièce est équilibrée. Sous $H_0$, le nombre de faces a pour moyenne 50 et pour écart type 5. On rejette, au niveau 5 % bilatéral, si le résultat s’écarte de 50 de plus de $1{,}96 \times 5 = 9{,}8$, donc de 10 ou plus. Avec 58 faces, on ne rejette pas. Cela ne prouve pas que la pièce est équilibrée : 58 est aussi très compatible avec $p = 0{,}55$.
+
+Le calcul par la loi normale est approché. Le niveau exact de cette règle est de 5,7 % ; pour rester sous 5 %, il faudrait un écart d’au moins 11 (3,5 %).
+</Bloc>
+
+<Bloc genre="piege" titre="Ne pas rejeter n’est pas prouver">
+« Nous n’avons pas trouvé d’effet » peut vouloir dire que l’effet n’existe pas, ou que l’on avait trop peu de données. Donne l’**intervalle de confiance** : s’il va de $-0{,}1$ à $+0{,}1$, l’effet est petit ; s’il va de $-3$ à $+5$, tu n’as rien appris.
+</Bloc>
+
+### Le lien avec les intervalles
+
+Un intervalle de confiance à 95 % contient exactement les valeurs que l’on ne rejetterait pas au niveau 5 % bilatéral, si l’on utilise la même méthode pour les deux. L’intervalle dit donc plus que le test : il donne aussi la taille plausible de l’effet.
+
+## La p-value
+
+<Bloc genre="definition" titre="p-value">
+La probabilité, **si $H_0$ est vraie**, d’obtenir un résultat au moins aussi extrême que celui observé. C’est aussi le plus petit niveau auquel on rejetterait $H_0$.
+</Bloc>
+
+On rejette donc au niveau $\alpha$ quand la p-value est inférieure ou égale à $\alpha$. Pour une statistique $Z$ de loi $\mathcal N(0, 1)$ sous $H_0$ et une valeur observée $z$, elle vaut $1 - \Phi(z)$ si l’on cherche un effet positif, et $2\big(1 - \Phi(\lvert z \rvert)\big)$ en bilatéral.
+
+<Bloc genre="theoreme" titre="La loi d’une p-value">
+Si la statistique a une loi continue, connue sous $H_0$, la p-value suit, **sous $H_0$**, une loi uniforme sur $[0, 1]$.
+</Bloc>
+
+<Preuve>
+Soit $T$ la statistique, de répartition $F$ sous $H_0$, avec rejet pour les grandes valeurs. La p-value est $1 - F(T)$. Or $F(T)$ est uniforme quand $F$ est continue (chapitre 4), donc $1 - F(T)$ aussi.
+</Preuve>
+
+Autrement dit, sans aucun effet, une p-value entre 0 et $0{,}03$ n’est pas plus rare qu’une p-value entre $0{,}50$ et $0{,}53$ : sur 100 tests sans effet, il y en a en moyenne 5 sous $0{,}05$. Si l’effet existe, les p-values se concentrent près de 0. Si la loi est discrète, la p-value est un peu trop prudente : $P(\text{p-value} \le \alpha) \le \alpha$.
+
+<Bloc genre="piege" titre="Ce qu’une p-value ne dit pas">
+- Ce n’est **pas** la probabilité que $H_0$ soit vraie.
+- Ce n’est **pas** la probabilité que le résultat soit « dû au hasard ».
+- Elle ne mesure **pas** la taille de l’effet : avec assez de données, un effet minuscule donne une p-value minuscule.
+- Un résultat à $0{,}04$ et un autre à $0{,}06$ disent presque la même chose.
+
+L’association américaine de statistique a publié en 2016 une déclaration pour rappeler ces points.
+</Bloc>
+
+### De la p-value à la probabilité
+
+La confusion vient de l’inversion du conditionnement, comme pour le test médical du chapitre 2. Pour passer à la probabilité que $H_0$ soit vraie, il faut une fréquence de base.
+
+Sur 1 000 stratégies testées, 100 ont un vrai avantage. Le test a un niveau de 5 % et une puissance de 80 %. Il signale $0{,}8 \times 100 = 80$ bonnes stratégies et $0{,}05 \times 900 = 45$ mauvaises. Parmi les 125 résultats « significatifs », $\frac{45}{125} = 36\,\%$ sont faux. En général, si une part $\pi$ des hypothèses testées cache un vrai effet et si $w$ est la puissance,
+
+$$
+P(H_0 \mid \text{rejet}) = \frac{\alpha (1 - \pi)}{\alpha(1 - \pi) + w\,\pi}.
+$$
+
+<Bloc genre="theoreme" titre="Une borne utile">
+Soit $Z$ de loi $\mathcal N(\mu, 1)$, avec $\mu = 0$ sous $H_0$. Quelle que soit la valeur de $\mu$ sous $H_1$, le rapport de vraisemblance en faveur de $H_1$ est d’au plus $e^{z^2/2}$.
+</Bloc>
+
+<Preuve>
+Le rapport vaut $\exp\left(\mu z - \frac{\mu^2}{2}\right)$, maximal en $\mu = z$.
+</Preuve>
+
+Pour $z = 1{,}96$, ce maximum vaut $6{,}8$. Si $H_0$ et $H_1$ étaient aussi probables l’une que l’autre au départ, $H_0$ garde donc une probabilité d’au moins $\frac{1}{1 + 6{,}8} \approx 13\,\%$, bien plus que 5 %. Et si $H_1$ était peu plausible au départ, beaucoup plus.
+
+## Les tests à connaître
+
+Presque tous ont la même forme : **un écart, divisé par son erreur type**.
+
+<div class="defile">
+
+| Question | Statistique | Loi sous $H_0$ |
+|---|---|---|
+| Une moyenne vaut-elle $\mu_0\text{ ?}$ | $\dfrac{\bar X - \mu_0}{S/\sqrt n}$ | Student $t_{n-1}$ (données normales), ou à peu près normale ($n$ grand) |
+| Une proportion vaut-elle $p_0\text{ ?}$ | $\dfrac{\hat p - p_0}{\sqrt{p_0(1-p_0)/n}}$ | à peu près normale, ou binomiale exacte |
+| Deux moyennes sont-elles égales ? | $\dfrac{\bar X - \bar Y}{\sqrt{S_X^2/n + S_Y^2/m}}$ | à peu près normale, ou Student à degrés de liberté ajustés (test de **Welch**) |
+| Les fréquences suivent-elles une loi donnée ? | $\sum \dfrac{(O - E)^2}{E}$ | à peu près chi-deux |
+| Les données suivent-elles une répartition $F\text{ ?}$ | ${\sup \lvert \hat F_n - F \rvert}$ | Kolmogorov-Smirnov |
+
+</div>
+
+**Deux échantillons.** La formule de Welch suppose les deux échantillons indépendants. Pour comparer deux proportions, on calcule l’erreur type avec la proportion commune $\hat p$, car $H_0$ les suppose égales : $\sqrt{\hat p(1 - \hat p)\left(\frac1n + \frac1m\right)}$.
+
+**Le chi-deux de Pearson.** $O$ est l’effectif observé dans une catégorie, et $E$ l’effectif attendu sous $H_0$. Avec $k$ catégories, le nombre de degrés de liberté est $k - 1$, moins un par paramètre estimé sur les données. L’approximation demande des effectifs attendus assez grands, d’au moins 5 environ. Pour tester l’indépendance de deux variables dans un tableau à $r$ lignes et $c$ colonnes, l’effectif attendu est $\frac{\text{total ligne} \times \text{total colonne}}{\text{total}}$, avec $(r-1)(c-1)$ degrés de liberté.
+
+**Kolmogorov-Smirnov.** Pour $n$ grand, le seuil à 5 % est d’environ $\frac{1{,}36}{\sqrt n}$. Il n’est valable que si $F$ est continue et fixée d’avance. Si tu ajustes d’abord une normale aux données, l’écart est plus petit et ce seuil ne convient plus.
+
+<Bloc genre="methode" titre="Comparer deux stratégies sur les mêmes jours">
+Travaille sur la **différence** quotidienne $D_i = X_i - Y_i$, et teste si sa moyenne est nulle. C’est un test **apparié** (*paired*). Comme $\operatorname{Var}(D) = \sigma_X^2 + \sigma_Y^2 - 2\operatorname{Cov}(X, Y)$, une forte corrélation positive rend la différence bien plus précise. Traiter les deux séries comme indépendantes gâcherait cette information.
+</Bloc>
+
+<Bloc genre="piege" titre="Comparer des étoiles">
+La stratégie A est significative, la stratégie B ne l’est pas. On ne peut pas en conclure que A est meilleure que B : il faut tester **la différence**. Un gain de $25 \pm 10$ et un gain de $10 \pm 10$ ne sont séparés que d’environ une erreur type.
+</Bloc>
+
+### Sans hypothèse sur la loi
+
+<Bloc genre="methode" titre="Test de permutation">
+Deux groupes, et $H_0$ : ils viennent de la même loi. Sous $H_0$, les étiquettes sont interchangeables.
+
+1. Calcule l’écart entre les groupes, par exemple la différence des moyennes.
+2. Mélange les étiquettes au hasard, et recalcule l’écart. Recommence $B$ fois.
+3. La p-value est la proportion d’écarts au moins aussi extrêmes que le vrai, qu’on compte lui aussi : $\frac{1 + \text{nombre}}{1 + B}$.
+</Bloc>
+
+Le test est exact, quels que soient la loi et le nombre de données, si les observations sont bien interchangeables sous $H_0$. Pour une seule série **symétrique** autour de 0 sous $H_0$, on change au hasard le signe de chaque observation au lieu de mélanger des étiquettes. Des jours dépendants ne sont pas interchangeables : comme pour le bootstrap, il faut alors travailler par blocs, et le test devient approché.
+
+Attention à ce que l’on rejette : « même loi », et pas forcément « même moyenne ». Si les variances et les tailles des deux groupes sont très différentes, ce test peut rejeter souvent alors que les moyennes sont égales.
+
+### Le meilleur test possible
+
+<Bloc genre="theoreme" titre="Lemme de Neyman-Pearson">
+On teste une loi $f_0$ contre une loi $f_1$, toutes deux entièrement connues. Si le test qui rejette quand $\frac{f_1(x)}{f_0(x)} > c$ a pour niveau $\alpha$, aucun test de niveau au plus $\alpha$ n’est plus puissant.
+</Bloc>
+
+<Preuve>
+Soit $\varphi(x) = 1$ si ce test rejette et 0 sinon, et $\varphi'$ la même fonction pour un autre test. Là où $f_1 - c f_0 > 0$, $\varphi = 1 \ge \varphi'$ ; ailleurs, $\varphi = 0 \le \varphi'$. Donc $\int (\varphi - \varphi')(f_1 - c f_0) \ge 0$. La différence de puissance vaut ainsi au moins $c(\alpha - \alpha') \ge 0$.
+</Preuve>
+
+Quand il reste des paramètres inconnus, on compare les vraisemblances maximales sous $H_0$ et sans contrainte. Sous des conditions de régularité, et pour $n$ grand, $2(\ell_{\text{libre}} - \ell_{H_0})$ suit à peu près sous $H_0$ une loi du chi-deux, avec un degré de liberté par contrainte (théorème de Wilks, admis). C’est de là que venait le seuil $3{,}84$ du chapitre 9.
+
+Par exemple, avec 60 faces sur 100 lancers, on compare $\hat p = 0{,}6$ à $p = 0{,}5$ : $2(60\ln 1{,}2 + 40\ln 0{,}8) \approx 4{,}03$. On rejette tout juste, comme avec $z^2 = 2^2 = 4$.
+
+## La puissance
+
+<Bloc genre="methode" titre="Combien de données ?">
+Test unilatéral sur une moyenne, d’écart type $\sigma$ connu, pour un vrai effet $\delta > 0$. On rejette si $\frac{\bar X \sqrt n}{\sigma} > z_{1 - \alpha}$, où $z_q$ est le quantile d’ordre $q$ de la normale. La puissance est
+
+$$
+\Phi\left(\frac{\delta \sqrt n}{\sigma} - z_{1-\alpha}\right).
+$$
+
+Pour atteindre une puissance $1 - \beta$, il faut
+
+$$
+n = \left(\frac{(z_{1-\alpha} + z_{1-\beta})\,\sigma}{\delta}\right)^2.
+$$
+
+Repère : au niveau 2,5 % unilatéral avec 80 % de puissance, $1{,}96 + 0{,}84 = 2{,}8$, donc $n \approx 8\,\frac{\sigma^2}{\delta^2}$.
+</Bloc>
+
+En bilatéral au niveau 5 %, le même repère convient : la probabilité de rejeter du mauvais côté est négligeable dès que la puissance est correcte.
+
+Pour **comparer deux groupes** indépendants de même taille, la variance de la différence est double : il faut $n \approx 16\,\frac{\sigma^2}{\delta^2}$ observations **par groupe**. C’est la formule des tests A/B.
+
+Pour une stratégie de ratio de Sharpe annuel $s$ sur $T$ années, la statistique de test vaut environ $\hat s \sqrt T$ (chapitre 9). Il faut donc $T \approx \frac{8}{s^2}$ années : 8 ans pour un ratio de 1, et 32 pour $0{,}5$. À avantage égal par pari, ce ratio croît comme la racine du nombre de paris indépendants par an. C’est pourquoi l’on préfère les stratégies qui en font beaucoup : leur avantage se vérifie plus vite.
+
+<Bloc genre="piege" titre="Un test peu puissant exagère">
+Si la puissance est faible, seuls les résultats chanceux passent le seuil. Supposons que le vrai effet soit de 1 erreur type, et que l’on ne retienne que $Z > 1{,}96$. Le test réussit dans 17 % des cas, et l’effet mesuré vaut alors en moyenne $2{,}5$ fois le vrai. Un résultat significatif sur un petit échantillon doit donc être revu **à la baisse**.
+</Bloc>
+
+## Les tests multiples
+
+Avec $m$ tests indépendants au niveau $\alpha$, tous sans effet réel, la probabilité d’au moins une fausse découverte est
+
+$$
+1 - (1 - \alpha)^m.
+$$
+
+À 5 %, cela fait 40 % pour 10 tests et 99,4 % pour 100. Il faut donc décider **ce que l’on veut contrôler**.
+
+<Bloc genre="definition" titre="Deux objectifs">
+Sur $m$ tests, notons $R$ le nombre de rejets et $V$ le nombre de rejets à tort.
+
+- Le **FWER** (*family-wise error rate*) est $P(V \ge 1)$ : la probabilité d’**au moins une** erreur.
+- Le **FDR** (*false discovery rate*) est $E\left[\frac{V}{\max(R, 1)}\right]$ : la proportion moyenne d’erreurs parmi les découvertes.
+</Bloc>
+
+Le premier convient si une seule erreur coûte cher, par exemple mettre une stratégie en production. Le second convient pour trier beaucoup de signaux, dont chacun sera vérifié ensuite.
+
+### Contrôler la moindre erreur
+
+**Bonferroni** : rejette si la p-value est d’au plus $\frac\alpha m$. Le FWER est alors d’au plus $\alpha$, par simple addition des probabilités, même si les tests sont dépendants. On peut aussi multiplier chaque p-value par $m$ et la comparer à $\alpha$.
+
+<div class="defile">
+
+| Nombre de tests | Seuil sur $\lvert z \rvert$, à 5 % |
+|---|---|
+| 1 | 1,96 |
+| 10 | 2,81 |
+| 100 | 3,48 |
+| 1 000 | 4,06 |
+
+</div>
+
+Le seuil monte lentement. C’est une bonne nouvelle : un avantage net survit à beaucoup de tests.
+
+De tête, la plus grande de $m$ statistiques indépendantes sans effet est d’environ $\sqrt{2\ln m}$, et en pratique un peu moins : pour $m = 100$, la formule donne $3{,}0$ et la vraie moyenne est $2{,}5$.
+
+<Bloc genre="methode" titre="Holm">
+Range les p-values : $p_{(1)} \le \dots \le p_{(m)}$. Compare $p_{(1)}$ à $\frac\alpha m$, puis $p_{(2)}$ à $\frac{\alpha}{m-1}$, puis $p_{(3)}$ à $\frac{\alpha}{m-2}$, et ainsi de suite. Arrête-toi au premier échec, et rejette toutes les hypothèses d’avant.
+</Bloc>
+
+Holm donne la même garantie que Bonferroni, sans hypothèse de plus, et rejette toujours au moins autant. Il n’y a donc pas de raison de préférer Bonferroni, sauf sa simplicité.
+
+<Preuve titre="Pourquoi Holm fonctionne">
+Soit $m_0 \ge 1$ le nombre d’hypothèses nulles vraies. Considère la première d’entre elles à être rejetée, au rang $j$. Les $j - 1$ rejets précédents portent sur des hypothèses fausses, donc $j - 1 \le m - m_0$. Sa p-value est d’au plus $\frac{\alpha}{m - j + 1} \le \frac{\alpha}{m_0}$. La probabilité que l’une des $m_0$ vraies ait une p-value aussi petite est d’au plus $m_0 \times \frac{\alpha}{m_0} = \alpha$.
+</Preuve>
+
+### Contrôler la proportion d’erreurs
+
+<Bloc genre="methode" titre="Benjamini-Hochberg">
+1. Range les p-values : $p_{(1)} \le \dots \le p_{(m)}$.
+2. Trouve le **plus grand** $k$ tel que $p_{(k)} \le \frac{k}{m}\,q$.
+3. Rejette les $k$ premières hypothèses, même si certaines dépassent leur propre seuil.
+</Bloc>
+
+<Bloc genre="theoreme" titre="Garantie">
+Si les p-values des hypothèses nulles vraies sont uniformes, indépendantes entre elles et des autres, le FDR vaut exactement $\frac{m_0}{m}\,q \le q$.
+</Bloc>
+
+<Preuve titre="Preuve par le théorème d’arrêt">
+Pour un seuil $t$, soit $V(t)$ le nombre de vraies nulles de p-value au plus $t$, et $R(t)$ le nombre total de p-values au plus $t$. Fais descendre $t$ de 1 vers 0. Sachant ce qu’on a vu jusqu’au seuil $t$, les $V(t)$ p-values nulles restantes sont uniformes sur $[0, t]$. Donc, pour $s < t$, il en reste en moyenne $\frac st V(t)$ au seuil $s$ : $\frac{V(t)}{t}$ est une **martingale**.
+
+Benjamini-Hochberg s’arrête au plus grand seuil $\tau$ tel que $m\tau \le q\max(R(\tau), 1)$. Rejeter les p-values d’au plus $\tau$ revient bien à appliquer la procédure : s’il y a des rejets, $\tau = \frac{qk}{m}$ ; sinon, $\tau = \frac qm$ et aucune p-value n’est en dessous.
+
+C’est un temps d’arrêt, et $\tau \ge \frac qm$, donc la martingale reste bornée par $\frac{m^2}{q}$. De plus, $m\tau = q\max(R(\tau), 1)$ : juste au-dessus de $\tau$, on a $mt > q\max(R(t), 1)$, et $R$ est continue à droite, donc l’inégalité inverse tient aussi en $\tau$. Ainsi
+
+$$
+\begin{aligned}
+\text{FDR} &= E\left[\frac{V(\tau)}{\max(R(\tau), 1)}\right] \\
+&= \frac qm\, E\left[\frac{V(\tau)}{\tau}\right] = \frac qm\, m_0,
+\end{aligned}
+$$
+
+car la martingale vaut $V(1) = m_0$ au départ.
+</Preuve>
+
+La garantie $\text{FDR} \le q$ tient aussi pour certaines dépendances positives, par exemple des statistiques gaussiennes unilatérales de corrélations positives ou nulles. Pour une dépendance quelconque, il suffit de diviser $q$ par $1 + \frac12 + \dots + \frac1m$ (admis). Et c’est une moyenne : sur **une** expérience donnée, la proportion d’erreurs peut être bien plus élevée.
+
+Choisis la part de stratégies qui ont un vrai avantage, la taille de cet avantage en erreurs types, et le seuil du test. Les deux courbes montrent la loi de la statistique $Z$, sans avantage et avec :
+
+<Decouvertes />
+
+Baisse la part de vraies stratégies à 1 % : au seuil habituel, les trois quarts des découvertes deviennent fausses, sans que le test ait changé.
+
+### Le vrai nombre de tests
+
+La difficulté n’est pas la formule, mais $m$. Il faut compter **tout ce qui a été essayé** : les paramètres, les périodes, les actifs, les façons de nettoyer les données, et ce que tes collègues ont essayé avant toi. Essayer des analyses jusqu’à passer le seuil s’appelle le *p-hacking*.
+
+On peut aussi se tromper sans jamais lancer de second test : si l’analyse a été choisie **après** avoir vu les données, d’autres données auraient conduit à un autre choix. On parle de *garden of forking paths*.
+
+Harvey, Liu et Zhu (2016) ont étudié les centaines de « facteurs » publiés, ces caractéristiques censées expliquer les rendements des actions. Vu le nombre d’essais, ils proposent d’exiger d’un nouveau facteur une statistique supérieure à 3, et non à 2.
+
+<Bloc genre="methode" titre="Tester la meilleure de m stratégies">
+Bonferroni est trop sévère si les stratégies se ressemblent. On peut simuler directement la loi du **maximum** sans avantage :
+
+1. Calcule la statistique de chaque stratégie et garde la plus grande.
+2. Simule des données **sans avantage**. Si les rendements sont symétriques, change au hasard le signe de jours entiers. Sinon, retire d’abord à chaque stratégie **sa propre moyenne**, puis tire des jours avec remise. Prends les **mêmes jours pour toutes** : leur corrélation est ainsi conservée.
+3. Recalcule le maximum à chaque fois.
+4. La p-value est $\frac{1 + \text{nombre}}{1 + B}$, où l’on compte les maximums simulés au moins aussi grands que le vrai, sur $B$ simulations.
+
+C’est l’idée de White (2000). Si les jours sont dépendants, on procède par blocs (chapitre 9).
+</Bloc>
+
+La protection la plus simple reste un échantillon **jamais regardé**, sur lequel on teste une seule fois la stratégie retenue. Dès que tu l’utilises pour choisir, il ne protège plus.
+
+## Regarder avant la fin
+
+Tu testes chaque jour, et tu t’arrêtes dès que $\lvert z \rvert \ge 1{,}96$. Sans aucun effet, voici la probabilité de crier victoire au moins une fois, pour des regards régulièrement espacés :
+
+<div class="defile">
+
+| Nombre de regards | Fausse alerte |
+|---|---|
+| 1 | 5 % |
+| 2 | 8,3 % |
+| 5 | 14 % |
+| 10 | 19 % |
+| 20 | 25 % |
+| 252 | 44 % |
+
+</div>
+
+Et cette probabilité tend vers 1 si l’on continue sans fin (chapitre 8). Trois solutions :
+
+- **Fixer la date à l’avance**, et ne décider qu’une fois.
+- **Prévoir les regards**, avec un seuil plus sévère à chacun. Bonferroni sur le nombre de regards convient, en restant prudent.
+- **Utiliser un rapport de vraisemblance.** Le test qui rejette dès que $L_n \ge \frac1\alpha$ garde un niveau d’au plus $\alpha$, quel que soit le moment où l’on s’arrête (chapitre 8). Il faut que $H_0$ et $H_1$ soient deux lois fixées d’avance : si l’on estime l’effet sur les mêmes données pour maximiser $L_n$, la garantie disparaît.
+
+En ajoutant un seuil bas, pour abandonner quand les données favorisent $H_0$, on obtient le test **séquentiel** de Wald. À erreurs égales, il décide en moyenne plus vite qu’un test à taille fixe si $H_0$ ou $H_1$ est exactement vraie. Pour un effet entre les deux, il peut être plus long.
+
+## Tester sur les marchés
+
+- **Des jours dépendants** : la formule habituelle sous-estime en général l’erreur type si les gains sont corrélés positivement. Corrige-la, ou travaille par blocs (chapitre 9).
+- **Des jours communs** : cent stratégies testées sur la même année partagent la même chance. Leurs résultats sont corrélés, et une bonne année les rend toutes « significatives » ensemble.
+- **Les absents** : si les données ne contiennent que les actions qui existent encore, les faillites ont disparu et tout paraît meilleur. C’est le **biais du survivant** (*survivorship bias*).
+- **La taille compte** : un avantage très significatif peut être plus petit que les coûts. Compare l’intervalle de confiance aux coûts, pas à zéro.
+- **La raison compte** : un résultat que tu sais expliquer avant de le voir part d’un meilleur a priori qu’une coïncidence trouvée par un ordinateur.
+
+## La méthode à l’oral
+
+<Bloc genre="methode" titre="Face à « est-ce significatif ? »">
+1. **Énonce $H_0$ et $H_1$**, et le sens du test.
+2. **Écart divisé par erreur type.** Annonce l’ordre de grandeur en écarts types.
+3. **Vérifie les hypothèses** : indépendance, taille de l’échantillon, même loi.
+4. **Demande combien de choses ont été essayées**, et si la règle a été fixée avant.
+5. **Parle de la taille de l’effet**, avec un intervalle, puis des coûts.
+6. **Conclus sans exagérer.** « Les données seraient surprenantes sans avantage », et non « l’avantage est prouvé à 95 % ».
+</Bloc>
+
+## Lexique
+
+<div class="defile">
+
+| Français | Anglais |
+|---|---|
+| Hypothèse nulle, alternative | Null, alternative hypothesis |
+| Niveau | Significance level, size |
+| Puissance | Power |
+| Unilatéral, bilatéral | One-sided, two-sided |
+| Erreur de type I, de type II | Type I, type II error |
+| Test apparié | Paired test |
+| Test d’ajustement | Goodness-of-fit test |
+| Test de permutation | Permutation test |
+| Tests multiples | Multiple testing |
+| Probabilité d’au moins une erreur | Family-wise error rate (FWER) |
+| Taux de fausses découvertes | False discovery rate (FDR) |
+| Chercher jusqu’à trouver | Data snooping, data dredging |
+| Biais du survivant | Survivorship bias |
+| Échantillon jamais regardé | Holdout set |
+
+</div>

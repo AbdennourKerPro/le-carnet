@@ -1,0 +1,467 @@
+---
+numero: 11
+duree: environ 7 heures avec les exercices
+objectifs:
+  - Passer d’un a priori et de données à une loi a posteriori
+  - Reconnaître les lois conjuguées et calculer de tête
+  - Résumer une loi a posteriori selon le coût des erreurs
+  - Choisir un a priori et dire ce qu’il change
+  - Rétrécir plusieurs estimations bruitées à la fois
+  - Suivre une quantité qui bouge, avec le filtre de Kalman
+sources:
+  - titre: Gelman, Carlin, Stern, Dunson, Vehtari et Rubin, Bayesian Data Analysis, 3e édition
+    detail: Chapitre 2, « Single-parameter models », chapitre 5, « Hierarchical models », et chapitre 11, « Basics of Markov chain simulation ». La référence principale, en accès libre pour un usage non commercial.
+    url: https://sites.stat.columbia.edu/gelman/book/
+  - titre: Wasserman, All of Statistics
+    detail: Chapitre 11, « Bayesian Inference ». Vingt pages, avec un regard critique.
+    url: https://doi.org/10.1007/978-0-387-21736-9
+  - titre: MIT 18.05, Introduction to Probability and Statistics, printemps 2022
+    detail: Cours 11 à 16, sur la mise à jour bayésienne, et cours 20, qui compare les deux approches. Le plus accessible.
+    url: https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/pages/classes-reading-and-in-class-materials/
+  - titre: Efron et Hastie, Computer Age Statistical Inference
+    detail: Chapitre 3, « Bayesian Inference », chapitre 6, « Empirical Bayes », et chapitre 7, « James–Stein Estimation and Ridge Regression ». En approfondissement.
+    url: https://hastie.su.domains/CASI/
+  - titre: Efron et Morris (1975), Data Analysis Using Stein’s Estimator and its Generalizations
+    detail: Journal of the American Statistical Association, volume 70, pages 311 à 319. Le rétrécissement sur des données réelles. En approfondissement.
+    url: https://doi.org/10.1080/01621459.1975.10479864
+  - titre: Kalman (1960), A New Approach to Linear Filtering and Prediction Problems
+    detail: Journal of Basic Engineering, volume 82, pages 35 à 45. L’article d’origine du filtre. En approfondissement.
+    url: https://doi.org/10.1115/1.3662552
+  - titre: Black et Litterman (1992), Global Portfolio Optimization
+    detail: Financial Analysts Journal, volume 48, pages 28 à 43. Un a priori appliqué aux portefeuilles. En approfondissement.
+    url: https://doi.org/10.2469/faj.v48.n5.28
+---
+import Croyance from '../../components/Croyance.astro';
+
+Un trader a gagné 12 de ses 20 premiers paris. Quelle est la probabilité qu’il soit meilleur que le hasard ? Le chapitre 10 ne répond pas à cette question : une p-value suppose l’absence d’avantage, elle n’en donne pas la probabilité. Pour répondre, il faut dire ce que l’on croyait **avant** de voir les données. C’est l’approche bayésienne, et c’est aussi le raisonnement quotidien d’un market maker : une opinion, une information, une nouvelle opinion.
+
+## Le principe
+
+Le paramètre inconnu $\theta$ est traité comme une variable aléatoire. Sa loi décrit ce que tu sais, pas un hasard réel.
+
+<Bloc genre="definition" titre="A priori, vraisemblance, a posteriori">
+- L’**a priori** $\pi(\theta)$ est la loi de $\theta$ avant les données.
+- La **vraisemblance** $L(\theta) = p(x \mid \theta)$ est la probabilité, ou la densité, des données observées $x$.
+- L’**a posteriori** est la loi de $\theta$ sachant les données :
+
+$$
+\pi(\theta \mid x) = \frac{\pi(\theta)\, L(\theta)}{\int \pi(t)\, L(t)\, dt}.
+$$
+</Bloc>
+
+Le dénominateur ne dépend pas de $\theta$ : il sert seulement à obtenir une intégrale égale à 1. On écrit donc
+
+$$
+\text{a posteriori} \propto \text{a priori} \times \text{vraisemblance},
+$$
+
+où $\propto$ veut dire « proportionnel à ». Tout facteur sans $\theta$ peut être oublié en route. On rétablit la constante à la fin, souvent en reconnaissant une loi connue.
+
+<Bloc genre="exemple" titre="Trois pièces dans un sac">
+Trois pièces donnent face avec probabilité $\frac14$, $\frac12$ et $\frac34$. Tu en prends une au hasard et obtiens face. Les poids « a priori × vraisemblance » sont proportionnels à $1$, $2$ et $3$. Les probabilités a posteriori sont donc $\frac16$, $\frac13$ et $\frac12$.
+</Bloc>
+
+### Mettre à jour en plusieurs fois
+
+Si les observations sont indépendantes **sachant** $\theta$, l’a posteriori d’aujourd’hui sert d’a priori demain. Traiter les données une par une, en bloc ou dans un autre ordre donne le même résultat, car la vraisemblance totale est un produit.
+
+### Prévoir
+
+<Bloc genre="definition" titre="Loi prédictive">
+Pour une nouvelle observation $y$, indépendante des précédentes sachant $\theta$, on fait la moyenne sur les valeurs possibles de $\theta$ :
+
+$$
+p(y \mid x) = \int p(y \mid \theta)\, \pi(\theta \mid x)\, d\theta.
+$$
+</Bloc>
+
+Avec les trois pièces, après un face, la probabilité d’un second face est $\frac16 \times \frac14 + \frac13 \times \frac12 + \frac12 \times \frac34 = \frac{7}{12}$. Prendre seulement la pièce la plus probable donnerait $\frac34$ : ce serait oublier que l’on n’est pas sûr de la pièce.
+
+### Avant de voir les données
+
+<Bloc genre="theoreme" titre="On ne prévoit pas sa propre révision">
+Si $\theta$ a une variance finie, et si l’on fait la moyenne sur les données possibles,
+
+$$
+\begin{gathered}
+E\big[E[\theta \mid x]\big] = E[\theta], \\[.4em]
+E\big[\operatorname{Var}(\theta \mid x)\big] \le \operatorname{Var}(\theta).
+\end{gathered}
+$$
+</Bloc>
+
+C’est l’espérance totale et la décomposition de la variance du chapitre 5. Tes estimations successives forment donc une martingale (chapitre 8) : si tu sais dans quel sens tu vas changer d’avis en moyenne, change d’avis maintenant. Et l’incertitude diminue **en moyenne** seulement : certaines données surprenantes l’augmentent.
+
+## Les lois conjuguées
+
+Un a priori est **conjugué** à une vraisemblance si l’a posteriori reste dans la même famille. Il suffit alors de mettre à jour quelques nombres.
+
+<Bloc genre="theoreme" titre="Bêta et binomiale">
+Si $p$ suit a priori une loi bêta$(a, b)$ et si l’on observe $k$ succès en $n$ essais indépendants de probabilité $p$, alors $p$ suit a posteriori une loi bêta$(a + k,\ b + n - k)$. Sa moyenne est
+
+$$
+\frac{a + k}{a + b + n}.
+$$
+</Bloc>
+
+<Preuve>
+L’a priori est proportionnel à $p^{a-1}(1-p)^{b-1}$, et la vraisemblance à $p^k(1-p)^{n-k}$. Leur produit est proportionnel à $p^{a+k-1}(1-p)^{b+n-k-1}$ : c’est une densité bêta, à une constante près.
+</Preuve>
+
+Avec l’a priori uniforme, bêta$(1, 1)$, on retrouve $\frac{k+1}{n+2}$, la règle de succession du chapitre 4.
+
+L’a priori compte donc comme $a$ succès et $b$ échecs déjà vus. Sa **force** est $a + b$. La nouvelle moyenne est un compromis :
+
+$$
+\frac{a + b}{a + b + n} \cdot \frac{a}{a + b} + \frac{n}{a + b + n} \cdot \frac kn.
+$$
+
+<Bloc genre="exemple" titre="Le trader aux 12 paris gagnés sur 20">
+Avec un a priori uniforme, bêta$(1, 1)$, l’a posteriori est bêta$(13, 9)$ : moyenne 59 %, et une probabilité de 81 % que $p$ dépasse $\frac12$.
+
+Mais peu de traders sont loin de 50 %. Avec l’a priori bêta$(10, 10)$, l’a posteriori est bêta$(22, 18)$ : moyenne 55 %, et 74 % de chances que $p$ dépasse $\frac12$. Ici, l’a priori pèse exactement autant que les 20 paris.
+</Bloc>
+
+Choisis l’a priori et les données. Les trois courbes montrent la croyance de départ, la vraisemblance et le résultat :
+
+<Croyance />
+
+Garde la même part de réussites et augmente le nombre d’essais : la courbe finale quitte l’a priori et rejoint la vraisemblance.
+
+### Les autres familles à connaître
+
+La loi gamma$(a, b)$ a ici pour densité une constante fois $\lambda^{a-1}e^{-b\lambda}$. Sa moyenne est $\frac ab$.
+
+<div class="defile">
+
+| Données | A priori | A posteriori |
+|---|---|---|
+| $k$ succès en $n$ essais | bêta $(a, b)$ | bêta ${(a + k,\ b + n - k)}$ |
+| Poisson : $s$ événements en une durée $t$ | gamma $(a, b)$ | gamma ${(a + s,\ b + t)}$ |
+| $n$ durées exponentielles, de somme $s$ | gamma $(a, b)$ | gamma ${(a + n,\ b + s)}$ |
+| Effectifs $n_i$ par catégorie | Dirichlet $(a_i)$ | Dirichlet ${(a_i + n_i)}$ |
+| Normales de variance connue | normale | normale |
+
+</div>
+
+La loi de **Dirichlet** généralise la bêta à plusieurs catégories : ses composantes sont positives, de somme 1, et la moyenne de la $i$-ième est $\frac{a_i}{\sum a_j}$.
+
+Deux lois prédictives servent souvent :
+
+- **Bêta** $(a, b)$ : le prochain essai réussit avec probabilité $\frac{a}{a+b}$. Les essais suivants ne sont pas indépendants : chaque succès rend le suivant plus probable.
+- **Gamma** $(a, b)$ : la probabilité qu’aucun événement n’arrive pendant une durée $u$ est $\left(\frac{b}{b + u}\right)^a$. Le nombre d’événements suit une loi binomiale négative, plus dispersée qu’une loi de Poisson.
+
+<Bloc genre="theoreme" titre="Normale et normale">
+Si $\mu$ suit a priori $\mathcal N(m, \tau^2)$ et si l’on observe $n$ valeurs indépendantes de loi $\mathcal N(\mu, \sigma^2)$, avec $\sigma$ connu, l’a posteriori est normal. Les précisions s’ajoutent :
+
+$$
+\frac{1}{\text{variance}} = \frac{1}{\tau^2} + \frac{n}{\sigma^2},
+$$
+
+et la moyenne est $m + w(\bar x - m)$, avec $w = \frac{\tau^2}{\tau^2 + \sigma^2/n}$.
+</Bloc>
+
+C’est le calcul du chapitre 5, où le signal est la moyenne $\bar x$, de variance $\frac{\sigma^2}{n}$. L’a priori vaut autant que $\frac{\sigma^2}{\tau^2}$ observations.
+
+Pour prévoir une nouvelle valeur, on ajoute les deux incertitudes : la variance prédictive est celle de l’a posteriori **plus** $\sigma^2$.
+
+Si $\sigma$ est inconnu lui aussi, avec un a priori proportionnel à $\frac{1}{\sigma^2}$ sur $(\mu, \sigma^2)$, la quantité $\frac{\mu - \bar x}{s/\sqrt n}$ suit a posteriori une loi de Student à $n - 1$ degrés de liberté (admis). On retrouve les mêmes intervalles qu’au chapitre 9, avec une autre lecture.
+
+## Résumer et décider
+
+L’a posteriori est la réponse complète. Quand il faut donner **un** nombre, le bon choix dépend du coût des erreurs.
+
+<Bloc genre="theoreme" titre="Quel nombre annoncer ?">
+Le nombre $a$ qui minimise la perte moyenne a posteriori est
+
+- la **moyenne**, si la perte est $(\theta - a)^2$ ;
+- la **médiane**, si la perte est $\lvert \theta - a \rvert$ ;
+- le **quantile** d’ordre $\frac{c_-}{c_- + c_+}$, si chaque unité coûte $c_-$ quand $a$ est trop bas et $c_+$ quand $a$ est trop haut.
+</Bloc>
+
+<Preuve titre="Preuve pour le quantile">
+Augmente $a$ d’une petite quantité $\varepsilon$. Si $\theta > a$, tu économises $c_-\varepsilon$ ; sinon, tu paies $c_+\varepsilon$ de plus. À l’optimum, les deux effets se compensent en moyenne : $c_- P(\theta > a) = c_+ P(\theta \le a)$, d’où $P(\theta \le a) = \frac{c_-}{c_- + c_+}$. La médiane est le cas $c_- = c_+$. On suppose que $\theta$ a une densité.
+</Preuve>
+
+Le **mode** de l’a posteriori (*maximum a posteriori*, MAP) est la valeur la plus dense. Avec un a priori uniforme, c’est le maximum de vraisemblance. Il est facile à calculer, mais il ignore la forme de la loi. Comme la moyenne, il dépend du paramétrage ; la médiane, elle, suit tout changement monotone.
+
+<Bloc genre="definition" titre="Intervalle de crédibilité">
+Un intervalle qui contient $\theta$ avec probabilité 95 % **a posteriori**. On prend souvent les quantiles d’ordre 2,5 % et 97,5 %. Si la loi est très asymétrique, on peut préférer l’intervalle le plus court, qui garde les valeurs les plus denses.
+</Bloc>
+
+Pour le trader et l’a priori bêta$(10, 10)$, cet intervalle va de 40 % à 70 %.
+
+<Bloc genre="piege" titre="Crédibilité et confiance">
+« $\theta$ est dans cet intervalle avec probabilité 95 % » est une phrase correcte pour un intervalle de **crédibilité**, si l’on accepte l’a priori et le modèle. Pour un intervalle de **confiance**, les 95 % portent sur la procédure, répétée sur d’autres données. Les deux sont souvent proches quand il y a beaucoup de données, mais ils ne répondent pas à la même question.
+</Bloc>
+
+### Décider, ce n’est pas estimer
+
+Pour choisir une action, calcule le gain moyen de chacune sous l’a posteriori, puis prends la meilleure. Un pari qui rapporte 1 si $p > \frac12$ et coûte 5 sinon se refuse avec une probabilité de 74 %, car $0{,}74 - 5 \times 0{,}26 < 0$.
+
+L’information a aussi une valeur. Tester une stratégie incertaine peut valoir la peine même si elle paraît un peu moins bonne que la stratégie connue, car on pourra la garder si elle marche et l’abandonner sinon. C’est le compromis entre **explorer** et **exploiter**. Une règle simple, l’**échantillonnage de Thompson**, tire une valeur dans l’a posteriori de chaque stratégie et joue celle qui a tiré la plus grande.
+
+## Choisir l’a priori
+
+- **La fréquence de base.** Demande d’abord ce que valent les cas semblables : la plupart des stratégies testées n’ont pas d’avantage net.
+- **Un a priori peu informatif.** Il exclut les valeurs absurdes et laisse parler les données pour le reste. Pour une stratégie qui garde ses positions plusieurs jours, un ratio de Sharpe annuel de 10 mérite un poids très faible.
+- **Un contrôle du modèle.** Simule de nouvelles données avec l’a posteriori et compare-les aux vraies (*posterior predictive check*). En finance, la vraisemblance est souvent plus fausse que l’a priori : queues trop fines, jours supposés indépendants.
+- **Une analyse de sensibilité.** Refais le calcul avec un a priori optimiste et un autre sceptique. Si la décision change, les données ne suffisent pas : dis-le.
+
+<Bloc genre="piege" titre="« Uniforme » ne veut pas dire « sans opinion »">
+Si $p$ est uniforme sur $[0, 1]$, alors $p^2$ ne l’est pas : $P\left(p^2 \le \frac14\right) = P\left(p \le \frac12\right) = \frac12$. Être neutre sur un paramètre, c’est prendre parti sur un autre.
+</Bloc>
+
+L’**a priori de Jeffreys** évite ce problème de paramétrage : il est proportionnel à $\sqrt{I(\theta)}$, où $I$ est l’information de Fisher du chapitre 9. Pour une proportion, c’est la loi bêta$\left(\frac12, \frac12\right)$.
+
+<Preuve titre="Pourquoi Jeffreys ne dépend pas du paramétrage">
+Si $\varphi$ est une fonction dérivable de $\theta$, de dérivée jamais nulle, alors $I(\varphi) = I(\theta)\left(\frac{d\theta}{d\varphi}\right)^2$. Donc $\sqrt{I(\varphi)} = \sqrt{I(\theta)}\,\left\lvert\frac{d\theta}{d\varphi}\right\rvert$ : c’est exactement la formule de changement de variable d’une densité (chapitre 4).
+</Preuve>
+
+Un a priori est **impropre** si son intégrale est infinie, comme une densité constante sur tous les réels. On peut l’utiliser si l’a posteriori, lui, a une intégrale finie. Il faut le vérifier.
+
+<Bloc genre="piege" titre="Un zéro reste un zéro">
+Une valeur de probabilité nulle a priori garde une probabilité nulle, quelles que soient les données. Ne mets zéro que sur l’impossible.
+</Bloc>
+
+### Quand l’a priori s’efface
+
+<Bloc genre="theoreme" titre="Bernstein-von Mises">
+Sous des conditions de régularité, si le modèle est correct et si l’a priori a une densité continue et strictement positive autour de la vraie valeur $\theta_0$, l’a posteriori est à peu près, pour $n$ grand,
+
+$$
+\mathcal N\left(\hat\theta,\ \frac{1}{n\, I(\theta_0)}\right),
+$$
+
+où $\hat\theta$ est le maximum de vraisemblance (admis).
+</Bloc>
+
+Avec beaucoup de données, deux personnes d’a priori différents finissent donc d’accord. En finance, on a rarement beaucoup de données sur ce qui compte : l’a priori reste important.
+
+## Rétrécir
+
+Tu mesures les ratios de Sharpe de $m$ stratégies. Chaque mesure $X_i$ suit $\mathcal N(\theta_i, s^2)$, avec $s$ connu et des erreurs **indépendantes** d’une stratégie à l’autre. Si les vraies valeurs $\theta_i$ sont elles aussi indépendantes, de loi $\mathcal N(\mu, \tau^2)$, la meilleure estimation de chacune est
+
+$$
+\mu + \frac{\tau^2}{\tau^2 + s^2}\,(X_i - \mu).
+$$
+
+Toutes les mesures sont tirées vers le centre, et les plus extrêmes bougent le plus. C’est la **régression vers la moyenne**.
+
+<Bloc genre="exemple" titre="Un beau backtest">
+Supposons que les vrais ratios annuels suivent $\mathcal N(0,\ 0{,}5^2)$. Un ratio mesuré sur $T$ années a une erreur type d’environ $\frac{1}{\sqrt T}$. On garde donc la fraction $\frac{0{,}25}{0{,}25 + 1/T}$ de la mesure :
+
+<div class="defile">
+
+| Années de données | Fraction gardée | Un ratio mesuré de 2 devient |
+|---|---|---|
+| 1 | 20 % | 0,4 |
+| 4 | 50 % | 1,0 |
+| 9 | 69 % | 1,4 |
+| 16 | 80 % | 1,6 |
+
+</div>
+</Bloc>
+
+### Apprendre l’a priori sur les données
+
+Un modèle **hiérarchique** traite $\mu$ et $\tau$ comme inconnus eux aussi. La version rapide, dite **bayésienne empirique**, les estime sur l’ensemble des stratégies. Comme $\operatorname{Var}(X_i) = \tau^2 + s^2$, il suffit de soustraire :
+
+$$
+\hat\tau^2 = \max(\text{variance des } X_i - s^2,\ 0).
+$$
+
+Les autres stratégies renseignent ainsi sur chacune d’elles. Ce raccourci oublie l’incertitude sur $\mu$ et $\tau$, ce qui compte si $m$ est petit. Et si les erreurs sont corrélées positivement, par exemple parce que les stratégies ont vécu le même marché, cette soustraction sous-estime $\tau^2$.
+
+<Bloc genre="theoreme" titre="James-Stein">
+Soit $X_i$ de lois $\mathcal N(\theta_i, s^2)$, indépendantes, pour $i = 1, \dots, m$ avec $m \ge 3$. Quelles que soient les valeurs **fixes** $\theta_i$, l’estimateur
+
+$$
+\left(1 - \frac{(m-2)\,s^2}{\sum_j X_j^2}\right) X_i
+$$
+
+a une erreur quadratique totale moyenne strictement inférieure à celle des $X_i$, qui vaut $m s^2$.
+</Bloc>
+
+<Preuve>
+Prenons $s = 1$ et notons $R = \sum_j X_j^2$. En intégrant par parties contre la densité normale, $E[(X_i - \theta_i)\,g(X)] = E[\partial_i g(X)]$. Avec $g = \frac{X_i}{R}$, la somme des dérivées vaut $\frac mR - \frac{2R}{R^2} = \frac{m-2}{R}$. L’erreur totale de l’estimateur est donc
+
+$$
+\begin{aligned}
+& m - 2(m-2)\,E\left[\frac{m-2}{R}\right] \\
+& \quad + (m-2)^2\, E\left[\frac 1R\right] \\
+&= m - (m-2)^2\, E\left[\frac1R\right] < m.
+\end{aligned}
+$$
+
+L’hypothèse $m \ge 3$ rend $E\left[\frac1R\right]$ finie, ce qui justifie l’intégration par parties malgré la division par 0 à l’origine. Pour $m = 1$, cette espérance est infinie ; pour $m = 2$, l’estimateur est $X$ lui-même.
+</Preuve>
+
+Le gain porte sur le **total** : une estimation donnée peut devenir moins bonne, surtout si sa vraie valeur est très différente des autres. En pratique, on remplace le facteur par 0 s’il est négatif. On peut aussi rétrécir vers la moyenne des mesures au lieu de 0 : il faut alors $m \ge 4$, et $m - 3$ remplace $m - 2$. Efron et Morris (1975) l’appliquent à des joueurs de baseball, dont les premiers résultats de la saison servent à prévoir la suite.
+
+### La meilleure de cinquante
+
+<Bloc genre="theoreme" titre="Choisir ne change pas l’a posteriori">
+Si les couples $(\theta_i, X_i)$ sont indépendants et si l’a priori est le bon, la loi de $\theta_i$ sachant **toutes** les mesures ne dépend que de $X_i$. Savoir que $X_i$ est la plus grande n’apporte rien de plus.
+</Bloc>
+
+La malédiction du vainqueur n’a pas disparu : le rétrécissement l’a déjà corrigée. Mais tout repose sur l’a priori. S’il est trop large ($\tau$ trop grand), on ne rétrécit pas assez : la meilleure stratégie est surestimée, et d’autant plus que l’on en a essayé beaucoup.
+
+<Bloc genre="exemple" titre="Black-Litterman en une phrase">
+Pour construire un portefeuille, Black et Litterman (1992) prennent comme a priori les rendements attendus qui justifieraient le portefeuille du marché, puis traitent les opinions du gérant comme des observations bruitées. Le calcul est celui de la normale, avec des matrices. Le chapitre 20 y reviendra.
+</Bloc>
+
+## Comparer deux modèles
+
+<Bloc genre="definition" titre="Facteur de Bayes">
+La **vraisemblance marginale** d’un modèle est la probabilité des données, moyennée sur son a priori : $p(x \mid H) = \int L(\theta)\,\pi(\theta)\,d\theta$. Le **facteur de Bayes** de $H_1$ contre $H_0$ est le rapport
+
+$$
+B_{10} = \frac{p(x \mid H_1)}{p(x \mid H_0)}.
+$$
+
+La cote a posteriori est la cote a priori multipliée par $B_{10}$.
+</Bloc>
+
+C’est la formule du chapitre 2, où le rapport de vraisemblance devient une moyenne. Un modèle souple qui aurait pu expliquer n’importe quoi répartit sa probabilité sur beaucoup de résultats, et en donne peu à celui qui s’est produit. La complexité est donc pénalisée d’elle-même.
+
+<Bloc genre="theoreme" titre="Une moyenne est-elle nulle ?">
+La statistique $Z$ d’une moyenne de $n$ valeurs normales d’écart type $\sigma$ teste $H_0 : \mu = 0$ contre $H_1 : \mu \sim \mathcal N(0, \tau^2)$. Avec $r = \frac{n\tau^2}{\sigma^2}$,
+
+$$
+B_{10} = \frac{1}{\sqrt{1 + r}}\, \exp\left(\frac{z^2}{2} \cdot \frac{r}{1 + r}\right).
+$$
+</Bloc>
+
+<Preuve>
+$Z$ suit $\mathcal N(0, 1)$ sous $H_0$ et $\mathcal N(0, 1 + r)$ sous $H_1$. $B_{10}$ est le rapport des deux densités en $z$.
+</Preuve>
+
+Prenons $z = 1{,}96$, juste significatif à 5 %, et deux hypothèses aussi probables au départ :
+
+<div class="defile">
+
+| $r$ | Probabilité de $H_0$ a posteriori |
+|---|---|
+| 9 | 36 % |
+| 99 | 60 % |
+| 999 | 82 % |
+| 9 999 | 94 % |
+
+</div>
+
+À p-value égale, une fois passé $r = z^2 - 1$ (ici $2{,}8$, où $H_0$ est à son minimum de 32 %), plus il y a de données, plus $H_0$ devient crédible. Sa probabilité tend même vers 1. C’est le **paradoxe de Lindley**. Avec beaucoup de données, un effet à seulement 2 erreurs types est minuscule : il est mal prévu par $H_0$, mais encore plus mal par un $H_1$ qui attendait des effets de taille $\tau$.
+
+<Bloc genre="piege" titre="Le facteur de Bayes dépend beaucoup de l’a priori">
+Si $\tau$ tend vers l’infini, $B_{10}$ tend vers 0 quelles que soient les données. Un a priori impropre sur le paramètre testé n’a donc pas de sens ici, alors qu’il est souvent sans danger pour **estimer**. Donne toujours le $\tau$ utilisé, et essaie-en plusieurs.
+</Bloc>
+
+### Et si l’on s’arrête quand on veut ?
+
+Si la règle d’arrêt ne dépend que des données déjà vues, et si l’a priori ne dépend pas de cette règle, elle ne change pas l’a posteriori : elle ajoute à la vraisemblance un facteur sans $\theta$. Cela ne contredit pas le chapitre 10, car les garanties sont différentes. L’a posteriori est juste **en moyenne sur l’a priori**. Il ne limite pas à 5 % le risque de fausse alerte quand $H_0$ est vraie, sauf dans un cas utile : si $H_0$ est une loi entièrement connue et si l’a priori sous $H_1$ est fixé **avant** les données, $B_{10}$ est sous $H_0$ une martingale positive de moyenne 1, donc
+
+$$
+P_{H_0}\left(B_{10} \ge \tfrac1\alpha \text{ un jour}\right) \le \alpha.
+$$
+
+Choisir après coup le $\tau$ qui donne le plus grand facteur fait perdre cette garantie.
+
+## Quand il n’y a pas de formule
+
+**La grille.** Avec un ou deux paramètres, calcule « a priori × vraisemblance » sur une grille, puis divise par la somme. Travaille avec les **logarithmes** et retire le maximum avant de prendre l’exponentielle : sinon, un produit de mille probabilités devient 0 pour l’ordinateur.
+
+**L’approximation de Laplace.** Remplace l’a posteriori par une normale centrée sur son mode, de variance $-\frac{1}{h''}$, où $h''$ est la dérivée seconde de son logarithme au mode. C’est rapide, et mauvais si la loi est asymétrique ou a plusieurs bosses.
+
+**La simulation.** Avec des tirages $\theta^{(1)}, \dots, \theta^{(N)}$ de l’a posteriori, toute question devient une moyenne : la probabilité que A batte B est la proportion de tirages où c’est vrai.
+
+**Les tirages pondérés** (*importance sampling*). Si l’on sait seulement tirer dans une autre loi $g$, non nulle là où l’a posteriori ne l’est pas, on donne à chaque tirage un poids proportionnel à $\frac{\text{a priori} \times \text{vraisemblance}}{g}$. La taille effective vaut environ $\frac{(\sum w_i)^2}{\sum w_i^2}$ : si quelques poids dominent, le résultat ne vaut rien.
+
+<Bloc genre="methode" titre="Metropolis">
+Pour simuler une loi de densité proportionnelle à $f$ :
+
+1. Pars d’un point $x$ où $f(x) > 0$.
+2. Propose $y = x + \text{bruit}$, de loi **symétrique**.
+3. Accepte $y$ avec probabilité $\min\left(1, \frac{f(y)}{f(x)}\right)$. Sinon, reste en $x$ et **compte $x$ une fois de plus**.
+4. Recommence, et oublie le début.
+</Bloc>
+
+<Preuve titre="Pourquoi cela fonctionne">
+Notons $q(x, y) = q(y, x)$ la loi des propositions. Pour $x \ne y$, le flux de $x$ vers $y$ est $f(x)\,q(x, y)\min\left(1, \frac{f(y)}{f(x)}\right) = q(x, y)\min(f(x), f(y))$. Il est symétrique : la chaîne est réversible, et la loi proportionnelle à $f$ est stationnaire (chapitre 7).
+</Preuve>
+
+Seul le rapport $\frac{f(y)}{f(x)}$ intervient : la constante inconnue disparaît. C’est ce qui rend la méthode si utile. Si les propositions permettent d’atteindre toute la loi, les moyennes le long de la chaîne convergent.
+
+- **Le pas.** Trop petit, la chaîne avance à peine ; trop grand, presque tout est refusé.
+- **Des tirages dépendants.** 10 000 valeurs peuvent n’en valoir que quelques centaines. Pour $N$ tirages, la taille effective est ici d’environ $\frac{N}{1 + 2\sum_{k \ge 1}\rho_k}$, où $\rho_k$ est la corrélation entre deux tirages distants de $k$ étapes.
+- **Plusieurs chaînes.** Lance-les de points éloignés. Si elles ne racontent pas la même chose, rien n’est fiable. L’indicateur $\hat R$ compare pour cela la variance entre les chaînes et à l’intérieur de chacune : il doit être proche de 1. L’inverse n’est pas une preuve : elles peuvent manquer la même bosse.
+
+L’**échantillonnage de Gibbs** tire chaque paramètre tour à tour, sachant les autres. Les logiciels actuels, comme Stan, utilisent surtout des variantes qui suivent le gradient (*Hamiltonian Monte Carlo*).
+
+## Suivre une quantité qui bouge
+
+Jusqu’ici, $\theta$ ne changeait pas. Mais la juste valeur d’un actif bouge pendant que tu l’estimes.
+
+<Bloc genre="definition" titre="Le modèle le plus simple">
+À chaque date, une valeur cachée $X_t$ bouge, puis tu la mesures avec du bruit :
+
+$$
+\begin{aligned}
+X_t &= X_{t-1} + \text{bruit } \mathcal N(0, Q), \\
+Y_t &= X_t + \text{bruit } \mathcal N(0, R).
+\end{aligned}
+$$
+
+Tous les bruits sont indépendants, entre eux et de la valeur de départ, elle-même normale.
+</Bloc>
+
+<Bloc genre="methode" titre="Filtre de Kalman à une dimension">
+Ta croyance sur $X_{t-1}$ est normale, de moyenne $m$ et de variance $P$.
+
+1. **Prédire** : la moyenne reste $m$, la variance devient $M = P + Q$.
+2. **Corriger** : avec le gain $K = \frac{M}{M + R}$, la moyenne devient $m + K(Y_t - m)$ et la variance $(1 - K)M$.
+</Bloc>
+
+Chaque étape est déjà connue : une somme de normales indépendantes, puis la mise à jour normale. Le gain est la fraction de la surprise que tu crois. Il est grand si la valeur bouge beaucoup, petit si la mesure est bruitée.
+
+Si $Q > 0$, $M$ finit par se stabiliser : en quelques étapes si $Q$ est comparable à $R$, en un nombre d’étapes de l’ordre de $\sqrt{R/Q}$ si $Q$ est petit. À l’équilibre, il vérifie $M = (1 - K)M + Q$, soit $M^2 = Q(M + R)$, donc
+
+$$
+M = \frac{Q + \sqrt{Q^2 + 4QR}}{2}.
+$$
+
+Avec un gain constant, l’estimation est une **moyenne exponentielle** des observations : $m_t = (1 - K)\,m_{t-1} + K\,Y_t$. Le modèle dit donc quel poids choisir. Si $Q$ est petit devant $R$, $K \approx \sqrt{Q/R}$.
+
+Le cas général remplace ces nombres par des matrices, avec le même raisonnement. Si les bruits ne sont pas normaux, le filtre reste le meilleur parmi les estimateurs **linéaires** (à variances égales), mais un saut du prix ou une mesure aberrante peut le tromper. En pratique, $Q$ et $R$ sont inconnus et se calibrent par maximum de vraisemblance. Le chapitre 13 y reviendra pour les séries temporelles.
+
+## La méthode à l’oral
+
+<Bloc genre="methode" titre="Face à « que crois-tu, maintenant ? »">
+1. **Dis ton a priori**, et d’où il vient : une fréquence de base, une symétrie, l’expérience.
+2. **Écris la vraisemblance**, sans les facteurs qui ne dépendent pas du paramètre.
+3. **Reconnais une loi conjuguée**, ou passe par les cotes s’il n’y a que deux cas.
+4. **Compare les poids** : combien d’observations vaut l’a priori ?
+5. **Donne la grandeur utile** : une moyenne, un quantile ou une décision, selon le coût des erreurs.
+6. **Change l’a priori** à voix haute, et dis si la conclusion tient.
+</Bloc>
+
+## Lexique
+
+<div class="defile">
+
+| Français | Anglais |
+|---|---|
+| A priori conjugué | Conjugate prior |
+| Vraisemblance marginale | Marginal likelihood, evidence |
+| Loi prédictive a posteriori | Posterior predictive distribution |
+| Intervalle de crédibilité | Credible interval |
+| Maximum a posteriori | Maximum a posteriori (MAP) |
+| Facteur de Bayes | Bayes factor |
+| A priori impropre | Improper prior |
+| Modèle hiérarchique | Hierarchical model |
+| Bayes empirique | Empirical Bayes |
+| Rétrécissement | Shrinkage |
+| Explorer, exploiter | Exploration, exploitation |
+| Taille effective | Effective sample size |
+| Filtre de Kalman, gain | Kalman filter, Kalman gain |
+
+</div>

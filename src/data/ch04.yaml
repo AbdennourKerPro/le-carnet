@@ -1,0 +1,396 @@
+exercices:
+  - id: "4.1"
+    niveau: 1
+    titre: Find the constant
+    enonce: "A random variable $X$ has density $f(x) = c\\,x^2$ on $[0, 2]$ and $0$ elsewhere. What is $P(X > 1)$?"
+    indices: ["La densité doit s'intégrer à 1 : combien vaut $c$ ?"]
+    reponse: { valeur: "7/8", affichage: "$7/8$" }
+    solution: |
+      $\int_0^2 c\,x^2\,dx = \frac{8c}{3} = 1$, donc $c = \frac38$ et $F(x) = \frac{x^3}{8}$ sur $[0, 2]$. Alors $P(X > 1) = 1 - \frac18$.
+  - id: "4.2"
+    niveau: 1
+    titre: Variance of a uniform
+    enonce: "$X$ is uniform on $[2, 8]$. What is its variance?"
+    indices: ["$\\frac{(b-a)^2}{12}$"]
+    reponse: { valeur: "3", affichage: "$\\frac{6^2}{12} = 3$" }
+    solution: |
+      La variance ne dépend que de la longueur de l'intervalle : $\frac{36}{12} = 3$. L'écart type vaut $\sqrt3 \approx 1{,}73$.
+  - id: "4.3"
+    niveau: 1
+    titre: Mean of a square root
+    enonce: "$U$ is uniform on $[0, 1]$. What is $E[\\sqrt{U}]$?"
+    indices: ["Formule de transfert : $\\int_0^1 \\sqrt u\\, du$."]
+    reponse: { valeur: "2/3", affichage: "$2/3$" }
+    solution: |
+      $\int_0^1 u^{1/2}\,du = \frac23$. C'est moins que $\sqrt{E[U]} = \sqrt{0{,}5} \approx 0{,}71$ : la racine est concave, et Jensen va donc dans l'autre sens.
+  - id: "4.4"
+    niveau: 1
+    titre: Still waiting
+    enonce: The time until your next order is exponentially distributed with mean 10 minutes. You have already waited 10 minutes without an order. What is the probability that you wait at least 10 more minutes?
+    indices: ["Absence de mémoire."]
+    reponse: { valeur: "exp(-1)", affichage: "$e^{-1} \\approx 36{,}8\\,\\%$" }
+    solution: |
+      Le temps déjà attendu ne compte pas : $P(T > 20 \mid T > 10) = P(T > 10) = e^{-10/10}$.
+  - id: "4.5"
+    niveau: 1
+    titre: A losing day
+    enonce: "A strategy's daily profit is normally distributed with mean 1 and standard deviation 2 (in thousands of dollars). What is the probability that it loses money on a given day? Use $\\Phi(0.5) \\approx 0.6915$."
+    indices: ["Standardise : 0 est à combien d'écarts types de la moyenne ?"]
+    reponse: { valeur: "0.3085", affichage: "$\\Phi(-0{,}5) = 1 - \\Phi(0{,}5) \\approx 30{,}9\\,\\%$" }
+    solution: |
+      $P(X < 0) = P\left(Z < \frac{0 - 1}{2}\right) = \Phi(-0{,}5) = 1 - 0{,}6915$.
+
+      Sur une journée, une bonne stratégie perd souvent. Si les jours sont indépendants, le rapport moyenne sur écart type est multiplié par $\sqrt n$ sur $n$ jours, et la probabilité de perte diminue.
+  - id: "4.6"
+    niveau: 1
+    titre: Best of three
+    enonce: Three independent numbers are drawn uniformly from $[0, 1]$. What is the expected value of the largest?
+    indices: ["Trois points découpent $[0, 1]$ en 4 intervalles de même longueur moyenne."]
+    reponse: { valeur: "3/4", affichage: "$\\frac{n}{n+1} = \\frac34$" }
+    solution: |
+      Par la répartition : $P(M \le x) = x^3$, de densité $3x^2$, donc $E[M] = \int_0^1 3x^3\,dx = \frac34$. Par symétrie, c'est immédiat : le maximum est à droite de 3 intervalles sur 4.
+  - id: "4.7"
+    niveau: 1
+    titre: A small sum
+    enonce: "$X$ and $Y$ are independent and uniform on $[0, 1]$. What is $P(X + Y < 1/2)$?"
+    indices: ["Dessine la région $x + y < \\frac12$ dans le carré unité."]
+    reponse: { valeur: "1/8", affichage: "$\\frac12 \\times \\frac12 \\times \\frac12 = \\frac18$" }
+    solution: |
+      La région est un triangle rectangle de côtés $\frac12$, donc d'aire $\frac18$.
+  - id: "4.8"
+    niveau: 1
+    titre: Difference of two profits
+    enonce: Two desks have independent, normally distributed daily profits with standard deviations 3 and 4. What is the standard deviation of the difference between the two profits?
+    indices: ["Les **variances** s'ajoutent, même pour une différence."]
+    reponse: { valeur: "5", affichage: "$\\sqrt{3^2 + 4^2} = 5$" }
+    solution: |
+      $\operatorname{Var}(X - Y) = 9 + 16 = 25$. Les écarts types se combinent comme les côtés d'un triangle rectangle : ni $4 - 3$, ni $4 + 3$.
+  - id: "4.9"
+    niveau: 2
+    titre: The meeting
+    enonce: Two traders each arrive at a café at independent times, uniform between noon and 1 pm. Each waits exactly 15 minutes for the other, then leaves. What is the probability that they meet?
+    indices: ["En heures, ils se rencontrent si $|X - Y| \\le \\frac14$.", "L'aire du complémentaire est formée de deux triangles."]
+    reponse: { valeur: "7/16", affichage: "$1 - \\left(\\frac34\\right)^2 = \\frac7{16}$" }
+    solution: |
+      Ils se manquent si $|X - Y| > \frac14$ : deux triangles rectangles de côté $\frac34$, d'aire totale $\frac9{16}$. Reste $\frac7{16} \approx 44\,\%$.
+  - id: "4.10"
+    niveau: 2
+    titre: Buy or sell first?
+    enonce: Buy orders and sell orders arrive as independent Poisson processes, at rates of 2 per minute and 3 per minute. What is the probability that the next two orders are both buys?
+    indices: ["Course entre exponentielles pour le prochain ordre.", "Après chaque arrivée, tout recommence."]
+    reponse: { valeur: "4/25", affichage: "$\\left(\\frac25\\right)^2 = \\frac4{25}$" }
+    solution: |
+      Le prochain ordre est un achat avec probabilité $\frac{2}{2+3}$. Par absence de mémoire, la course suivante est indépendante de la première et identique : $\left(\frac25\right)^2 = 16\,\%$.
+  - id: "4.11"
+    niveau: 2
+    titre: All three servers
+    enonce: Three servers fail at independent, exponentially distributed times, each with mean 6 months. What is the expected time, in months, until all three have failed?
+    indices: ["Découpe : première panne, puis deuxième, puis troisième.", "Le minimum de $k$ exponentielles de moyenne 6 a pour moyenne $6/k$."]
+    reponse: { valeur: "11", affichage: "$2 + 3 + 6 = 11$" }
+    solution: |
+      Première panne : $\frac63 = 2$ mois. Il reste deux serveurs, sans mémoire : $\frac62 = 3$ mois. Puis un seul : 6 mois. Total : 11.
+  - id: "4.12"
+    niveau: 2
+    titre: Second highest bid
+    enonce: Four bidders have independent valuations, uniform between 0 and 100. What is the expected value of the second highest valuation?
+    indices: ["C'est la 3e plus petite de 4 valeurs.", "$E[U_{(k)}] = \\frac{k}{n+1}$, à multiplier par 100."]
+    reponse: { valeur: "60", affichage: "$100 \\times \\frac35 = 60$" }
+    solution: |
+      Les 4 points découpent $[0, 100]$ en 5 intervalles de longueur moyenne 20. La deuxième plus grande valeur est au bout de 3 d'entre eux.
+
+      C'est le revenu moyen d'une enchère au second prix si chacun propose sa valeur. Le chapitre 16 expliquera pourquoi ils le font.
+  - id: "4.13"
+    niveau: 2
+    titre: Expected range
+    enonce: Five independent numbers are drawn uniformly from $[0, 1]$. What is the expected difference between the largest and the smallest?
+    indices: ["Linéarité : $E[\\max] - E[\\min]$."]
+    reponse: { valeur: "2/3", affichage: "$\\frac56 - \\frac16 = \\frac23$" }
+    solution: |
+      Le maximum vaut $\frac56$ en moyenne, le minimum $\frac16$. Autrement dit, l'étendue couvre 4 des 6 intervalles.
+  - id: "4.14"
+    niveau: 2
+    titre: Third day, new record
+    enonce: "$X_1, X_2, X_3$ are independent with the same continuous distribution. Given that $X_2 > X_1$, what is the probability that $X_3 > X_2$?"
+    indices: ["Les 6 classements sont équiprobables.", "Combien vérifient $X_1 < X_2$ ? et $X_1 < X_2 < X_3$ ?"]
+    reponse: { valeur: "1/3", affichage: "$\\frac{1/6}{1/2} = \\frac13$" }
+    solution: |
+      Parmi les 3 classements où $X_1 < X_2$, un seul place $X_3$ au-dessus des deux. Sachant que $X_2$ a déjà battu $X_1$, il est plutôt élevé : $X_3$ le dépasse moins d'une fois sur deux. C'est un exemple simple de retour vers la moyenne, sans aucun lien entre les tirages.
+  - id: "4.15"
+    niveau: 2
+    titre: Density of a square
+    enonce: "$U$ is uniform on $[0, 1]$ and $Y = U^2$. What is the value of the density of $Y$ at $y = 1/4$?"
+    indices: ["$P(Y \\le y) = P(U \\le \\sqrt y)$. Dérive."]
+    reponse: { valeur: "1", affichage: "$\\frac{1}{2\\sqrt{1/4}} = 1$" }
+    solution: |
+      $F_Y(y) = \sqrt y$ sur $[0, 1]$, donc $f_Y(y) = \frac{1}{2\sqrt y}$, qui vaut 1 en $\frac14$. Près de 0, cette densité tend vers l'infini, et son intégrale vaut pourtant 1.
+  - id: "4.16"
+    niveau: 2
+    titre: Lognormal price
+    enonce: "The price of an asset in one year is $100\\,e^X$, where $X$ is normal with mean 0 and standard deviation 0.4. What is the expected price?"
+    indices: ["$E[e^X] = e^{\\mu + \\sigma^2/2}$", "Tu peux saisir `100*exp(0.08)`."]
+    reponse: { valeur: "100*exp(0.08)", affichage: "$100\\,e^{0{,}08} \\approx 108{,}3$" }
+    solution: |
+      $\frac{\sigma^2}{2} = \frac{0{,}16}{2} = 0{,}08$. Le prix **médian** reste 100 : il y a autant de chances de finir au-dessus qu'en dessous, mais les hausses vont plus loin que les baisses.
+  - id: "4.17"
+    niveau: 2
+    titre: Paid only on the upside
+    enonce: "The change in a price over a month is normal with mean 0 and standard deviation 10. A contract pays the change if it is positive, and nothing otherwise. What is its expected payoff? (Answer to within 1%.)"
+    indices: ["$E[\\max(X, 0)] = \\frac{\\sigma}{\\sqrt{2\\pi}}$", "$\\frac{1}{\\sqrt{2\\pi}} \\approx 0{,}4$"]
+    reponse: { valeur: "10/sqrt(2*pi)", affichage: "$\\frac{10}{\\sqrt{2\\pi}} \\approx 3{,}99$", tolerance: 0.01 }
+    solution: |
+      $\int_0^\infty x\,\frac{e^{-x^2/200}}{10\sqrt{2\pi}}\,dx = \frac{10}{\sqrt{2\pi}} \approx 3{,}99$. L'approximation $0{,}4\,\sigma$ suffit de tête.
+
+      Si l'écart type double, la valeur double. Le détenteur d'un tel contrat profite de l'incertitude, puisqu'il ne subit pas les baisses.
+  - id: "4.18"
+    niveau: 2
+    titre: A learned coin
+    enonce: "A coin lands heads with unknown probability $p$, and your prior for $p$ is uniform on $[0, 1]$. You toss it 4 times and see 3 heads and 1 tail. What is the probability that the next toss is heads?"
+    indices: ["Densité a posteriori proportionnelle à $p^3(1-p)$ : une bêta.", "La réponse est la moyenne de cette bêta$(4, 2)$."]
+    reponse: { valeur: "2/3", affichage: "$\\frac{3 + 1}{4 + 2} = \\frac23$" }
+    solution: |
+      L'a posteriori est une loi bêta$(4, 2)$, de moyenne $\frac46$. C'est la règle de succession : tout se passe comme si l'on avait observé un face et un pile de plus.
+
+      La fréquence observée est de $\frac34$. L'a priori la ramène vers $\frac12$, et cet effet s'efface quand les données s'accumulent.
+  - id: "4.19"
+    niveau: 3
+    titre: The broken stick
+    enonce: A stick of length 1 is broken at two points chosen independently and uniformly along its length. What is the probability that the three pieces can form a triangle?
+    indices: ["Il faut que chaque morceau soit plus court que $\\frac12$.", "Dans le carré unité, que devient cette condition si $X < Y$ ?", "$X < \\frac12$, $Y > \\frac12$ et $Y - X < \\frac12$."]
+    reponse: { valeur: "1/4", affichage: "$1/4$" }
+    solution: |
+      Un triangle existe si et seulement si aucun morceau n'atteint $\frac12$. Pour $X < Y$, il faut $X < \frac12$, $Y > \frac12$ et $Y - X < \frac12$ : un triangle d'aire $\frac18$. Par symétrie, le cas $Y < X$ donne autant. Total : $\frac14$.
+
+      Autre voie : l'un des trois morceaux dépasse $\frac12$ avec probabilité $3 \times \frac14$, car un morceau donné dépasse $x$ avec probabilité $(1-x)^2$, et deux morceaux ne peuvent pas dépasser $\frac12$ ensemble.
+  - id: "4.20"
+    niveau: 3
+    titre: Points in a semicircle
+    enonce: Four points are chosen independently and uniformly on a circle. What is the probability that some semicircle contains all four?
+    indices: ["Pour chaque point, considère l'événement : « les trois autres sont dans le demi-cercle qui commence en ce point, dans le sens horaire ».", "Ces quatre événements peuvent-ils se produire en même temps ?"]
+    reponse: { valeur: "1/2", affichage: "$4 \\times \\left(\\frac12\\right)^3 = \\frac12$" }
+    solution: |
+      Si un demi-cercle contient les quatre points, il y a presque sûrement un unique « premier » point dans le sens horaire, et les trois autres sont dans le demi-cercle qui le suit. Chacun de ces quatre événements incompatibles a une probabilité de $\left(\frac12\right)^3$.
+
+      Pour $n$ points, la réponse est $\frac{n}{2^{n-1}}$.
+  - id: "4.21"
+    niveau: 3
+    titre: Adding until one
+    enonce: "You draw independent uniform numbers from $[0, 1]$ and add them up, stopping as soon as the running total exceeds 1. What is the expected number of draws?"
+    indices: ["Formule des queues : $E[N] = \\sum_{n \\ge 0} P(N > n)$.", "$N > n$ signifie que la somme des $n$ premiers ne dépasse pas 1.", "$P(U_1 + \\dots + U_n \\le 1) = \\frac{1}{n!}$."]
+    reponse: { valeur: "exp(1)", affichage: "$\\sum_{n \\ge 0} \\frac{1}{n!} = e \\approx 2{,}718$" }
+    solution: |
+      Soit $v_n(t) = P(U_1 + \dots + U_n \le t)$ pour $0 \le t \le 1$. En conditionnant sur le dernier tirage, $v_n(t) = \int_0^t v_{n-1}(t - u)\,du$. Avec $v_0 = 1$, on obtient par récurrence $v_n(t) = \frac{t^n}{n!}$.
+
+      Donc $P(N > n) = \frac{1}{n!}$, et la somme de ces queues vaut $e$.
+  - id: "4.22"
+    niveau: 3
+    titre: Shorter over longer
+    enonce: A stick is broken at a single point, chosen uniformly along its length. What is the expected ratio of the shorter piece to the longer piece?
+    indices: ["Pour un bâton de longueur 1, le morceau le plus court est uniforme sur $[0, \\frac12]$.", "$\\frac{s}{1-s} = \\frac{1}{1-s} - 1$"]
+    reponse: { valeur: "2*ln(2)-1", affichage: "$2\\ln 2 - 1 \\approx 0{,}386$" }
+    solution: |
+      Le morceau le plus court $S$ a une densité égale à 2 sur $[0, \frac12]$. Donc
+      $$E\left[\frac{S}{1-S}\right] = 2\int_0^{1/2} \left(\frac{1}{1-s} - 1\right) ds = 2\left(\ln 2 - \tfrac12\right).$$
+      Le rapport des moyennes serait $\frac{1/4}{3/4} = \frac13$ : la moyenne d'un rapport n'est pas le rapport des moyennes.
+  - id: "4.23"
+    niveau: 3
+    titre: Up at half-time
+    enonce: The returns of a stock in the first and second half of the year are independent and normal, with mean 0 and the same standard deviation. The year's return is their sum. Given that the first half was positive, what is the probability that the year is positive?
+    indices: ["Le couple $(X, Y)$ a une densité invariante par rotation.", "Quel angle occupe la région $x > 0$, $x + y > 0$ ?"]
+    reponse: { valeur: "3/4", affichage: "$\\frac{3/8}{1/2} = \\frac34$" }
+    solution: |
+      La densité jointe ne dépend que de $x^2 + y^2$ : la probabilité d'un secteur est son angle divisé par $2\pi$. La région $x > 0$, $x + y > 0$ va de l'angle $-\frac\pi4$ à $\frac\pi2$, soit $\frac{3\pi}{4}$, donc une probabilité de $\frac38$. On divise par $P(X > 0) = \frac12$.
+
+      Autre lecture : le second semestre va dans le bon sens une fois sur deux. Sinon, il efface le premier une fois sur deux. D'où $\frac12 + \frac12 \times \frac12$.
+  - id: "4.24"
+    niveau: 3
+    titre: Buying a company
+    enonce: |
+      A company is worth $V$ to its owner, uniform between 0 and 100. The owner knows $V$; you do not. Under your management, it would be worth $1.5\,V$. You make a single offer of 60, which the owner accepts if and only if $V \le 60$. What is your expected profit from making this offer? (A refused offer gives 0.)
+    indices: ["Que vaut $V$ en moyenne **sachant que l'offre est acceptée** ?", "Multiplie le gain moyen sachant l'acceptation par la probabilité d'acceptation."]
+    reponse: { valeur: "-9", affichage: "$0{,}6 \\times (1{,}5 \\times 30 - 60) = -9$" }
+    solution: |
+      Sachant l'acceptation, $V$ est uniforme sur $[0, 60]$, de moyenne 30. L'entreprise te vaut alors 45 en moyenne, pour un prix de 60 : une perte de 15, avec probabilité 0,6.
+
+      Pour une offre $b \le 100$, le gain moyen est $\frac{b}{100}\left(\frac{3b}{4} - b\right) = -\frac{b^2}{400}$ : toute offre positive perd. L'entreprise vaut toujours plus pour toi que pour son propriétaire, et pourtant il ne faut rien proposer. L'acceptation est une mauvaise nouvelle.
+  - id: "4.25"
+    niveau: 3
+    titre: The best price wins
+    enonce: |
+      You and $n - 1$ other firms are asked, at the same time, for the price at which you would buy the same block of shares. The block is worth the same, unknown amount to every firm. Each firm has its own unbiased estimate of that value, with independent errors of the same size. The highest price wins and pays what it offered. How should your price depend on your estimate, on the size of the errors, and on $n$? You are told that you won: how do you feel? What changes if there are many firms, or if the others are much better informed than you?
+    indices: ["Que vaut l'erreur du gagnant si chacun propose son estimation ? Prends des erreurs uniformes sur $[-a, a]$.", "Conditionne sur l'événement « je gagne », pas seulement sur ton estimation."]
+    solution: |
+      **Si chacun propose son estimation**, le gagnant a l'erreur la plus haute. Avec des erreurs uniformes sur $[-a, a]$, elle vaut en moyenne $-a + 2a\,\frac{n}{n+1} = a\,\frac{n-1}{n+1}$. Le gagnant paie trop cher de ce montant.
+
+      **Ton prix** doit donc être inférieur à ton estimation. La correction augmente avec la taille des erreurs. L'effet de sélection augmente aussi avec $n$ : avec $a = 10$, il passe de $3{,}3$ pour 2 firmes à $8{,}2$ pour 10. Il faut encore retirer une marge, sinon le gain moyen est seulement nul.
+
+      **Tu apprends que tu as gagné** : ton estimation était sans doute la plus haute. Si tu n'avais pas anticipé cet effet, c'est une mauvaise nouvelle, et il faut réviser la valeur à la baisse. Si ton prix en tenait déjà compte, il n'y a rien à corriger.
+
+      **Beaucoup de firmes** : deux effets s'opposent. La concurrence pousse à offrir plus pour gagner, la sélection pousse à offrir moins. L'écart entre ton estimation et ton prix n'augmente donc pas toujours avec $n$, car la concurrence réduit aussi ta marge. Mais dans ce cadre à valeur commune, ignorer l'effet de sélection est l'erreur classique.
+
+      **Des concurrents mieux informés** : tu gagnes surtout quand ils savent que le bloc vaut moins que ton prix. Il faut élargir fortement ta marge, ou ne pas participer. C'est l'antisélection du chapitre 2, et la même logique que l'exercice 4.24.
+
+quiz:
+  minutes: 14
+  questions:
+    - id: q4-1
+      enonce: "$f$ is a probability density function. Which statement is true?"
+      choix: ["$f(x) \\le 1$ for all $x$", "$f(x)$ is the probability that $X = x$", "$f(x)$ can be greater than 1", "$f$ must be continuous"]
+      bonne: 2
+      explication: "Une uniforme sur $[0, \\frac12]$ a une densité de 2. Seule l'intégrale doit valoir 1, et une densité peut avoir des sauts."
+    - id: q4-2
+      enonce: "$U$ is uniform on $(0, 1)$. What is the distribution of $-\\ln U$?"
+      choix: ["Uniform on $(0, \\infty)$", "Normal", "Exponential with rate 1", "Lognormal"]
+      bonne: 2
+      explication: "$P(-\\ln U > t) = P(U < e^{-t}) = e^{-t}$ pour $t \\ge 0$. Il n'existe pas de loi uniforme sur $(0, \\infty)$."
+    - id: q4-3
+      enonce: Nine independent numbers are uniform on $[0, 1]$. What is the expected value of the largest?
+      choix: ["$0.8$", "$0.889$", "$0.9$", "$0.99$"]
+      bonne: 2
+      explication: "$\\frac{n}{n+1} = \\frac{9}{10}$."
+    - id: q4-4
+      enonce: Daily returns are uncorrelated with a standard deviation of 1%. The standard deviation of their sum over 252 trading days is closest to
+      choix: ["$1\\%$", "$16\\%$", "$25\\%$", "$252\\%$"]
+      bonne: 1
+      explication: "$\\sqrt{252} \\approx 15{,}9$. Les variances s'ajoutent, pas les écarts types."
+    - id: q4-5
+      enonce: "$X$ and $Y$ are independent standard normal variables. What is $\\operatorname{Var}(X - 2Y)$?"
+      choix: ["$-3$", "$-1$", "$3$", "$5$"]
+      bonne: 3
+      explication: "$1 + (-2)^2 \\times 1 = 5$."
+    - id: q4-6
+      enonce: "$(X, Y)$ is uniform on the triangle $0 < y < x < 1$. Then $X$ and $Y$ are"
+      choix: ["independent, because the density is constant", "independent, because each lies between 0 and 1", "dependent", "independent, because they have the same distribution"]
+      bonne: 2
+      explication: "Le domaine n'est pas un rectangle : si $X$ est petit, $Y$ l'est forcément."
+    - id: q4-7
+      enonce: "An exponential waiting time has mean 5 minutes. What is the probability that it exceeds 5 minutes?"
+      choix: ["$0.135$", "$0.368$", "$0.5$", "$0.632$"]
+      bonne: 1
+      explication: "$e^{-5/5} \\approx 0{,}368$. La médiane d'une exponentielle, $5\\ln 2 \\approx 3{,}5$, est inférieure à sa moyenne."
+    - id: q4-8
+      enonce: Six runners have independent, identically distributed finishing times with a density. What is the probability that runner 1 finishes first and runner 2 second?
+      choix: ["$1/36$", "$1/30$", "$1/15$", "$1/6$"]
+      bonne: 1
+      explication: "Les classements sont équiprobables : $\\frac16 \\times \\frac15 = \\frac1{30}$."
+    - id: q4-9
+      enonce: "$\\ln S$ is normal with mean 0 and positive variance. Which statement is true?"
+      choix: ["The mean and the median of $S$ are both 1", "The mean is 1 and the median is greater than 1", "The median is 1 and the mean is greater than 1", "The median is 1 and the mean is less than 1"]
+      bonne: 2
+      explication: "La médiane se transforme : $e^0 = 1$. La moyenne est $e^{\\sigma^2/2} > 1$."
+    - id: q4-10
+      enonce: "Two independent exponential clocks have rates 1 and 4 per minute. What is the expected time until the first one rings?"
+      choix: ["12 seconds", "15 seconds", "37.5 seconds", "75 seconds"]
+      bonne: 0
+      explication: "Les taux s'ajoutent : 5 par minute, soit $\\frac15$ de minute en moyenne."
+
+cartes:
+  - { id: c4-1, recto: "Une densité peut-elle dépasser 1 ?", verso: "Oui. Seule son intégrale vaut 1. $f(x)\\,dx$ se lit comme une probabilité, pas $f(x)$." }
+  - { id: c4-2, recto: "Uniforme sur $[a, b]$ : moyenne et variance ?", verso: "$\\frac{a+b}{2}$ et $\\frac{(b-a)^2}{12}$" }
+  - { id: c4-3, recto: "Comment simuler une loi de répartition $F$ (continue, strictement croissante) ?", verso: "$F^{-1}(U)$ avec $U$ uniforme sur $]0,1[$. Exponentielle de taux $\\lambda$ : $-\\frac{\\ln(1 - U)}{\\lambda}$, ou $-\\frac{\\ln U}{\\lambda}$, car $1 - U$ est aussi uniforme." }
+  - { id: c4-4, recto: "Exponentielle de taux $\\lambda$ : $P(T > t)$, moyenne, variance ?", verso: "$e^{-\\lambda t}$, $\\frac1\\lambda$ et $\\frac1{\\lambda^2}$" }
+  - { id: c4-5, recto: "Course entre exponentielles indépendantes de taux $\\lambda_i$ ?", verso: "Minimum exponentiel de taux $\\sum_j \\lambda_j$ ; $i$ gagne avec probabilité $\\lambda_i / \\sum_j \\lambda_j$, indépendamment du temps." }
+  - { id: c4-6, recto: "Maximum de $n$ exponentielles i.i.d. de moyenne $m$ : espérance ?", verso: "$m\\left(1 + \\frac12 + \\dots + \\frac1n\\right)$" }
+  - { id: c4-7, recto: "Loi normale : probabilité d'être à plus de 1, 2, 3 écarts types ?", verso: "Environ 32 %, 4,6 % et 0,27 %" }
+  - { id: c4-8, recto: "$X \\sim \\mathcal N(0, \\sigma^2)$ : $E[\\max(X, 0)]$ et $E[|X|]$ ?", verso: "$\\frac{\\sigma}{\\sqrt{2\\pi}} \\approx 0{,}4\\,\\sigma$ et le double, environ $0{,}8\\,\\sigma$" }
+  - { id: c4-9, recto: "$X \\sim \\mathcal N(\\mu, \\sigma^2)$ : moyenne et médiane de $e^X$ ?", verso: "$e^{\\mu + \\sigma^2/2}$ et $e^\\mu$" }
+  - { id: c4-10, recto: "Règle du 16 ?", verso: "Volatilité annuelle ≈ 16 × volatilité quotidienne, car $\\sqrt{252} \\approx 15{,}9$ (rendements non corrélés, même variance)." }
+  - { id: c4-11, recto: "$k$-ième plus petite de $n$ uniformes sur $[0, 1]$ : loi et moyenne ?", verso: "Bêta$(k, n-k+1)$, de moyenne $\\frac{k}{n+1}$" }
+  - { id: c4-12, recto: "Répartition du maximum et du minimum de $n$ variables i.i.d. ?", verso: "$P(\\max \\le x) = F(x)^n$ et $P(\\min > x) = (1 - F(x))^n$" }
+  - { id: c4-13, recto: "Règle de succession : $k$ faces en $n$ lancers, a priori uniforme. Probabilité d'un face au lancer suivant ?", verso: "$\\frac{k+1}{n+2}$" }
+  - { id: c4-14, recto: "Qu'est-ce que la malédiction du vainqueur ?", verso: "Gagner une enchère à valeur commune indique que ton estimation était sans doute la plus haute, donc trop haute en moyenne." }
+
+python:
+  - id: p4-1
+    titre: Sampling from any distribution
+    enonce: |
+      Write `exponential(u, rate)`, which turns a uniform number `u` in $(0, 1)$ into an exponential variable of rate `rate`, using $F^{-1}(u)$ (an increasing function of `u`). Then write `inverse(F, u, lo, hi)`, which solves $F(x) = u$ on $[lo, hi]$ by bisection for any continuous, increasing function `F`.
+    depart: |
+      import math
+
+      def exponential(u, rate):
+          ...
+
+      def inverse(F, u, lo, hi):
+          ...
+    tests: |
+      import random
+      assert abs(exponential(0.5, 2) - math.log(2) / 2) < 1e-12, "la médiane d'une exponentielle de taux 2 est ln(2)/2"
+      assert exponential(0.9, 1) > exponential(0.1, 1), "la fonction doit être croissante en u"
+      F = lambda x: 1 - math.exp(-3 * x)
+      assert abs(inverse(F, 0.7, 0, 50) - exponential(0.7, 3)) < 1e-8, "la bissection doit retrouver la formule"
+      Phi = lambda x: 0.5 * math.erfc(-x / math.sqrt(2))
+      assert abs(inverse(Phi, 0.95, -10, 10) - 1.644854) < 1e-5, "quantile normal à 95 % : on attend 1,645"
+      m = sum(exponential(random.random(), 0.5) for _ in range(50_000)) / 50_000
+      assert abs(m - 2) < 0.06, f"taux 0,5 : on attend une moyenne de 2, obtenu {m:.3f}"
+      print("Quantiles normaux 90, 95, 99 % :", [round(inverse(Phi, u, -10, 10), 3) for u in (0.9, 0.95, 0.99)])
+    solution: |
+      import math
+
+      def exponential(u, rate):
+          return -math.log(1 - u) / rate
+
+      def inverse(F, u, lo, hi):
+          for _ in range(100):
+              mid = (lo + hi) / 2
+              if F(mid) < u:
+                  lo = mid
+              else:
+                  hi = mid
+          return (lo + hi) / 2
+  - id: p4-2
+    titre: Order statistics from the tail formula
+    enonce: |
+      Write `tail(x, k, n)`, the probability that the $k$-th smallest of $n$ independent uniform numbers exceeds `x`. Then write `mean_order(k, n)`, which computes its expectation as $\int_0^1 P(U_{(k)} > x)\,dx$ with the midpoint rule.
+    depart: |
+      from math import comb
+
+      def tail(x, k, n):
+          ...
+
+      def mean_order(k, n, steps=2_000):
+          ...
+    tests: |
+      assert abs(tail(0.3, 1, 4) - 0.7**4) < 1e-12, "minimum : (1 - x)^n"
+      assert abs(tail(0.3, 4, 4) - (1 - 0.3**4)) < 1e-12, "maximum : 1 - x^n"
+      for n in (1, 3, 8):
+          for k in range(1, n + 1):
+              assert abs(mean_order(k, n) - k / (n + 1)) < 1e-5, f"k={k}, n={n} : on attend k/(n+1)"
+      print("Moyennes pour n = 4 :", [round(mean_order(k, 4), 3) for k in range(1, 5)])
+    solution: |
+      from math import comb
+
+      def tail(x, k, n):
+          # at most k - 1 of the n numbers are below x
+          return sum(comb(n, j) * x**j * (1 - x)**(n - j) for j in range(k))
+
+      def mean_order(k, n, steps=2_000):
+          return sum(tail((i + 0.5) / steps, k, n) for i in range(steps)) / steps
+  - id: p4-3
+    titre: Monte Carlo with an error bar
+    enonce: |
+      Write `estimate(event, trials)`, where `event()` runs one experiment and returns `True` or `False`. Return the pair (estimated probability, standard error), where the standard error is $\sqrt{\hat p (1 - \hat p) / n}$. Then write `triangle()`, one trial of the broken stick of exercise 4.19.
+    depart: |
+      import math, random
+
+      def estimate(event, trials=40_000):
+          ...
+
+      def triangle():
+          ...
+    tests: |
+      p, se = estimate(lambda: random.random() < 0.2)
+      assert abs(p - 0.2) < 0.012, f"on attend 0,2, obtenu {p:.3f}"
+      assert abs(se - math.sqrt(0.16 / 40_000)) < 2e-4, "erreur type : sqrt(p(1-p)/n)"
+      p, se = estimate(triangle)
+      assert abs(p - 0.25) < 0.012, f"bâton brisé : on attend 1/4, obtenu {p:.3f}"
+      print(f"Triangle : {p:.4f}, plus ou moins {2 * se:.4f} (deux erreurs types)")
+    solution: |
+      import math, random
+
+      def estimate(event, trials=40_000):
+          p = sum(event() for _ in range(trials)) / trials
+          return p, math.sqrt(p * (1 - p) / trials)
+
+      def triangle():
+          x, y = sorted((random.random(), random.random()))
+          return max(x, y - x, 1 - y) < 0.5

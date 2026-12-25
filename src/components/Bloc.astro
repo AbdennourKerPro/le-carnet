@@ -1,0 +1,22 @@
+---
+// Encadrés du cours. `genre` : definition, theoreme, exemple, piege, methode.
+// Même géométrie pour tous ; seul le fond change : bleu = à retenir, rouge = à éviter, cadre = marche à suivre, gris = illustration.
+interface Props { genre: 'definition' | 'theoreme' | 'exemple' | 'piege' | 'methode'; titre: string }
+const { genre, titre } = Astro.props;
+const noms = { definition: 'Définition', theoreme: 'Théorème', exemple: 'Exemple', piege: 'Piège', methode: 'Méthode' };
+---
+<aside class:list={['bloc', genre]}>
+  <p class="titre"><span class="genre">{noms[genre]}</span> {titre}</p>
+  <slot />
+</aside>
+<style>
+  .bloc { margin: 1.75rem 0; padding: 1rem 1.25rem; border-radius: 6px; border: 1.5px solid transparent; }
+  .bloc > :global(:last-child) { margin-bottom: 0; }
+  .bloc :global(.katex-display:last-child) { margin-bottom: .2rem; }
+  .titre { font: 680 1.0625rem/1.3 var(--ui); margin-bottom: .6rem; }
+  .genre { font-weight: 500; margin-right: .35rem; }
+  .definition, .theoreme { background: var(--achat-fond); } .definition .genre, .theoreme .genre { color: var(--achat); }
+  .piege { background: var(--vente-fond); } .piege .genre { color: var(--vente); }
+  .exemple { background: var(--page); } .exemple .genre, .methode .genre { color: var(--discret); }
+  .methode { border-color: var(--encre); }
+</style>

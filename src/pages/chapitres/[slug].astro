@@ -1,0 +1,178 @@
+---
+import { getCollection, render } from 'astro:content';
+import Page from '../../layouts/Page.astro';
+import Exercices from '../../components/Exercices.astro';
+import Quiz from '../../components/Quiz.astro';
+import Python from '../../components/Python.astro';
+import Bloc from '../../components/Bloc.astro';
+import Preuve from '../../components/Preuve.astro';
+import { programme, tousLesChapitres } from '../../data/programme';
+import { donnees } from '../../lib/donnees';
+import { lien } from '../../lib/md';
+
+export async function getStaticPaths() {
+  const entrees = await getCollection('chapitres');
+  return tousLesChapitres.filter((c) => c.slug).map((c) => {
+    const entree = entrees.find((e) => e.data.numero === c.n);
+    if (!entree) throw new Error(`Chapitre ${c.n} déclaré publié mais introuvable`);
+    return { params: { slug: c.slug }, props: { chapitre: c, entree } };
+  });
+}
+const { chapitre, entree } = Astro.props;
+const { Content, headings } = await render(entree);
+const d = donnees[chapitre.n];
+const suivant = tousLesChapitres.find((c) => c.n === chapitre.n + 1);
+const precedent = tousLesChapitres.find((c) => c.n === chapitre.n - 1);
+const partie = programme.find((p) => p.chapitres.includes(chapitre))!;
+const cours = headings.filter((h) => h.depth === 2).map((h) => [h.slug, h.text]);
+const fin = [
+  d.exercices.length && ['exercices', `Exercices (${d.exercices.length})`],
+  d.python?.length && ['python', 'Python'],
+  d.quiz && ['quiz', 'Quiz chronométré'],
+  ['sources', 'Sources'],
+].filter(Boolean) as [string, string][];
+---
+<Page titre={`${chapitre.n}. ${chapitre.titre}`}>
+  <div class="cadre">
+    <nav class="plan ui" aria-label="Plan du chapitre">
+      <details open>
+        <summary><span class="mot">Plan</span><span class="courant"></span></summary>
+        <div class="liste">
+          <p class="groupe">Cours</p>
+          <ol>{cours.map(([id, nom]) => <li><a href={`#${id}`}>{nom}</a></li>)}</ol>
+          <p class="groupe">Entraînement</p>
+          <ol>{fin.map(([id, nom]) => <li><a href={`#${id}`}>{nom}</a></li>)}</ol>
+        </div>
+      </details>
+    </nav>
+
+    <article class="prose">
+      <header>
+        <h1><span class="numero chiffres">{chapitre.n}.</span> {chapitre.titre}</h1>
+        <p class="discret ui duree">{partie.titre}, {chapitre.semaines.includes('-') ? `semaines ${chapitre.semaines.replace('-', ' et ')}` : `semaine ${chapitre.semaines}`}, {entree.data.duree}</p>
+        <div class="objectifs">
+          <p class="ui">À la fin, tu sauras</p>
+          <ul>{entree.data.objectifs.map((o) => <li>{o}</li>)}</ul>
+        </div>
+      </header>
+      <Content components={{ Bloc, Preuve }} />
+
+      {d.exercices.length > 0 && <section class="partie">
+        <h2 id="exercices">Exercices</h2>
+        <p>Les énoncés sont en anglais, comme en entretien. Un exercice passe en « Acquis » si tu réponds juste sans ouvrir le corrigé.</p>
+        <Exercices exercices={d.exercices} />
+      </section>}
+      {d.python && d.python.length > 0 && <section class="partie"><h2 id="python">Python</h2><Python exercices={d.python} /></section>}
+      {d.quiz && <section class="partie"><h2 id="quiz">Quiz chronométré</h2><Quiz id={`ch${chapitre.n}`} {...d.quiz} themes={chapitre.n === 0 || chapitre.n === 23} /></section>}
+      <section class="partie">
+        <h2 id="sources">Sources</h2>
+        <ul class="sources">{entree.data.sources.map((s) => <li>{s.url ? <a href={s.url}>{s.titre}</a> : <cite>{s.titre}</cite>}<span>{s.detail}</span></li>)}</ul>
+      </section>
+
+      <nav class="voisins ui" aria-label="Chapitres voisins">
+        {precedent?.slug ? <a href={lien(`/chapitres/${precedent.slug}/`)}><span class="discret">Chapitre précédent</span><b>{precedent.n}. {precedent.titre}</b></a> : <span></span>}
+        {suivant?.slug
+          ? <a class="droite" href={lien(`/chapitres/${suivant.slug}/`)}><span class="discret">Chapitre suivant</span><b>{suivant.n}. {suivant.titre}</b></a>
+          : suivant ? <p class="droite discret"><span>Chapitre suivant</span><b>{suivant.n}. {suivant.titre}</b><span>Pas encore écrit</span></p> : <span></span>}
+      </nav>
+    </article>
+
+    <aside class="suivi ui" aria-label="Ton avancement dans ce chapitre" data-ids={d.exercices.map((e) => e.id).join(' ')} data-quiz={d.quiz ? `ch${chapitre.n}` : undefined} data-cartes={d.cartes.map((c) => c.id).join(' ')}>
+      <p class="groupe">Ton avancement</p>
+      {d.exercices.length > 0 && <a class="ligne" href="#exercices">
+        <span class="jauge" aria-hidden="true"><span></span></span>
+        <span><b class="chiffres acquis">0</b> sur {d.exercices.length} exercices acquis</span>
+      </a>}
+      {d.quiz && <a class="ligne" href="#quiz"><span class="quiz">Quiz pas encore fait</span></a>}
+      {d.cartes.length > 0 && <a class="ligne" href={lien('/revisions/')}><span class="cartes">{d.cartes.length} cartes de révision</span></a>}
+    </aside>
+  </div>
+</Page>
+<style>
+  .cadre { display: grid; grid-template-columns: var(--marge) minmax(0, var(--col)) var(--marge); gap: var(--entre); justify-content: center; align-items: start; }
+  .plan, .suivi { position: sticky; top: 1.5rem; max-height: calc(100vh - 3rem); overflow: auto; font-size: .92rem; line-height: 1.35; padding-top: .55rem; }
+  .groupe { font-weight: 650; font-size: .92rem; margin: 0 0 .5rem; }
+  .plan ol { list-style: none; padding: 0; margin: 0 0 1.5rem; border-left: 1px solid var(--filet); }
+  .plan li { margin: 0; }
+  .plan ol a { display: block; padding: .28rem 0 .28rem .8rem; margin-left: -1px; border-left: 2px solid transparent; color: var(--discret); text-decoration: none; }
+  .plan ol a:hover { color: var(--encre); }
+  .plan ol a[aria-current] { color: var(--encre); font-weight: 600; border-left-color: var(--encre); }
+  .plan summary { display: none; }
+
+  header { margin-bottom: 2.5rem; }
+  .numero { color: var(--discret); font-weight: 500; }
+  .duree { margin: 1rem 0 0; font-size: .98rem; }
+  .objectifs { margin-top: 2rem; padding: 1.1rem 1.25rem; background: var(--page); border-radius: 6px; font-size: 1.0625rem; line-height: 1.5; }
+  .objectifs p { font-weight: 680; margin-bottom: .5rem; } .objectifs ul { margin: 0; }
+  /* Le cours se termine, l'entraînement commence : filet plein au lieu du filet fin. */
+  .partie:first-of-type h2 { border-top: 3px solid var(--encre); }
+  .sources { list-style: none; padding: 0; }
+  .sources li { padding: .8rem 0; margin: 0; border-bottom: 1px solid var(--filet); }
+  .sources li > :first-child { font: 600 1rem/1.35 var(--ui); display: block; font-style: normal; }
+  .sources span { display: block; font-size: 1rem; line-height: 1.5; color: var(--discret); margin-top: .15rem; }
+
+  .voisins { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 4rem; padding-top: 1.5rem; border-top: 3px solid var(--encre); }
+  .voisins > * { display: flex; flex-direction: column; gap: .25rem; margin: 0; font-size: .92rem; line-height: 1.3; text-decoration: none; color: var(--encre); }
+  .voisins b { font-size: 1.0625rem; font-weight: 650; } .voisins a:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .18em; }
+  .voisins .droite { text-align: right; align-items: flex-end; } .voisins p b { color: var(--discret); font-weight: 550; }
+
+  .suivi .ligne { display: block; padding: .6rem 0; border-top: 1px solid var(--filet); color: var(--encre); text-decoration: none; }
+  .suivi .ligne:hover { color: var(--achat); }
+  .suivi b { font-weight: 680; }
+  .jauge { display: block; height: .5rem; border-radius: 2px; background: var(--vente-fond); margin-bottom: .5rem; overflow: hidden; }
+  .jauge span { display: block; height: 100%; width: calc(var(--part, 0) * 100%); background: var(--achat); transition: width .3s; }
+
+  @media (max-width: 74rem) {
+    :global(:root) { --haut: 2.9rem; }
+    .cadre { grid-template-columns: minmax(0, var(--col)); gap: 0; }
+    .suivi { display: none; }
+    .plan { position: sticky; top: 0; z-index: 6; max-height: none; overflow: visible; padding: 0; margin: calc(-1 * var(--tete)) calc(-50vw + 50%) 1.75rem; background: var(--feuille); border-bottom: 1px solid var(--filet); }
+    .plan summary { display: flex; width: 100%; height: 2.9rem; padding: 0 var(--bord); border: 0; border-radius: 0; max-width: calc(var(--col) + 2 * var(--bord)); margin: auto; }
+    .plan .courant { font-weight: 450; color: var(--discret); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .plan .liste { position: absolute; left: 0; right: 0; top: 100%; max-height: min(70vh, 32rem); overflow: auto; background: var(--feuille); border-bottom: 1px solid var(--encre); padding: .5rem max(var(--bord), calc(50% - var(--col) / 2)) 0; box-shadow: 0 1.2rem 1.5rem -1.2rem color-mix(in srgb, var(--encre) 35%, transparent); }
+    .plan ol a { padding-block: .5rem; font-size: 1rem; }
+  }
+  @media (max-width: 40rem) { .voisins { grid-template-columns: 1fr; } .voisins .droite { text-align: left; align-items: flex-start; } header { margin-bottom: 2rem; } }
+</style>
+<script>
+  import { lire, resultats, estDue } from '../../scripts/carnet';
+  const plan = document.querySelector<HTMLDetailsElement>('.plan details')!;
+  const liens = [...document.querySelectorAll<HTMLAnchorElement>('.plan ol a')];
+  const titres = liens.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))!);
+  const courant = document.querySelector('.plan .courant')!;
+
+  // Le plan est une colonne sur grand écran, un menu replié sous une barre collante sinon.
+  const etroit = matchMedia('(max-width: 74rem)');
+  const adapter = () => { plan.open = !etroit.matches; };
+  adapter(); etroit.addEventListener('change', adapter);
+  plan.addEventListener('click', (e) => { if (etroit.matches && (e.target as HTMLElement).closest('a')) plan.open = false; });
+  document.addEventListener('click', (e) => { if (etroit.matches && plan.open && !plan.contains(e.target as Node)) plan.open = false; });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && etroit.matches && plan.open) { plan.open = false; plan.querySelector('summary')!.focus(); } });
+
+  // La section en cours : le dernier titre passé sous le haut de la fenêtre.
+  let prevu = false;
+  const suivre = () => {
+    prevu = false;
+    const seuil = (etroit.matches ? 46 : 0) + 120;
+    let i = -1;
+    titres.forEach((t, k) => { if (t.getBoundingClientRect().top <= seuil) i = k; });
+    liens.forEach((a, k) => (k === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    courant.textContent = i >= 0 ? liens[i].textContent : '';
+    if (i >= 0 && !etroit.matches) liens[i].scrollIntoView({ block: 'nearest' });
+  };
+  addEventListener('scroll', () => { if (!prevu) { prevu = true; requestAnimationFrame(suivre); } }, { passive: true });
+  suivre();
+
+  const suivi = document.querySelector<HTMLElement>('.suivi')!;
+  const avancement = () => {
+    const c = lire(), ids = suivi.dataset.ids!.split(' ').filter(Boolean), cartes = suivi.dataset.cartes!.split(' ').filter(Boolean);
+    const acquis = ids.filter((id) => c.exos[id]?.etat === 'acquis').length;
+    const a = suivi.querySelector('.acquis'); if (a) a.textContent = String(acquis);
+    suivi.querySelector<HTMLElement>('.jauge span')?.style.setProperty('--part', String(ids.length ? acquis / ids.length : 0));
+    const r = suivi.dataset.quiz ? resultats(c, suivi.dataset.quiz).at(-1) : undefined;
+    const q = suivi.querySelector('.quiz'); if (q && r) q.textContent = `Dernier quiz : ${r.bon} sur ${r.total}`;
+    const k = suivi.querySelector('.cartes'), dues = cartes.filter((id) => estDue(c, id)).length;
+    if (k) k.textContent = dues ? `${dues} ${dues > 1 ? 'cartes' : 'carte'} à revoir sur ${cartes.length}` : `${cartes.length} cartes de révision, à jour`;
+  };
+  avancement(); document.addEventListener('carnet', avancement);
+</script>

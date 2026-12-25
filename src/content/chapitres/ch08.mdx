@@ -1,0 +1,296 @@
+---
+numero: 8
+duree: environ 7 heures avec les exercices
+objectifs:
+  - Reconnaître une martingale et en fabriquer une
+  - Expliquer pourquoi aucune façon de miser ne bat un jeu équilibré
+  - Appliquer le théorème d’arrêt, et vérifier ses hypothèses
+  - Trouver une probabilité ou une durée sans résoudre de système
+  - Borner la probabilité qu’un processus dépasse un jour un seuil
+  - Relier prix juste, information et martingale
+sources:
+  - titre: Williams, Probability with Martingales
+    detail: Chapitre 9, « Conditional Expectation », chapitre 10, « Martingales », et chapitre 11, « The Convergence Theorem ». La référence principale.
+    url: https://doi.org/10.1017/CBO9780511813658
+  - titre: MIT 18.600, Probability and Random Variables, automne 2019
+    detail: Cours 34, « Martingales and the optional stopping time theorem », et 35, « Martingales and risk neutral probability ». Le plus proche des entretiens.
+    url: https://ocw.mit.edu/courses/18-600-probability-and-random-variables-fall-2019/pages/lecture-notes/
+  - titre: Durrett, Probability - Theory and Examples, 5e édition
+    detail: Chapitre 4, « Martingales », en particulier les sections 4.2 à 4.4 et 4.8. PDF sur le site de l’auteur. En approfondissement.
+    url: https://sites.math.duke.edu/~rtd/PTE/pte.html
+  - titre: Li (1980), A Martingale Approach to the Study of Occurrence of Sequence Patterns in Repeated Experiments
+    detail: Annals of Probability, volume 8, pages 1171 à 1176. L’origine de la méthode des parieurs pour les motifs. En approfondissement.
+    url: https://doi.org/10.1214/aop/1176994578
+  - titre: Harrison et Kreps (1979), Martingales and Arbitrage in Multiperiod Securities Markets
+    detail: Journal of Economic Theory, volume 20, pages 381 à 408. Le lien entre absence d’arbitrage et martingales. En approfondissement.
+    url: https://doi.org/10.1016/0022-0531(79)90043-7
+  - titre: Zhou, A Practical Guide to Quantitative Finance Interviews
+    detail: Chapitre 5, « Stochastic Process and Stochastic Calculus », pour d’autres exercices d’entretien.
+---
+import Arret from '../../components/Arret.astro';
+
+Une martingale est un jeu équilibré : quoi qu’il se soit passé jusqu’ici, le gain moyen du prochain coup est nul. L’idée paraît modeste. Elle permet pourtant de résoudre en deux lignes des problèmes qui demandaient un système d’équations au chapitre 7, et elle est au cœur de la théorie des prix.
+
+## Un jeu équilibré à chaque instant
+
+### L’information
+
+Notons $\mathcal F_n$ l’**information** disponible à la date $n$ : tout ce qu’on a observé jusque-là. Elle ne fait qu’augmenter avec le temps. Formellement, $\mathcal F_n$ est une tribu (chapitre 1), et la suite $(\mathcal F_n)$ s’appelle une **filtration**. Une quantité est **adaptée** si sa valeur à la date $n$ est connue à la date $n$.
+
+<Bloc genre="definition" titre="Martingale">
+Une suite adaptée $(M_n)$, avec $E[\lvert M_n \rvert] < \infty$ pour tout $n$, est une martingale si, pour tout $n$,
+
+$$
+E[M_{n+1} \mid \mathcal F_n] = M_n.
+$$
+
+Avec $\le$ au lieu de $=$, c’est une **surmartingale** : le jeu est défavorable ou équilibré. Avec $\ge$, c’est une **sous-martingale** : le jeu est favorable ou équilibré.
+</Bloc>
+
+En prenant l’espérance, on obtient $E[M_n] = E[M_0]$ pour tout $n$. La réciproque est fausse : une martingale est équilibrée **sachant tout le passé**, pas seulement en moyenne.
+
+<Bloc genre="exemple" titre="Quatre martingales à connaître">
+Soit $S_n = X_1 + \dots + X_n$ une somme de variables i.i.d., de moyenne $\mu$ et de variance $\sigma^2$.
+
+- **La somme recentrée** : $S_n - n\mu$.
+- **Le carré compensé**, si $\mu = 0$ : $S_n^2 - n\sigma^2$.
+- **L’exponentielle** : $\frac{e^{\theta S_n}}{M(\theta)^n}$, où $M(\theta) = E[e^{\theta X}]$ est supposée finie. Pour des pas de $+1$ (probabilité $p$) et $-1$ (probabilité $q$), le choix $e^\theta = \frac qp$ donne $\left(\frac qp\right)^{S_n}$.
+- **La prévision** : $M_n = E[Y \mid \mathcal F_n]$, pour toute variable $Y$ d’espérance finie.
+</Bloc>
+
+<Preuve titre="Preuve pour le carré et pour la prévision">
+Avec $\mu = 0$, on a $S_{n+1}^2 = S_n^2 + 2 S_n X_{n+1} + X_{n+1}^2$. Sachant $\mathcal F_n$, le deuxième terme a une moyenne nulle et le troisième une moyenne $\sigma^2$. On retire donc $\sigma^2$ à chaque étape. Pour la prévision, c’est l’espérance itérée du chapitre 5 : $E\big[E[Y \mid \mathcal F_{n+1}] \mid \mathcal F_n\big] = E[Y \mid \mathcal F_n]$.
+</Preuve>
+
+Une fonction convexe d’une martingale est une sous-martingale, si elle reste d’espérance finie : c’est l’inégalité de Jensen, sachant le passé. C’est le cas de $\lvert M_n \rvert$, de $M_n^2$ et de $\max(M_n - K, 0)$, qui servira pour les options (chapitre 15).
+
+La prévision est la martingale la plus importante pour toi. Si tes prévisions sont bien faites, leur variation moyenne, vue d’aujourd’hui, est nulle. Une baisse peut être plus probable qu’une hausse, mais la hausse est alors plus grande. Si tu penses que ton estimation montera demain en moyenne, il faut la monter **aujourd’hui**.
+
+<Bloc genre="methode" titre="Fabriquer une martingale">
+Cherche une quantité $f(\text{état}, n)$ dont la variation moyenne est nulle à chaque étape.
+
+1. Une quantité dérive en moyenne de $d$ par étape ? Retire $n\,d$.
+2. Tu cherches une **probabilité** ? Cherche une fonction de l’état seul : $S_n$ si le jeu est équilibré, $r^{S_n}$ sinon, avec $E[r^X] = 1$ et $r \ne 1$.
+3. Tu cherches une **durée** ? Cherche une fonction moins un multiple de $n$ : $S_n - n\mu$, ou $S_n^2 - n\sigma^2$ si $\mu = 0$.
+</Bloc>
+
+### Équilibré ne veut pas dire indépendant
+
+Les accroissements $D_n = M_n - M_{n-1}$ d’une martingale de carré intégrable sont **non corrélés**. Si $m < n$, $D_m$ est connue à la date $n - 1$, donc $E[D_m D_n] = E\big[D_m\, E[D_n \mid \mathcal F_{n-1}]\big] = 0$. Les variances s’ajoutent :
+
+$$
+\operatorname{Var}(M_n - M_0) = \sum_{k=1}^n \operatorname{Var}(D_k).
+$$
+
+Mais ils ne sont pas forcément indépendants : la **taille** du prochain mouvement peut être prévisible, et même son signe le plus probable. Seule sa **moyenne** sachant le passé est toujours nulle. C’est à peu près ce qu’on observe sur les marchés, où la volatilité persiste (chapitre 7).
+
+## On ne bat pas un jeu équilibré
+
+Tu mises $H_n$ sur le coup $n$. La mise peut dépendre de tout le passé, mais pas du résultat du coup $n$ : on dit qu’elle est **prévisible**. Ton gain total est
+
+$$
+G_n = \sum_{k=1}^n H_k\,(M_k - M_{k-1}).
+$$
+
+<Bloc genre="theoreme" titre="Aucune stratégie de mise ne crée d’avantage">
+Si $M$ est une martingale et si chaque mise $H_k$ est prévisible et bornée, alors $G$ est une martingale. En particulier, $E[G_n] = 0$ pour tout $n$.
+</Bloc>
+
+<Preuve>
+Sachant $\mathcal F_{n-1}$, la mise $H_n$ est connue et sort de l’espérance : $E[H_n(M_n - M_{n-1}) \mid \mathcal F_{n-1}] = H_n \times 0 = 0$.
+</Preuve>
+
+On peut changer la **forme** de la loi des gains, avec beaucoup de petits gains et une perte rare, ou l’inverse. On ne change pas sa moyenne. Pour gagner en moyenne, il faut que le jeu lui-même soit favorable.
+
+<Bloc genre="piege" titre="Doubler après chaque perte">
+Miser 1, puis 2, puis 4, et s’arrêter au premier gain : le profit final est toujours de 1. C’est la stratégie que les joueurs appellent justement « martingale ». Avec un capital de $2^k - 1$, on peut perdre $k$ fois de suite au plus. Pour un jeu équilibré, on gagne 1 avec probabilité $1 - 2^{-k}$ et on perd $2^k - 1$ avec probabilité $2^{-k}$ : la moyenne est exactement 0. 
+
+Sans limite de capital, le gain moyen reste nul à chaque date $n$ **fixée** : une perte énorme, de plus en plus rare, compense les gains de 1. Mais à la date **aléatoire** du premier gain, le profit vaut toujours 1, et cette date arrive après 2 coups en moyenne. Ce qui manque, c’est une borne commune à toutes les mises : c’est l’une des conditions du théorème d’arrêt, plus bas.
+</Bloc>
+
+## S’arrêter au bon moment
+
+<Bloc genre="definition" titre="Temps d’arrêt">
+Une date aléatoire $T$, éventuellement infinie si l’on ne s’arrête jamais, est un temps d’arrêt si, pour tout $n$, on sait à la date $n$ si l’on s’arrête ou non : l’événement $\{T = n\}$ ne dépend que de $\mathcal F_n$.
+</Bloc>
+
+« La première fois que je gagne 10 » est un temps d’arrêt. « Le moment où le prix est au plus haut de l’année » n’en est pas un : il faut connaître la suite. Un bon test : pourrais-tu programmer cette règle dans un robot qui ne voit pas l’avenir ?
+
+<Bloc genre="theoreme" titre="Théorème d’arrêt">
+Soit $M$ une martingale et $T$ un temps d’arrêt. Alors $E[M_T] = E[M_0]$ dès que **l’une** de ces conditions est vraie :
+
+1. $T$ est borné par une constante ;
+2. $T$ est fini avec probabilité 1, et $\lvert M_n \rvert \le c$ pour tout $n \le T$, avec $c$ constante ;
+3. $E[T] < \infty$, et les accroissements sont bornés par une constante jusqu’à $T$.
+
+Pour une **surmartingale**, les mêmes conditions donnent $E[M_T] \le E[M_0]$. Si elle est positive ou nulle, il suffit même que $T$ soit fini avec probabilité 1.
+</Bloc>
+
+<Preuve>
+Notons $T \wedge n$ le plus petit des deux nombres $T$ et $n$. La suite arrêtée $M_{T \wedge n}$ est le gain obtenu en misant 1 jusqu’à $T$, puis 0, en partant de $M_0$. Cette mise est prévisible, donc $M_{T \wedge n}$ est une martingale et $E[M_{T \wedge n}] = E[M_0]$ pour tout $n$. Dans le cas 1, il suffit de prendre $n$ assez grand. Dans les cas 2 et 3, $M_{T \wedge n}$ tend vers $M_T$ et reste dominée, par $c$ ou par $\lvert M_0 \rvert + cT$ : on passe à la limite par convergence dominée.
+
+Pour une surmartingale, la même mise, qui n’est jamais négative, donne encore une surmartingale. Donc $E[M_{T \wedge n}] \le E[M_0]$, et l’on conclut de même. Le cas positif s’obtient par le lemme de Fatou.
+</Preuve>
+
+<Bloc genre="piege" titre="Vérifie toujours une condition">
+La marche symétrique $S_n$ est une martingale, et elle atteint $+1$ avec probabilité 1 à une date $T$. Pourtant $E[S_T] = 1$ et $E[S_0] = 0$. Aucune condition n’est remplie : $T$ n’est pas borné, la marche peut descendre aussi bas qu’on veut avant $T$, et $E[T] = \infty$ (chapitre 7). À l’oral, cite la condition que tu utilises : c’est souvent ce que l’on attend.
+</Bloc>
+
+Conséquence : si ta fortune ne peut pas descendre sous 0, aucune stratégie sur un jeu équilibré ou défavorable n’augmente sa moyenne, même sans limite de temps. Battre un jeu équilibré demanderait un crédit illimité.
+
+<Bloc genre="methode" titre="Vérifier que E[T] est finie">
+Suppose que, quoi qu’il se soit passé, tu t’arrêtes dans les $N$ prochaines étapes avec probabilité au moins $\varepsilon > 0$. Alors $P(T > kN) \le (1 - \varepsilon)^k$, et $E[T] \le \frac N\varepsilon$.
+
+Pour attendre le motif HTH avec une pièce équilibrée, $N = 3$ et $\varepsilon = \frac18$ suffisent. Entre deux barrières, une suite assez longue de pas dans le même sens fait sortir : l’argument marche aussi.
+</Bloc>
+
+Tu fixes un objectif de gain, une perte maximale et un nombre maximal d’opérations. Les barres montrent la loi exacte de ton gain final :
+
+<Arret />
+
+Avec $p = 0{,}5$, le gain moyen reste nul quels que soient les réglages. Déplace $p$, et il devient l’avantage par opération multiplié par la durée moyenne. La section suivante l’explique.
+
+## Quatre applications
+
+### Une probabilité
+
+Une marche symétrique part de 0 et s’arrête en $+a$ ou en $-b$. $T$ est fini avec probabilité 1 et la marche est bornée jusqu’à $T$ : c’est la condition 2. Donc $0 = E[S_T] = a\,P(+a) - b\,(1 - P(+a))$ :
+
+$$
+P(\text{atteindre } {+a} \text{ avant } {-b}) = \frac{b}{a + b}.
+$$
+
+C’est la ruine du joueur, sans équation de récurrence. Si $p \ne \frac12$, la même méthode avec $\left(\frac qp\right)^{S_n}$ redonne la formule du chapitre 2.
+
+### Une durée
+
+Toujours pour la marche symétrique, $S_n^2 - n$ est une martingale. Donc $E[T] = E[S_T^2] = \frac{b}{a+b}\,a^2 + \frac{a}{a+b}\,b^2$, soit
+
+$$
+E[T] = ab.
+$$
+
+Pour être rigoureux, on applique le théorème à la date bornée $T \wedge n$ : $E[T \wedge n] = E[S_{T \wedge n}^2]$, puis on fait tendre $n$ vers l’infini. Si les pas sont i.i.d., de moyenne nulle et de variance $\sigma^2$, et tombent exactement sur les barrières, $E[T] = \frac{ab}{\sigma^2}$.
+
+### L’identité de Wald
+
+<Bloc genre="theoreme" titre="Identité de Wald">
+Soit $X_1, X_2, \dots$ i.i.d. de moyenne $\mu$ finie, et $N$ un temps d’arrêt avec $E[N] < \infty$. Alors
+
+$$
+E[X_1 + \dots + X_N] = \mu\,E[N].
+$$
+
+Si de plus la variance $\sigma^2$ est finie, $E\big[(S_N - \mu N)^2\big] = \sigma^2 E[N]$ (admis).
+</Bloc>
+
+<Preuve titre="Preuve de la première formule">
+Écris $S_N = \sum_{i \ge 1} X_i\, \mathbf 1_{N \ge i}$. L’événement $\{N \ge i\}$ signifie qu’on ne s’est pas arrêté avant $i$ : il ne dépend que des $i - 1$ premières variables, donc il est indépendant de $X_i$. Ainsi $E[S_N] = \sum_i \mu\, P(N \ge i) = \mu\,E[N]$. On peut échanger somme et espérance, car $\sum_i E[\lvert X_i \rvert]\,P(N \ge i)$ est finie.
+</Preuve>
+
+Contrairement à la formule de la somme aléatoire du chapitre 5, $N$ peut dépendre des $X_i$. Il suffit que la décision de continuer ne regarde pas l’avenir.
+
+Conséquence pour le trading : si les opérations sont i.i.d. et rapportent en moyenne $\mu$, ton profit moyen est $\mu\,E[N]$, pour **toute** règle de sortie qui ne regarde pas l’avenir et dont la durée moyenne est finie. Un objectif de gain (*take-profit*) ou un seuil de perte (*stop-loss*) ne crée pas d’avantage. Il décide combien de temps tu t’exposes à celui que tu as, et il change la forme du risque.
+
+### Attendre un motif
+
+Voici la preuve promise au chapitre 7. On lance une pièce équilibrée jusqu’à voir HTH. Avant chaque lancer, un nouveau parieur arrive avec 1 euro. Il mise tout sur H. S’il gagne, il a 2 euros et mise tout sur T, puis ses 4 euros sur H. Dès qu’il perd, il s’en va.
+
+Chaque pari est équilibré, donc le gain total des parieurs est nul en moyenne. À la date $T$, ils ont apporté $T$ euros. Il reste en jeu :
+
+- le parieur arrivé trois lancers avant la fin, qui a tout gagné : $2^3 = 8$ euros ;
+- le dernier arrivé, qui a gagné sur H : 2 euros ;
+- l’avant-dernier, qui a misé sur H et vu T : 0 euro.
+
+Donc $E[T] = 8 + 2 = 10$. Le même raisonnement donne la formule générale : on additionne ce que possèdent les parieurs encore en jeu, c’est-à-dire un terme par début du motif qui est aussi une fin. La condition 3 s’applique, car $E[T]$ est finie et le gain total varie d’un montant borné à chaque lancer.
+
+La méthode marche aussi pour des symboles de probabilités inégales. Un parieur qui gagne sur un symbole de probabilité $p_i$ voit sa mise multipliée par $\frac{1}{p_i}$, donc chaque terme $2^k$ devient l’inverse de la probabilité du début de longueur $k$.
+
+## Dépasser un jour un seuil
+
+L’inégalité de Markov borne $P(M_n \ge a)$ à une date **fixée**. Pour une martingale positive, la même borne vaut pour **toutes les dates à la fois**.
+
+<Bloc genre="theoreme" titre="Inégalité maximale">
+Si $M$ est une martingale (ou une surmartingale) positive ou nulle, alors pour tout $a > 0$,
+
+$$
+P\big(\text{il existe } n : M_n \ge a\big) \le \frac{E[M_0]}{a}.
+$$
+</Bloc>
+
+<Preuve>
+Soit $T$ la première date où $M_n \ge a$. À la date bornée $T \wedge n$, $E[M_0] \ge E[M_{T \wedge n}] \ge a\,P(T \le n)$. On fait tendre $n$ vers l’infini.
+</Preuve>
+
+<Bloc genre="exemple" titre="Un contrat qui paie 0 ou 1">
+Un contrat paie 1 si un événement se produit et 0 sinon. Sans taux d’intérêt ni prime de risque (définie plus bas), son prix juste est la probabilité de l’événement sachant l’information du moment : c’est une martingale. Parti de $0{,}10$, il atteint un jour $0{,}50$ avec probabilité **au plus** $\frac{0{,}10}{0{,}50} = 20\,\%$. S’il bouge sans saut et finit par valoir 0 ou 1, c’est exactement 20 %.
+
+Une contrepartie : parmi les événements dont le prix a touché exactement 50 %, la moitié en moyenne n’a finalement pas lieu. Un renversement spectaculaire n’est donc pas la preuve d’un marché irrationnel.
+</Bloc>
+
+<Bloc genre="methode" titre="Surveiller un test en continu">
+Tu compares deux lois pour des données i.i.d. : $f$ (« la stratégie n’a pas d’avantage ») et $g$ (« elle en a un »). Le **rapport de vraisemblance** $L_n = \prod_{i \le n} \frac{g(X_i)}{f(X_i)}$ mesure combien les données favorisent $g$.
+
+Si $f$ est la vraie loi (et si $g$ ne charge que des valeurs possibles sous $f$), $L_n$ est une martingale de moyenne 1. La probabilité que $L_n$ atteigne **un jour** 20 est donc d’au plus 5 %. Tu peux regarder chaque jour et t’arrêter quand tu veux.
+
+Ce n’est pas le cas du critère habituel. Si tu calcules chaque jour de combien d’écarts types ta moyenne s’éloigne de 0, et que tu attends de voir 2, tu y arriveras avec probabilité 1, même sans aucun avantage (loi du logarithme itéré, admise). Le chapitre 10 y reviendra.
+</Bloc>
+
+### La convergence
+
+<Bloc genre="theoreme" titre="Convergence des martingales positives">
+Une martingale (ou une surmartingale) positive ou nulle converge avec probabilité 1 vers une limite finie $M_\infty$, et $E[M_\infty] \le E[M_0]$.
+</Bloc>
+
+On l’admet. Attention, l’inégalité peut être stricte. Un prix multiplié chaque jour par $1{,}5$ ou par $0{,}5$ avec probabilité $\frac12$ est une martingale, donc sa moyenne ne bouge jamais. Mais si $R$ est le facteur d’un jour, $E[\ln R] = \frac12 \ln 0{,}75 < 0$ : par la loi des grands nombres, il tend vers 0 avec probabilité 1 (chapitre 6). La moyenne est portée par des scénarios de plus en plus rares.
+
+<Bloc genre="exemple" titre="L’urne de Pólya">
+Une urne contient une boule rouge et une noire. On tire une boule, on la remet, et on en ajoute une de la même couleur. La proportion de rouges est une martingale : avec $r$ rouges sur $m$, sa moyenne à l’étape suivante est $\frac rm \cdot \frac{r+1}{m+1} + \left(1 - \frac rm\right) \frac{r}{m+1} = \frac rm$.
+
+Elle converge donc, mais vers une limite **aléatoire**, ici de loi uniforme sur $[0, 1]$ (exercice 8.16). Deux urnes identiques au départ finissent avec des proportions très différentes : les premiers tirages décident presque de tout.
+</Bloc>
+
+## Les prix et les martingales
+
+Supposons un marché où tout le monde a la même information, où l’argent ne rapporte pas d’intérêt et où personne ne demande de compensation pour le risque. Le prix d’un actif est alors la prévision de sa valeur finale, donc une martingale. Le passé du prix ne permet pas de gagner en moyenne.
+
+<Bloc genre="piege" titre="Un vrai prix n’est pas exactement une martingale">
+Une action rapporte en moyenne plus qu’un placement sans risque : c’est la **prime de risque**, la compensation de ceux qui acceptent l’incertitude. Il faut donc retirer le taux sans risque et cette prime. Même alors, « pas prévisible en moyenne » est une approximation. Sur des horizons très courts, il existe de petits effets prévisibles, et c’est de cela que vivent des stratégies quantitatives. Ils doivent encore dépasser les coûts.
+</Bloc>
+
+Il existe un lien plus surprenant. Une action vaut 100, et vaudra 120 ou 90 demain, sans taux d’intérêt. Un contrat paie 20 si elle monte et 0 sinon. Quel est son prix ? La probabilité de hausse **n’est pas donnée**, et l’on n’en a pas besoin.
+
+Achète $\frac23$ d’action en empruntant 60. Demain, tu auras $80 - 60 = 20$ en cas de hausse et $60 - 60 = 0$ en cas de baisse : exactement le contrat. Il doit donc coûter $\frac{200}{3} - 60 \approx 6{,}67$. Sinon, on gagnerait sans risque en achetant l’un et en vendant l’autre : c’est un **arbitrage**. S’il coûtait 8, par exemple, tu le vendrais 8, tu achèterais la combinaison pour 6,67, et tu garderais 1,33 dans tous les cas.
+
+On retrouve ce prix autrement. Cherche la probabilité $q$ qui fait du prix de l’action une martingale : $120q + 90(1 - q) = 100$, donc $q = \frac13$. Le contrat vaut alors $\frac13 \times 20 \approx 6{,}67$. Cette probabilité **risque-neutre** n’est pas une prévision, mais un outil de calcul. Les chapitres 15 et 18 construiront dessus tout le prix des options.
+
+## La méthode à l’oral
+
+<Bloc genre="methode" titre="Face à un jeu qui s’arrête">
+1. **Le jeu est-il équilibré à chaque étape ?** Si oui, la moyenne finale est la moyenne de départ. Souvent, c’est déjà la réponse.
+2. **Sinon, quelle martingale ?** $S_n - n\mu$ pour une durée, $r^{S_n}$ pour une probabilité, $S_n^2 - n\sigma^2$ si $\mu = 0$.
+3. **La règle est-elle un temps d’arrêt ?** Un robot sans vision de l’avenir doit pouvoir l’appliquer.
+4. **Quelle condition du théorème d’arrêt ?** Valeurs bornées, date bornée, ou durée moyenne finie avec des pas bornés.
+5. **Attention au dépassement** : si un pas peut franchir la barrière sans s’y poser, $M_T$ prend plusieurs valeurs.
+6. **Une question « un jour » ?** Inégalité maximale.
+</Bloc>
+
+## Lexique
+
+<div class="defile">
+
+| Français | Anglais |
+|---|---|
+| Martingale, surmartingale, sous-martingale | Martingale, supermartingale, submartingale |
+| Filtration, information disponible | Filtration |
+| Prévisible | Predictable |
+| Temps d’arrêt | Stopping time |
+| Théorème d’arrêt | Optional stopping theorem |
+| Identité de Wald | Wald’s identity |
+| Inégalité maximale (de Doob, de Ville) | Doob’s, Ville’s inequality |
+| Rapport de vraisemblance | Likelihood ratio |
+| Objectif de gain, seuil de perte | Take-profit, stop-loss |
+| Prime de risque | Risk premium |
+| Probabilité risque-neutre | Risk-neutral probability |
+
+</div>

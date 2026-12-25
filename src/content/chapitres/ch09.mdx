@@ -1,0 +1,435 @@
+---
+numero: 9
+duree: environ 7 heures avec les exercices
+objectifs:
+  - Juger un estimateur par son biais, son erreur type et son erreur quadratique
+  - Écrire une vraisemblance et trouver son maximum, même avec des données incomplètes
+  - Calculer la précision d’une estimation grâce à l’information de Fisher
+  - Construire un intervalle de confiance et dire ce qu’il garantit
+  - Obtenir une erreur type par bootstrap, et savoir quand il échoue
+  - Savoir ce que des données de marché peuvent apprendre, et ce qu’elles ne peuvent pas
+sources:
+  - titre: Wasserman, All of Statistics
+    detail: Chapitre 6, « Models, Statistical Inference and Learning », chapitre 7, « Estimating the CDF and Statistical Functionals », chapitre 8, « The Bootstrap », et chapitre 9, « Parametric Inference ». La référence principale.
+    url: https://doi.org/10.1007/978-0-387-21736-9
+  - titre: MIT 18.05, Introduction to Probability and Statistics, printemps 2022
+    detail: Cours 10, sur le maximum de vraisemblance, 22 et 23, sur les intervalles de confiance, et 24, sur le bootstrap. Le plus accessible.
+    url: https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/pages/classes-reading-and-in-class-materials/
+  - titre: MIT 18.650, Statistics for Applications, automne 2016
+    detail: Chapitres « Parametric Inference », « Maximum Likelihood Estimation » et « The Method of Moments ». Plus théorique.
+    url: https://ocw.mit.edu/courses/18-650-statistics-for-applications-fall-2016/pages/lecture-slides/
+  - titre: Efron et Hastie, Computer Age Statistical Inference
+    detail: Chapitre 4, « Fisherian Inference and Maximum Likelihood Estimation », chapitre 10, « The Jackknife and the Bootstrap », et chapitre 11, « Bootstrap Confidence Intervals ». En approfondissement.
+    url: https://hastie.su.domains/CASI/
+  - titre: Efron (1979), Bootstrap Methods - Another Look at the Jackknife
+    detail: Annals of Statistics, volume 7, pages 1 à 26. L’article d’origine du bootstrap. En approfondissement.
+    url: https://doi.org/10.1214/aos/1176344552
+  - titre: Künsch (1989), The Jackknife and the Bootstrap for General Stationary Observations
+    detail: Annals of Statistics, volume 17, pages 1217 à 1241. Le bootstrap par blocs. En approfondissement.
+    url: https://doi.org/10.1214/aos/1176347265
+  - titre: Merton (1980), On Estimating the Expected Return on the Market
+    detail: Journal of Financial Economics, volume 8, pages 323 à 361. La difficulté d’estimer un rendement moyen. En approfondissement.
+    url: https://doi.org/10.1016/0304-405X(80)90007-0
+  - titre: Lo (2002), The Statistics of Sharpe Ratios
+    detail: Financial Analysts Journal, volume 58, pages 36 à 52. L’erreur type d’un ratio de Sharpe. En approfondissement.
+    url: https://doi.org/10.2469/faj.v58.n4.2453
+---
+import Vraisemblance from '../../components/Vraisemblance.astro';
+
+Jusqu’ici, on connaissait la loi et on calculait des probabilités. En statistique, on fait le chemin inverse : on a des données, et on cherche la loi. Toute estimation est fausse. La vraie question est donc : **de combien ?**
+
+## Ce qu’on attend d’un estimateur
+
+Un **modèle** est une famille de lois, repérées par un paramètre $\theta$ inconnu. On observe $X_1, \dots, X_n$ i.i.d. de l’une de ces lois.
+
+<Bloc genre="definition" titre="Estimateur">
+Un estimateur $\hat\theta$ est une fonction des données, qui ne dépend pas de $\theta$. C’est donc une **variable aléatoire** : d’autres données auraient donné une autre valeur. La valeur calculée sur tes données s’appelle l’**estimation**.
+
+- Son **biais** est $E[\hat\theta] - \theta$.
+- Son **erreur type** (*standard error*) est son écart type.
+- Son **erreur quadratique moyenne** (*mean squared error*, MSE) est $E[(\hat\theta - \theta)^2]$.
+
+Il est **convergent** s’il tend en probabilité vers $\theta$ quand $n$ grandit, quelle que soit la valeur de $\theta$.
+</Bloc>
+
+Le biais est l’erreur qui reste en moyenne, l’erreur type celle qui change d’un échantillon à l’autre. Les deux se combinent simplement :
+
+$$
+\text{MSE} = \text{biais}^2 + \text{variance}.
+$$
+
+<Preuve>
+Pose $m = E[\hat\theta]$. Alors $\hat\theta - \theta = (\hat\theta - m) + (m - \theta)$. Le second terme est une constante. En élevant au carré, le produit croisé a une moyenne nulle, car $E[\hat\theta - m] = 0$.
+</Preuve>
+
+Si le biais et la variance tendent vers 0, l’estimateur est convergent, d’après l’inégalité de Tchebychev. C’est la façon la plus rapide de le prouver.
+
+### Sans biais ne veut pas dire meilleur
+
+Accepter un peu de biais peut réduire beaucoup la variance.
+
+<Bloc genre="exemple" titre="Diviser par n − 1, n ou n + 1 ?">
+Pour estimer la variance $\sigma^2$ de données normales, on divise $\sum (X_i - \bar X)^2$ par un nombre $c$.
+
+- $c = n - 1$ : sans biais, pour toute loi de variance finie (chapitre 6).
+- $c = n$ : c’est le maximum de vraisemblance, un peu trop bas en moyenne.
+- $c = n + 1$ : la plus petite erreur quadratique, malgré un biais plus fort.
+
+Pour $n$ grand, la différence est négligeable. À l’oral, l’important est de savoir **quel critère** tu utilises.
+</Bloc>
+
+Tirer une estimation vers une valeur raisonnable s’appelle le **rétrécissement** (*shrinkage*). C’est l’idée derrière la régularisation (chapitre 12) : on estime moins « juste » en moyenne, mais plus près de la vérité, si l’on rétrécit de la bonne quantité.
+
+## Construire un estimateur
+
+### Remplacer la loi par les données
+
+La **répartition empirique** $\hat F_n(x)$ est la proportion d’observations inférieures ou égales à $x$. C’est la loi qui donne le poids $\frac1n$ à chaque observation. Pour estimer une quantité, le plus simple est de la calculer sur cette loi : la moyenne par la moyenne des données, la médiane par leur médiane. C’est la méthode par **substitution** (*plug-in*).
+
+Elle est justifiée, car $\hat F_n$ est proche de la vraie répartition $F$ **partout à la fois**. L’inégalité de Dvoretzky, Kiefer et Wolfowitz (admise) dit que pour tout $\varepsilon > 0$,
+
+$$
+P\Big(\sup_x \lvert \hat F_n(x) - F(x) \rvert > \varepsilon\Big) \le 2 e^{-2n\varepsilon^2}.
+$$
+
+C’est la même borne que Hoeffding (chapitre 6) pour un seul $x$. Avec 1 000 observations, l’écart maximal est d’au plus $0{,}043$ avec probabilité 95 %, pour toute loi. Dans les queues, cette borne ne dit presque rien : $0{,}04$ est énorme devant une probabilité de $0{,}01$. L’erreur réelle y est plus petite, environ $\pm\,0{,}006$ au niveau 95 %, mais c’est encore 60 % de la valeur cherchée.
+
+### La méthode des moments
+
+<Bloc genre="methode" titre="Méthode des moments">
+1. Exprime la moyenne théorique en fonction de $\theta$. S’il y a deux paramètres, ajoute $E[X^2]$ ou la variance.
+2. Remplace les moments théoriques par ceux des données.
+3. Résous en $\theta$.
+</Bloc>
+
+Pour une loi uniforme sur $[0, \theta]$, $E[X] = \frac\theta2$, donc $\hat\theta = 2\bar X$. C’est rapide et en général convergent, mais pas toujours précis, ni même cohérent avec les données (exercice 9.7).
+
+## Le maximum de vraisemblance
+
+<Bloc genre="definition" titre="Vraisemblance">
+Pour des observations i.i.d. de densité (ou de probabilité) $f(x ; \theta)$, la **vraisemblance** est la fonction de $\theta$
+
+$$
+L(\theta) = \prod_{i=1}^n f(X_i ; \theta).
+$$
+
+On note $\ell(\theta) = \ln L(\theta)$ la **log-vraisemblance**. L’estimateur du **maximum de vraisemblance** (*maximum likelihood estimator*, MLE) est la valeur $\hat\theta$ qui rend $L$ maximale.
+</Bloc>
+
+En mots : parmi toutes les valeurs de $\theta$, on choisit celle qui rendait les données observées les plus probables.
+
+<Bloc genre="piege" titre="Ce n’est pas la probabilité de θ">
+$L(\theta)$ est la probabilité des **données** sachant $\theta$, pas celle de $\theta$ sachant les données. Son intégrale sur $\theta$ ne vaut pas 1 en général. Pour parler de la probabilité d’une valeur de $\theta$, il faut un a priori et la formule de Bayes (chapitre 11). Seuls les **rapports** de vraisemblance ont un sens direct.
+</Bloc>
+
+<Bloc genre="methode" titre="Trouver le maximum">
+1. Écris la probabilité de **ce que tu as vraiment observé**.
+2. Prends le logarithme, et oublie les termes sans $\theta$.
+3. Dérive, annule, et vérifie que c’est bien un maximum.
+4. Si le **support** de la loi dépend de $\theta$, ne dérive pas : regarde la forme de $L$.
+</Bloc>
+
+<div class="defile">
+
+| Loi | Paramètre | Maximum de vraisemblance |
+|---|---|---|
+| Bernoulli | $p$ | proportion de succès |
+| Géométrique (essais) | $p$ | $1 / \bar X$ |
+| Poisson | $\lambda$ | $\bar X$ |
+| Exponentielle | $\lambda$ (taux) | $1 / \bar X$ |
+| Normale | $\mu$, $\sigma^2$ | $\bar X$, et $\frac1n \sum (X_i - \bar X)^2$ |
+| Uniforme sur $[0, \theta]$ | $\theta$ | la plus grande observation |
+| Laplace (double exponentielle) | centre | une médiane des observations |
+
+</div>
+
+<Preuve titre="Trois cas à savoir refaire">
+**Exponentielle.** $\ell(\lambda) = n \ln \lambda - \lambda \sum X_i$. La dérivée $\frac n\lambda - \sum X_i$ s’annule en $\frac{1}{\bar X}$, et la dérivée seconde $-\frac{n}{\lambda^2}$ est négative.
+
+**Uniforme.** $L(\theta) = \theta^{-n}$ si $\theta \ge \max X_i$, et 0 sinon. Cette fonction décroît sur son support : le maximum est au bord, en $\max X_i$. Dériver ne donnerait rien.
+
+**Laplace.** $\ell(m) = -\sum \lvert X_i - m \rvert$ à des constantes près. Une somme de distances est minimale en une médiane.
+
+De la même façon, avec des erreurs **normales** de même variance, maximiser la vraisemblance revient à minimiser la somme des **carrés** des écarts : c’est la justification des moindres carrés (chapitre 12).
+</Preuve>
+
+Sans formule, on maximise $\ell$ par ordinateur, par exemple avec la méthode de Newton : $\theta \leftarrow \theta - \frac{\ell'(\theta)}{\ell''(\theta)}$. Elle peut diverger ou trouver un maximum seulement local : essaie plusieurs points de départ.
+
+### Changer de paramètre
+
+<Bloc genre="theoreme" titre="Invariance">
+Si $\hat\theta$ est le maximum de vraisemblance de $\theta$, alors $g(\hat\theta)$ est celui de $g(\theta)$, pour toute fonction $g$. Si plusieurs $\theta$ donnent la même valeur de $g$, on attribue à cette valeur la plus grande de leurs vraisemblances.
+</Bloc>
+
+Si l’attente moyenne observée est de 5 minutes et que l’on suppose une loi exponentielle, l’estimation de la probabilité d’attendre plus de 10 minutes est $e^{-2} \approx 13{,}5\,\%$, sans nouveau calcul. Le biais, lui, ne se conserve pas : $\frac{1}{\bar X}$ est biaisé, alors que $\bar X$ ne l’est pas. De même, $S^2$ est sans biais pour $\sigma^2$, mais $S$ est trop petit en moyenne pour $\sigma$, d’après l’inégalité de Jensen : de 6 % pour 5 données normales.
+
+### Des données incomplètes
+
+La vraisemblance montre toute sa force quand une partie de l’information manque. Tu places des ordres dont le temps d’exécution suit une loi exponentielle de taux $\lambda$, et tu annules ceux qui attendent encore après 10 minutes. Que faire des ordres annulés ? Les jeter ferait croire que les ordres s’exécutent vite. Les compter comme exécutés à 10 minutes aussi.
+
+Un ordre exécuté à la date $t$ apporte $\lambda e^{-\lambda t}$. Un ordre annulé en $c$ apporte $P(T > c) = e^{-\lambda c}$. Avec $d$ exécutions et une attente totale $A$, tous ordres confondus,
+
+$$
+L(\lambda) = \lambda^d e^{-\lambda A},
+\qquad
+\hat\lambda = \frac dA.
+$$
+
+C’est le nombre d’événements divisé par le temps d’exposition. Ces données sont dites **censurées**. La formule suppose que l’annulation n’apporte pas d’information sur le temps qui restait : elle est fausse si tu annules justement quand le prix s’éloigne.
+
+### Pourquoi ça marche
+
+La moyenne $\frac1n \ell(\theta)$ tend vers $E[\ln f(X ; \theta)]$ par la loi des grands nombres. Or cette limite est maximale à la vraie valeur $\theta_0$.
+
+<Preuve>
+D’après l’inégalité de Jensen, $E\left[\ln \frac{f(X ; \theta)}{f(X ; \theta_0)}\right] \le \ln E\left[\frac{f(X ; \theta)}{f(X ; \theta_0)}\right] \le \ln 1 = 0$, car l’espérance est prise sous $f(\cdot ; \theta_0)$. L’écart entre les deux espérances est la **divergence de Kullback-Leibler**. Elle est strictement positive si les deux lois sont différentes.
+</Preuve>
+
+Avec des conditions de régularité, le maximum de vraisemblance est donc convergent. Et si le modèle est faux ? Il converge alors vers la loi du modèle la plus proche de la vraie, au sens de cette divergence. C’est parfois utile, parfois trompeur : ajuster une normale à des rendements donne la bonne variance, mais de très mauvaises queues.
+
+## La précision du maximum de vraisemblance
+
+Si la log-vraisemblance est très pointue, peu de valeurs de $\theta$ sont compatibles avec les données : l’estimation est précise. La courbure mesure donc l’information.
+
+<Bloc genre="definition" titre="Information de Fisher">
+Pour une observation, sous des conditions de régularité (en particulier un support qui ne dépend pas de $\theta$),
+
+$$
+\begin{aligned}
+I(\theta) &= E\left[\left(\frac{\partial}{\partial \theta} \ln f(X ; \theta)\right)^2\right] \\
+&= -E\left[\frac{\partial^2}{\partial \theta^2} \ln f(X ; \theta)\right].
+\end{aligned}
+$$
+
+La dérivée $\frac{\partial}{\partial \theta} \ln f$ s’appelle le **score**. Sa moyenne est nulle à la vraie valeur, donc $I(\theta)$ est sa variance. Pour $n$ observations indépendantes, les informations s’ajoutent : $nI(\theta)$.
+</Bloc>
+
+<Bloc genre="theoreme" titre="Loi du maximum de vraisemblance">
+Sous des conditions de régularité, et si le modèle est juste, $\hat\theta$ suit à peu près, pour $n$ grand, une loi normale de moyenne $\theta$ et d’erreur type
+
+$$
+\text{se}(\hat\theta) \approx \frac{1}{\sqrt{n I(\theta)}}.
+$$
+</Bloc>
+
+<Preuve titre="L’idée de la preuve">
+Le score total $\ell'$ s’annule en $\hat\theta$. Au premier ordre autour de la vraie valeur, $0 = \ell'(\hat\theta) \approx \ell'(\theta) + (\hat\theta - \theta)\,\ell''(\theta)$. Donc $\hat\theta - \theta \approx \frac{\ell'(\theta)}{-\ell''(\theta)}$. Le numérateur est une somme de $n$ scores i.i.d., de variance $nI(\theta)$ : il est à peu près normal par le TCL. Le dénominateur vaut environ $nI(\theta)$ par la loi des grands nombres. Le rapport a donc pour variance $\frac{nI(\theta)}{(nI(\theta))^2} = \frac{1}{nI(\theta)}$.
+</Preuve>
+
+<div class="defile">
+
+| Paramètre | Information par observation | Erreur type |
+|---|---|---|
+| Bernoulli, $p$ | $\frac{1}{p(1-p)}$ | $\sqrt{p(1-p)/n}$ |
+| Poisson, $\lambda$ | $\frac1\lambda$ | $\sqrt{\lambda/n}$ |
+| Exponentielle, $\lambda$ | $\frac{1}{\lambda^2}$ | $\lambda/\sqrt n$ |
+| Normale, $\mu$ | $\frac{1}{\sigma^2}$ | $\sigma/\sqrt n$ |
+| Normale, $\sigma$ | $\frac{2}{\sigma^2}$ | $\sigma/\sqrt{2n}$ |
+
+</div>
+
+En pratique, on remplace $\theta$ par $\hat\theta$, ou l’on prend directement la courbure observée : $\text{se} \approx \frac{1}{\sqrt{-\ell''(\hat\theta)}}$. C’est ce que renvoie un logiciel. Pour une fonction $g(\hat\theta)$, la méthode delta du chapitre 6 multiplie l’erreur type par $\lvert g'(\hat\theta) \rvert$.
+
+Avec plusieurs paramètres, l’information devient une matrice, et son inverse donne la matrice de covariance approchée $\Sigma$ des estimations. La méthode delta devient $\operatorname{Var} g(\hat\theta) \approx \nabla g^\top \Sigma\, \nabla g$. Si deux estimations $\hat a$ et $\hat b$ sont indépendantes, les variances s’ajoutent simplement :
+
+$$
+\begin{aligned}
+\operatorname{Var} g(\hat a, \hat b) \approx{} & (\partial_a g)^2 \operatorname{Var}(\hat a) \\
+& + (\partial_b g)^2 \operatorname{Var}(\hat b).
+\end{aligned}
+$$
+
+### Peut-on faire mieux ?
+
+<Bloc genre="theoreme" titre="Borne de Cramér-Rao">
+Sous des conditions de régularité, tout estimateur **sans biais** $T$ vérifie
+
+$$
+\operatorname{Var}(T) \ge \frac{1}{nI(\theta)}.
+$$
+</Bloc>
+
+<Preuve>
+Notons $s$ le score total, de moyenne nulle et de variance $nI(\theta)$. On a $\operatorname{Cov}(T, s) = E[T s] = \int t(x)\,\frac{\partial}{\partial\theta} f(x ; \theta)\,dx = \frac{\partial}{\partial \theta} E[T] = 1$, où $f$ est ici la densité de tout l’échantillon et où l’on a échangé dérivée et intégrale. L’inégalité de Cauchy-Schwarz donne $1 \le \operatorname{Var}(T)\, nI(\theta)$.
+</Preuve>
+
+Le maximum de vraisemblance atteint donc cette borne pour $n$ grand. Mais un estimateur **biaisé** peut faire mieux en erreur quadratique, et le modèle doit être juste. 
+
+Pour estimer le centre d’une loi **symétrique**, on peut hésiter entre la moyenne et la médiane. Avec des données normales et $n$ grand, la médiane a une variance $\frac\pi2 \approx 1{,}57$ fois plus grande. Avec des queues très épaisses, c’est l’inverse : la médiane est plus précise, et bien moins sensible à une observation aberrante.
+
+<Bloc genre="piege" titre="Quand la théorie ne s’applique pas">
+- **Le support dépend de θ.** Pour la loi uniforme sur $[0, \theta]$, l’erreur de $\max X_i$ est de l’ordre de $\frac\theta n$, bien plus petite que $\frac{1}{\sqrt n}$, et sa loi n’est pas normale. La borne de Cramér-Rao ne s’applique pas non plus.
+- **Le maximum est au bord.** Aucun succès sur $n$ essais donne $\hat p = 0$, et une erreur type estimée à 0 : c’est absurde.
+- **Trop de paramètres pour les données.** Un modèle très flexible colle au bruit : sa vraisemblance monte, pas sa qualité de prévision.
+- **Le modèle est faux.** L’estimation peut rester utile, mais l’erreur type de la formule est fausse en général. Le bootstrap, plus bas, est alors plus sûr, si les données sont bien i.i.d.
+</Bloc>
+
+### Résumer les données
+
+Pour des lancers i.i.d., seul le nombre de succès compte pour $p$ : leur ordre n’apporte rien. On dit que c’est une **statistique exhaustive** (*sufficient statistic*). On la reconnaît à ce que la vraisemblance s’écrit $g(\text{statistique}, \theta) \times h(\text{données})$ : c’est le théorème de factorisation. Pour la loi normale, il suffit de $\sum X_i$ et $\sum X_i^2$. Pour la loi uniforme sur $[0, \theta]$, du maximum. Mais ce résumé dépend du modèle : si les lancers ne sont pas indépendants, leur ordre compte.
+
+## Les intervalles de confiance
+
+<Bloc genre="definition" titre="Intervalle de confiance à 95 %">
+Un intervalle $[A, B]$, calculé sur les données, tel que $P(A \le \theta \le B) \ge 95\,\%$ quelle que soit la vraie valeur de $\theta$. Ce qui est aléatoire, c’est **l’intervalle**, pas $\theta$.
+</Bloc>
+
+<Bloc genre="piege" titre="Ce qu’il ne dit pas">
+Une fois l’intervalle calculé, par exemple $[0{,}2 ; 1{,}4]$, la phrase « $\theta$ est dedans avec probabilité 95 % » n’est pas ce que la méthode garantit. La garantie porte sur la **procédure** : sur beaucoup d’intervalles construits ainsi, au moins 95 % contiennent la vraie valeur. Pour attribuer une probabilité à $\theta$, il faut un a priori (chapitre 11). C’est un piège classique d’entretien.
+</Bloc>
+
+Quatre façons d’en construire un :
+
+- **Par la loi normale** : $\hat\theta \pm 1{,}96\,\text{se}$. Approché, pour $n$ grand. C’est l’intervalle de **Wald**.
+- **Par une loi exacte** : pour la moyenne de données normales, on remplace $1{,}96$ par le seuil de Student à $n - 1$ degrés de liberté (chapitre 6).
+- **Par la vraisemblance** : on garde toutes les valeurs de $\theta$ telles que $2\big(\ell(\hat\theta) - \ell(\theta)\big) \le 3{,}84$, où $3{,}84 = 1{,}96^2$. En effet, près du maximum, le membre de gauche vaut environ $\big(\frac{\hat\theta - \theta}{\text{se}}\big)^2$, le carré d’une normale centrée réduite. Approché aussi, mais l’intervalle s’adapte à l’asymétrie de la courbe, et reste dans les valeurs permises.
+- **Par bootstrap** : voir la section suivante.
+
+<Bloc genre="methode" titre="Quand il n’y a eu aucun événement">
+Zéro incident en $n$ essais indépendants. Quelle probabilité $p$ peut-on encore envisager ? On cherche celle pour laquelle ce résultat n’avait que 5 % de chances : $(1 - p)^n = 0{,}05$. Comme $\ln 0{,}05 \approx -3$,
+
+$$
+p \lesssim \frac3n.
+$$
+
+C’est la **règle des trois**, une borne supérieure à 95 %. Une stratégie sans aucun jour catastrophique sur 250 jours peut donc encore en avoir un avec probabilité $1{,}2\,\%$ par jour, soit trois par an en moyenne.
+</Bloc>
+
+Pour une proportion, l’intervalle de Wald est mauvais quand $n$ est petit ou $p$ proche de 0 ou 1. L’intervalle de **Wilson** est bien meilleur. Il garde les valeurs $p$ telles que $\lvert \hat p - p \rvert \le 1{,}96 \sqrt{p(1-p)/n}$ : l’erreur type est calculée en $p$, pas en $\hat p$.
+
+Règle le nombre d’essais et de succès. La courbe pleine est la vraisemblance de $p$, divisée par son maximum. La courbe pointillée est son approximation normale, celle de l’intervalle de Wald :
+
+<Vraisemblance />
+
+Avec 0 succès, l’intervalle de Wald est réduit à un point. Avec beaucoup d’essais et une proportion ni trop petite ni trop grande, les courbes se confondent et les trois intervalles aussi.
+
+## Le bootstrap
+
+Quelle est l’erreur type d’une médiane, d’un ratio de Sharpe, d’une corrélation ? Si l’on pouvait tirer mille nouveaux échantillons de la vraie loi, on regarderait simplement comment l’estimation varie. On ne peut pas. Mais on dispose d’une approximation de cette loi : la répartition empirique.
+
+<Bloc genre="methode" titre="Le bootstrap">
+1. Tire $n$ observations **avec remise** parmi tes $n$ données.
+2. Recalcule l’estimation sur cet échantillon : $\hat\theta^*$.
+3. Recommence $B$ fois, par exemple 1 000 fois pour une erreur type et 10 000 pour un intervalle.
+4. L’écart type des $\hat\theta^*$ estime l’**erreur type** de $\hat\theta$.
+</Bloc>
+
+Le principe : $\hat\theta^*$ varie autour de $\hat\theta$ à peu près comme $\hat\theta$ varie autour de $\theta$. Il y a deux erreurs différentes. Augmenter $B$ réduit celle de la simulation. Celle qui vient de tes $n$ données ne se réduit qu’avec d’autres données : **le bootstrap ne crée pas d’information**.
+
+<Bloc genre="exemple" titre="Vérification sur la moyenne">
+Un tirage dans tes données a pour variance $\hat\sigma^2 = \frac1n\sum (X_i - \bar X)^2$. La moyenne de $n$ tirages a donc pour variance $\frac{\hat\sigma^2}{n}$. Le bootstrap redonne la formule connue $\frac{\sigma}{\sqrt n}$, avec $\hat\sigma$ à la place de $\sigma$. Son intérêt est de marcher aussi quand il n’y a pas de formule simple.
+</Bloc>
+
+### Du bootstrap à un intervalle
+
+Notons $q_{0{,}025}$ et $q_{0{,}975}$ les quantiles des $\hat\theta^*$.
+
+- **Normal** : $\hat\theta \pm 1{,}96\,\text{se}^*$. Bon si les $\hat\theta^*$ ont une forme de cloche.
+- **Centiles** (*percentile*) : $[q_{0{,}025},\ q_{0{,}975}]$. Simple, et cohérent si l’on change de paramètre.
+- **Basique**, ou pivot : $[2\hat\theta - q_{0{,}975},\ 2\hat\theta - q_{0{,}025}]$. Il applique le principe à la lettre, sur la loi de $\hat\theta^* - \hat\theta$.
+
+Les trois sont approchés, et proches quand la loi est symétrique. S’ils diffèrent beaucoup, l’échantillon est trop petit ou la loi trop asymétrique : dis-le plutôt que de choisir celui qui t’arrange. Pour des échantillons petits, tous ont tendance à être un peu trop étroits.
+
+### Quand il échoue
+
+<Bloc genre="piege" titre="Quatre échecs du bootstrap simple">
+- **Le maximum, et les extrêmes en général.** Un échantillon bootstrap contient la plus grande donnée avec probabilité $1 - \left(1 - \frac1n\right)^n \approx 63\,\%$, et ne peut jamais la dépasser. Il ne dit donc presque rien sur ce qui se passe au-delà.
+- **Une variance infinie.** Pour des queues très épaisses, la loi bootstrap de la moyenne n’approche pas la vraie.
+- **De très petits échantillons.** Avec 5 données, la répartition empirique est une mauvaise copie de la loi.
+- **Des données dépendantes.** Tirer les jours un par un détruit leur ordre, donc leur dépendance. C’est l’échec le plus fréquent en finance.
+</Bloc>
+
+Pour des données dépendantes mais **stationnaires** (leur loi, dépendances comprises, ne change pas quand on décale le temps), on tire des **blocs** de jours consécutifs, et l’on met bout à bout assez de blocs pour retrouver la longueur $n$ : c’est le **bootstrap par blocs** (Künsch, 1989). À l’intérieur d’un bloc, la dépendance est conservée. Le bloc doit être nettement plus long que la mémoire des données, et nettement plus court que l’échantillon.
+
+Deux variantes. Le **bootstrap paramétrique** tire de la loi ajustée $f(\cdot ; \hat\theta)$ : il est meilleur si le modèle est juste, trompeur sinon. Le **jackknife**, plus ancien, enlève une observation à la fois au lieu de tirer au hasard : il convient aux fonctions régulières des données, pas à la médiane.
+
+## Estimer sur les marchés
+
+### Le rendement moyen est presque invisible
+
+Prenons des rendements **logarithmiques**, $\ln\frac{P_{t+1}}{P_t}$, où $P_t$ est le prix à la date $t$ : ils s’additionnent d’une période à l’autre. Supposons-les i.i.d., de moyenne annuelle $\mu$ et de volatilité annuelle $\sigma$. On observe $T$ années, découpées en $n$ périodes. La moyenne annuelle estimée est alors exactement $\frac1T \ln\frac{P_{\text{fin}}}{P_{\text{début}}}$ : elle ne dépend que du **début et de la fin**. Les erreurs types sont
+
+
+$$
+\begin{gathered}
+\text{se}(\hat\mu) = \frac{\sigma}{\sqrt T}, \\[.6em]
+\text{se}(\hat\sigma) \approx \frac{\sigma}{\sqrt{2n}} \text{ (rendements normaux)}.
+\end{gathered}
+$$
+
+Regarder les prix toutes les minutes améliore beaucoup la **volatilité** estimée, car $n$ augmente. Cela n’apporte **rien** sur la moyenne : seules des années en plus y changent quelque chose. C’est un point souligné par Merton (1980).
+
+La moyenne des rendements simples $\frac{P_{t+1}}{P_t} - 1$ est plus haute d’environ $\frac{\sigma^2}{2}$ par an (chapitre 6), mais son erreur type est presque la même.
+
+<Bloc genre="exemple" titre="Vingt-cinq ans de données">
+Un indice d’actions a une volatilité de l’ordre de 20 % par an. Avec 25 ans de données, l’erreur type sur son rendement moyen est de 4 points par an, soit autant que beaucoup de primes de risque que l’on cherche à mesurer. Avec un an de données quotidiennes, la volatilité est déjà connue à un point près environ.
+</Bloc>
+
+En pratique, on ne peut pas non plus augmenter la fréquence sans fin pour la volatilité. À très court terme, les prix rebondissent entre l’achat et la vente, ce qui ajoute un bruit étranger à la vraie volatilité.
+
+### L’erreur d’un ratio de Sharpe
+
+Pour $n$ rendements **au-delà du taux sans risque**, i.i.d. et normaux, le ratio de Sharpe **par période** $r$, estimé par la moyenne divisée par l’écart type, a une erreur type d’environ (Lo, 2002)
+
+$$
+\text{se}(\hat r) \approx \sqrt{\frac{1 + \frac12 r^2}{n}}.
+$$
+
+<Preuve>
+C’est la méthode delta, avec deux estimations indépendantes pour des données normales : $\bar X$, de variance $\frac{\sigma^2}{n}$, et $S$, de variance environ $\frac{\sigma^2}{2n}$. Pour $r = \frac\mu\sigma$, les dérivées partielles valent $\frac1\sigma$ et $-\frac{\mu}{\sigma^2}$. La variance est donc $\frac1n + \frac{\mu^2}{2\sigma^2 n}$.
+</Preuve>
+
+En rendements quotidiens, $r$ est petit et le second terme est négligeable. Une fois annualisé, le ratio a donc une erreur type d’environ $\frac{1}{\sqrt T}$, avec $T$ en années. Un ratio de 1 mesuré sur 4 ans est connu à $\pm\,0{,}98$ près, au niveau 95 % : l’intervalle va de $0{,}02$ à $1{,}98$. On retrouve le calcul du chapitre 6. 
+
+Deux choses augmentent nettement cette erreur : des rendements corrélés positivement d’un jour à l’autre, et de rares pertes énormes. Des queues épaisses mais symétriques, elles, changent peu l’erreur d’un ratio calculé sur des rendements quotidiens.
+
+### Des jours corrélés
+
+Supposons les gains stationnaires. Si la corrélation entre deux jours distants de $k$ est $\rho_k$, la variance de la moyenne n’est plus $\frac{\sigma^2}{n}$. Pour $n$ grand, et si les corrélations s’éteignent assez vite,
+
+$$
+\operatorname{Var}(\bar X_n) \approx \frac{\sigma^2}{n}\Big(1 + 2 \sum_{k \ge 1} \rho_k\Big).
+$$
+
+Des corrélations positives gonflent donc l’erreur. Des signaux calculés sur des fenêtres qui se recouvrent en créent beaucoup : cinq ans de rendements mensuels calculés **chaque jour** ne font pas 1 260 observations indépendantes, mais une soixantaine.
+
+### Le meilleur parmi beaucoup
+
+Tu testes 100 stratégies sans aucun avantage, sur un an chacune, avec des résultats indépendants. L’erreur type de chaque ratio de Sharpe est d’environ 1. Le meilleur des 100 affiche en moyenne un ratio de $2{,}5$. Chaque estimation est sans biais, mais **la plus grande ne l’est pas** : c’est la malédiction du vainqueur (chapitre 4).
+
+Un remède est de rétrécir. Si les vrais ratios de ton équipe varient autour de 0 avec un écart type $\tau$, et que chaque mesure a une erreur type $s$, le meilleur poids est celui du chapitre 5 : garde la fraction $\frac{\tau^2}{\tau^2 + s^2}$ de ce que tu mesures. Les chapitres 10, 11 et 21 iront plus loin.
+
+## La méthode à l’oral
+
+<Bloc genre="methode" titre="Face à une question d’estimation">
+1. **Quel modèle ?** Dis tes hypothèses : indépendance, même loi, forme de la loi.
+2. **Une estimation simple.** Substitution ou moments, puis maximum de vraisemblance.
+3. **Quelle erreur type ?** Une formule, l’information de Fisher, ou le bootstrap. Un nombre sans son erreur ne vaut rien.
+4. **Un contrôle.** L’estimation est-elle possible ? Que devient-elle si $n$ est très grand, ou s’il n’y a aucun événement ?
+5. **Que manque-t-il dans les données ?** Des observations censurées, dépendantes, choisies après coup ?
+6. **Que faudrait-il pour mieux faire ?** Plus de données, d’autres données, ou un a priori.
+</Bloc>
+
+## Lexique
+
+<div class="defile">
+
+| Français | Anglais |
+|---|---|
+| Estimateur, estimation | Estimator, estimate |
+| Biais, sans biais | Bias, unbiased |
+| Erreur type | Standard error |
+| Erreur quadratique moyenne | Mean squared error (MSE) |
+| Convergent | Consistent |
+| Substitution | Plug-in |
+| Rétrécissement | Shrinkage |
+| Maximum de vraisemblance | Maximum likelihood (MLE) |
+| Données censurées | Censored data |
+| Information de Fisher | Fisher information |
+| Statistique exhaustive | Sufficient statistic |
+| Intervalle de confiance | Confidence interval |
+| Règle des trois | Rule of three |
+| Tirage avec remise | Sampling with replacement |
+| Bootstrap par blocs | Block bootstrap |
+
+</div>

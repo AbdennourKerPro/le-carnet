@@ -1,0 +1,70 @@
+---
+const reglages = [
+  { nom: 'rho', texte: 'Corrélation ρ', min: -0.99, max: 0.99, pas: 0.01, val: 0.6 },
+  { nom: 'x', texte: 'Valeur observée x', min: -2.5, max: 2.5, pas: 0.1, val: 2 },
+];
+---
+<gaussien-carnet class="ui">
+  <p class="res" role="status"></p>
+  <p>En abscisse X, en ordonnée Y, en écarts types.</p>
+  <svg viewBox="0 0 640 460" role="img" aria-label="Nuage de points d’un couple gaussien, droite de prévision et loi de Y sachant X"></svg>
+  <p class="legende">
+    <span><i class="plein"></i>Prévision de Y sachant X</span>
+    <span><i class="tirets"></i>Droite y = x ou y = −x</span>
+    <span><i class="barre"></i>Prévision en x, à un écart type près</span>
+  </p>
+  <div class="reglages">
+    {reglages.map((r) => (
+      <label><span>{r.texte} : <output class="chiffres" name={`o-${r.nom}`}></output></span>
+        <input type="range" name={r.nom} min={r.min} max={r.max} step={r.pas} value={r.val} /></label>
+    ))}
+  </div>
+</gaussien-carnet>
+<style>
+  gaussien-carnet { display: block; margin: 1.5rem 0 2rem; }
+  .res { font-weight: 600; margin-bottom: .6rem; }
+  svg { width: 100%; height: auto; display: block; }
+  svg :global(circle) { fill: currentColor; opacity: .3; }
+  svg :global(.axe) { stroke: var(--filet); }
+  svg :global(.prevision) { stroke: var(--achat); stroke-width: 3.5; }
+  svg :global(.egal) { stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 6 6; opacity: .7; }
+  svg :global(.ecart) { stroke: var(--vente); stroke-width: 6; stroke-linecap: round; }
+  svg :global(.point) { fill: var(--vente); opacity: 1; }
+  svg :global(text) { fill: currentColor; font-size: 17px; text-anchor: middle; }
+  @media (max-width: 600px) { svg :global(text) { font-size: 25px; } }
+  .legende { display: flex; flex-wrap: wrap; gap: .2rem 1.4rem; margin: .4rem 0 1rem; }
+  .legende span { display: inline-flex; align-items: center; gap: .5rem; }
+  .legende i { width: 1.6rem; height: 0; border-top: 3px solid var(--achat); flex: none; }
+  .legende .tirets { border-top: 2px dashed currentColor; }
+  .legende .barre { border-top: 6px solid var(--vente); }
+  .reglages { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .8rem 1.6rem; }
+  input { padding: 0; width: 100%; display: block; }
+</style>
+<script>
+  customElements.define('gaussien-carnet', class extends HTMLElement {
+    connectedCallback() {
+      const lire = (n: string) => Number(this.querySelector<HTMLInputElement>(`[name=${n}]`)!.value);
+      const f = (v: number) => (Math.abs(v) < 0.005 ? 0 : v).toLocaleString('fr-FR', { maximumFractionDigits: 2 }).replace('-', '\u2212');
+      // Box-Muller, à partir d'un générateur à graine fixe : le nuage ne change qu'avec ρ.
+      let g = 7;
+      const u = () => { g = (g * 48271) % 2147483647; return g / 2147483647; };
+      const z = Array.from({ length: 350 }, () => { const r = Math.sqrt(-2 * Math.log(u())), a = 2 * Math.PI * u(); return [r * Math.cos(a), r * Math.sin(a)]; });
+      const px = (v: number) => 320 + v * 66, py = (v: number) => 215 - v * 66;
+      const ligne = (c: string, x1: number, y1: number, x2: number, y2: number) => `<line class="${c}" x1="${px(x1)}" y1="${py(y1)}" x2="${px(x2)}" y2="${py(y2)}" />`;
+      const tracer = () => {
+        const rho = lire('rho'), x = lire('x'), et = Math.sqrt(1 - rho * rho), m = rho * x, s = rho < 0 ? -1 : 1;
+        this.querySelector('[name=o-rho]')!.textContent = f(rho);
+        this.querySelector('[name=o-x]')!.textContent = f(x);
+        this.querySelector('svg')!.innerHTML =
+          ligne('axe', -4.5, 0, 4.5, 0) + ligne('axe', 0, -3.1, 0, 3.1) +
+          z.map(([a, b]) => [a, rho * a + et * b]).filter(([a, b]) => Math.abs(a) < 4.6 && Math.abs(b) < 3.15)
+            .map(([a, b]) => `<circle cx="${px(a).toFixed(1)}" cy="${py(b).toFixed(1)}" r="4" />`).join('') +
+          ligne('egal', -3, -3 * s, 3, 3 * s) + ligne('prevision', -3, -3 * rho, 3, 3 * rho) +
+          ligne('ecart', x, m - et, x, m + et) + `<circle class="point" cx="${px(x)}" cy="${py(m)}" r="9" />` +
+          [-3, -2, -1, 1, 2, 3].map((k) => `<text x="${px(k)}" y="450">${f(k)}</text><text x="${px(-4.6)}" y="${py(k) + 6}">${f(k)}</text>`).join('') + `<text x="${px(0)}" y="450">0</text>`;
+        this.querySelector('.res')!.textContent = `Sachant X = ${f(x)}, Y vaut en moyenne ${f(m)}, avec un écart type de ${f(et)}. X explique ${f(rho * rho * 100)} % de la variance de Y.`;
+      };
+      this.querySelectorAll('input').forEach((i) => i.addEventListener('input', tracer)); tracer();
+    }
+  });
+</script>

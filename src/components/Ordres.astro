@@ -1,0 +1,55 @@
+---
+const reglages = [
+  { nom: 'q', texte: 'Taille de l’ordre d’achat', min: 100, max: 5000, pas: 100, val: 1200 },
+  { nom: 'p', texte: 'Titres par niveau, en moyenne', min: 200, max: 2000, pas: 100, val: 600 },
+];
+---
+<ordres-carnet class="ui">
+  <p class="res" role="status"></p>
+  <svg viewBox="0 0 640 330" role="img" aria-label="Carnet d’ordres : quantités à la vente et à l’achat, et partie prise par ton ordre"></svg>
+  <p class="detail"></p>
+  <div class="reglages">
+    {reglages.map((r) => (
+      <label><span>{r.texte} : <output class="chiffres" name={`o-${r.nom}`}></output></span>
+        <input type="range" name={r.nom} min={r.min} max={r.max} step={r.pas} value={r.val} /></label>
+    ))}
+  </div>
+</ordres-carnet>
+<style>
+  .res { font-weight: 600; margin-bottom: .6rem; }
+  svg { width: 100%; height: auto; display: block; }
+  svg :global(.v) { fill: var(--vente); opacity: .3; }
+  svg :global(.a) { fill: var(--achat); opacity: .3; }
+  svg :global(.pris) { fill: var(--vente); }
+  svg :global(.axe) { stroke: var(--encre); stroke-width: 1.5; }
+  svg :global(text) { fill: currentColor; font-size: 17px; font-variant-numeric: tabular-nums; }
+  @media (max-width: 600px) { svg :global(text) { font-size: 23px; } }
+  .detail { margin: .4rem 0 1rem; }
+  .reglages { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .8rem 1.6rem; }
+  input { padding: 0; width: 100%; display: block; }
+</style>
+<script>
+  customElements.define('ordres-carnet', class extends HTMLElement {
+    connectedCallback() {
+      const v = (n: string) => Number(this.querySelector<HTMLInputElement>(`[name=${n}]`)!.value);
+      const f = (x: number, d = 0) => x.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
+      // Cinq niveaux de chaque côté, plus profonds en s'éloignant du mid ; prix en centimes.
+      const forme = [0.5, 0.8, 1.1, 1.2, 1.4], bid = 9999, ask = 10001;
+      const tracer = () => {
+        const q = v('q'), taille = (i: number) => Math.round((v('p') * forme[i]) / 10) * 10;
+        this.querySelector('[name=o-q]')!.textContent = `${f(q)} titres`; this.querySelector('[name=o-p]')!.textContent = f(v('p'));
+        let reste = q, cout = 0, dernier = ask;
+        const pris = forme.map((_, i) => { const k = Math.min(reste, taille(i)); reste -= k; cout += k * (ask + i); if (k) dernier = ask + i; return k; });
+        const fait = q - reste, moyen = cout / fait, ecart = moyen - 10000, L = (k: number) => (250 * k) / taille(4);
+        const ligne = (y: number, prix: number, k: number, classe: string, p = 0) => `<text x="320" y="${y + 19}" text-anchor="middle">${f(prix / 100, 2)}</text>` +
+          (classe === 'v' ? `<rect class="v" x="365" y="${y}" width="${L(k).toFixed(1)}" height="24" />${p ? `<rect class="pris" x="365" y="${y}" width="${L(p).toFixed(1)}" height="24" />` : ''}` : `<rect class="a" x="${(275 - L(k)).toFixed(1)}" y="${y}" width="${L(k).toFixed(1)}" height="24" />`);
+        this.querySelector('svg')!.innerHTML = forme.map((_, i) => ligne(130 - 31 * i, ask + i, taille(i), 'v', pris[i])).join('') + '<line class="axe" x1="25" x2="615" y1="161" y2="161" />' + forme.map((_, i) => ligne(169 + 31 * i, bid - i, taille(i), 'a')).join('') +
+          '<text x="365" y="188">Achat</text><text x="275" y="149" text-anchor="end">Vente</text>';
+        this.querySelector('.res')!.textContent = `Prix moyen : ${f(moyen / 100, 4)}. Coût par rapport au mid : ${f(ecart, 2)} centime${ecart >= 2 ? 's' : ''} par titre, soit ${f(ecart, 1)} point${ecart >= 2 ? 's' : ''} de base.`;
+        this.querySelector('.detail')!.textContent = `Mid : 100,00. Coût total : ${f((ecart * fait) / 100, 2)}. ` + (reste ? `Il manque ${f(reste)} titres : le carnet affiché est épuisé.` : `Dernier prix payé : ${f(dernier / 100, 2)}.`);
+      };
+      this.querySelectorAll('input').forEach((e) => e.addEventListener('input', tracer));
+      tracer();
+    }
+  });
+</script>
