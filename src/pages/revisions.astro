@@ -15,7 +15,7 @@ const cartes = tousLesChapitres.filter((c) => c.slug).flatMap((c) => donnees[c.n
     <div class="avance" aria-hidden="true"><span></span></div>
     <div class="paquet">
       {cartes.map((c) => (
-        <article data-id={c.id} data-chapitre={c.chapitre} hidden>
+        <article data-id={c.id} data-chapitre={c.chapitre} tabindex="-1" hidden>
           <div class="recto" set:html={mdLigne(c.recto)} />
           <div class="verso" hidden set:html={mdLigne(c.verso)} />
         </article>
@@ -26,6 +26,7 @@ const cartes = tousLesChapitres.filter((c) => c.slug).flatMap((c) => donnees[c.n
       <button type="button" class="rate" hidden>Pas su</button>
       <button type="button" class="su plein" hidden>Su</button>
     </div>
+    <p class="touches ui discret"><span><kbd>Espace</kbd> retourner</span><span><kbd>1</kbd> pas su</span><span><kbd>2</kbd> su</span></p>
   </revision-carnet>
 </Page>
 <style>
@@ -36,11 +37,15 @@ const cartes = tousLesChapitres.filter((c) => c.slug).flatMap((c) => donnees[c.n
   .recto { font-size: 1.5rem; line-height: 1.4; color: var(--blanc); text-wrap: balance; }
   .verso { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--contour); }
   .actions { justify-content: center; margin-top: 1.5rem; } .actions button { min-width: 9rem; }
+  .paquet article:focus { outline: none; }
+  .touches { display: flex; justify-content: center; gap: 1.5rem; margin: 1.5rem 0 0; font-size: .875rem; line-height: 1.4; }
+  @media (hover: none) { .touches { display: none; } }
   @media (max-width: 40rem) { .recto { font-size: 1.3125rem; } }
 </style>
 <script>
   import { estDue, lire, noterCarte } from '../scripts/carnet';
   customElements.define('revision-carnet', class extends HTMLElement {
+    clavier?: (e: KeyboardEvent) => void;
     connectedCallback() {
       const $ = <T extends HTMLElement>(s: string) => this.querySelector<T>(s)!;
       const cartes = [...this.querySelectorAll<HTMLElement>('article')];
@@ -51,7 +56,7 @@ const cartes = tousLesChapitres.filter((c) => c.slug).flatMap((c) => donnees[c.n
         cartes.forEach((a) => { a.hidden = true; a.querySelector<HTMLElement>('.verso')!.hidden = true; });
         $('.rate').hidden = $('.su').hidden = true;
         const a = file[0];
-        $('.retourner').hidden = !a;
+        $('.retourner').hidden = $('.touches').hidden = !a;
         // La ligne avance quand une carte est sue ; une carte ratée revient en fin de séance.
         this.style.setProperty('--part', String(total ? 1 - file.length / total : 1));
         $('.chapitre').textContent = a ? `Chapitre ${a.dataset.chapitre}` : '';
@@ -59,10 +64,25 @@ const cartes = tousLesChapitres.filter((c) => c.slug).flatMap((c) => donnees[c.n
         const suivantes = Object.values(lire().cartes).map((x) => x.prochaine).filter((t) => t > Date.now());
         $('.compte').textContent = 'Tout est à jour.' + (suivantes.length ? ` Prochaine carte le ${new Date(Math.min(...suivantes)).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}.` : '');
       };
-      $('.retourner').onclick = () => { file[0].querySelector<HTMLElement>('.verso')!.hidden = false; $('.retourner').hidden = true; $('.rate').hidden = $('.su').hidden = false; $('.su').focus(); };
+      $('.retourner').onclick = () => { file[0].querySelector<HTMLElement>('.verso')!.hidden = false; $('.retourner').hidden = true; $('.rate').hidden = $('.su').hidden = false; file[0].focus({ preventScroll: true }); };
       const noter = (su: boolean) => { const a = file.shift()!; noterCarte(a.dataset.id!, su); if (!su) file.push(a); montrer(); $('.retourner').focus(); };
       $('.su').onclick = () => noter(true); $('.rate').onclick = () => noter(false);
       montrer();
+      // Clavier : Espace ou Entrée retourne, 1 et 2 notent. `code` donne la touche physique : sur un clavier AZERTY, 1 sans majuscule.
+      this.clavier = (e) => {
+        const cible = e.target as HTMLElement;
+        if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || cible.closest?.('input, select, textarea')) return;
+        if (e.key === ' ' || e.key === 'Enter') {
+          // Sur un bouton ou un lien, le navigateur fait déjà le clic.
+          if (cible.closest?.('button, a, summary') || $('.retourner').hidden) return;
+          e.preventDefault(); $('.retourner').click();
+        } else if (!$('.su').hidden) {
+          if (e.key === '1' || e.code === 'Digit1') $('.rate').click();
+          else if (e.key === '2' || e.code === 'Digit2') $('.su').click();
+        }
+      };
+      document.addEventListener('keydown', this.clavier);
     }
+    disconnectedCallback() { if (this.clavier) document.removeEventListener('keydown', this.clavier); }
   });
 </script>

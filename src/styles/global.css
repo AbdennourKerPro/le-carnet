@@ -119,10 +119,12 @@ summary:hover, details[open] > summary { border-color: var(--blanc); }
 .replie { min-width: 0; margin-top: .7rem; padding: 1rem 0 1rem 1.4rem; border-left: 1px solid var(--contour); }
 .replie > :last-child, .replie > div > :last-child { margin-bottom: 0; }
 
-/* Mode rappel : l'énoncé des encadrés se cache, le titre reste, un bouton l'affiche. */
+/* Mode rappel : l'énoncé des encadrés se cache, le titre reste, un bouton l'affiche. À l'impression, tout est visible. */
 .voir { display: none; font-size: .9375rem; padding: .5rem .8rem; }
-.rappel .bloc:not(.exemple):not([data-vu]) > :not(.titre):not(.voir) { display: none; }
-.rappel .bloc:not(.exemple):not([data-vu]) > .voir { display: inline-block; }
+@media screen {
+  .rappel .bloc:not(.exemple):not([data-vu]) > :not(.titre):not(.voir) { display: none; }
+  .rappel .bloc:not(.exemple):not([data-vu]) > .voir { display: inline-block; }
+}
 
 /* Outils interactifs du cours : même cadre pour tous, ouvert sur les côtés pour s'aligner sur le texte. */
 anniv-carnet, depistage-carnet, poisson-carnet, ordre-carnet, gaussien-carnet, somme-carnet, marche-carnet, arret-carnet, vraisemblance-carnet, decouvertes-carnet, croyance-carnet, regularisation-carnet, serie-carnet, ordres-carnet, payoff-carnet, kelly-carnet, cotation-carnet, arbre-carnet, couverture-carnet, estimation-carnet, backtest-carnet, tirage-carnet {
@@ -162,7 +164,7 @@ anniv-carnet, depistage-carnet, poisson-carnet, ordre-carnet, gaussien-carnet, s
 /* Impression d'un chapitre : les mêmes variables, inversées. Le cours seul, sans navigation ni outils. */
 @media print {
   :root { color-scheme: light; --fond: #fff; --voile: #f2f2f2; --filet: #bbb; --contour: #666; --discret: #444; --encre: #000; --blanc: #000; }
-  .entete, .pied, .saut, .plan, .suivi, .voisins, .apercu, .voir, form, button,
+  .entete, .pied, .saut, .plan, .suivi, .voisins, .apercu, .voir, form, button, .partie:has(quiz-carnet), .partie:has(python-carnet),
   anniv-carnet, depistage-carnet, poisson-carnet, ordre-carnet, gaussien-carnet, somme-carnet, marche-carnet, arret-carnet, vraisemblance-carnet, decouvertes-carnet, croyance-carnet, regularisation-carnet, serie-carnet, ordres-carnet, payoff-carnet, kelly-carnet, cotation-carnet, arbre-carnet, couverture-carnet, estimation-carnet, backtest-carnet, tirage-carnet { display: none !important; }
   body { font-size: 11pt; }
   main { padding: 0; }

@@ -9,6 +9,7 @@ import Preuve from '../../components/Preuve.astro';
 import { programme, tousLesChapitres } from '../../data/programme';
 import { donnees } from '../../lib/donnees';
 import { lien } from '../../lib/md';
+import { extraire, noms } from '../../lib/fiche';
 
 export async function getStaticPaths() {
   const entrees = await getCollection('chapitres');
@@ -25,7 +26,9 @@ const suivant = tousLesChapitres.find((c) => c.n === chapitre.n + 1);
 const precedent = tousLesChapitres.find((c) => c.n === chapitre.n - 1);
 const partie = programme.find((p) => p.chapitres.includes(chapitre))!;
 const cours = headings.filter((h) => h.depth === 2).map((h, i) => ({ id: h.slug, nom: h.text, no: `${chapitre.n}.${i + 1}` }));
+const fiche = extraire(entree.body ?? '');
 const fin = [
+  fiche.length && ['fiche', 'L’essentiel'],
   d.exercices.length && ['exercices', `Exercices (${d.exercices.length})`],
   d.python?.length && ['python', 'Python'],
   d.quiz && ['quiz', 'Quiz chronométré'],
@@ -46,7 +49,7 @@ const fin = [
       </details>
     </nav>
 
-    <article class="prose" style={`--chapitre:'${chapitre.n}'`}>
+    <article class="prose" data-chapitre={chapitre.n} style={`--chapitre:'${chapitre.n}'`}>
       <header>
         <h1><span class="no">{chapitre.n}</span> {chapitre.titre}</h1>
         <p class="duree">{partie.titre}, {chapitre.semaines.includes('-') ? `semaines ${chapitre.semaines.replace('-', ' et ')}` : `semaine ${chapitre.semaines}`}, {entree.data.duree}</p>
@@ -57,6 +60,12 @@ const fin = [
       </header>
       <Content components={{ Bloc, Preuve }} />
 
+      {fiche.length > 0 && <section class="partie fiche">
+        <h2 id="fiche">L’essentiel</h2>
+        <p>{fiche.length > 1 ? `Les ${fiche.length} résultats du chapitre. Cache les énoncés et retrouve-les` : 'Le résultat du chapitre. Cache l’énoncé et retrouve-le'} de tête avant de passer aux exercices.</p>
+        <button type="button" data-rappel="fiche">Me tester</button>
+        <ol class="ui">{fiche.map((f) => <li><span>{noms[f.genre]}</span><a href={`#${f.id}`}>{f.titre}</a></li>)}</ol>
+      </section>}
       {d.exercices.length > 0 && <section class="partie">
         <h2 id="exercices">Exercices</h2>
         <p>Les énoncés sont en anglais, comme en entretien. Un exercice passe en « Acquis » si tu réponds juste sans ouvrir le corrigé.</p>
@@ -85,6 +94,8 @@ const fin = [
       </a>}
       {d.quiz && <a class="ligne" href="#quiz"><span class="quiz">Quiz pas encore fait</span></a>}
       {d.cartes.length > 0 && <a class="ligne" href={lien('/revisions/')}><span class="cartes">{d.cartes.length} cartes de révision</span></a>}
+      {fiche.length > 0 && <a class="ligne" href="#fiche">{fiche.length} {fiche.length > 1 ? 'résultats' : 'résultat'} à retenir</a>}
+      {fiche.length > 0 && <button type="button" data-rappel title="Cache les énoncés du cours pour les retrouver de tête">Me tester</button>}
     </aside>
   </div>
 </Page>
@@ -112,6 +123,10 @@ const fin = [
   .partie > h2 { margin-top: 0; padding-top: 1.75rem; border-top: 1px solid var(--filet); }
   /* Le cours se termine, l'entraînement commence : filet plein au lieu du filet fin. */
   .partie:first-of-type > h2 { border-top: 3px solid var(--blanc); }
+  .fiche ol { list-style: none; padding: 0; margin: 1.75rem 0 0; }
+  .fiche li { display: grid; grid-template-columns: 6.2rem 1fr; gap: .8rem; align-items: baseline; margin: 0; padding: .6rem 0; border-top: 1px solid var(--filet); font-size: 1.0625rem; line-height: 1.4; }
+  .fiche li span { font: 700 .8125rem/1 var(--ui); letter-spacing: .02em; color: var(--discret); }
+  .fiche li a { text-decoration: none; } .fiche li a:hover { text-decoration: underline; }
   .sources { list-style: none; padding: 0; }
   .sources li { padding: .8rem 0; margin: 0; border-bottom: 1px solid var(--filet); }
   .sources li > :first-child { font: 600 1rem/1.35 var(--ui); display: block; font-style: normal; color: var(--blanc); }
@@ -124,6 +139,7 @@ const fin = [
 
   .suivi .ligne { display: block; padding: .75rem 0; border-top: 1px solid var(--filet); color: var(--encre); text-decoration: none; }
   .suivi .ligne:hover { color: var(--blanc); }
+  .suivi button { width: 100%; font-size: .9375rem; padding: .55rem .8rem; }
   /* Une case par exercice, avec les trois états de la liste des exercices. */
   .cases { display: grid; grid-template-columns: repeat(13, 1fr); gap: 3px; margin-bottom: .6rem; }
   .cases i { aspect-ratio: 1; border: 1px solid var(--contour); }
@@ -144,12 +160,13 @@ const fin = [
     .plan ol a { padding-block: .5rem; font-size: 1rem; }
   }
   @media (max-width: 40rem) {
+    .fiche li { grid-template-columns: 1fr; gap: .25rem; }
     header { margin-bottom: 2.5rem; } .partie { margin-top: 3.5rem; }
     .voisins { grid-template-columns: 1fr; } .voisins .droite { text-align: left; align-items: flex-start; }
   }
 </style>
 <script>
-  import { lire, resultats, estDue } from '../../scripts/carnet';
+  import { lire, modifier, resultats, estDue } from '../../scripts/carnet';
   const nav = document.querySelector<HTMLElement>('.plan')!, article = document.querySelector<HTMLElement>('.prose')!;
   const plan = nav.querySelector('details')!;
   const liens = [...document.querySelectorAll<HTMLAnchorElement>('.plan ol a')];
@@ -165,6 +182,20 @@ const fin = [
   document.addEventListener('click', (e) => { if (etroit.matches && plan.open && !plan.contains(e.target as Node)) plan.open = false; });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && etroit.matches && plan.open) { plan.open = false; plan.querySelector('summary')!.focus(); } });
 
+  // Une section est lue quand on passe à la suivante après y être resté au moins 20 secondes en tout :
+  // faire défiler la page d'un trait, ou sauter par le plan, ne marque rien.
+  const cles = titres.map((t) => `ch${article.dataset.chapitre}#${t.id}`), temps = titres.map(() => 0);
+  let ici = -1, depuis = Date.now();
+  const changer = (i: number) => {
+    const t = Date.now();
+    if (ici >= 0) temps[ici] += t - depuis;
+    if (i === ici + 1 && ici >= 0 && ici < finDuCours && temps[ici] >= 20_000 && !lire().lecons[cles[ici]]?.lu) {
+      const cle = cles[ici];
+      modifier((c) => { c.lecons[cle] = { lu: true, t }; });
+    }
+    ici = i; depuis = t;
+  };
+
   // La section en cours : le dernier titre passé sous le haut de la fenêtre.
   let prevu = false;
   const suivre = () => {
@@ -172,6 +203,7 @@ const fin = [
     const seuil = (etroit.matches ? 46 : 0) + 120;
     let i = -1;
     titres.forEach((t, k) => { if (t.getBoundingClientRect().top <= seuil) i = k; });
+    if (i !== ici) changer(i);
     liens.forEach((a, k) => (k === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
     courant.textContent = i >= 0 ? [liens[i].dataset.no, liens[i].textContent].filter(Boolean).join(' ') : '';
     // Part du cours déjà lue : la ligne sous la barre du plan, sur écran étroit.
@@ -185,6 +217,7 @@ const fin = [
   const suivi = document.querySelector<HTMLElement>('.suivi')!;
   const avancement = () => {
     const c = lire(), ids = suivi.dataset.ids!.split(' ').filter(Boolean), cartes = suivi.dataset.cartes!.split(' ').filter(Boolean);
+    liens.slice(0, finDuCours).forEach((a, k) => { const lu = !!c.lecons[cles[k]]?.lu; a.toggleAttribute('data-lu', lu); a.title = lu ? 'Section lue' : ''; });
     const acquis = ids.filter((id) => c.exos[id]?.etat === 'acquis').length;
     const a = suivi.querySelector('.acquis'); if (a) a.textContent = String(acquis);
     suivi.querySelectorAll<HTMLElement>('.cases i').forEach((i) => { i.dataset.etat = c.exos[i.dataset.id!]?.etat ?? ''; });
@@ -193,5 +226,26 @@ const fin = [
     const k = suivi.querySelector('.cartes'), dues = cartes.filter((id) => estDue(c, id)).length;
     if (k) k.textContent = dues ? `${dues} ${dues > 1 ? 'cartes' : 'carte'} à revoir sur ${cartes.length}` : `${cartes.length} cartes de révision, à jour`;
   };
-  avancement(); document.addEventListener('carnet', avancement);
+  avancement(); document.addEventListener('carnet', avancement); addEventListener('storage', avancement);
+
+  // Mode rappel : les énoncés se cachent, on les retrouve de tête, puis on les affiche un par un.
+  // Il ne s'enregistre pas : recharger la page affiche tout.
+  const boutons = [...document.querySelectorAll<HTMLButtonElement>('[data-rappel]')];
+  const encadres = [...article.querySelectorAll<HTMLElement>('.bloc:not(.exemple)')];
+  boutons.forEach((b) => b.addEventListener('click', () => {
+    // Cacher du texte déplace la page : on garde à la même hauteur ce qui est à l'écran.
+    const racine = document.documentElement, repere = [...article.children].find((e) => e.getBoundingClientRect().bottom > 80) ?? article;
+    const avant = repere.getBoundingClientRect().top;
+    racine.style.overflowAnchor = 'none';
+    const actif = article.classList.toggle('rappel');
+    encadres.forEach((e) => e.removeAttribute('data-vu'));
+    boutons.forEach((x) => { x.textContent = actif ? 'Tout afficher' : 'Me tester'; });
+    scrollBy({ top: repere.getBoundingClientRect().top - avant, behavior: 'instant' });
+    requestAnimationFrame(() => { racine.style.overflowAnchor = ''; });
+    if (actif && b.dataset.rappel === 'fiche') { encadres[0].focus({ preventScroll: true }); encadres[0].scrollIntoView(); }
+  }));
+  article.addEventListener('click', (e) => {
+    const encadre = (e.target as HTMLElement).closest('.voir')?.closest<HTMLElement>('.bloc');
+    if (encadre) { encadre.dataset.vu = ''; encadre.focus({ preventScroll: true }); }
+  });
 </script>

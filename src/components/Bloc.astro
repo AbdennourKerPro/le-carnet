@@ -2,12 +2,15 @@
 // Encadrés du cours. `genre` : definition, theoreme, exemple, piege, methode.
 // La forme dit le rôle : théorème encadré de blanc, définition derrière une barre, méthode dans un cadre fin,
 // piège derrière une bande hachurée, exemple sur fond gris.
-interface Props { genre: 'definition' | 'theoreme' | 'exemple' | 'piege' | 'methode'; titre: string }
+import { ancre, noms, type Genre } from '../lib/fiche';
+interface Props { genre: Genre; titre: string }
 const { genre, titre } = Astro.props;
-const noms = { definition: 'Définition', theoreme: 'Théorème', exemple: 'Exemple', piege: 'Piège', methode: 'Méthode' };
+// Le bouton n'apparaît qu'en mode rappel, quand le contenu est caché.
+const voir = { definition: 'Afficher la définition', theoreme: 'Afficher l’énoncé', methode: 'Afficher la méthode', piege: 'Afficher l’explication', exemple: '' }[genre];
 ---
-<aside class:list={['bloc', genre]}>
+<aside class:list={['bloc', genre]} id={ancre(genre, titre)} tabindex="-1">
   <p class="titre"><span class="genre">{noms[genre]}</span> {titre}</p>
+  {voir && <button type="button" class="voir">{voir}</button>}
   <slot />
 </aside>
 <style>
