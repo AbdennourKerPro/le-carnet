@@ -9,6 +9,8 @@ import rehypeKatex from 'rehype-katex';
 export default defineConfig({
   site: process.env.SITE ?? 'http://localhost:4321',
   base: process.env.BASE ?? '/',
+  // Styles dans chaque page : une page gardée en cache reste lisible après une nouvelle publication.
+  build: { inlineStylesheets: 'always' },
   integrations: [mdx()],
   devToolbar: { enabled: false },
   markdown: {
