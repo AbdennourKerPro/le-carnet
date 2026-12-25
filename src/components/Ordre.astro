@@ -17,15 +17,14 @@ const reglages = [
   <button type="button" class="tirer">Tirer un échantillon</button>
 </ordre-carnet>
 <style>
-  ordre-carnet { display: block; margin: 1.5rem 0 2rem; }
-  .res { font-weight: 600; margin-bottom: .6rem; }
+  .res { font-weight: 600; color: var(--blanc); margin-bottom: .6rem; }
   svg { width: 100%; height: auto; display: block; }
-  svg :global(.courbe) { fill: none; stroke: var(--achat); stroke-width: 3; }
-  svg :global(.moyenne) { stroke: var(--vente); stroke-width: 2; stroke-dasharray: 6 5; }
-  svg :global(.axe) { stroke: var(--filet); }
+  svg :global(.courbe) { fill: none; stroke: var(--blanc); stroke-width: 3; }
+  svg :global(.moyenne) { stroke: var(--discret); stroke-width: 2; stroke-dasharray: 7 6; }
+  svg :global(.axe) { stroke: var(--contour); }
   svg :global(circle) { fill: currentColor; opacity: .45; }
-  svg :global(.choisi) { fill: var(--vente); opacity: 1; }
-  svg :global(text) { fill: currentColor; font-size: 17px; text-anchor: middle; }
+  svg :global(.choisi) { fill: var(--fond); stroke: var(--blanc); stroke-width: 2.5; opacity: 1; }
+  svg :global(text) { fill: var(--discret); font-size: 17px; text-anchor: middle; }
   @media (max-width: 600px) { svg :global(text) { font-size: 25px; } }
   .detail { margin: .4rem 0 1rem; font-size: 1rem; }
   .reglages { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .8rem 1.6rem; margin-bottom: 1rem; }
@@ -58,7 +57,7 @@ const reglages = [
           points.map((p, i) => `<circle${i === k - 1 ? ' class="choisi"' : ''} cx="${x(p)}" cy="210" r="${i === k - 1 ? 8 : 6}" />`).join('') +
           [0, 0.5, 1].map((u) => `<text x="${u === 0 ? 16 : u === 1 ? 624 : x(u)}" y="252">${f(u)}</text>`).join('');
         this.querySelector('.res')!.textContent = `En moyenne, la ${k === 1 ? '' : `${k}e `}plus petite valeur parmi ${n} vaut ${f(m)}, avec un écart type de ${f(et)}.`;
-        this.querySelector('.detail')!.textContent = `Dans cet échantillon, elle vaut ${f(points[k - 1])} (point rouge). La courbe est sa densité, le trait pointillé sa moyenne.`;
+        this.querySelector('.detail')!.textContent = `Dans cet échantillon, elle vaut ${f(points[k - 1])} (point cerclé). La courbe est sa densité, le trait pointillé sa moyenne.`;
       };
       champ('n').addEventListener('input', () => { tirer(); tracer(); });
       champ('k').addEventListener('input', tracer);

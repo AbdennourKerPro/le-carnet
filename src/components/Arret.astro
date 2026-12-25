@@ -18,13 +18,13 @@ const reglages = [
   </div>
 </arret-carnet>
 <style>
-  .res { font-weight: 600; margin-bottom: .6rem; }
+  .res { font-weight: 600; color: var(--blanc); margin-bottom: .6rem; }
   svg { width: 100%; height: auto; display: block; }
-  svg :global(.gagne) { fill: var(--achat); }
-  svg :global(.perd) { fill: var(--vente); }
+  svg :global(.gagne) { fill: var(--blanc); }
+  svg :global(.perd) { fill: var(--fond); stroke: var(--blanc); stroke-width: 1.5; }
   svg :global(.milieu) { fill: currentColor; opacity: .4; }
-  svg :global(.axe) { stroke: var(--encre); stroke-width: 1.5; }
-  svg :global(text) { fill: currentColor; font-size: 17px; text-anchor: middle; }
+  svg :global(.axe) { stroke: var(--contour); stroke-width: 1.5; }
+  svg :global(text) { fill: var(--discret); font-size: 17px; text-anchor: middle; }
   @media (max-width: 600px) { svg :global(text) { font-size: 25px; } }
   .detail { margin: .4rem 0 1rem; }
   .reglages { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .8rem 1.6rem; }

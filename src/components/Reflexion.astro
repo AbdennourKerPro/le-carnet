@@ -6,18 +6,18 @@ const pts = (t: number[]) => t.map((v, i) => `${x(i)},${y(v)}`).join(' ');
 ---
 <figure>
   <svg viewBox="0 0 660 250" role="img" aria-label="Un chemin partant de a touche zéro au quatrième pas. Son début, réfléchi par rapport à zéro, part de moins a.">
-    <line x1="40" y1={y(0)} x2="640" y2={y(0)} stroke="var(--discret)" />
-    <polyline points={pts(pas.slice(0, 5).map((v) => -v))} fill="none" stroke="var(--vente)" stroke-width="3" stroke-dasharray="7 6" />
-    <polyline points={pts(pas)} fill="none" stroke="var(--achat)" stroke-width="3.5" stroke-linejoin="round" />
-    <circle cx={x(4)} cy={y(0)} r="6" fill="var(--marque)" stroke="var(--encre)" />
+    <line x1="40" y1={y(0)} x2="640" y2={y(0)} stroke="var(--contour)" />
+    <polyline points={pts(pas.slice(0, 5).map((v) => -v))} fill="none" stroke="var(--discret)" stroke-width="2.5" stroke-dasharray="7 6" />
+    <polyline points={pts(pas)} fill="none" stroke="var(--blanc)" stroke-width="3.5" stroke-linejoin="round" />
+    <circle cx={x(4)} cy={y(0)} r="7" fill="var(--fond)" stroke="var(--blanc)" stroke-width="2.5" />
     <g fill="var(--encre)" font-family="var(--ui)">
       <text x="34" y={y(2) + 6}>a</text><text x="24" y={y(-2) + 6}>−a</text><text x="630" y={y(2) + 6}>b</text><text x="22" y={y(0) + 6}>0</text>
       <text x={x(4) + 14} y={y(0) + 36}>premier passage en 0</text>
     </g>
   </svg>
-  <figcaption class="ui discret">En bleu, le chemin d’origine. En pointillés rouges, son début réfléchi. La suite est commune.</figcaption>
+  <figcaption class="ui discret">En trait plein, le chemin d’origine. En pointillés, son début réfléchi. La suite est commune.</figcaption>
 </figure>
 <style>
-  figure { margin: 1.5rem 0; } svg { display: block; width: 100%; } text { font-size: 17px; } @media (max-width: 40rem) { text { font-size: 26px; } }
-  figcaption { font-size: .95rem; margin-top: .4rem; }
+  figure { margin: 2rem 0; } svg { display: block; width: 100%; } text { font-size: 17px; } @media (max-width: 40rem) { text { font-size: 26px; } }
+  figcaption { font-size: .9375rem; line-height: 1.45; margin-top: .7rem; }
 </style>

@@ -17,10 +17,9 @@ const reglages = [
   </div>
 </depistage-carnet>
 <style>
-  depistage-carnet { display: block; margin: 1.5rem 0 2rem; }
-  .res { font-weight: 600; margin-bottom: .6rem; }
-  .barre { display: flex; height: 2.4rem; border-radius: 3px; overflow: hidden; background: var(--filet); }
-  .vrais { background: var(--achat); } .fausses { background: var(--vente); }
+  .res { font-weight: 600; color: var(--blanc); margin-bottom: .6rem; }
+  .barre { display: flex; height: 2.4rem; }
+  .vrais { background: var(--blanc); } .fausses { background: var(--hachures); box-shadow: inset 0 0 0 1px var(--contour); }
   .detail { margin-top: .6rem; font-size: 1rem; }
   .reglages { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .8rem 1.6rem; }
   input { padding: 0; width: 100%; display: block; }
@@ -37,7 +36,7 @@ const reglages = [
         this.querySelector<HTMLElement>('.vrais')!.style.width = `${part * 100}%`;
         this.querySelector<HTMLElement>('.fausses')!.style.width = `${(1 - part) * 100}%`;
         this.querySelector('.res')!.textContent = `Sachant un test positif : ${f(part * 100)} % de chances d’être malade.`;
-        this.querySelector('.detail')!.textContent = `Sur 10 000 personnes, environ ${f(vp, 0)} vrais positifs (en bleu) et ${f(fp, 0)} faux positifs (en rouge).`;
+        this.querySelector('.detail')!.textContent = `Sur 10 000 personnes, environ ${f(vp, 0)} vrais positifs (en plein) et ${f(fp, 0)} faux positifs (hachurés).`;
       };
       this.querySelectorAll('input').forEach((i) => i.addEventListener('input', tracer)); tracer();
     }

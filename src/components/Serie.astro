@@ -17,13 +17,13 @@ const reglages = [
   </div>
 </serie-carnet>
 <style>
-  .res { font-weight: 600; margin-bottom: .6rem; }
+  .res { font-weight: 600; color: var(--blanc); margin-bottom: .6rem; }
   svg { width: 100%; height: auto; display: block; }
-  svg :global(.serie) { fill: none; stroke: var(--achat); stroke-width: 2; }
-  svg :global(.barre) { fill: var(--achat); }
-  svg :global(.bande) { fill: var(--vente); opacity: .2; }
-  svg :global(.axe) { stroke: var(--encre); stroke-width: 1.5; }
-  svg :global(text) { fill: currentColor; font-size: 17px; }
+  svg :global(.serie) { fill: none; stroke: var(--blanc); stroke-width: 2; }
+  svg :global(.barre) { fill: var(--blanc); }
+  svg :global(.bande) { fill: var(--blanc); opacity: .14; }
+  svg :global(.axe) { stroke: var(--contour); stroke-width: 1.5; }
+  svg :global(text) { fill: var(--discret); font-size: 17px; }
   @media (max-width: 600px) { svg :global(text) { font-size: 25px; } }
   .detail { margin: .4rem 0 1rem; }
   .reglages { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .8rem 1.6rem; }

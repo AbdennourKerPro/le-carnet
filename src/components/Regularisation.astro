@@ -8,6 +8,7 @@ const reglages = [
 <regularisation-carnet class="ui">
   <p class="res" role="status"></p>
   <svg viewBox="0 0 640 300" role="img" aria-label="Points observés, polynôme ajusté et vraie courbe"></svg>
+  <p class="cles"><span><i class="trait"></i>Polynôme ajusté</span><span><i class="tirets"></i>Vraie courbe</span><span><i class="anneau"></i>Points observés</span></p>
   <p class="detail"></p>
   <div class="reglages">
     {reglages.map((r) => (
@@ -17,12 +18,12 @@ const reglages = [
   </div>
 </regularisation-carnet>
 <style>
-  .res { font-weight: 600; margin-bottom: .6rem; }
+  .res { font-weight: 600; color: var(--blanc); margin-bottom: .6rem; }
   svg { width: 100%; height: auto; display: block; }
-  svg :global(.aj) { fill: none; stroke: var(--achat); stroke-width: 3; }
-  svg :global(.vrai) { fill: none; stroke: var(--encre); stroke-width: 2; stroke-dasharray: 7 5; }
-  svg :global(.pt) { fill: var(--vente); }
-  svg :global(.axe) { stroke: var(--encre); stroke-width: 1.5; }
+  svg :global(.aj) { fill: none; stroke: var(--blanc); stroke-width: 3; }
+  svg :global(.vrai) { fill: none; stroke: var(--discret); stroke-width: 2.5; stroke-dasharray: 7 6; }
+  svg :global(.pt) { fill: var(--fond); stroke: var(--blanc); stroke-width: 2; }
+  svg :global(.axe) { stroke: var(--contour); stroke-width: 1.5; }
   .detail { margin: .4rem 0 1rem; }
   .reglages { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .8rem 1.6rem; }
   input { padding: 0; width: 100%; display: block; }

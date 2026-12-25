@@ -17,12 +17,12 @@ const reglages = [
   </div>
 </estimation-carnet>
 <style>
-  .res { font-weight: 600; margin-bottom: .6rem; }
+  .res { font-weight: 600; color: var(--blanc); margin-bottom: .6rem; }
   svg { width: 100%; height: auto; display: block; }
-  svg :global(.a) { fill: var(--encre); }
-  svg :global(.b) { fill: var(--achat); }
-  svg :global(.c) { fill: var(--vente); }
-  svg :global(text) { fill: currentColor; font-size: 17px; }
+  svg :global(.a) { fill: none; stroke: var(--discret); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  svg :global(.b) { fill: var(--blanc); }
+  svg :global(.c) { fill: var(--fond); stroke: var(--blanc); stroke-width: 1.5; }
+  svg :global(text) { fill: var(--encre); font-size: 17px; }
   @media (max-width: 600px) { svg :global(text) { font-size: 24px; } }
   .detail { margin: .4rem 0 1rem; }
   .reglages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: .8rem 1.6rem; }

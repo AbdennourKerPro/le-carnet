@@ -1,6 +1,7 @@
 <vraisemblance-carnet class="ui">
   <p class="res" role="status"></p>
   <svg viewBox="0 0 640 270" role="img" aria-label="Vraisemblance d’une probabilité, son approximation normale et l’intervalle à 95 %"></svg>
+  <p class="cles"><span><i class="trait"></i>Vraisemblance</span><span><i class="tirets"></i>Approximation normale</span><span><i class="zone"></i>Intervalle à 95 %</span></p>
   <p class="detail"></p>
   <div class="reglages">
     <label><span>Nombre d’essais : <output class="chiffres" name="o-n"></output></span><input type="range" name="n" min="5" max="200" step="1" value="20" /></label>
@@ -8,13 +9,13 @@
   </div>
 </vraisemblance-carnet>
 <style>
-  .res { font-weight: 600; margin-bottom: .6rem; }
+  .res { font-weight: 600; color: var(--blanc); margin-bottom: .6rem; }
   svg { width: 100%; height: auto; display: block; }
-  svg :global(.zone) { fill: var(--achat); opacity: .22; }
-  svg :global(.courbe) { fill: none; stroke: var(--achat); stroke-width: 3; }
-  svg :global(.normale) { fill: none; stroke: currentColor; stroke-width: 2; stroke-dasharray: 6 5; opacity: .75; }
-  svg :global(.axe) { stroke: var(--encre); stroke-width: 1.5; }
-  svg :global(text) { fill: currentColor; font-size: 17px; text-anchor: middle; }
+  svg :global(.zone) { fill: var(--blanc); opacity: .22; }
+  svg :global(.courbe) { fill: none; stroke: var(--blanc); stroke-width: 3; }
+  svg :global(.normale) { fill: none; stroke: var(--discret); stroke-width: 2.5; stroke-dasharray: 7 6; }
+  svg :global(.axe) { stroke: var(--contour); stroke-width: 1.5; }
+  svg :global(text) { fill: var(--discret); font-size: 17px; text-anchor: middle; }
   @media (max-width: 600px) { svg :global(text) { font-size: 25px; } }
   .detail { margin: .4rem 0 1rem; }
   .reglages { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .8rem 1.6rem; }

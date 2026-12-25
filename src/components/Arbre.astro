@@ -17,14 +17,14 @@ const reglages = [
   </div>
 </arbre-carnet>
 <style>
-  .res { font-weight: 600; margin-bottom: .6rem; }
+  .res { font-weight: 600; color: var(--blanc); margin-bottom: .6rem; }
   svg { width: 100%; height: auto; display: block; }
-  svg :global(.g) { fill: none; stroke: var(--achat); stroke-width: 2; }
-  svg :global(.p) { fill: var(--achat); }
-  svg :global(.k) { stroke: var(--encre); stroke-width: 1.5; stroke-dasharray: 5 5; }
-  svg :global(.ici) { fill: var(--vente); }
-  svg :global(.axe) { stroke: var(--encre); stroke-width: 1.5; }
-  svg :global(text) { fill: currentColor; font-size: 17px; text-anchor: middle; }
+  svg :global(.g) { fill: none; stroke: var(--blanc); stroke-width: 2; }
+  svg :global(.p) { fill: var(--blanc); }
+  svg :global(.k) { stroke: var(--discret); stroke-width: 2; stroke-dasharray: 7 6; }
+  svg :global(.ici) { fill: var(--fond); stroke: var(--blanc); stroke-width: 2.5; }
+  svg :global(.axe) { stroke: var(--contour); stroke-width: 1.5; }
+  svg :global(text) { fill: var(--discret); font-size: 17px; text-anchor: middle; }
   @media (max-width: 600px) { svg :global(text) { font-size: 24px; } }
   .detail { margin: .4rem 0 1rem; }
   .reglages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: .8rem 1.6rem; }
@@ -49,7 +49,7 @@ const reglages = [
         this.querySelector('[name=o-n]')!.textContent = String(n); this.querySelector('[name=o-s]')!.textContent = `${v('s')}\u00a0%`; this.querySelector('[name=o-k]')!.textContent = String(K);
         const prix = Array.from({ length: 60 }, (_, i) => arbre(i + 1, s, K).prix), E = Math.max(0.02, ...prix.map((p) => Math.abs(p - bs))) * 1.1;
         const X = (i: number) => 50 + (550 * (i - 1)) / 59, Y = (p: number) => 125 - (110 * (p - bs)) / E;
-        this.querySelector('svg')!.innerHTML = `<line class="axe" x1="50" x2="600" y1="240" y2="240" /><line class="k" x1="50" x2="600" y1="125" y2="125" />` +
+        this.querySelector('svg')!.innerHTML = `<line class="axe" x1="50" x2="600" y1="240" y2="240" /><line class="k" x1="8" x2="632" y1="125" y2="125" />` +
           `<polyline class="g" points="${prix.map((p, i) => `${X(i + 1).toFixed(1)},${Y(p).toFixed(1)}`).join(' ')}" />` + prix.map((p, i) => `<circle class="p" cx="${X(i + 1).toFixed(1)}" cy="${Y(p).toFixed(1)}" r="2.5" />`).join('') +
           `<circle class="ici" cx="${X(n).toFixed(1)}" cy="${Y(ici.prix).toFixed(1)}" r="8" />` + [1, 15, 30, 45, 60].map((i) => `<text x="${X(i)}" y="270">${i}</text>`).join('');
         this.querySelector('.res')!.textContent = `Arbre à ${n} pas : ${f(ici.prix, 3)}. Black-Scholes : ${f(bs, 3)}.`;

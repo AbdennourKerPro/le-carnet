@@ -17,11 +17,11 @@ const reglages = [
   </div>
 </cotation-carnet>
 <style>
-  .res { font-weight: 600; margin-bottom: .6rem; }
+  .res { font-weight: 600; color: var(--blanc); margin-bottom: .6rem; }
   svg { width: 100%; height: auto; display: block; }
-  svg :global(.g) { fill: none; stroke: var(--achat); stroke-width: 2.5; }
-  svg :global(.axe) { stroke: var(--encre); stroke-width: 1.5; }
-  svg :global(text) { fill: currentColor; font-size: 17px; }
+  svg :global(.g) { fill: none; stroke: var(--blanc); stroke-width: 2.5; }
+  svg :global(.axe) { stroke: var(--contour); stroke-width: 1.5; }
+  svg :global(text) { fill: var(--discret); font-size: 17px; }
   @media (max-width: 600px) { svg :global(text) { font-size: 24px; } }
   .detail { margin: .4rem 0 1rem; }
   .reglages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: .8rem 1.6rem; }

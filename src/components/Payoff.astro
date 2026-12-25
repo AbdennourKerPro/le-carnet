@@ -11,6 +11,7 @@ const reglages = [
 <payoff-carnet class="ui">
   <p class="res" role="status"></p>
   <svg viewBox="0 0 640 300" role="img" aria-label="Gain à l’échéance selon le prix final de l’action"></svg>
+  <p class="cles"><span><i class="zone"></i>Gain</span><span><i class="hachures"></i>Perte</span></p>
   <p class="detail"></p>
   <div class="figures">{figures.map((x) => <button type="button" data-v={x.v}>{x.t}</button>)}</div>
   <div class="reglages">
@@ -21,18 +22,18 @@ const reglages = [
   </div>
 </payoff-carnet>
 <style>
-  .res { font-weight: 600; margin-bottom: .6rem; }
+  .res { font-weight: 600; color: var(--blanc); margin-bottom: .6rem; }
   svg { width: 100%; height: auto; display: block; }
-  svg :global(.gain) { fill: none; stroke: var(--achat); stroke-width: 3.5; }
-  svg :global(.plus) { fill: var(--achat); opacity: .2; }
-  svg :global(.moins) { fill: var(--vente); opacity: .2; }
-  svg :global(.axe) { stroke: var(--encre); stroke-width: 1.5; }
-  svg :global(text) { fill: currentColor; font-size: 17px; text-anchor: middle; }
+  svg :global(.gain) { fill: none; stroke: var(--blanc); stroke-width: 3.5; }
+  svg :global(.plus) { fill: var(--blanc); opacity: .22; }
+  svg :global(.moins) { fill: url(#hachures); opacity: .6; }
+  svg :global(.axe) { stroke: var(--contour); stroke-width: 1.5; }
+  svg :global(text) { fill: var(--discret); font-size: 17px; text-anchor: middle; }
   @media (max-width: 600px) { svg :global(text) { font-size: 25px; } }
   .detail { margin: .4rem 0 1rem; }
   .figures { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-bottom: 1.1rem; }
-  .figures button { font: 500 .95rem/1.3 var(--ui); padding: .45rem .4rem; border: 1px solid var(--filet); border-radius: 6px; background: transparent; color: inherit; cursor: pointer; }
-  .figures button[aria-pressed='true'] { border-color: var(--encre); background: color-mix(in srgb, var(--encre) 9%, transparent); }
+  .figures button { font: 500 .9375rem/1.3 var(--ui); padding: .5rem .4rem; }
+  .figures button[aria-pressed='true'] { border-color: var(--blanc); background: var(--blanc); color: var(--fond); }
   .reglages { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .8rem 1.2rem; }
   @media (max-width: 40rem) { .figures { grid-template-columns: 1fr 1fr; } .reglages { grid-template-columns: 1fr; } }
   input { padding: 0; width: 100%; display: block; }

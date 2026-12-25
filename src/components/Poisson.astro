@@ -7,7 +7,7 @@ const reglages = [
 <poisson-carnet class="ui">
   <p class="res" role="status"></p>
   <svg viewBox="0 0 640 240" role="img" aria-label="Loi binomiale en barres et loi de Poisson de même moyenne en points"></svg>
-  <p class="legende"><span><i class="b"></i>Binomiale</span><span><i class="po"></i>Poisson de même moyenne</span></p>
+  <p class="cles"><span><i class="plein"></i>Binomiale</span><span><i class="anneau"></i>Poisson de même moyenne</span></p>
   <div class="reglages">
     {reglages.map((r) => (
       <label><span>{r.texte} : <output class="chiffres" name={`o-${r.nom}`}></output></span>
@@ -16,17 +16,12 @@ const reglages = [
   </div>
 </poisson-carnet>
 <style>
-  poisson-carnet { display: block; margin: 1.5rem 0 2rem; }
-  .res { font-weight: 600; margin-bottom: .6rem; }
+  .res { font-weight: 600; color: var(--blanc); margin-bottom: .6rem; }
   svg { width: 100%; height: auto; display: block; }
-  svg :global(rect) { fill: var(--achat); }
-  svg :global(circle) { fill: var(--vente); }
-  svg :global(line) { stroke: var(--filet); }
-  svg :global(text) { fill: currentColor; font-size: 17px; text-anchor: middle; }
-  .legende { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1.4rem; margin: .4rem 0 1rem; }
-  .legende span { display: inline-flex; align-items: center; gap: .5rem; }
-  .legende i { width: .9rem; height: .9rem; flex: none; }
-  .b { background: var(--achat); } .po { background: var(--vente); border-radius: 50%; }
+  svg :global(rect) { fill: var(--blanc); }
+  svg :global(circle) { fill: var(--fond); stroke: var(--blanc); stroke-width: 2.5; }
+  svg :global(line) { stroke: var(--contour); }
+  svg :global(text) { fill: var(--discret); font-size: 17px; text-anchor: middle; }
   @media (max-width: 600px) { svg :global(text) { font-size: 25px; } }
   .reglages { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .8rem 1.6rem; }
   input { padding: 0; width: 100%; display: block; }

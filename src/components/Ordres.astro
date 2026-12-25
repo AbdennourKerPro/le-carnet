@@ -16,13 +16,13 @@ const reglages = [
   </div>
 </ordres-carnet>
 <style>
-  .res { font-weight: 600; margin-bottom: .6rem; }
+  .res { font-weight: 600; color: var(--blanc); margin-bottom: .6rem; }
   svg { width: 100%; height: auto; display: block; }
-  svg :global(.v) { fill: var(--vente); opacity: .3; }
-  svg :global(.a) { fill: var(--achat); opacity: .3; }
-  svg :global(.pris) { fill: var(--vente); }
-  svg :global(.axe) { stroke: var(--encre); stroke-width: 1.5; }
-  svg :global(text) { fill: currentColor; font-size: 17px; font-variant-numeric: tabular-nums; }
+  svg :global(.v) { fill: url(#hachures); opacity: .6; }
+  svg :global(.a) { fill: var(--blanc); opacity: .25; }
+  svg :global(.pris) { fill: var(--blanc); }
+  svg :global(.axe) { stroke: var(--contour); stroke-width: 1.5; }
+  svg :global(text) { fill: var(--encre); font-size: 17px; font-variant-numeric: tabular-nums; }
   @media (max-width: 600px) { svg :global(text) { font-size: 23px; } }
   .detail { margin: .4rem 0 1rem; }
   .reglages { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .8rem 1.6rem; }

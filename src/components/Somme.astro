@@ -17,13 +17,13 @@ const lois = [
   </div>
 </somme-carnet>
 <style>
-  .res { font-weight: 600; margin-bottom: .6rem; }
+  .res { font-weight: 600; color: var(--blanc); margin-bottom: .6rem; }
   svg { width: 100%; height: auto; display: block; }
-  svg :global(.barre) { fill: var(--achat); opacity: .45; }
-  svg :global(.queue) { fill: var(--vente); opacity: .9; }
-  svg :global(.normale) { fill: none; stroke: currentColor; stroke-width: 2.5; }
-  svg :global(.axe) { stroke: var(--filet); }
-  svg :global(text) { fill: currentColor; font-size: 17px; text-anchor: middle; }
+  svg :global(.barre) { fill: var(--blanc); opacity: .35; }
+  svg :global(.queue) { opacity: 1; }
+  svg :global(.normale) { fill: none; stroke: var(--blanc); stroke-width: 2.5; }
+  svg :global(.axe) { stroke: var(--contour); }
+  svg :global(text) { fill: var(--discret); font-size: 17px; text-anchor: middle; }
   @media (max-width: 600px) { svg :global(text) { font-size: 25px; } }
   .detail { margin: .4rem 0 1rem; }
   .reglages { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .8rem 1.6rem; }
@@ -55,7 +55,7 @@ const lois = [
         const queue = loi.reduce((s, { q, z }) => s + (z <= -2 + 1e-9 ? q : 0), 0);
         const haut = loi.reduce((s, { q, z }) => s + (z >= 2 - 1e-9 ? q : 0), 0);
         this.querySelector('[name=o-n]')!.textContent = String(n);
-        this.querySelector('.res')!.textContent = `Au moins 2 écarts types sous la moyenne : ${pc(queue)}\u00a0% (en rouge), contre 2,3\u00a0% pour la normale.`;
+        this.querySelector('.res')!.textContent = `Au moins 2 écarts types sous la moyenne : ${pc(queue)}\u00a0% (barres pleines), contre 2,3\u00a0% pour la normale.`;
         this.querySelector('.detail')!.textContent = `En abscisse, l’écart à la moyenne en écarts types. Au moins 2 écarts types au-dessus : ${pc(haut)}\u00a0%.`;
       };
       this.querySelectorAll('input, select').forEach((i) => i.addEventListener('input', tracer)); tracer();

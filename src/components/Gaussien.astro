@@ -8,10 +8,10 @@ const reglages = [
   <p class="res" role="status"></p>
   <p>En abscisse X, en ordonnée Y, en écarts types.</p>
   <svg viewBox="0 0 640 460" role="img" aria-label="Nuage de points d’un couple gaussien, droite de prévision et loi de Y sachant X"></svg>
-  <p class="legende">
-    <span><i class="plein"></i>Prévision de Y sachant X</span>
+  <p class="cles">
+    <span><i class="trait"></i>Prévision de Y sachant X</span>
     <span><i class="tirets"></i>Droite y = x ou y = −x</span>
-    <span><i class="barre"></i>Prévision en x, à un écart type près</span>
+    <span><i class="trait ecart"></i>Prévision en x, à un écart type près</span>
   </p>
   <div class="reglages">
     {reglages.map((r) => (
@@ -21,22 +21,17 @@ const reglages = [
   </div>
 </gaussien-carnet>
 <style>
-  gaussien-carnet { display: block; margin: 1.5rem 0 2rem; }
-  .res { font-weight: 600; margin-bottom: .6rem; }
+  .res { font-weight: 600; color: var(--blanc); margin-bottom: .6rem; }
   svg { width: 100%; height: auto; display: block; }
   svg :global(circle) { fill: currentColor; opacity: .3; }
-  svg :global(.axe) { stroke: var(--filet); }
-  svg :global(.prevision) { stroke: var(--achat); stroke-width: 3.5; }
-  svg :global(.egal) { stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 6 6; opacity: .7; }
-  svg :global(.ecart) { stroke: var(--vente); stroke-width: 6; stroke-linecap: round; }
-  svg :global(.point) { fill: var(--vente); opacity: 1; }
-  svg :global(text) { fill: currentColor; font-size: 17px; text-anchor: middle; }
+  svg :global(.axe) { stroke: var(--contour); }
+  svg :global(.prevision) { stroke: var(--blanc); stroke-width: 3.5; }
+  svg :global(.egal) { stroke: var(--discret); stroke-width: 2; stroke-dasharray: 7 6; }
+  svg :global(.ecart) { stroke: var(--discret); stroke-width: 6; stroke-linecap: round; }
+  svg :global(.point) { fill: var(--fond); stroke: var(--blanc); stroke-width: 2.5; opacity: 1; }
+  svg :global(text) { fill: var(--discret); font-size: 17px; text-anchor: middle; }
   @media (max-width: 600px) { svg :global(text) { font-size: 25px; } }
-  .legende { display: flex; flex-wrap: wrap; gap: .2rem 1.4rem; margin: .4rem 0 1rem; }
-  .legende span { display: inline-flex; align-items: center; gap: .5rem; }
-  .legende i { width: 1.6rem; height: 0; border-top: 3px solid var(--achat); flex: none; }
-  .legende .tirets { border-top: 2px dashed currentColor; }
-  .legende .barre { border-top: 6px solid var(--vente); }
+  .cles .ecart { border-top: 6px solid var(--discret); }
   .reglages { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .8rem 1.6rem; }
   input { padding: 0; width: 100%; display: block; }
 </style>
