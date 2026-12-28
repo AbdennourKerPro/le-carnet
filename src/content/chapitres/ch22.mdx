@@ -79,7 +79,7 @@ $$
 L’ask se construit avec les **ask** des composants, si tu te couvres tout de suite en les achetant. Avec des clients dans les deux sens, ou une couverture moins chère par le contrat à terme, on peut coter plus serré.
 
 <Bloc genre="exemple" titre="Coter une option quand l’action bouge">
-Tu cotes un call de delta $0{,}4$ à 2,00 – 2,10 quand l’action vaut 50. L’action passe à 50,20 pendant que le client réfléchit. Tes prix deviennent 2,08 – 2,18. Beaucoup de demandes sont faites avec un **prix de référence** de l’action, pour que cet ajustement soit automatique.
+Tu cotes un call de delta $0{,}4$ à 2,00 – 2,10 quand l’action vaut 50. L’action passe à 50,20 pendant que le client réfléchit. Le call gagne environ $0{,}4 \times 0{,}20 = 0{,}08$ : tes prix deviennent 2,08 – 2,18. Beaucoup de demandes de prix sont faites avec un **prix de référence** de l’action, pour que cet ajustement soit automatique.
 </Bloc>
 
 ## Voie B : fonds systématique
@@ -122,13 +122,13 @@ On attend que tu dérives Black-Scholes sans hésiter, puis que tu saches ce qui
 
 ### Après la volatilité constante
 
-**Volatilité locale.** On cherche une fonction $\sigma(t, S)$ qui redonne exactement tous les prix de calls et de puts européens. Dupire l’a donnée à partir de la surface des calls. À taux nul et sans dividende :
+**Volatilité locale.** On cherche une fonction $\sigma(t, S)$ qui redonne exactement tous les prix de calls et de puts européens. Dupire l’a donnée à partir des prix $C(T, K)$ des calls d’échéance $T$ et de prix d’exercice $K$. À taux nul et sans dividende :
 
 $$
 \sigma^2(T, K) = \frac{\partial_TC}{\frac12K^2\,\partial_{KK}C}.
 $$
 
-Le numérateur est un écart de calendrier, le dénominateur un papillon : tous deux doivent être positifs, sinon il y a un arbitrage. À échéance courte et près de la monnaie, la pente de l’implicite est environ **la moitié** de celle de la volatilité locale.
+Le numérateur est un écart de calendrier (acheter l’échéance longue, vendre la courte, au même prix d’exercice), le dénominateur un papillon (chapitre 15) : tous deux doivent être positifs, sinon il y a un arbitrage. À échéance courte et près de la monnaie, la pente de la volatilité implicite en fonction du prix d’exercice (chapitre 19) est environ **la moitié** de celle de la volatilité locale.
 
 **Volatilité stochastique.** Dans le modèle de Heston, la variance est elle-même un processus aléatoire qui revient vers une moyenne, et qui est corrélé avec l’action. Une corrélation négative crée la pente, la volatilité de la volatilité crée la courbure.
 
@@ -138,12 +138,12 @@ Les deux modèles peuvent coller aux mêmes prix d’options simples, et donner 
 
 - **Barrière** : activée ou annulée si un niveau est touché. Si l’option a une grande valeur juste avant d’être annulée, comme un call annulé à la hausse, le delta devient énorme près de la barrière et de l’échéance.
 - **Asiatique** : sur une moyenne de prix. Moins chère, car une moyenne varie moins.
-- **Autocall** : le produit se rembourse par anticipation avec un coupon si l’indice dépasse un niveau à une date. Le client a en général vendu un put.
+- **Autocall** : le produit se rembourse par anticipation avec un coupon si l’indice dépasse un niveau à une date. En échange du coupon, le client perd si l’indice finit très bas : il a en général vendu un put.
 - **Option d’échange** : recevoir un actif contre un autre. Margrabe a montré que c’est Black-Scholes avec l’un des actifs comme monnaie, et une volatilité
 $$
 \sigma = \sqrt{\sigma_1^2 + \sigma_2^2 - 2\rho\sigma_1\sigma_2}.
 $$
-- **Quanto** : un actif étranger payé dans ta monnaie à un taux de change fixé. La corrélation entre l’actif et le change modifie le prix à terme.
+- **Quanto** : un actif étranger payé dans ta monnaie à un taux de change fixé d’avance, par exemple un indice japonais payé en euros, 1 euro par point. La corrélation entre l’actif et le change modifie le prix à terme.
 
 ### Changer de numéraire
 
@@ -154,15 +154,15 @@ Un prix peut se mesurer en euros, en actions ou en obligations. L’unité chois
 Tout part des zéro-coupons $P(0, T)$, le prix aujourd’hui de 1 payé en $T$ :
 
 - **Taux à terme** entre $T_1$ et $T_2$ : $\frac{1}{T_2 - T_1}\left(\frac{P(0, T_1)}{P(0, T_2)} - 1\right)$.
-- **Swap de taux** : échange un taux fixe contre un taux variable. La jambe variable vaut $1 - P(0, T_n)$, donc le taux fixe équitable, avec des paiements annuels, est
+- **Swap de taux** : échange un taux fixe contre un taux variable, sur un même montant. Une entreprise endettée à taux variable s’en sert pour fixer son coût. Pour un montant de 1, la jambe variable vaut $1 - P(0, T_n)$ : placer 1 au taux variable reproduit ses paiements, plus 1 rendu en $T_n$, qui vaut $P(0, T_n)$ aujourd’hui. Donc le taux fixe équitable, avec des paiements annuels, est
 
 $$
 s = \frac{1 - P(0, T_n)}{\sum_{i=1}^n P(0, T_i)}.
 $$
 
-Avec $P(0, 1) = 0{,}97$ et $P(0, 2) = 0{,}93$, le taux à terme de la seconde année est de 4,30 %, et le swap à deux ans de 3,68 %. En pratique, on fait l’inverse : on lit les taux de swap sur le marché, et l’on construit la **courbe** de proche en proche, une échéance après l’autre.
+Avec $P(0, 1) = 0{,}97$ et $P(0, 2) = 0{,}93$, le taux à terme de la seconde année est $\frac{0{,}97}{0{,}93} - 1 \approx 4{,}30\,\%$, et le taux du swap à deux ans $\frac{0{,}07}{1{,}90} \approx 3{,}68\,\%$. En pratique, on fait l’inverse : on lit les taux de swap sur le marché, et l’on construit la **courbe** de proche en proche, une échéance après l’autre.
 
-Quand le taux court $r$ est aléatoire, $P(0, T) = E^Q\left[e^{-\int_0^Tr_s\,ds}\right]$. Dans le modèle de **Vasicek**, $dr = \kappa(\theta - r)dt + \sigma\,dW$. L’intégrale de $r$ est normale, et le prix se calcule exactement. Par convexité, l’incertitude sur les taux **augmente** le prix, à trajectoire moyenne égale.
+Quand le taux court $r$ est aléatoire, $P(0, T) = E^Q\left[e^{-\int_0^Tr_s\,ds}\right]$, sous la probabilité risque-neutre $Q$ (chapitre 18). Dans le modèle de **Vasicek**, $dr = \kappa(\theta - r)dt + \sigma\,dW$ : le taux revient vers $\theta$ à la vitesse $\kappa$. L’intégrale de $r$ est normale, et le prix se calcule exactement. Par convexité, l’incertitude sur les taux **augmente** le prix, à trajectoire moyenne égale.
 
 Pour un produit sans formule, on simule. L’erreur diminue comme $\frac{1}{\sqrt n}$, quelle que soit la dimension. On la réduit autrement qu’en augmentant $n$ :
 
@@ -170,7 +170,7 @@ Pour un produit sans formule, on simule. L’erreur diminue comme $\frac{1}{\sqr
 - **Variable de contrôle** : retrancher un produit semblable dont on connaît le prix exact. Avec le meilleur coefficient, $\frac{\operatorname{Cov}}{\operatorname{Var}}$, la variance est multipliée par $1 - \rho^2$.
 - **Échantillonnage préférentiel** : tirer plus souvent les cas rares, puis corriger.
 
-Pour un **delta** par simulation, recalcule le prix en $S + \varepsilon$ et en $S - \varepsilon$ avec les **mêmes** tirages : avec des tirages différents, l’erreur explose quand $\varepsilon$ diminue. On peut aussi dériver le paiement trajectoire par trajectoire, s’il est continu. Pour un paiement avec un saut, comme une option numérique, on dérive plutôt la densité.
+Pour un **delta** par simulation, recalcule le prix en $S + \varepsilon$ et en $S - \varepsilon$ avec les **mêmes** tirages : avec des tirages différents, l’erreur explose quand $\varepsilon$ diminue. On peut aussi dériver le paiement trajectoire par trajectoire, s’il est continu. Pour un paiement avec un saut, comme une option numérique (qui paie 1 si $S_T > K$), on dérive plutôt la densité.
 
 Pour une option américaine, Longstaff et Schwartz estiment par **régression** la valeur de continuer, en remontant le temps.
 
@@ -224,6 +224,9 @@ Un entretien comporte presque toujours une partie sur ton parcours. Prépare qua
 | Volatilité locale, stochastique | Local, stochastic volatility |
 | Option à barrière | Barrier option |
 | Option d’échange | Exchange option |
+| Écart de calendrier | Calendar spread |
+| Variables antithétiques | Antithetic variates |
+| Échantillonnage préférentiel | Importance sampling |
 | Variable de contrôle | Control variate |
 | Obligation zéro-coupon | Zero-coupon bond |
 | Courbe des taux | Yield curve |

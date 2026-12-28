@@ -41,12 +41,12 @@ On te propose de parier sur une pièce qui tombe sur pile 60 fois sur 100. Tout 
 Une **cote décimale** $o$ rend $o$ euros pour 1 euro misé, mise comprise. La **cote nette** est $b = o - 1$ : le gain pour 1 euro misé. « 3 contre 1 » veut dire $b = 3$, donc $o = 4$.
 </Bloc>
 
-Un pari de probabilité $p$ a une espérance de gain de $po - 1$ par euro misé. Il est équitable si $p = \frac1o$ : c’est la **probabilité implicite** de la cote. Ton **avantage** (*edge*) est l’espérance de gain par euro misé, $po - 1$.
+Un pari de probabilité $p$ a une espérance de gain de $po - 1$ par euro misé. Il est équitable si $p = \frac1o$ : c’est la **probabilité implicite** de la cote. Ton **avantage** (*edge*) est l’espérance de gain par euro misé, $po - 1$. Une cote de 2,50 a une probabilité implicite de 40 % ; si tu estimes $p$ à 50 %, ton avantage est $0{,}5 \times 2{,}5 - 1 = 25\,\%$.
 
-Chez un bookmaker, la somme des probabilités implicites dépasse 1. L’excédent est sa **marge**. Pour en tirer des probabilités, on divise souvent par la somme ; c’est une approximation, car la marge pèse en général davantage sur les issues peu probables.
+Chez un bookmaker, la somme des probabilités implicites dépasse 1. L’excédent est sa **marge** : avec 1,90 sur chacun des deux joueurs d’un match, la somme vaut $\frac{2}{1{,}90} \approx 1{,}053$, soit 5,3 % de marge. Pour en tirer des probabilités, on divise souvent par la somme ; c’est une approximation, car la marge pèse en général davantage sur les issues peu probables.
 
 <Bloc genre="exemple" titre="Deux bookmakers en désaccord">
-Sur un match sans nul, l’un offre 2,10 sur le premier joueur, l’autre 2,05 sur le second. La somme $\frac{1}{2{,}10} + \frac{1}{2{,}05} \approx 0{,}964$ est inférieure à 1. En misant des montants proportionnels à $\frac1{o_i}$, on reçoit la même chose dans les deux cas : 3,7 % de plus que le total misé.
+Sur un match sans nul, l’un offre 2,10 sur le premier joueur, l’autre 2,05 sur le second. La somme $\frac{1}{2{,}10} + \frac{1}{2{,}05} \approx 0{,}964$ est inférieure à 1. Mise $\frac{1}{2{,}10} \approx 0{,}476$ sur le premier et $\frac{1}{2{,}05} \approx 0{,}488$ sur le second : tu reçois 1 dans les deux cas, pour $0{,}964$ misé. Le gain est certain : 3,7 % du total misé.
 </Bloc>
 
 C’est le même calcul qu’avec la fourchette du chapitre 14 : on prend le meilleur prix de chaque côté. Et les mêmes pièges reviennent : un pari annulé, une limite de mise, une cote qui bouge entre les deux.
@@ -55,9 +55,9 @@ C’est le même calcul qu’avec la fourchette du chapitre 14 : on prend le mei
 
 ### Pourquoi l’espérance ne suffit pas
 
-Si tu maximises l’espérance de ton capital, tu mises **tout** à chaque fois. Avec une pièce à 60 %, l’espérance croît de 20 % par pari, et tu es ruiné dès le premier échec. Après dix paris, il te reste quelque chose avec probabilité $0{,}6^{10} \approx 0{,}6\,\%$.
+Si tu maximises l’espérance de ton capital, tu mises **tout** à chaque fois. Avec une pièce à 60 %, l’espérance croît de 20 % par pari ($0{,}6 \times 2 = 1{,}2$), et tu es ruiné dès le premier échec. Après dix paris, il te reste quelque chose avec probabilité $0{,}6^{10} \approx 0{,}6\,\%$.
 
-Quand on réinvestit, le capital est un **produit**. Son logarithme est une somme, et la loi des grands nombres s’applique à elle (chapitre 6). Ce qui compte à long terme est donc la moyenne du **logarithme**.
+Quand on réinvestit, le capital est un **produit**. Son logarithme est une somme, et la loi des grands nombres s’applique à elle (chapitre 6). Ce qui compte à long terme est donc la moyenne du **logarithme**. Si tu mises une fraction $f$ et gagnes $k$ paris sur $n$, ton capital est multiplié par $(1 + bf)^k(1 - f)^{n - k}$. Comme $\frac kn$ tend vers $p$, le logarithme de ce facteur, divisé par $n$, tend vers le nombre $g(f)$ ci-dessous.
 
 <Bloc genre="theoreme" titre="Critère de Kelly">
 On mise à chaque tour une fraction $f$ de son capital, avec une probabilité $p$ de gagner $b$ par euro misé, et $q = 1 - p$ de perdre sa mise. Le taux de croissance
@@ -81,7 +81,7 @@ $g'(f) = \frac{pb}{1 + bf} - \frac{q}{1 - f}$ s’annule quand $pb(1 - f) = q(1 
 
 À retenir sous la forme **avantage divisé par cote nette**. À cotes égales ($b = 1$), $f^* = p - q = 2p - 1$ : 20 % pour une pièce à 60 %.
 
-Le nombre $g(f)$ est la croissance par pari, en logarithme : après $n$ paris, le capital typique est multiplié par environ $e^{n g(f)}$, et il double en environ $\frac{\ln 2}{g(f)}$ paris.
+Le nombre $g(f)$ est la croissance par pari, en logarithme : après $n$ paris, le capital typique est multiplié par environ $e^{n g(f)}$, et il double en environ $\frac{\ln 2}{g(f)}$ paris. Pour la pièce à 60 %, $g(0{,}2) = 0{,}6\ln 1{,}2 + 0{,}4\ln 0{,}8 \approx 2{,}0\,\%$ : le capital double en 34 paris environ.
 
 Fais varier la mise et regarde où la croissance devient négative :
 
@@ -89,19 +89,19 @@ Fais varier la mise et regarde où la croissance devient négative :
 
 ### Miser trop est pire que miser trop peu
 
-La courbe est plate autour de son maximum, puis elle plonge. Quand l’avantage est petit, la croissance retombe à zéro pour une mise d’environ le **double** de Kelly. Au-delà, on perd de l’argent à long terme sur un pari favorable.
+La courbe est plate autour de son maximum, puis elle plonge. Quand l’avantage est petit, la croissance retombe à zéro pour une mise d’environ le **double** de Kelly. Au-delà, on perd de l’argent à long terme sur un pari favorable. Avec la pièce à 60 %, miser 40 % donne déjà $g \approx -0{,}2\,\%$ par pari.
 
 <Bloc genre="theoreme" titre="Version continue">
-Pour un actif de rendement moyen $\mu$ (au-dessus du taux sans risque) et de volatilité $\sigma$, avec une exposition $f$ réajustée en continu, la croissance supplémentaire est
+Pour un actif de rendement moyen $\mu$ (au-dessus du taux sans risque) et de volatilité $\sigma$, avec une exposition $f$ réajustée en continu ($f = 1$ : tout le capital dans l’actif ; $f > 1$ : avec du levier), la croissance supplémentaire est
 
 $$
 g(f) = \mu f - \frac{\sigma^2 f^2}{2}.
 $$
 
-Elle est maximale pour $f^* = \frac{\mu}{\sigma^2}$, et vaut alors $\frac{\mu^2}{2\sigma^2}$, soit la **moitié du carré du ratio de Sharpe**.
+Elle est maximale pour $f^* = \frac{\mu}{\sigma^2}$, et vaut alors $\frac{\mu^2}{2\sigma^2}$, soit la **moitié du carré du ratio de Sharpe** $\frac\mu\sigma$ (chapitre 6).
 </Bloc>
 
-Le terme $-\frac{\sigma^2f^2}{2}$ est l’écart entre moyenne et moyenne géométrique du chapitre 3. Avec une fraction $c$ de Kelly, la croissance est multipliée par $c(2 - c)$ : la **moitié** de Kelly garde les trois quarts de la croissance, pour la moitié de la volatilité.
+La formule vient de $\ln(1 + x) \approx x - \frac{x^2}{2}$, appliqué au rendement $x$ du portefeuille, de moyenne $\mu f$ et de variance $\sigma^2 f^2$. Le terme $-\frac{\sigma^2f^2}{2}$ est ce que la variabilité coûte quand on réinvestit (chapitres 3 et 6). Avec $\mu = 5\,\%$ et $\sigma = 20\,\%$ par an, $f^* = 1{,}25$ : Kelly demande un peu de levier, pour une croissance de 3,1 % par an. Avec une fraction $c$ de Kelly, la croissance est multipliée par $c(2 - c)$ : la **moitié** de Kelly garde les trois quarts de la croissance, pour la moitié de la volatilité.
 
 <Bloc genre="methode" titre="Une approximation pour tout petit pari">
 Dès que l’avantage est petit et que le pari a beaucoup d’issues (dés, cartes, prix), mise environ
@@ -110,7 +110,7 @@ $$
 f^* \approx \frac{\text{espérance du gain}}{\text{variance du gain}},
 $$
 
-les deux calculées pour 1 euro misé. Avec $p = 0{,}55$ à cotes égales, cela donne 10,1 % au lieu de 10 %.
+les deux calculées pour 1 euro misé. Avec $p = 0{,}55$ à cotes égales, l’espérance est $0{,}10$ et la variance $1 - 0{,}10^2 = 0{,}99$ : cela donne 10,1 % au lieu de 10 %.
 </Bloc>
 
 ### Les pertes en chemin
@@ -143,11 +143,11 @@ $$
 
 Quand $\sum \frac1{o_i} = 1$, c’est exactement la divergence de Kullback-Leibler du chapitre 6 entre tes probabilités et celles des cotes. Tu gagnes ce que tu sais de plus que le marché. Si $\sum \frac1{o_i} > 1$, comme chez un bookmaker, il vaut mieux garder du liquide et ne miser que sur une partie des issues.
 
-**Des paris simultanés.** Deux paris indépendants permettent une exposition totale plus grande, mais chaque mise est un peu plus petite que s’il était seul. S’ils sont corrélés **positivement**, il faut réduire encore ; une corrélation négative permet au contraire de miser plus. Dans le cas continu, le vecteur optimal est $\Sigma^{-1}\mu$, à comparer au portefeuille du chapitre 5.
+**Des paris simultanés.** Deux paris indépendants permettent une exposition totale plus grande, mais chaque mise est un peu plus petite que s’il était seul. S’ils sont corrélés **positivement**, il faut réduire encore ; une corrélation négative permet au contraire de miser plus. Dans le cas continu, avec $\mu$ le vecteur des rendements moyens et $\Sigma$ leur matrice de covariance (chapitre 5), le vecteur optimal est $\Sigma^{-1}\mu$ : c’est le portefeuille moyenne-variance du chapitre 20.
 
 ### Et si je n’aime pas le risque ?
 
-Maximiser $E[\ln W]$ revient à avoir une **utilité logarithmique**. Rien n’y oblige. L’**équivalent certain** d’un pari est la somme sûre que l’on juge aussi bonne. Avec une utilité logarithmique, un pari à pile ou face qui porte ton capital **total** à 50 ou à 150 vaut $\sqrt{50 \times 150} \approx 86{,}6$, alors que son espérance est 100. Avec 10 000 de côté, le même pari vaudrait $99{,}9$ : pour de petites sommes, on est presque neutre au risque.
+Une **utilité** est une fonction $u$ qui dit ce que vaut pour toi un capital $W$ : tu choisis le pari qui maximise $E[u(W)]$. Maximiser $E[\ln W]$ revient à avoir une **utilité logarithmique**. Rien n’y oblige. L’**équivalent certain** d’un pari est la somme sûre que l’on juge aussi bonne. Avec une utilité logarithmique, un pari à pile ou face qui porte ton capital **total** à 50 ou à 150 vaut $\sqrt{50 \times 150} \approx 86{,}6$, alors que son espérance est 100. Avec 10 000 de côté, le même pari vaudrait $99{,}9$ : pour de petites sommes, on est presque neutre au risque.
 
 Une entreprise qui fait des milliers de petits paris indépendants devant son capital peut raisonner en espérance. Un entretien aussi, si les sommes sont petites. Dis lequel des deux tu fais.
 
@@ -160,7 +160,7 @@ Un jeu donne à chaque joueur des **stratégies**, et un gain qui dépend des ch
 - Un **équilibre de Nash** est un choix pour chacun, tel que personne n’a intérêt à changer **seul**.
 </Bloc>
 
-Un équilibre n’est ni le meilleur résultat collectif, ni une prévision sûre. Dans le dilemme du prisonnier, trahir domine, et tout le monde y perd. Deux teneurs de marché qui réduisent leur fourchette à tour de rôle vivent la même histoire.
+Un équilibre n’est ni le meilleur résultat collectif, ni une prévision sûre. Dans le dilemme du prisonnier, deux complices sont interrogés séparément : dénoncer l’autre rapporte à chacun, quoi que fasse l’autre. Trahir domine, et tout le monde y perd. Deux teneurs de marché, ces intermédiaires qui affichent en permanence un prix d’achat et un prix de vente (chapitre 17), vivent la même histoire quand ils réduisent leur fourchette à tour de rôle.
 
 ### Se rendre imprévisible
 
@@ -181,10 +181,10 @@ $$
 \max_x \min_y\, x^\top A\, y = \min_y \max_x\, x^\top A\, y.
 $$
 
-C’est le théorème du **minimax** de von Neumann (admis). La valeur commune s’appelle la **valeur du jeu**.
+Ici, $A$ est la matrice de tes gains, $x$ tes probabilités sur tes choix et $y$ celles de l’adversaire. C’est le théorème du **minimax** de von Neumann (admis). La valeur commune s’appelle la **valeur du jeu**.
 
 <Bloc genre="exemple" titre="Pourquoi il faut bluffer">
-Au dernier tour d’un poker, tu mises une somme égale au pot, disons 100. La main de ton adversaire bat tes bluffs et perd contre tes bonnes mains. Ton adversaire risque 100 pour en gagner 200 : il suit si tu bluffes plus d’une fois sur trois. Si tu ne bluffes jamais, il se couche toujours, et tes bonnes mains ne rapportent rien de plus que le pot. À l’équilibre, si tu as assez de mauvaises mains, un **tiers** de tes mises sont des bluffs, et il suit la moitié du temps.
+Au dernier tour d’un poker, tu mises une somme égale au pot, disons 100. La main de ton adversaire bat tes bluffs et perd contre tes bonnes mains. S’il suit, il risque 100 pour en gagner 200 : si une part $\beta$ de tes mises sont des bluffs, suivre lui rapporte $200\beta - 100(1 - \beta)$, positif dès que $\beta > \frac13$. Si tu ne bluffes jamais, il se couche toujours, et tes bonnes mains ne rapportent rien de plus que le pot. De ton côté, un bluff gagne 100 s’il se couche et perd 100 s’il suit : tu es indifférent s’il suit une fois sur deux. À l’équilibre, si tu as assez de mauvaises mains, un **tiers** de tes mises sont des bluffs, et il suit la moitié du temps.
 </Bloc>
 
 ### Raisonner depuis la fin
@@ -207,7 +207,7 @@ La bonne réponse dépend donc de la **salle**, pas du théorème. C’est aussi
 
 ## Les enchères
 
-Chaque acheteur connaît sa propre valeur $v$, indépendante de celle des autres. Deux règles sous pli fermé :
+Chaque acheteur connaît sa propre valeur $v$, ce que l’objet vaut pour lui, indépendante de celle des autres : on parle de valeurs **privées**. Deux règles sous pli fermé :
 
 - **Au second prix** : le plus offrant gagne et paie la deuxième offre.
 - **Au premier prix** : le plus offrant gagne et paie son offre.
@@ -231,10 +231,10 @@ $$
 </Bloc>
 
 <Preuve>
-Supposons que les autres jouent ainsi. Une offre $\beta \le \frac{n-1}{n}$ l’emporte avec probabilité $\left(\frac{n}{n-1}\beta\right)^{n-1}$. Le gain moyen est proportionnel à $(v - \beta)\beta^{n-1}$, maximal quand $(n - 1)(v - \beta) = \beta$.
+Supposons que les autres jouent ainsi. Une offre $\beta \le \frac{n-1}{n}$ l’emporte si les $n - 1$ autres valeurs sont toutes sous $\frac{n}{n-1}\beta$, donc avec probabilité $\left(\frac{n}{n-1}\beta\right)^{n-1}$. Le gain moyen est proportionnel à $(v - \beta)\beta^{n-1}$, maximal quand $(n - 1)(v - \beta) = \beta$.
 </Preuve>
 
-Dans ce modèle, le vendeur reçoit en moyenne la même chose avec les deux règles : $\frac{n-1}{n+1}$, l’espérance de la deuxième valeur (chapitre 4). Ce résultat tombe si les acheteurs craignent le risque ou si leurs valeurs sont liées. Quand la valeur est **commune** mais mal connue, la malédiction du vainqueur du chapitre 4 s’ajoute, et il faut baisser son offre encore plus.
+Dans ce modèle, le vendeur reçoit en moyenne la même chose avec les deux règles : $\frac{n-1}{n+1}$, l’espérance de la deuxième valeur (chapitre 4). Ce résultat tombe si les acheteurs craignent le risque ou si leurs valeurs sont liées. Le vendeur peut aussi fixer un **prix de réserve**, sous lequel il ne vend pas : il renonce parfois à la vente, mais vend plus cher le reste du temps. Quand la valeur est **commune** mais mal connue, la malédiction du vainqueur du chapitre 4 s’ajoute, et il faut baisser son offre encore plus.
 
 ## Les jeux de trading en entretien
 
@@ -270,13 +270,16 @@ Beaucoup d’entretiens se terminent par un jeu : parier sur des dés, coter une
 | Critère de Kelly | Kelly criterion |
 | Taux de croissance | Growth rate |
 | Perte depuis le plus haut | Drawdown |
+| Utilité | Utility |
 | Équivalent certain | Certainty equivalent |
 | Stratégie dominée | Dominated strategy |
 | Stratégie mixte | Mixed strategy |
 | Équilibre de Nash | Nash equilibrium |
 | Jeu à somme nulle | Zero-sum game |
+| Valeur du jeu | Value of the game |
 | Raisonnement à rebours | Backward induction |
 | Enchère sous pli fermé | Sealed-bid auction |
+| Valeur privée, commune | Private, common value |
 | Prix de réserve | Reserve price |
 
 </div>

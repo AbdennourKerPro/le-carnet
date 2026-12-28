@@ -109,7 +109,7 @@ $$
 Le système a parfois plusieurs solutions. La bonne est la plus **petite** solution positive ou nulle (éventuellement infinie pour $t$). Avec un nombre fini d’états, il suffit d’ajouter $h_i = 0$ pour les états d’où $A$ est inaccessible, et $t_i = +\infty$ pour ceux d’où l’on peut manquer $A$. La solution devient unique.
 </Bloc>
 
-Sous forme matricielle, si $Q$ est la matrice de transition restreinte aux états **transitoires** d’une chaîne finie qui finit absorbée, les temps moyens d’absorption sont
+Un état est **absorbant** si l’on n’en sort plus ($p_{ii} = 1$), comme 0 et $N$ dans la ruine du joueur. Prends une chaîne finie qui finit toujours dans un état absorbant, et note $Q$ la matrice de transition restreinte aux autres états, dits **transitoires** (le mot est défini plus bas). Sous forme matricielle, les temps moyens d’absorption sont
 
 $$
 t = (I - Q)^{-1} \mathbf 1.
@@ -118,12 +118,12 @@ $$
 Le coefficient $(i, j)$ de $(I - Q)^{-1} = I + Q + Q^2 + \cdots$ est le nombre moyen de visites en $j$ en partant de $i$ (la date 0 compte si $j = i$). À l’oral, tu résoudras le système à la main. Sur ordinateur, c’est cette formule.
 
 <Bloc genre="exemple" titre="La fourmi sur un carré">
-Une fourmi part d’un sommet d’un carré et suit à chaque étape une des deux arêtes au hasard. Combien d’étapes en moyenne pour atteindre le sommet opposé ? Regroupe par distance à la cible : 2, 1 ou 0. On a $t_2 = 1 + t_1$ et $t_1 = 1 + \frac12 t_2$. Donc $t_2 = 4$. L’exercice 7.10 traite le cube.
+Une fourmi part d’un sommet d’un carré et suit à chaque étape une des deux arêtes au hasard. Combien d’étapes en moyenne pour atteindre le sommet opposé ? Regroupe par distance à la cible : 2, 1 ou 0. Du départ, on va forcément à distance 1. De là, une arête sur deux mène à la cible et l’autre ramène au départ. On a donc $t_2 = 1 + t_1$ et $t_1 = 1 + \frac12 t_2$, d’où $t_1 = 3$ et $t_2 = 4$. L’exercice 7.10 traite le cube.
 </Bloc>
 
 ### Attendre un motif
 
-On lance une pièce équilibrée jusqu’à voir un motif, par exemple face-pile-face (HTH en anglais). L’état est l’avancement dans le motif. Le point délicat est ce qui reste **après un échec** : si tu as HT et que tu obtiens T, tout est perdu. Si tu as H et que tu obtiens H, tu gardes un H.
+On lance une pièce équilibrée jusqu’à voir un motif, par exemple face-pile-face (HTH en anglais, pour *heads* et *tails*). L’état est l’avancement dans le motif. Le point délicat est ce qui reste **après un échec** : si tu as HT et que tu obtiens T, tout est perdu. Si tu as H et que tu obtiens H, tu gardes un H.
 
 Il existe un raccourci pour une pièce équilibrée. Pour chaque longueur $k$ telle que les $k$ premiers symboles du motif sont aussi les $k$ derniers, ajoute $2^k$ (la longueur totale compte toujours) :
 
@@ -143,10 +143,12 @@ $$
 
 </div>
 
+Pour HTH : H est à la fois le premier et le dernier symbole ($k = 1$), HT n’est pas TH ($k = 2$ ne compte pas), et $k = 3$ compte toujours. D’où $2 + 8 = 10$.
+
 Un motif qui se chevauche lui-même arrive en **grappes** : il faut donc l’attendre plus longtemps, puisque sa fréquence est la même. Le chapitre 8 démontre ce raccourci en deux lignes, avec une martingale.
 
 <Bloc genre="piege" titre="Plus rapide en moyenne ne veut pas dire premier">
-Deux motifs de même longueur peuvent avoir la même attente moyenne sans avoir une chance sur deux d’arriver en premier. HHT et HTT attendent tous deux 8 lancers en moyenne, mais HHT arrive avant HTT avec probabilité $\frac23$ : après le premier H, il suffit d’un second H pour que HHT soit certain. C’est le **jeu de Penney**. Plus étonnant encore : HTHT attend 20 lancers en moyenne et THTT seulement 18, et pourtant HTHT arrive le premier avec probabilité $\frac{9}{14}$. Pour trois lancers, quel que soit le motif de ton adversaire, tu peux en choisir un qui a l’avantage.
+Deux motifs de même longueur peuvent avoir la même attente moyenne sans avoir une chance sur deux d’arriver en premier. HHT et HTT attendent tous deux 8 lancers en moyenne, mais HHT arrive avant HTT avec probabilité $\frac23$ : après le premier H, il suffit d’un second H pour que HHT soit certain. Si c’est T qui suit, un second T donne HTT, et un H ramène à la même situation. La probabilité $x$ que HHT gagne vérifie donc $x = \frac12 + \frac14 x$. C’est le **jeu de Penney**. Plus étonnant encore : HTHT attend 20 lancers en moyenne et THTT seulement 18, et pourtant HTHT arrive le premier avec probabilité $\frac{9}{14}$. Pour trois lancers, quel que soit le motif de ton adversaire, tu peux en choisir un qui a l’avantage.
 </Bloc>
 
 ## Le comportement à long terme
@@ -185,7 +187,9 @@ Sans irréductibilité, une chaîne finie a toujours au moins une loi stationnai
 <Bloc genre="exemple" titre="Retour au marché calme ou agité">
 Avec deux états, l’équation $\pi P = \pi$ dit que les passages de C vers A et de A vers C ont la même fréquence : $0{,}1\,\pi_C = 0{,}3\,\pi_A$. Donc $\pi_C = \frac34$ et $\pi_A = \frac14$.
 
-Partant de C, on peut même tout calculer :
+Le temps de retour suit : partant d’un jour agité, le prochain jour agité arrive en moyenne $\frac{1}{\pi_A} = 4$ jours plus tard.
+
+Partant de C, on peut même tout calculer. Si $a_n = P(X_n = A)$, alors $a_{n+1} = 0{,}1\,(1 - a_n) + 0{,}7\,a_n = 0{,}1 + 0{,}6\,a_n$, avec $a_0 = 0$. Donc
 
 $$
 P(X_n = A) = \tfrac14\left(1 - 0{,}6^n\right).
@@ -215,16 +219,16 @@ On somme sur $i$ : $\sum_i \pi_i p_{ij} = \pi_j \sum_i p_{ji} = \pi_j$.
 Lis $\pi_i p_{ij}$ comme un **flux** de $i$ vers $j$. La stationnarité dit que le flux entrant total égale le flux sortant total. La réversibilité demande plus : l’équilibre sur **chaque** lien. Elle n’est pas toujours vraie, mais quand elle l’est, le calcul est immédiat.
 
 <Bloc genre="methode" titre="Quatre cas à reconnaître">
-1. **Marche sur un graphe** connexe, en choisissant une arête au hasard : $\pi_i = \frac{d_i}{2m}$, où $d_i$ est le nombre d’arêtes du sommet $i$ et $m$ le nombre total d’arêtes.
+1. **Marche sur un graphe** connexe, en choisissant une arête au hasard : $\pi_i = \frac{d_i}{2m}$, où $d_i$ est le nombre d’arêtes du sommet $i$ (son **degré**) et $m$ le nombre total d’arêtes. Le flux $\pi_i\, p_{ij} = \frac{d_i}{2m} \times \frac{1}{d_i}$ vaut $\frac{1}{2m}$ sur chaque arête, dans les deux sens.
 2. **Matrice dont les colonnes ont aussi pour somme 1** (par exemple symétrique), avec $N$ états : la loi uniforme $\frac1N$ est stationnaire.
 3. **Passages entre voisins seulement** : toute chaîne irréductible sur $0, 1, \dots, N$ qui avance d’un pas, recule d’un pas ou reste sur place est réversible, donc $\pi_i\, p_{i,i+1} = \pi_{i+1}\, p_{i+1,i}$. On calcule $\pi$ de proche en proche.
 4. **Deux états** : $\pi$ est proportionnelle aux probabilités d’arrivée, $(b, a)$ si l’on quitte le premier état avec probabilité $a$ et le second avec probabilité $b$.
 </Bloc>
 
 <Bloc genre="exemple" titre="Un carnet d’ordres en miniature">
-Le **carnet d’ordres** est la liste des ordres d’achat et de vente en attente, classés par prix. Regarde la file des acheteurs au meilleur prix, c’est-à-dire au prix d’achat le plus élevé. Dans un modèle simple où tous les ordres ont la même taille, elle varie de $\pm 1$ à chaque événement : un ordre arrive, ou un ordre part (exécuté ou annulé). Avec une taille maximale, c’est le cas 3.
+Un ordre d’achat en attente dit : « j’achète telle quantité, à tel prix au plus ». Il reste affiché jusqu’à ce qu’un vendeur l’accepte ou que son auteur le retire. Le **carnet d’ordres** est la liste des ordres d’achat et de vente en attente, classés par prix. Regarde la file des acheteurs au meilleur prix, c’est-à-dire au prix d’achat le plus élevé (*best bid*). Dans un modèle simple où tous les ordres ont la même taille, elle varie de $\pm 1$ à chaque événement : un ordre arrive, ou un ordre part (exécuté, quand un vendeur l’accepte, ou annulé). Avec une taille maximale, c’est le cas 3.
 
-Supposons que, tant que la file n’est pas vide, l’événement suivant soit une arrivée avec probabilité $0{,}4$ et un départ avec probabilité $0{,}6$. La file perd donc en moyenne $0{,}2$ ordre par événement. En partant de 5 ordres, sans limite de taille, elle met en moyenne $\frac{5}{0{,}6 - 0{,}4} = 25$ événements à se vider. C’est la formule de la durée, plus bas, quand $N$ tend vers l’infini. Quand la file se vide, le meilleur prix d’achat baisse.
+Supposons que, tant que la file n’est pas vide, l’événement suivant soit une arrivée avec probabilité $0{,}4$ et un départ avec probabilité $0{,}6$. La file perd donc en moyenne $0{,}2$ ordre par événement. En partant de 5 ordres, sans limite de taille, elle met en moyenne $\frac{5}{0{,}6 - 0{,}4} = 25$ événements à se vider. C’est la formule de la durée, plus bas, quand $N$ tend vers l’infini. Quand la file se vide, il n’y a plus d’acheteur à ce prix : le meilleur prix d’achat descend au prix suivant.
 
 Cont, Stoikov et Talreja (2010) construisent sur cette idée un modèle complet du carnet, en temps continu.
 </Bloc>
@@ -253,13 +257,13 @@ par Stirling (ici $\pi$ est bien le nombre $3{,}14\dots$).
 </Bloc>
 
 <Preuve titre="Preuve en dimension 1, idée ensuite">
-Soit $r$ la probabilité de retour. Le nombre $R$ de retours vérifie $P(R \ge k) = r^k$, car chaque retour remet la marche à son point de départ. Si $r < 1$, sa moyenne $\sum_{k \ge 1} r^k = \frac{r}{1-r}$ est finie. Or ce nombre moyen est $\sum_n P(S_{2n} = 0)$, qui se comporte comme $\sum \frac{1}{\sqrt n}$ et diverge. Donc $r = 1$. En dimension 2, le terme général est de l’ordre de $\frac1n$ et la somme diverge encore. En dimension 3, il est de l’ordre de $n^{-3/2}$ et elle converge (ces deux ordres de grandeur sont admis). Enfin, si $p \ne \frac12$, la loi des grands nombres donne $S_n \to \pm\infty$ : la marche ne passe en 0 qu’un nombre fini de fois.
+Soit $r$ la probabilité de retour. Le nombre $R$ de retours vérifie $P(R \ge k) = r^k$, car chaque retour remet la marche à son point de départ. Si $r < 1$, sa moyenne $\sum_{k \ge 1} r^k = \frac{r}{1-r}$ est finie. Or $R$ est une somme d’indicatrices, une par date : ce nombre moyen est $\sum_{n \ge 1} P(S_{2n} = 0)$, qui se comporte comme $\sum \frac{1}{\sqrt n}$ et diverge. Donc $r = 1$. En dimension 2, le terme général est de l’ordre de $\frac1n$ et la somme diverge encore. En dimension 3, il est de l’ordre de $n^{-3/2}$ et elle converge (ces deux ordres de grandeur sont admis). Enfin, si $p \ne \frac12$, la loi des grands nombres donne $S_n \to \pm\infty$ : la marche ne passe en 0 qu’un nombre fini de fois.
 </Preuve>
 
 <Bloc genre="piege" titre="Sûr, mais infiniment long">
 La marche symétrique atteint $+1$ avec probabilité 1, et pourtant le temps **moyen** pour l’atteindre est infini. « Je joue jusqu’à être gagnant de 1 » réussit donc presque sûrement, à condition d’avoir un capital et un temps illimités. Avec un capital fini, l’argument s’effondre : c’est l’exercice 7.25.
 
-On dit que cette marche est **récurrente nulle** : elle revient toujours, mais en un temps moyen infini. Elle n’a pas de loi stationnaire : le théorème précédent ne vaut que pour les chaînes finies.
+On dit que cette marche est **récurrente nulle** : elle revient toujours, mais en un temps moyen infini. Elle n’a pas de loi stationnaire : le théorème sur les chaînes irréductibles, plus haut, ne vaut que pour un nombre fini d’états.
 </Bloc>
 
 ### Entre deux barrières
@@ -284,7 +288,7 @@ $$
 Cas équilibré : $t_i = i(N - i)$ vérifie $t_0 = t_N = 0$, et $\frac{t_{i-1} + t_{i+1}}{2} = t_i - 1$. C’est l’équation de la première étape, dont la solution est unique. Cas biaisé : la même vérification fonctionne, car $h$ vérifie $h_i = p h_{i+1} + q h_{i-1}$. Pour retenir la formule, lis-la ainsi : le gain moyen total, $N h_i - i$, est le gain moyen par coup, $p - q$, multiplié par la durée moyenne. Le chapitre 8 en fait un théorème.
 </Preuve>
 
-Cette formule démontre le piège précédent. Avec un capital $i$ et une cible $i + 1$, la partie réussit avec probabilité $\frac{i}{i+1}$ et dure en moyenne $i \times 1 = i$ coups. Sans limite de capital, l’attente est au moins aussi longue, et cela pour tout $i$ : la réussite est donc certaine, et le temps moyen infini.
+Cette formule démontre le piège « Sûr, mais infiniment long ». Avec un capital $i$ et une cible $i + 1$, c’est-à-dire un gain de 1, la partie réussit avec probabilité $\frac{i}{i+1}$ et dure en moyenne $i \times 1 = i$ coups. Sans limite de capital, l’attente est au moins aussi longue, et cela pour tout $i$ : la réussite est donc certaine, et le temps moyen infini.
 
 Avec 100 euros, une cible de 200 et un jeu équilibré à 1 euro le coup, la partie dure en moyenne $100 \times 100 = 10\,000$ coups. L’échelle est toujours la même : pour parcourir une distance $d$, une marche sans tendance met un temps de l’ordre de $d^2$.
 
@@ -292,7 +296,7 @@ Choisis l’avantage et le capital de départ. La cible est fixée à 20 :
 
 <Marche />
 
-En faisant tendre $N$ vers l’infini, on obtient deux formules utiles. Contre un casino infiniment riche, un joueur qui a l’avantage ($p > \frac12$) et un capital $i$ se ruine quand même avec probabilité $\left(\frac qp\right)^i$. Et une marche défavorable ($p < \frac12$) atteint un jour la hauteur $a$ avec probabilité
+En faisant tendre $N$ vers l’infini, on obtient deux formules utiles. Contre un casino infiniment riche, un joueur qui a l’avantage ($p > \frac12$) et un capital $i$ se ruine quand même avec probabilité $\left(\frac qp\right)^i$ : comme $r = \frac qp < 1$, $r^N$ tend vers 0 et $h_i$ vers $1 - r^i$. Et une marche défavorable ($p < \frac12$) atteint un jour la hauteur $a$ avec probabilité
 
 $$
 \left(\frac pq\right)^a.
@@ -317,13 +321,13 @@ $$
 Si $S_n \ge a$, le maximum atteint forcément $a$. Sinon, réfléchis la trajectoire après son premier passage en $a$ : les chemins qui touchent $a$ et finissent **sous** $a$ sont aussi nombreux que ceux qui finissent **au-dessus**. C’est le principe de réflexion du chapitre 1.
 </Preuve>
 
-Pour $n$ grand, retiens $P(M_n \ge a) \approx 2\,P(S_n \ge a)$. Une stratégie **sans avantage** a environ 16 % de chances de finir l’année à plus d’un écart type annuel au-dessus de zéro, mais environ 32 % de chances d’y être **passée** à un moment. Par symétrie, il en va de même pour les pertes. Le premier passage a aussi une loi simple, qu’on admet. Si $T_a$ est le numéro du premier pas où la marche atteint $a \ge 1$,
+Pour $n$ grand, retiens $P(M_n \ge a) \approx 2\,P(S_n \ge a)$. Une stratégie **sans avantage** a environ 16 % de chances de finir l’année à plus d’un écart type annuel au-dessus de zéro, mais environ 32 % de chances d’y être **passée** à un moment. Par symétrie, il en va de même pour les pertes. Regarder le meilleur moment d’une courbe de gains, au lieu de sa fin, double donc les fausses découvertes.
+
+Le premier passage a aussi une loi simple, qu’on admet. Si $T_a$ est le numéro du premier pas où la marche atteint $a \ge 1$,
 
 $$
 P(T_a = n) = \frac an\, P(S_n = a).
 $$
-
-Regarder le meilleur moment d’une courbe de gains, au lieu de sa fin, double donc les fausses découvertes.
 
 ### De longues séries du même côté
 
@@ -344,7 +348,7 @@ On l’admet. La densité limite $\frac{1}{\pi\sqrt{x(1-x)}}$ est la plus **faib
 Conséquence pour toi : une stratégie sans aucun avantage peut rester gagnante pendant presque toute l’année. Une courbe longtemps au-dessus de zéro n’est donc pas une preuve. Le nombre de jours où le gain **cumulé** est positif impressionne, mais il ne prouve rien : c’est le résultat final rapporté à son écart type qui compte (chapitre 6). Ne le confonds pas avec le nombre de jours gagnants, pris un par un.
 
 <Bloc genre="piege" titre="Un prix est-il une marche aléatoire ?">
-C’est un bon modèle de départ, pas une vérité. Des rendements non corrélés ne sont pas forcément indépendants : la volatilité, elle, est persistante, comme dans l’exemple du marché calme ou agité. Un prix n’est donc pas une chaîne de Markov si l’on oublie de mettre le **régime** dans l’état. Et comme on n’observe pas ce régime directement, il faut l’estimer : ce sont les modèles à états cachés.
+C’est un bon modèle de départ, pas une vérité. Les rendements (les variations relatives du prix) sont à peu près non corrélés d’un jour à l’autre, mais pas indépendants : leur taille typique, la volatilité, est persistante, comme dans l’exemple du marché calme ou agité. Un prix n’est donc pas une chaîne de Markov si l’on oublie de mettre le **régime** dans l’état. Et comme on n’observe pas ce régime directement, il faut l’estimer : ce sont les modèles à états cachés (*hidden Markov models*).
 </Bloc>
 
 ## La méthode à l’oral
@@ -364,6 +368,7 @@ C’est un bon modèle de départ, pas une vérité. Des rendements non corrél�
 
 | Français | Anglais |
 |---|---|
+| Chaîne de Markov | Markov chain |
 | Matrice de transition | Transition matrix |
 | Loi stationnaire, invariante | Stationary, invariant distribution |
 | Temps d’atteinte | Hitting time |
@@ -373,8 +378,13 @@ C’est un bon modèle de départ, pas une vérité. Des rendements non corrél�
 | Réversible | Reversible |
 | Équilibre détaillé (flux égaux sur chaque lien) | Detailed balance |
 | Carnet d’ordres | Order book |
+| Meilleur prix d’achat | Best bid |
 | Marche aléatoire | Random walk |
+| Ruine du joueur | Gambler’s ruin |
+| Principe de réflexion | Reflection principle |
+| Récurrent nul | Null recurrent |
 | Loi de l’arc sinus | Arcsine law |
 | Régime de marché | Market regime |
+| Modèle à états cachés | Hidden Markov model (HMM) |
 
 </div>

@@ -62,7 +62,7 @@ $$
 Pose $m = E[\hat\theta]$. Alors $\hat\theta - \theta = (\hat\theta - m) + (m - \theta)$. Le second terme est une constante. En élevant au carré, le produit croisé a une moyenne nulle, car $E[\hat\theta - m] = 0$.
 </Preuve>
 
-Si le biais et la variance tendent vers 0, l’estimateur est convergent, d’après l’inégalité de Tchebychev. C’est la façon la plus rapide de le prouver.
+Si le biais et la variance tendent vers 0, l’erreur quadratique aussi, et l’estimateur est convergent : $P(\lvert\hat\theta - \theta\rvert > \varepsilon) \le \frac{\text{MSE}}{\varepsilon^2}$, par l’inégalité de Markov appliquée au carré de l’écart, comme dans la preuve de Tchebychev (chapitre 6). C’est la façon la plus rapide de le prouver.
 
 ### Sans biais ne veut pas dire meilleur
 
@@ -92,7 +92,7 @@ $$
 P\Big(\sup_x \lvert \hat F_n(x) - F(x) \rvert > \varepsilon\Big) \le 2 e^{-2n\varepsilon^2}.
 $$
 
-C’est la même borne que Hoeffding (chapitre 6) pour un seul $x$. Avec 1 000 observations, l’écart maximal est d’au plus $0{,}043$ avec probabilité 95 %, pour toute loi. Dans les queues, cette borne ne dit presque rien : $0{,}04$ est énorme devant une probabilité de $0{,}01$. L’erreur réelle y est plus petite, environ $\pm\,0{,}006$ au niveau 95 %, mais c’est encore 60 % de la valeur cherchée.
+C’est la même borne que Hoeffding (chapitre 6) pour un seul $x$. Avec 1 000 observations, l’écart maximal est d’au plus $0{,}043$ avec probabilité 95 %, pour toute loi. Dans les queues, là où se lit le risque d’une grosse perte, cette borne ne dit presque rien : $0{,}04$ est énorme devant une probabilité de $0{,}01$. L’erreur réelle y est plus petite : la proportion observée a pour erreur type $\sqrt{0{,}01 \times 0{,}99 / 1\,000} \approx 0{,}003$, soit environ $\pm\,0{,}006$ au niveau 95 %. Mais c’est encore 60 % de la valeur cherchée.
 
 ### La méthode des moments
 
@@ -165,9 +165,9 @@ Si l’attente moyenne observée est de 5 minutes et que l’on suppose une loi 
 
 ### Des données incomplètes
 
-La vraisemblance montre toute sa force quand une partie de l’information manque. Tu places des ordres dont le temps d’exécution suit une loi exponentielle de taux $\lambda$, et tu annules ceux qui attendent encore après 10 minutes. Que faire des ordres annulés ? Les jeter ferait croire que les ordres s’exécutent vite. Les compter comme exécutés à 10 minutes aussi.
+La vraisemblance montre toute sa force quand une partie de l’information manque. Tu places des ordres d’achat à un prix que tu fixes. Chacun attend qu’un vendeur accepte ce prix : il est alors **exécuté**. Suppose que ce temps d’attente suit une loi exponentielle de taux $\lambda$, et que tu annules les ordres qui attendent encore après 10 minutes. Que faire des ordres annulés ? Les jeter ferait croire que les ordres s’exécutent vite. Les compter comme exécutés à 10 minutes aussi.
 
-Un ordre exécuté à la date $t$ apporte $\lambda e^{-\lambda t}$. Un ordre annulé en $c$ apporte $P(T > c) = e^{-\lambda c}$. Avec $d$ exécutions et une attente totale $A$, tous ordres confondus,
+Un ordre exécuté à la date $t$ apporte $\lambda e^{-\lambda t}$. Un ordre annulé en $c$ apporte $P(T > c) = e^{-\lambda c}$. La vraisemblance est le produit de ces facteurs. Avec $d$ exécutions et une attente totale $A$, tous ordres confondus (exécutés ou annulés),
 
 $$
 L(\lambda) = \lambda^d e^{-\lambda A},
@@ -175,7 +175,7 @@ L(\lambda) = \lambda^d e^{-\lambda A},
 \hat\lambda = \frac dA.
 $$
 
-C’est le nombre d’événements divisé par le temps d’exposition. Ces données sont dites **censurées**. La formule suppose que l’annulation n’apporte pas d’information sur le temps qui restait : elle est fausse si tu annules justement quand le prix s’éloigne.
+C’est le nombre d’événements divisé par le temps d’exposition. Avec 100 ordres, dont 60 exécutés après 4 minutes en moyenne et 40 annulés à 10 minutes, $A = 240 + 400 = 640$ minutes et $\hat\lambda = \frac{60}{640}$ par minute, soit une attente moyenne de $10{,}7$ minutes, et non 4. Ces données sont dites **censurées**. La formule suppose que l’annulation n’apporte pas d’information sur le temps qui restait : elle est fausse si tu annules justement quand le prix s’éloigne.
 
 ### Pourquoi ça marche
 
@@ -185,7 +185,7 @@ La moyenne $\frac1n \ell(\theta)$ tend vers $E[\ln f(X ; \theta)]$ par la loi de
 D’après l’inégalité de Jensen, $E\left[\ln \frac{f(X ; \theta)}{f(X ; \theta_0)}\right] \le \ln E\left[\frac{f(X ; \theta)}{f(X ; \theta_0)}\right] \le \ln 1 = 0$, car l’espérance est prise sous $f(\cdot ; \theta_0)$. L’écart entre les deux espérances est la **divergence de Kullback-Leibler**. Elle est strictement positive si les deux lois sont différentes.
 </Preuve>
 
-Avec des conditions de régularité, le maximum de vraisemblance est donc convergent. Et si le modèle est faux ? Il converge alors vers la loi du modèle la plus proche de la vraie, au sens de cette divergence. C’est parfois utile, parfois trompeur : ajuster une normale à des rendements donne la bonne variance, mais de très mauvaises queues.
+Avec des conditions de régularité, le maximum de vraisemblance est donc convergent. Et si le modèle est faux ? Il converge alors vers la loi du modèle la plus proche de la vraie, au sens de cette divergence. C’est parfois utile, parfois trompeur : ajuster une normale à des **rendements** (les variations relatives d’un prix, d’un jour au suivant) donne la bonne variance, mais de très mauvaises queues. Les journées extrêmes sont bien plus fréquentes sur les marchés que cette normale ne le prévoit.
 
 ## La précision du maximum de vraisemblance
 
@@ -203,6 +203,8 @@ $$
 
 La dérivée $\frac{\partial}{\partial \theta} \ln f$ s’appelle le **score**. Sa moyenne est nulle à la vraie valeur, donc $I(\theta)$ est sa variance. Pour $n$ observations indépendantes, les informations s’ajoutent : $nI(\theta)$.
 </Bloc>
+
+Pour un lancer de probabilité $p$, $\ln f = x \ln p + (1 - x)\ln(1 - p)$. La dérivée seconde vaut $-\frac{x}{p^2} - \frac{1 - x}{(1-p)^2}$. Comme $E[X] = p$, on trouve $I(p) = \frac1p + \frac{1}{1-p} = \frac{1}{p(1-p)}$. L’information est grande près de 0 et de 1, là où un lancer surprend rarement.
 
 <Bloc genre="theoreme" titre="Loi du maximum de vraisemblance">
 Sous des conditions de régularité, et si le modèle est juste, $\hat\theta$ suit à peu près, pour $n$ grand, une loi normale de moyenne $\theta$ et d’erreur type
@@ -253,7 +255,7 @@ $$
 Notons $s$ le score total, de moyenne nulle et de variance $nI(\theta)$. On a $\operatorname{Cov}(T, s) = E[T s] = \int t(x)\,\frac{\partial}{\partial\theta} f(x ; \theta)\,dx = \frac{\partial}{\partial \theta} E[T] = 1$, où $f$ est ici la densité de tout l’échantillon et où l’on a échangé dérivée et intégrale. L’inégalité de Cauchy-Schwarz donne $1 \le \operatorname{Var}(T)\, nI(\theta)$.
 </Preuve>
 
-Le maximum de vraisemblance atteint donc cette borne pour $n$ grand. Mais un estimateur **biaisé** peut faire mieux en erreur quadratique, et le modèle doit être juste. 
+Le maximum de vraisemblance atteint donc cette borne pour $n$ grand. Mais un estimateur **biaisé** peut faire mieux en erreur quadratique, et le modèle doit être juste.
 
 Pour estimer le centre d’une loi **symétrique**, on peut hésiter entre la moyenne et la médiane. Avec des données normales et $n$ grand, la médiane a une variance $\frac\pi2 \approx 1{,}57$ fois plus grande. Avec des queues très épaisses, c’est l’inverse : la médiane est plus précise, et bien moins sensible à une observation aberrante.
 
@@ -286,7 +288,7 @@ Quatre façons d’en construire un :
 - **Par bootstrap** : voir la section suivante.
 
 <Bloc genre="methode" titre="Quand il n’y a eu aucun événement">
-Zéro incident en $n$ essais indépendants. Quelle probabilité $p$ peut-on encore envisager ? On cherche celle pour laquelle ce résultat n’avait que 5 % de chances : $(1 - p)^n = 0{,}05$. Comme $\ln 0{,}05 \approx -3$,
+Zéro incident en $n$ essais indépendants. Quelle probabilité $p$ peut-on encore envisager ? On cherche celle pour laquelle ce résultat n’avait que 5 % de chances : $(1 - p)^n = 0{,}05$. Comme $(1 - p)^n \approx e^{-np}$ pour $p$ petit, et $\ln 0{,}05 \approx -3$,
 
 $$
 p \lesssim \frac3n.
@@ -305,7 +307,7 @@ Avec 0 succès, l’intervalle de Wald est réduit à un point. Avec beaucoup d�
 
 ## Le bootstrap
 
-Quelle est l’erreur type d’une médiane, d’un ratio de Sharpe, d’une corrélation ? Si l’on pouvait tirer mille nouveaux échantillons de la vraie loi, on regarderait simplement comment l’estimation varie. On ne peut pas. Mais on dispose d’une approximation de cette loi : la répartition empirique.
+Quelle est l’erreur type d’une médiane, d’une corrélation, d’un ratio de Sharpe (le gain moyen d’une stratégie divisé par son écart type, chapitre 6) ? Si l’on pouvait tirer mille nouveaux échantillons de la vraie loi, on regarderait simplement comment l’estimation varie. On ne peut pas. Mais on dispose d’une approximation de cette loi : la répartition empirique.
 
 <Bloc genre="methode" titre="Le bootstrap">
 1. Tire $n$ observations **avec remise** parmi tes $n$ données.
@@ -347,8 +349,7 @@ Deux variantes. Le **bootstrap paramétrique** tire de la loi ajustée $f(\cdot 
 
 ### Le rendement moyen est presque invisible
 
-Prenons des rendements **logarithmiques**, $\ln\frac{P_{t+1}}{P_t}$, où $P_t$ est le prix à la date $t$ : ils s’additionnent d’une période à l’autre. Supposons-les i.i.d., de moyenne annuelle $\mu$ et de volatilité annuelle $\sigma$. On observe $T$ années, découpées en $n$ périodes. La moyenne annuelle estimée est alors exactement $\frac1T \ln\frac{P_{\text{fin}}}{P_{\text{début}}}$ : elle ne dépend que du **début et de la fin**. Les erreurs types sont
-
+Le **rendement** d’un actif sur une période est sa variation relative de prix. Prenons des rendements **logarithmiques**, $\ln\frac{P_{t+1}}{P_t}$, où $P_t$ est le prix à la date $t$ : ils s’additionnent d’une période à l’autre, et sont très proches des rendements simples $\frac{P_{t+1}}{P_t} - 1$ quand ceux-ci sont petits. Supposons-les i.i.d., de moyenne annuelle $\mu$ et de **volatilité** annuelle $\sigma$ : la volatilité est l’écart type des rendements, ramené à un an. On observe $T$ années, découpées en $n$ périodes. La somme de tous les rendements vaut $\ln\frac{P_{\text{fin}}}{P_{\text{début}}}$, de moyenne $\mu T$ et de variance $\sigma^2 T$. La moyenne annuelle estimée est donc exactement $\hat\mu = \frac1T \ln\frac{P_{\text{fin}}}{P_{\text{début}}}$ : elle ne dépend que du **début et de la fin**. Les erreurs types sont
 
 $$
 \begin{gathered}
@@ -359,17 +360,17 @@ $$
 
 Regarder les prix toutes les minutes améliore beaucoup la **volatilité** estimée, car $n$ augmente. Cela n’apporte **rien** sur la moyenne : seules des années en plus y changent quelque chose. C’est un point souligné par Merton (1980).
 
-La moyenne des rendements simples $\frac{P_{t+1}}{P_t} - 1$ est plus haute d’environ $\frac{\sigma^2}{2}$ par an (chapitre 6), mais son erreur type est presque la même.
+La moyenne des rendements simples est plus haute d’environ $\frac{\sigma^2}{2}$ par an, car $\ln(1 + x) \approx x - \frac{x^2}{2}$ : 2 points pour $\sigma = 20\,\%$. Son erreur type est presque la même.
 
 <Bloc genre="exemple" titre="Vingt-cinq ans de données">
-Un indice d’actions a une volatilité de l’ordre de 20 % par an. Avec 25 ans de données, l’erreur type sur son rendement moyen est de 4 points par an, soit autant que beaucoup de primes de risque que l’on cherche à mesurer. Avec un an de données quotidiennes, la volatilité est déjà connue à un point près environ.
+Un indice d’actions (un panier d’actions qui représente un marché) a une volatilité de l’ordre de 20 % par an. Avec 25 ans de données, l’erreur type sur son rendement moyen est de $\frac{20}{\sqrt{25}} = 4$ points par an. C’est l’ordre de grandeur de ce que l’on cherche à mesurer : le supplément de rendement attendu d’un actif risqué par rapport à un placement sans risque, sa **prime de risque**, se compte en quelques points par an. Avec un an de données quotidiennes ($n = 252$ jours de bourse), la volatilité est déjà connue à un point près environ : $\frac{20}{\sqrt{504}} \approx 0{,}9$.
 </Bloc>
 
-En pratique, on ne peut pas non plus augmenter la fréquence sans fin pour la volatilité. À très court terme, les prix rebondissent entre l’achat et la vente, ce qui ajoute un bruit étranger à la vraie volatilité.
+En pratique, on ne peut pas non plus augmenter la fréquence sans fin pour la volatilité. À tout instant, on peut vendre à un prix (*bid*) et acheter à un prix un peu plus haut (*ask*). À très court terme, le dernier prix échangé saute de l’un à l’autre sans que la valeur ait bougé, ce qui ajoute un bruit étranger à la vraie volatilité.
 
 ### L’erreur d’un ratio de Sharpe
 
-Pour $n$ rendements **au-delà du taux sans risque**, i.i.d. et normaux, le ratio de Sharpe **par période** $r$, estimé par la moyenne divisée par l’écart type, a une erreur type d’environ (Lo, 2002)
+Pour $n$ rendements **au-delà du taux sans risque** (ce que rapporte un placement sûr sur la même période), i.i.d. et normaux, le ratio de Sharpe **par période** $r$, estimé par la moyenne divisée par l’écart type, a une erreur type d’environ (Lo, 2002)
 
 $$
 \text{se}(\hat r) \approx \sqrt{\frac{1 + \frac12 r^2}{n}}.
@@ -379,9 +380,9 @@ $$
 C’est la méthode delta, avec deux estimations indépendantes pour des données normales : $\bar X$, de variance $\frac{\sigma^2}{n}$, et $S$, de variance environ $\frac{\sigma^2}{2n}$. Pour $r = \frac\mu\sigma$, les dérivées partielles valent $\frac1\sigma$ et $-\frac{\mu}{\sigma^2}$. La variance est donc $\frac1n + \frac{\mu^2}{2\sigma^2 n}$.
 </Preuve>
 
-En rendements quotidiens, $r$ est petit et le second terme est négligeable. Une fois annualisé, le ratio a donc une erreur type d’environ $\frac{1}{\sqrt T}$, avec $T$ en années. Un ratio de 1 mesuré sur 4 ans est connu à $\pm\,0{,}98$ près, au niveau 95 % : l’intervalle va de $0{,}02$ à $1{,}98$. On retrouve le calcul du chapitre 6. 
+En rendements quotidiens, $r$ est petit et le second terme est négligeable : l’erreur type est d’environ $\frac{1}{\sqrt n}$. On **annualise** un ratio quotidien en le multipliant par $\sqrt{252}$, car sur un an la moyenne est multipliée par 252 et l’écart type par $\sqrt{252}$. L’erreur type l’est aussi. Avec $n = 252\,T$, le ratio annuel a donc une erreur type d’environ $\sqrt{252/n} = \frac{1}{\sqrt T}$, avec $T$ en années. Un ratio de 1 mesuré sur 4 ans est connu à $\pm\,0{,}98$ près, au niveau 95 % : l’intervalle va de $0{,}02$ à $1{,}98$. On retrouve le calcul du chapitre 6.
 
-Deux choses augmentent nettement cette erreur : des rendements corrélés positivement d’un jour à l’autre, et de rares pertes énormes. Des queues épaisses mais symétriques, elles, changent peu l’erreur d’un ratio calculé sur des rendements quotidiens.
+Des rendements corrélés positivement d’un jour à l’autre augmentent nettement cette erreur (section suivante). Une loi asymétrique, avec de rares pertes énormes, l’augmente aussi, et surtout un échantillon qui n’en contient encore aucune surestime le ratio. Des queues épaisses mais symétriques, elles, changent peu l’erreur d’un ratio calculé sur des rendements quotidiens.
 
 ### Des jours corrélés
 
@@ -391,11 +392,11 @@ $$
 \operatorname{Var}(\bar X_n) \approx \frac{\sigma^2}{n}\Big(1 + 2 \sum_{k \ge 1} \rho_k\Big).
 $$
 
-Des corrélations positives gonflent donc l’erreur. Des signaux calculés sur des fenêtres qui se recouvrent en créent beaucoup : cinq ans de rendements mensuels calculés **chaque jour** ne font pas 1 260 observations indépendantes, mais une soixantaine.
+Des corrélations positives gonflent donc l’erreur. Si $\rho_k = \rho^k$, le facteur vaut $\frac{1 + \rho}{1 - \rho}$ : $1{,}22$ pour $\rho = 0{,}1$, soit une erreur type 10 % plus grande. Des quantités calculées sur des fenêtres qui se recouvrent en créent beaucoup. Le rendement des 21 derniers jours de bourse, recalculé **chaque jour**, partage 20 jours avec celui de la veille : cinq ans de ces rendements mensuels ne font pas 1 260 observations indépendantes, mais une soixantaine.
 
 ### Le meilleur parmi beaucoup
 
-Tu testes 100 stratégies sans aucun avantage, sur un an chacune, avec des résultats indépendants. L’erreur type de chaque ratio de Sharpe est d’environ 1. Le meilleur des 100 affiche en moyenne un ratio de $2{,}5$. Chaque estimation est sans biais, mais **la plus grande ne l’est pas** : c’est la malédiction du vainqueur (chapitre 4).
+Tu testes 100 stratégies sans aucun **avantage** (*edge*), c’est-à-dire de gain moyen nul, sur un an chacune, avec des résultats indépendants. L’erreur type de chaque ratio de Sharpe annuel est d’environ $\frac{1}{\sqrt 1} = 1$. Le meilleur des 100 affiche en moyenne un ratio de $2{,}5$ : c’est la moyenne du maximum de 100 normales centrées réduites. Chaque estimation est sans biais, mais **la plus grande ne l’est pas** : c’est la malédiction du vainqueur (chapitre 4).
 
 Un remède est de rétrécir. Si les vrais ratios de ton équipe varient autour de 0 avec un écart type $\tau$, et que chaque mesure a une erreur type $s$, le meilleur poids est celui du chapitre 5 : garde la fraction $\frac{\tau^2}{\tau^2 + s^2}$ de ce que tu mesures. Les chapitres 10, 11 et 21 iront plus loin.
 
@@ -423,13 +424,23 @@ Un remède est de rétrécir. Si les vrais ratios de ton équipe varient autour 
 | Convergent | Consistent |
 | Substitution | Plug-in |
 | Rétrécissement | Shrinkage |
+| Répartition empirique | Empirical distribution function |
+| Méthode des moments | Method of moments |
+| Vraisemblance, log-vraisemblance | Likelihood, log-likelihood |
 | Maximum de vraisemblance | Maximum likelihood (MLE) |
 | Données censurées | Censored data |
 | Information de Fisher | Fisher information |
+| Borne de Cramér-Rao | Cramér-Rao bound |
 | Statistique exhaustive | Sufficient statistic |
 | Intervalle de confiance | Confidence interval |
 | Règle des trois | Rule of three |
 | Tirage avec remise | Sampling with replacement |
 | Bootstrap par blocs | Block bootstrap |
+| Stationnaire | Stationary |
+| Rendement logarithmique | Log return |
+| Volatilité | Volatility |
+| Prime de risque | Risk premium |
+| Taux sans risque | Risk-free rate |
+| Avantage | Edge |
 
 </div>

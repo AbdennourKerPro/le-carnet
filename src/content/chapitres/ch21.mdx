@@ -32,7 +32,7 @@ sources:
 ---
 import Backtest from '../../components/Backtest.astro';
 
-Teste cent stratégies tirées au hasard sur quatre ans de données. La meilleure aura, en moyenne, un ratio de Sharpe de 1,25. Sa courbe sera belle, tu trouveras une histoire pour l’expliquer, et elle ne vaudra rien. Un **backtest** n’est pas une expérience : c’est un souvenir, choisi après coup. Ce chapitre montre comment lui faire dire malgré tout quelque chose d’utile.
+Un **backtest** rejoue une stratégie sur les données passées, comme si on l’avait suivie à l’époque. On le résume souvent par son **ratio de Sharpe** : le gain annuel moyen au-delà du taux sans risque, divisé par l’écart type annuel de ce gain (chapitre 6). Teste cent stratégies tirées au hasard sur quatre ans de données. La meilleure aura, en moyenne, un ratio de Sharpe de 1,25. Sa courbe sera belle, tu trouveras une histoire pour l’expliquer, et elle ne vaudra rien. Un backtest n’est pas une expérience : c’est un souvenir, choisi après coup. Ce chapitre montre comment lui faire dire malgré tout quelque chose d’utile.
 
 ## Les façons de tricher sans le vouloir
 
@@ -43,26 +43,26 @@ Le biais d’anticipation (*look-ahead bias*) consiste à utiliser, à une date 
 Il se cache partout :
 
 - Acheter au cours de clôture un signal calculé **avec** ce cours de clôture.
-- Utiliser un bénéfice trimestriel à la fin du trimestre, alors qu’il est publié six semaines plus tard, puis parfois corrigé.
+- Utiliser un bénéfice trimestriel à la fin du trimestre, alors qu’il est publié plusieurs semaines plus tard, puis parfois corrigé.
 - Normaliser par une moyenne ou un écart type calculés sur **toute** la période.
-- Choisir les titres selon la composition **actuelle** d’un indice.
+- Choisir les titres selon la composition **actuelle** d’un indice : y figurent ceux qui ont monté depuis.
 
 Les autres pièges classiques :
 
 - **Survie** (*survivorship bias*) : la base ne contient que les entreprises encore cotées. Une stratégie qui achète ce qui a beaucoup baissé paraît géniale, car les faillites ont disparu.
-- **Prix impossibles** : traiter au milieu de la fourchette, à la clôture sans impact, ou vendre à découvert un titre introuvable.
-- **Dividendes, divisions d’actions, monnaies** : un ajustement oublié crée un faux saut.
-- **Choix répétés** : c’est le plus dangereux, parce qu’il n’y a aucun bug à trouver.
+- **Prix impossibles** : traiter au milieu de la fourchette, à la clôture sans impact, ou vendre à découvert un titre que personne ne prête (chapitre 14).
+- **Dividendes, divisions d’actions (*splits*), monnaies** : un ajustement oublié crée un faux saut.
+- **Choix répétés** : essayer des variantes jusqu’à ce que l’une marche. La règle retenue décrit alors le bruit du passé : c’est le **surapprentissage** (*overfitting*). C’est le plus dangereux, parce qu’il n’y a aucun bug à trouver.
 
 <Bloc genre="methode" titre="Trois tests rapides">
 1. **Décale le signal d’un jour.** Si le résultat s’effondre, l’information était peut-être dans le futur, ou trop rapide pour être traitée.
-2. **Remplace le signal par du bruit.** Le gain moyen avant frais doit être nul si les achats et les ventes s’équilibrent. Sinon, il doit être celui du marché, en proportion de ton exposition.
+2. **Remplace le signal par du bruit.** Le gain moyen avant frais doit être nul si les achats et les ventes s’équilibrent. Sinon, il doit être celui du marché, en proportion de ton **exposition nette** : les achats moins les ventes à découvert, en part du capital.
 3. **Regarde les dix meilleures journées.** S’expliquent-elles par une erreur de données ?
 </Bloc>
 
 ## Le nombre d’essais
 
-Sur $T$ années, l’estimation d’un ratio de Sharpe annuel a une erreur type d’environ $\frac{1}{\sqrt T}$ quand il est petit (chapitre 9). Si l’on teste $N$ stratégies **sans valeur** et indépendantes, le meilleur Sharpe observé est environ
+Sur $T$ années, l’estimation d’un ratio de Sharpe annuel a une erreur type d’environ $\frac{1}{\sqrt T}$ quand il est petit (chapitre 9). Si l’on teste $N$ stratégies **sans valeur** et indépendantes, le meilleur Sharpe observé est en moyenne, avec des $Z_i$ normales centrées réduites indépendantes,
 
 $$
 \frac{E[\max(Z_1, \dots, Z_N)]}{\sqrt T} \approx \sqrt{\frac{2\ln N}{T}}.
@@ -98,7 +98,7 @@ Cette correction s’applique aussi au meilleur d’un grand nombre : si l’a p
 
 </div>
 
-Si tu regardes le test, changes une ligne et recommences, le test est devenu une validation. Il n’y a pas de retour en arrière.
+Le test est **hors échantillon** (*out of sample*) : aucun choix n’a été fait en le regardant. Si tu regardes le test, changes une ligne et recommences, le test est devenu une validation. Il n’y a pas de retour en arrière.
 
 En finance, une séparation au hasard est trompeuse : on apprend sur des jours **postérieurs** au test, et les signaux lents, la volatilité et les étiquettes qui se chevauchent rendent les jours voisins semblables. On avance dans le temps (***walk-forward***) : on estime sur le passé, on teste sur l’année suivante, on décale, on recommence.
 
@@ -113,25 +113,27 @@ L’embargo sert surtout à la **validation croisée purgée** : chaque bloc de 
 Les rendements qui se chevauchent trompent aussi les tests. Avec des rendements de $h$ jours calculés chaque jour, le $t$ naïf est gonflé d’un facteur proche de $\sqrt h$ (chapitre 12). Cela vaut pour le test d’une moyenne, ou pour un signal qui évolue lentement.
 
 <Bloc genre="theoreme" titre="Annualiser un Sharpe (Lo)">
-Pour des rendements de période de Sharpe $S$ et d’autocorrélations $\rho_k$, le Sharpe sur $q$ périodes est
+Pour des rendements stationnaires, de Sharpe $S$ par période et d’autocorrélations $\rho_k$, le Sharpe de la somme de $q$ périodes est
 
 $$
 S \times \frac{q}{\sqrt{q + 2\sum_{k=1}^{q-1}(q - k)\rho_k}}.
 $$
 </Bloc>
 
-Sans autocorrélation, on retrouve $\sqrt q$. Une autocorrélation **positive** réduit le vrai chiffre. Elle est fréquente quand les prix sont lissés, dans l’immobilier ou la dette privée. Méfie-toi donc d’un Sharpe quotidien multiplié par 16.
+Sans autocorrélation, on retrouve $\sqrt q$ : la moyenne est multipliée par $q$, l’écart type par $\sqrt q$. D’où la règle habituelle : Sharpe mensuel fois $\sqrt{12}$, Sharpe quotidien fois $\sqrt{252} \approx 16$, pour 252 jours de bourse. Une autocorrélation **positive** réduit le vrai chiffre : avec $\rho_1 = 0{,}1$ et rien au-delà, le facteur quotidien tombe de 16 à environ $14{,}5$. Elle est fréquente quand les prix sont lissés, c’est-à-dire estimés et mis à jour lentement, comme dans l’immobilier ou la dette privée. Méfie-toi donc d’un Sharpe quotidien multiplié par 16.
 
 ## Les coûts et la capacité
 
-Les coûts de transaction se comptent sur le **montant échangé**, pas sur le capital. L’emprunt et le financement, eux, se comptent sur la **position détenue** :
+Les coûts de transaction se comptent sur le **montant échangé**, pas sur le capital. La **rotation** (*turnover*) est ce montant rapporté au capital : si tu échanges tout ton capital chaque jour, à 3 points de base (0,03 %), tu paies $250 \times 0{,}03\,\% = 7{,}5\,\%$ par an. L’emprunt et le financement, eux, se comptent sur la **position détenue** :
 
 - **Frais et taxes** : connus.
-- **Demi-fourchette** : à payer si tu veux traiter tout de suite.
-- **Impact** : ton ordre déplace le prix. Selon la règle de la racine (chapitre 14), le coût par titre croît comme $\sqrt{\frac{Q}{V}}$, où $Q$ est ta quantité et $V$ le volume du jour.
-- **Emprunt de titres** et **financement** : par jour de détention.
+- **Demi-fourchette** : l’écart entre le milieu et le prix auquel tu traites tout de suite.
+- **Impact** : ton ordre déplace le prix. Selon la loi en racine carrée (chapitre 14), le coût par titre croît comme $\sqrt{\frac{Q}{V}}$, où $Q$ est ta quantité et $V$ le volume du jour.
+- **Emprunt de titres** et **financement** : le loyer des titres vendus à découvert, et l’intérêt de l’argent emprunté pour détenir plus que ton capital (le **levier**). Par jour de détention.
 
-L’impact augmente avec la taille : le rendement baisse quand le capital grandit, et le **gain en euros** passe par un maximum. C’est la **capacité** de la stratégie. Un Sharpe de 3 sur 2 millions peut intéresser un particulier, et peu de fonds.
+L’écart entre le prix supposé par le backtest et le prix obtenu s’appelle le **glissement** (*slippage*).
+
+L’impact augmente avec la taille : le rendement baisse quand le capital grandit, et le **gain en euros** passe par un maximum. Le capital où il est atteint est la **capacité** de la stratégie. Un Sharpe de 3 sur 2 millions peut intéresser un particulier, et peu de fonds.
 
 <Bloc genre="definition" titre="Implementation shortfall">
 C’est l’écart entre le gain d’un portefeuille papier, traité entièrement au prix du moment de la **décision**, et le gain réel. Il inclut les titres que tu n’as **pas** réussi à acheter.
@@ -142,7 +144,7 @@ C’est l’écart entre le gain d’un portefeuille papier, traité entièremen
 Vendre vite coûte de l’impact. Vendre lentement expose au mouvement du prix. Almgren et Chriss mettent les deux dans une même somme : un coût proportionnel au **carré** de la vitesse, et un risque proportionnel au carré de ce qui reste. L’impact par titre est donc **linéaire** en la vitesse : c’est moins réaliste que la racine, mais on obtient une formule exacte.
 
 <Bloc genre="theoreme" titre="Exécution optimale">
-Si l’on minimise $\int_0^T\left(\eta\,\dot x^2 + \lambda\sigma^2x^2\right)dt$ avec $x(0) = X$ et $x(T) = 0$, la quantité restante est
+Notons $x(t)$ la quantité restant à vendre, $\dot x$ sa dérivée (la vitesse), $\eta$ le coefficient d’impact, $\sigma$ la volatilité du prix et $\lambda$ l’aversion au risque. Si l’on minimise $\int_0^T\left(\eta\,\dot x^2 + \lambda\sigma^2x^2\right)dt$ avec $x(0) = X$ et $x(T) = 0$, la quantité restante est
 
 $$
 \begin{aligned}x(t) &= X\,\frac{\sinh(\kappa(T - t))}{\sinh(\kappa T)},\\ \kappa &= \sqrt{\frac{\lambda\sigma^2}{\eta}}.\end{aligned}
@@ -179,14 +181,14 @@ Un piège classique : un très gros ordre **fait** une partie du VWAP. Il s’en
 **Une perte est normale.** Avec un Sharpe **vrai** de 1, une année sur six est perdante. Modélise le gain cumulé par $\mu t + \sigma W_t$ :
 
 - la probabilité que la perte cumulée atteigne un jour ou l’autre le niveau $x$ est $e^{-2\mu x/\sigma^2}$, pour $\mu > 0$ et une taille constante ;
-- la baisse depuis le plus haut (*drawdown*) suit, à long terme, une loi exponentielle de moyenne $\frac{\sigma^2}{2\mu}$, soit $\frac{\sigma}{2S}$ avec un Sharpe $S$.
+- la baisse depuis le plus haut atteint (*drawdown*) suit, à long terme, une loi exponentielle de moyenne $\frac{\sigma^2}{2\mu}$, soit $\frac{\sigma}{2S}$ avec un Sharpe $S$.
 
-À 10 % de volatilité et un Sharpe de 1, la baisse **moyenne** est de 5 %, et elle dépasse 15 % pendant 5 % du temps. C’est la baisse à une date prise au hasard. La baisse **maximale** est bien plus grande, et augmente avec la durée : en moyenne environ 8 % sur un an, 15 % sur cinq ans et 18 % sur dix ans.
+À 10 % de volatilité et un Sharpe de 1, la baisse **moyenne** est de 5 %, et elle dépasse 15 % pendant 5 % du temps. C’est la baisse à une date prise au hasard. La baisse **maximale** (*maximum drawdown*), la pire de toute la période, est bien plus grande, et augmente avec la durée : en moyenne environ 9 % sur un an, 15 % sur cinq ans et 18 % sur dix ans.
 
 <Bloc genre="methode" titre="Décider d’arrêter">
 1. **Avant** de lancer, écris la perte et la durée qui te feraient douter.
 2. Compare la perte à la loi de la baisse **maximale** sur la même durée, avec un Sharpe **prudent**, pas celui du backtest.
-3. Cherche une **cause** : coûts plus hauts, signal encombré, erreur d’exécution, marché changé.
+3. Cherche une **cause** : coûts plus hauts, signal encombré (trop de fonds font le même pari), erreur d’exécution, marché changé.
 4. **Réduis** la taille avant d’arrêter, au lieu de choisir entre tout et rien.
 </Bloc>
 
@@ -225,6 +227,11 @@ Vérifie aussi, chaque jour, que le résultat réel suit la simulation refaite *
 | Impact de marché | Market impact |
 | Capacité | Capacity |
 | Baisse depuis le plus haut | Drawdown |
+| Baisse maximale | Maximum drawdown |
+| Rotation | Turnover |
+| Exposition nette | Net exposure |
+| Levier | Leverage |
+| Coût par rapport au prix de décision | Implementation shortfall |
 | Glissement | Slippage |
 | Prix de décision | Decision price |
 | Prix d’arrivée | Arrival price |

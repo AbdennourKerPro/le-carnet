@@ -42,13 +42,13 @@ Deux actions du même secteur montent et descendent ensemble depuis cinq ans. Au
 
 ### Prix et rendements
 
-Un prix $P_t$ se comporte à peu près comme une marche aléatoire : son niveau d’aujourd’hui contient presque tout ce que l’on sait de demain. On travaille donc sur les **rendements logarithmiques** $r_t = \ln\frac{P_t}{P_{t-1}}$, qui s’additionnent dans le temps.
+Un prix $P_t$ se comporte à peu près comme une marche aléatoire : son niveau d’aujourd’hui contient presque tout ce que l’on sait de demain. On travaille donc sur les **rendements logarithmiques** $r_t = \ln\frac{P_t}{P_{t-1}}$, qui s’additionnent dans le temps. Pour une petite variation, c’est presque le rendement ordinaire $\frac{P_t - P_{t-1}}{P_{t-1}}$ : une hausse de 1 % donne $\ln 1{,}01 \approx 0{,}00995$.
 
 <Bloc genre="definition" titre="Série stationnaire">
 Une série $X_t$ est **stationnaire** (au second ordre) si sa moyenne et sa variance sont finies et ne dépendent pas de $t$, et si $\operatorname{Cov}(X_t, X_{t+h})$ ne dépend que du décalage $h$.
 </Bloc>
 
-Sans stationnarité, une moyenne calculée sur le passé n’estime rien de stable. C’est la première question à poser devant une série.
+Un prix n’est pas stationnaire ; ses rendements le sont à peu près. Sans stationnarité, une moyenne calculée sur le passé n’estime rien de stable. C’est la première question à poser devant une série.
 
 ### L’autocorrélation
 
@@ -63,7 +63,7 @@ Un **bruit blanc** est une série de moyenne nulle, de variance constante et san
 Trois précautions :
 
 - Avec 20 décalages, une barre dépasse en moyenne la bande par hasard. Le test de **Ljung-Box** les regarde ensemble : $n(n+2)\sum_{h=1}^{m}\frac{\hat\rho_h^2}{n - h}$ suit à peu près une loi du chi-deux à $m$ degrés de liberté si la série est un bruit indépendant. Sur les résidus d’un modèle ARMA(p, q), on compte $m - p - q$ degrés de liberté.
-- Quand la volatilité varie, comme pour les rendements, la bande est trop étroite.
+- Quand la volatilité (l’écart type des rendements, chapitre 4) varie au cours du temps, la bande est trop étroite.
 - **Non corrélé ne veut pas dire indépendant.** Les rendements quotidiens d’un indice ont une autocorrélation faible, mais leurs **carrés** sont nettement autocorrélés.
 
 ## Les modèles linéaires
@@ -94,6 +94,8 @@ En remontant dans le passé, $X_t - \mu = \varepsilon_t + \varphi\varepsilon_{t-
 $$
 \frac{\ln 2}{-\ln \varphi} \approx \frac{0{,}69}{1 - \varphi} \ \text{ si } \varphi \text{ est proche de 1.}
 $$
+
+Avec $\varphi = 0{,}9$ par jour, la demi-vie est de $6{,}6$ jours.
 
 **Prévoir.** À $h$ pas, la meilleure prévision linéaire est $\mu + \varphi^h(X_t - \mu)$. La variance de l’erreur est
 
@@ -129,7 +131,7 @@ $$
 
 Donc $\lvert\rho_1\rvert \le \frac12$. Les valeurs $\theta$ et $\frac1\theta$ donnent les mêmes autocorrélations : on choisit $\lvert\theta\rvert < 1$, le cas **inversible**, où les chocs se retrouvent à partir du passé observé.
 
-Ce modèle apparaît souvent sans qu’on le demande. Si un prix observé est une marche aléatoire plus un bruit de mesure, ses variations sont un MA(1) avec $\rho_1 < 0$. C’est l’effet du rebond entre prix d’achat et prix de vente, que le chapitre 14 utilisera. Et si l’on prend la différence d’un bruit blanc, on crée une autocorrélation de $-\frac12$ : ne différencie pas une série déjà stationnaire.
+Ce modèle apparaît souvent sans qu’on le demande. Si un prix observé est une marche aléatoire plus un bruit de mesure, ses variations sont un MA(1) avec $\rho_1 < 0$. C’est ce qui arrive aux prix des transactions : elles ont lieu tantôt au prix auquel on peut vendre tout de suite, tantôt à celui, un peu plus haut, auquel on peut acheter. Ce rebond joue le rôle du bruit, et le chapitre 14 s’en servira pour mesurer l’écart entre ces deux prix, la **fourchette**. Et si l’on prend la différence d’un bruit blanc, on crée une autocorrélation de $-\frac12$ : ne différencie pas une série déjà stationnaire.
 
 ### Choisir et vérifier
 
@@ -155,17 +157,17 @@ L’**autocorrélation partielle** de décalage $h$ est le dernier coefficient d
 5. **Compare hors échantillon** à une prévision naïve : zéro, la dernière valeur ou la moyenne.
 </Bloc>
 
-En intrajournalier, la saison compte beaucoup : volumes et volatilité sont en général plus élevés à l’ouverture et à la clôture. Il faut la retirer avant de parler d’anomalie.
+À l’intérieur d’une journée, la saison compte beaucoup : volumes et volatilité sont en général plus élevés à l’ouverture et à la clôture. Il faut la retirer avant de parler d’anomalie.
 
 ## La marche aléatoire et la racine unitaire
 
 Si $\varphi = 1$ et $c = 0$, l’AR(1) devient une marche aléatoire. La variance augmente comme $t$, un choc ne s’efface jamais, et la meilleure prévision est la dernière valeur. Si $c \neq 0$, il y a une dérive : on ajoute $hc$ à l’horizon $h$. On parle de **racine unitaire**, et de série **intégrée d’ordre 1**, notée I(1), si ses différences sont stationnaires et qu’elle ne l’est pas elle-même, même après avoir retiré une droite. Une droite plus un bruit stationnaire n’est donc pas I(1) : on retire la tendance, on ne différencie pas.
 
 <Bloc genre="methode" titre="Test de Dickey-Fuller">
-On écrit $\Delta X_t = c + \gamma X_{t-1} + \varepsilon_t$, avec $\gamma = \varphi - 1$. L’hypothèse nulle est $\gamma = 0$ : la marche aléatoire. On calcule la statistique $t$ de $\gamma$ et on la compare à $-2{,}86$, et non à $-1{,}65$, au niveau de 5 % pour un grand échantillon. Si la série a une tendance visible, on l’ajoute à la régression, et le seuil descend à environ $-3{,}41$.
+On écrit $\Delta X_t = c + \gamma X_{t-1} + \varepsilon_t$, avec $\gamma = \varphi - 1$. L’hypothèse nulle est $\gamma = 0$ : la marche aléatoire. On calcule la statistique $t$ de $\gamma$ et on rejette la marche aléatoire si elle est **inférieure** à $-2{,}86$, et non à $-1{,}65$, au niveau de 5 % pour un grand échantillon. Si la série a une tendance visible, on l’ajoute à la régression, et le seuil descend à environ $-3{,}41$.
 </Bloc>
 
-Le seuil est différent car, sous l’hypothèse nulle, $X_{t-1}$ n’est pas stationnaire : $t$ ne suit pas une loi normale, même avec beaucoup de données (admis). La version **augmentée** (ADF) ajoute des $\Delta X$ passés pour absorber l’autocorrélation des erreurs. Si l’on ajoute aussi une tendance, le seuil change encore.
+Le seuil est différent car, sous l’hypothèse nulle, $X_{t-1}$ n’est pas stationnaire : $t$ ne suit pas une loi normale, même avec beaucoup de données (admis). La version **augmentée** (ADF) ajoute des $\Delta X$ passés pour absorber l’autocorrélation des erreurs.
 
 Essaie : fais varier $\varphi$ près de 1, et change de tirage.
 
@@ -186,7 +188,7 @@ $$
 \end{gathered}
 $$
 
-Un rapport supérieur à 1 indique une tendance à continuer (*momentum*), inférieur à 1 un retour. Il corrige aussi la règle $\sqrt{252}$ du chapitre 6 : pour un AR(1), la variance à long terme est multipliée par $\frac{1 + \varphi}{1 - \varphi}$.
+Un rapport supérieur à 1 indique une tendance à continuer (*momentum*), inférieur à 1 un retour. Il corrige aussi la règle $\sqrt{252}$ du chapitre 4 : pour un AR(1), la variance à long terme est multipliée par $\frac{1 + \varphi}{1 - \varphi}$.
 
 ### La régression trompeuse
 
@@ -198,7 +200,7 @@ L’explication est simple : les résidus sont eux-mêmes proches d’une marche
 
 ## La volatilité qui change
 
-Les grands mouvements arrivent par grappes. On écrit $r_t = \sigma_t z_t$, où les $z_t$ sont indépendants, de moyenne nulle et de variance 1, et où $\sigma_t$ est connue la veille.
+Les grands mouvements arrivent par grappes : la volatilité n’est pas constante. On écrit $r_t = \sigma_t z_t$, où les $z_t$ sont indépendants, de moyenne nulle et de variance 1, et où $\sigma_t$ est connue la veille.
 
 **EWMA.** La variance est une moyenne exponentielle des carrés passés :
 
@@ -217,7 +219,7 @@ avec $\omega > 0$ et $\alpha, \beta \ge 0$. Le cas $\beta = 0$ est le modèle AR
 </Bloc>
 
 <Bloc genre="theoreme" titre="Niveau de long terme et prévision">
-Si $\alpha + \beta < 1$, la série est stationnaire et sa variance vaut $V = \frac{\omega}{1 - \alpha - \beta}$. La variance attendue $h$ jours après demain est
+Si $\alpha + \beta < 1$, la série est stationnaire et sa variance vaut $V = \frac{\omega}{1 - \alpha - \beta}$. Notons $E_t$ l’espérance sachant le passé jusqu’à $t$. La variance attendue $h$ jours après demain est
 
 $$
 \begin{gathered}
@@ -236,7 +238,7 @@ La variance revient donc vers son niveau de long terme, comme un AR(1) de coeffi
 Trois propriétés à retenir :
 
 - Les rendements restent **non autocorrélés**, mais leurs carrés le sont.
-- Même si les $z_t$ sont normaux, les rendements ont des **queues épaisses**. Le quatrième moment, quand il existe, donne un kurtosis de
+- Même si les $z_t$ sont normaux, les rendements ont des **queues épaisses**. Le **kurtosis** $\frac{E[r^4]}{E[r^2]^2}$ mesure le poids des queues et vaut 3 pour une loi normale. Ici, quand le quatrième moment existe, il vaut
 
 $$
 3\,\frac{1 - (\alpha + \beta)^2}{1 - (\alpha + \beta)^2 - 2\alpha^2} > 3 \quad \text{si } \alpha > 0.
@@ -260,7 +262,7 @@ Chacune se promène au hasard, mais $Y_t$ ne s’éloigne pas durablement de $\b
 Deux actions peuvent avoir des rendements corrélés à 90 % et des prix qui s’écartent sans limite, si la différence des rendements s’accumule. Inversement, deux séries peuvent être cointégrées avec des variations quotidiennes peu corrélées. La corrélation porte sur les **mouvements**, la cointégration sur les **niveaux**.
 </Bloc>
 
-On retrouve l’idée dans des liens économiques : le même titre coté à deux endroits, un indice et son contrat à terme, deux classes d’actions d’une société. Un lien purement statistique est beaucoup plus fragile.
+On retrouve l’idée dans des liens économiques : le même titre coté à deux endroits, un indice et son contrat à terme (chapitre 14), deux classes d’actions d’une société. Un lien purement statistique est beaucoup plus fragile.
 
 <Bloc genre="methode" titre="Engle-Granger, en deux étapes">
 1. Vérifie que chaque série est I(1), puis régresse $Y_t$ sur $X_t$, avec une constante. Si elles sont cointégrées, $\hat\beta$ converge vite, avec une erreur de l’ordre de $\frac1n$.
@@ -282,14 +284,16 @@ Celle qui ne réagit pas mène la danse. Entre deux séries de rendements, on ch
 
 ### Du modèle au pari
 
-Le **pairs trading** achète le titre en retard et vend l’autre quand l’écart est grand, puis attend. Supposons que l’écart $z_t$ soit un AR(1) stationnaire, de coefficient $\varphi$ et d’écart type $s$. Une position de $-z_t$ unités gagne en moyenne, par période et sans coûts, $E[-z_t(z_{t+1} - z_t)] = (1 - \varphi)s^2$.
+L’écart $z_t = Y_t - \beta X_t - \mu$ est, à une constante près, la valeur d’un portefeuille qui détient une unité de $Y$ et a vendu $\beta$ unités de $X$. Vendre un titre que l’on ne possède pas se fait en l’empruntant : c’est la vente à découvert, que le chapitre 14 détaille. Les praticiens appellent cet écart le *spread* de la paire, à ne pas confondre avec la fourchette d’un titre.
+
+Le **pairs trading** achète le titre en retard et vend l’autre quand l’écart est grand, puis attend. Supposons que l’écart $z_t$ soit un AR(1) stationnaire, de moyenne nulle, de coefficient $\varphi$ et d’écart type $s$. Une position de $-z_t$ portefeuilles, donc vendeuse quand l’écart est positif, gagne $-z_t(z_{t+1} - z_t)$ sur la période. Comme $E[z_{t+1} \mid z_t] = \varphi z_t$, le gain moyen, sans coûts, est $(1 - \varphi)E[z_t^2] = (1 - \varphi)s^2$.
 
 Mais le modèle suppose connu ce qui ne l’est pas :
 
 - **Le choix de la paire.** Parmi 1 000 paires sans lien, un test à 5 % en retient une cinquantaine. C’est le problème du chapitre 10.
 - **La rupture.** Une fusion, un scandale ou un changement d’indice casse la relation. L’écart le plus tentant est souvent celui qui ne reviendra pas.
-- **La demi-vie.** Si elle dure des mois, le coût d’emprunt des titres et le capital immobilisé absorbent le gain.
-- **Les coûts.** Il y a deux titres à acheter et à vendre, donc quatre transactions : quatre demi-fourchettes, soit deux fourchettes entières, pour un aller-retour.
+- **La demi-vie.** Si elle dure des mois, le coût d’emprunt des titres vendus à découvert et le capital immobilisé absorbent le gain.
+- **Les coûts.** Acheter tout de suite coûte un peu plus que le prix milieu, vendre rapporte un peu moins : une demi-fourchette à chaque fois. Il y a deux titres à acheter et à vendre, donc quatre transactions : quatre demi-fourchettes, soit deux fourchettes entières, pour un aller-retour.
 
 Si le modèle est vrai, un écart plus grand rend le pari plus attirant. Mais la perte a aussi réduit le capital : même avec le bon modèle, celui qui suit le critère de Kelly (chapitre 16) finit par **réduire** sa position au-delà d’un certain écart. Et si le modèle est faux, doubler est ruineux. Il faut donc fixer d’avance ce qui ferait abandonner le modèle : une durée, une perte ou un événement.
 
@@ -318,6 +322,8 @@ Si le modèle est vrai, un écart plus grand rend le pari plus attirant. Mais la
 | Français | Anglais |
 |---|---|
 | Série temporelle | Time series |
+| Rendement logarithmique | Log return |
+| Marche aléatoire | Random walk |
 | Stationnaire | Stationary |
 | Bruit blanc | White noise |
 | Autocorrélation partielle | Partial autocorrelation (PACF) |
@@ -330,6 +336,7 @@ Si le modèle est vrai, un écart plus grand rend le pari plus attirant. Mais la
 | Variance réalisée | Realised variance |
 | Rapport de variances | Variance ratio |
 | Modèle à correction d’erreur | Error correction model (ECM) |
+| Cointégration | Cointegration |
 | Écart entre deux titres | Spread |
 
 </div>

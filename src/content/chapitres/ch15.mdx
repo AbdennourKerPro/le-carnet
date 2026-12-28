@@ -38,12 +38,14 @@ import Payoff from '../../components/Payoff.astro';
 - Un **call** donne le droit d’**acheter** le sous-jacent au prix d’exercice $K$ (*strike*). À l’échéance, il vaut $\max(S_T - K, 0)$.
 - Un **put** donne le droit de le **vendre** au prix $K$. À l’échéance, il vaut $\max(K - S_T, 0)$.
 
-L’acheteur paie une **prime**. Le vendeur la reçoit et subit la décision de l’acheteur.
+L’acheteur paie au départ une **prime**, le prix de l’option. C’est tout ce qu’il peut perdre. **Exercer**, c’est utiliser son droit : il ne le fait que si cela lui rapporte. Le vendeur garde la prime et subit la décision de l’acheteur ; sur un call, sa perte n’a pas de borne.
 </Bloc>
 
 On note $(x)^+$ pour $\max(x, 0)$. Une option **européenne** s’exerce seulement à l’échéance, une option **américaine** à tout moment. Ces mots ne disent rien du lieu : beaucoup d’options américaines sont cotées en Europe.
 
-La **valeur intrinsèque** est ce que rapporterait un exercice immédiat, ou zéro. Le reste du prix est la **valeur temps**. Une option est **dans la monnaie** si l’exercer rapporterait quelque chose, **hors de la monnaie** sinon, et **à la monnaie** si $K$ est proche du prix actuel.
+Une option est une assurance. Celui qui détient une action achète un put pour se garantir un prix de vente plancher. Celui qui croit à une hausse achète un call : il en profite en ne risquant que la prime. En face, le vendeur joue l’assureur. Il encaisse la prime, et c’est souvent un teneur de marché, qui ne parie pas sur le sens et se couvre avec le sous-jacent (chapitre 19). Acheter une option, c’est en être **long** ; la vendre, c’est en être **short**.
+
+La **valeur intrinsèque** est ce que rapporterait un exercice immédiat, ou zéro. Le reste du prix est la **valeur temps**. Une option est **dans la monnaie** si l’exercer rapporterait quelque chose, **hors de la monnaie** sinon, et **à la monnaie** si $K$ est proche du prix actuel. Avec une action à 105, un call 100 qui cote 8 a une valeur intrinsèque de 5 et une valeur temps de 3 : ces 3 paient la chance de finir encore plus haut. Le put 100 est hors de la monnaie : tout son prix est de la valeur temps.
 
 <Bloc genre="piege" titre="Valeur à l’échéance et gain">
 Un call 100 acheté 4 **vaut** 9 si l’action finit à 109, mais il **rapporte** 5. L’exercer à 102 est normal, même si l’on perd 2 au total : ne pas le faire porterait la perte à 4. La prime est déjà dépensée.
@@ -53,15 +55,15 @@ Aux États-Unis, une option sur action porte en général sur 100 titres. Une pr
 
 ## Combiner
 
-Toute combinaison d’actions, d’argent et d’options de même échéance donne une ligne brisée. Pour la dessiner, regarde ce qui change à chaque prix d’exercice.
+Toute combinaison d’actions, d’argent et d’options de même échéance donne une ligne brisée. Pour la dessiner, regarde ce qui change à chaque prix d’exercice : une action a une pente de 1 partout, un call une pente de 0 sous $K$ puis de 1 au-dessus, un put une pente de $-1$ sous $K$ puis de 0. Un **écart** (*spread*) est l’achat d’une option et la vente d’une autre de même type, à un autre prix d’exercice.
 
 <Bloc genre="methode" titre="De la figure aux options">
 1. Pars du côté des prix très bas, avec un portefeuille d’argent et d’actions qui donne la bonne valeur et la bonne pente.
 2. Avance vers la droite. À chaque angle, achète autant de calls que la pente augmente, ou vends-en autant qu’elle diminue.
-3. S’il y a un saut, il faut une option **digitale** : un écart entre deux calls de prix d’exercice très proches.
+3. S’il y a un saut, il faut une option **digitale**, qui paie une somme fixe si $S_T > K$. On l’approche par un écart entre deux calls de prix d’exercice très proches.
 </Bloc>
 
-Cette recette prouve un résultat important : toute fonction continue et affine par morceaux du prix final, avec un nombre fini d’angles, se **réplique** avec de l’argent, le sous-jacent et des calls. Son prix s’en déduit, sans modèle.
+Cette recette prouve un résultat important : toute fonction continue et affine par morceaux du prix final, avec un nombre fini d’angles, se **réplique**, c’est-à-dire se reproduit exactement, avec de l’argent, le sous-jacent et des calls. Son prix est celui de ce **portefeuille de réplication**, sans modèle : sinon, on achèterait le moins cher des deux en vendant l’autre.
 
 <div class="defile">
 
@@ -83,7 +85,7 @@ Construis une figure. Les primes sont calculées avec un modèle simple, où le 
 
 <Payoff />
 
-Un « meilleur » portefeuille n’existe pas : sous la loi qui a servi à calculer les primes, le gain moyen est nul pour toutes les figures. Elles diffèrent par la **forme** du risque. Celui qui vend un straddle gagne souvent un peu et perd parfois beaucoup. Le **condor de fer** (*iron condor*) limite cette perte en rachetant des options plus éloignées : elle vaut au plus la largeur d’un des deux écarts, moins la prime reçue.
+Un « meilleur » portefeuille n’existe pas : sous la loi qui a servi à calculer les primes, le gain moyen est nul pour toutes les figures. Elles diffèrent par la **forme** du risque. Celui qui vend un straddle gagne souvent un peu et perd parfois beaucoup. Le **condor de fer** (*iron condor*) limite cette perte en rachetant des options plus éloignées : elle vaut au plus la largeur du plus large des deux écarts, moins la prime reçue.
 
 ## La parité
 
@@ -96,7 +98,7 @@ $$
 </Bloc>
 
 <Preuve>
-Achète le call et vends le put. À l’échéance, si $S_T > K$, tu exerces et obtiens $S_T - K$ ; si $S_T < K$, tu dois $K - S_T$. Dans les deux cas, tu as $S_T - K$. Or, on obtient la même chose avec une action et un emprunt de $Ke^{-rT}$. Sans arbitrage, les deux portefeuilles coûtent le même prix.
+Achète le call et vends le put : cela coûte $C - P$. À l’échéance, si $S_T > K$, tu exerces et obtiens $S_T - K$ ; si $S_T < K$, l’acheteur du put exerce et tu lui dois $K - S_T$. Dans les deux cas, tu as $S_T - K$. Or, on obtient la même chose en achetant une action et en empruntant $Ke^{-rT}$, ce qui coûte $S_0 - Ke^{-rT}$ : à l’échéance, l’action vaut $S_T$ et tu rembourses $K$. Sans arbitrage, les deux portefeuilles coûtent le même prix.
 </Preuve>
 
 « Long call, short put », c’est donc un achat à terme au prix $K$. Avec le prix à terme $F$ du chapitre 14, la formule devient
@@ -109,18 +111,20 @@ et elle tient alors aussi avec des dividendes connus ou un rendement continu. Av
 
 À retenir :
 
-- Si $K = F$, le call et le put ont le même prix, **même si tu crois à la hausse**.
-- Un call, c’est un put plus une exposition à terme. Acheter un call en vendant l’action revient à acheter un put.
+- Si $K = F$, le call et le put ont le même prix, **même si tu crois à la hausse** : aucune opinion n’entre dans l’arbitrage.
+- Un call, c’est un put plus un achat à terme. Acheter un call en vendant l’action revient à acheter un put, à un placement de $Ke^{-rT}$ près.
 - Un straddle peut donc s’acheter avec deux calls et une action vendue.
-- La **vente couverte** a la même forme que la vente d’un put. Elle n’est pas plus prudente parce que l’on possède l’action.
+- La **vente couverte** a la même forme que la vente d’un put, car $S_0 - C = Ke^{-rT} - P$. Elle n’est pas plus prudente parce que l’on possède l’action.
 
 La parité permet de lire dans les options un **prix à terme implicite**, donc un dividende ou un coût d’emprunt attendus.
 
 <Bloc genre="exemple" titre="Gagner sur un écart de parité">
-$S_0 = 100$, $K = 100$, taux nul, pas de dividende. Le call vaut 9 et le put 7 : $C - P = 2$ au lieu de 0. Vends le call, achète le put et achète l’action. Tu paies $100 + 7 - 9 = 98$ aujourd’hui et tu reçois 100 à l’échéance, quoi qu’il arrive. Cette opération s’appelle une **conversion** ; l’inverse est une **reverse conversion**, ou *reversal*.
+$S_0 = 100$, $K = 100$, taux nul, pas de dividende. Le call vaut 9 et le put 7 : $C - P = 2$ au lieu de 0. Vends le call, achète le put et achète l’action. Tu paies $100 + 7 - 9 = 98$ aujourd’hui et tu reçois 100 à l’échéance, quoi qu’il arrive : si $S_T > 100$, l’acheteur du call exerce et te prend l’action pour 100 ; sinon, tu exerces ton put et la vends 100. Cette opération s’appelle une **conversion** ; l’inverse est une **reverse conversion**, ou *reversal*.
+
+Dans la question d’ouverture (call à 8, put à 10, taux nul), le put est trop cher. Achète le call, vends le put et vends l’action à découvert : tu reçois $100 + 10 - 8 = 102$, et tu rachèteras l’action 100 à l’échéance, par ton call ou par le put exercé contre toi.
 </Bloc>
 
-Deux calls et deux puts européens donnent même un prêt pur : une **box**, l’écart de calls $(K_1, K_2)$ plus l’écart de puts, vaut toujours $K_2 - K_1$ à l’échéance. Son prix donne donc un taux d’intérêt.
+Deux calls et deux puts européens donnent même un prêt pur : une **box** vaut toujours $K_2 - K_1$ à l’échéance. On achète le call $K_1$ et le put $K_2$, on vend le call $K_2$ et le put $K_1$. Elle doit coûter $(K_2 - K_1)e^{-rT}$ : son prix donne donc un taux d’intérêt.
 
 ## Ce qu’un prix ne peut pas être
 
@@ -138,10 +142,14 @@ $$
 </Bloc>
 
 <Preuve>
-Un call ne vaut jamais plus que l’action, puisque $(S_T - K)^+ \le S_T$. Il vaut au moins zéro, et au moins l’achat à terme, puisque $(S_T - K)^+ \ge S_T - K$. Même raisonnement pour le put, dont la valeur finale est comprise entre $K - S_T$ et $K$.
+Un call ne vaut jamais plus que l’action, puisque $(S_T - K)^+ \le S_T$. Il vaut au moins zéro, et au moins l’achat à terme au prix $K$, qui paie $S_T - K$ et vaut aujourd’hui $S_0 - Ke^{-rT}$. Même raisonnement pour le put, dont la valeur finale est comprise entre $K - S_T$ et $K$, deux flux qui valent aujourd’hui $Ke^{-rT} - S_0$ et $Ke^{-rT}$.
 </Preuve>
 
 Tous les arguments sans modèle ont cette forme : si A donne **toujours** au moins autant que B, alors A coûte au moins autant que B.
+
+<Bloc genre="exemple" titre="Un call sous sa borne">
+$S_0 = 100$, taux nul, et le call 90 cote 8 alors que la borne est 10. Achète le call et vends l’action à découvert : tu encaisses 92. À l’échéance, tu rachètes l’action pour la rendre : 90 en exerçant le call si $S_T > 90$, ou $S_T$ sur le marché sinon. Tu gardes au moins 2.
+</Bloc>
 
 ### Trois règles entre prix d’exercice
 
@@ -154,7 +162,7 @@ Vu comme une fonction de $K$, le prix $C(K)$
 </Bloc>
 
 <Preuve>
-L’écart entre les calls $K_1$ et $K_2$ donne à l’échéance un montant compris entre 0 et $K_2 - K_1$ : c’est (1) et (2). Pour (3), la fonction $K \mapsto (S_T - K)^+$ est convexe pour chaque $S_T$ : le portefeuille de $w$ calls $K_1$ et $1 - w$ calls $K_3$ donne toujours au moins autant qu’un call $K_2$.
+L’écart qui achète le call $K_1$ et vend le call $K_2$ donne à l’échéance un montant compris entre 0 et $K_2 - K_1$. Son prix est donc compris entre 0 et $(K_2 - K_1)e^{-rT}$ : c’est (1) et (2). Pour (3), la fonction $K \mapsto (S_T - K)^+$ est convexe pour chaque $S_T$ : le portefeuille de $w$ calls $K_1$ et $1 - w$ calls $K_3$ donne toujours au moins autant qu’un call $K_2$.
 </Preuve>
 
 Avec trois prix d’exercice également espacés, (3) dit que le **papillon** $C(K_1) - 2C(K_2) + C(K_3)$ a un prix positif ou nul. Un papillon au prix négatif paie pour être acheté, et ne peut rien coûter ensuite.
@@ -163,7 +171,7 @@ Pour les puts, le prix **augmente** avec $K$ et reste convexe. Comme un put de p
 
 ### Avec des dividendes
 
-Si des dividendes connus, de valeur actuelle $D$, tombent avant l’échéance, remplace $S_0$ par $S_0 - D$ dans les bornes :
+Si des dividendes connus, de valeur actuelle $D$, tombent avant l’échéance, remplace $S_0$ par $S_0 - D$ dans les bornes. Le jour du **détachement**, l’action perd à peu près le montant du dividende, et seul l’actionnaire le touche, pas le détenteur du call :
 
 $$
 \begin{gathered}
@@ -174,7 +182,7 @@ $$
 
 ### Quand l’échéance s’éloigne
 
-Un call européen sans dividende vaut au moins autant si l’échéance est plus lointaine. Acheter le call lointain et vendre le proche, au même prix d’exercice, s’appelle un **écart calendaire** (*calendar spread*) : son prix ne peut donc pas être négatif. Ce n’est pas toujours vrai d’un put européen : s’il est très dans la monnaie, attendre retarde l’encaissement de $K$. Ni d’un call, si un dividende tombe entre les deux échéances.
+Un call européen sans dividende vaut au moins autant si l’échéance est plus lointaine : quand le plus proche expire et paie $(S - K)^+$, l’autre vaut encore au moins cela, d’après les bornes. Acheter le call lointain et vendre le proche, au même prix d’exercice, s’appelle un **écart calendaire** (*calendar spread*) : son prix ne peut donc pas être négatif. Ce n’est pas toujours vrai d’un put européen : s’il est très dans la monnaie, attendre retarde l’encaissement de $K$. Ni d’un call, si un dividende tombe entre les deux échéances.
 
 ## Exercer avant l’échéance ?
 
@@ -196,7 +204,7 @@ Pour des options américaines sans dividende, la parité devient un encadrement 
 
 ## Lire des probabilités dans les prix
 
-Au chapitre 8, le prix d’un contrat était une moyenne sous une probabilité risque-neutre $Q$, actualisée :
+Au chapitre 8, le prix d’un contrat était une moyenne, actualisée, sous une probabilité **risque-neutre** $Q$ : celle qui rend les prix cohérents entre eux, et sous laquelle l’action rapporte en moyenne le taux sans risque. Ce n’est pas la probabilité réelle.
 
 $$
 C(K) = e^{-rT}\, E_Q\left[(S_T - K)^+\right].
@@ -228,7 +236,7 @@ En pratique, avec un petit écart $h$ et un taux nul :
 Ces probabilités mélangent ce que les gens croient et ce qu’ils **craignent**. Un put très bas peut être cher parce qu’il paie quand tout va mal, et non parce que le krach est probable.
 </Bloc>
 
-Si le prix final ne peut prendre que quelques valeurs, quelques options suffisent à tout déterminer. Avec $S_T \in \{80, 100, 120\}$, un prix de 100, un taux nul et un call 100 à 5, on trouve $20\,q_{120} = 5$, donc $q_{120} = \frac14$. La moyenne vaut 100, donc $q_{80} = \frac14$ aussi.
+Si le prix final ne peut prendre que quelques valeurs, quelques options suffisent à tout déterminer. Avec $S_T \in \{80, 100, 120\}$, un prix de 100, un taux nul et un call 100 à 5, le call ne paie que si l’action finit à 120, et il paie alors 20 : $20\,q_{120} = 5$, donc $q_{120} = \frac14$. Sous $Q$, la moyenne du prix final est le prix d’aujourd’hui, 100, donc $q_{80} = \frac14$ aussi, et $q_{100} = \frac12$.
 
 ## De quoi dépend le prix
 
@@ -246,7 +254,7 @@ Pour des options européennes, toutes choses égales par ailleurs :
 
 </div>
 
-La **volatilité** aide les deux : l’acheteur profite des grands mouvements favorables, et sa perte est limitée à la prime. C’est vrai dans les modèles usuels, et plus généralement si l’on ajoute au prix final un aléa de moyenne nulle : c’est alors l’inégalité de Jensen du chapitre 6. Mais deux lois quelconques ne se comparent pas par leur seul écart type. Comme les dividendes futurs, la volatilité ne s’observe pas ; la parité donne les dividendes implicites, et ce sont les options qui donnent un prix à la volatilité (chapitre 19).
+Le **taux** agit par $Ke^{-rT}$ : payer $K$ plus tard coûte moins, le recevoir plus tard vaut moins. La **volatilité**, l’écart type annualisé des rendements, aide les deux : l’acheteur profite des grands mouvements favorables, et sa perte est limitée à la prime. C’est vrai dans les modèles usuels, et plus généralement si l’on ajoute au prix final un aléa de moyenne nulle : c’est alors l’inégalité de Jensen du chapitre 6. Mais deux lois quelconques ne se comparent pas par leur seul écart type. Comme les dividendes futurs, la volatilité ne s’observe pas ; la parité donne les dividendes implicites, et ce sont les options qui donnent un prix à la volatilité (chapitre 19).
 
 ### Un ordre de grandeur de tête
 
@@ -256,7 +264,7 @@ $$
 E\left[(S_T - S_0)^+\right] = \frac{s}{\sqrt{2\pi}} \approx 0{,}4\, s,
 $$
 
-et le straddle le double, soit $0{,}8\,s$ : c’est le mouvement absolu moyen. Avec une action à 100 et une volatilité de 20 % par an, un trimestre donne $s \approx 10$, donc un call à environ 4. Cette valeur varie comme $\sqrt T$ : il faut quatre fois plus de temps pour doubler la prime.
+et le straddle le double, soit $0{,}8\,s$ : c’est le mouvement absolu moyen. Avec une action à 100 et une volatilité de 20 % par an, un trimestre donne $s \approx 100 \times 0{,}20 \times \sqrt{0{,}25} = 10$, car l’écart type croît comme $\sqrt T$. Le call vaut donc environ 4. Cette valeur varie comme $\sqrt T$ : il faut quatre fois plus de temps pour doubler la prime.
 
 ## Sur le marché
 
@@ -290,12 +298,15 @@ Avant de crier à l’arbitrage, passe en revue ce que la parité suppose : pas 
 | Dans, à, hors de la monnaie | In, at, out of the money |
 | Valeur à l’échéance | Payoff |
 | Parité call-put | Put-call parity |
+| Portefeuille de réplication | Replicating portfolio |
 | Écart (haussier, baissier) | (Bull, bear) spread |
+| Écart calendaire | Calendar spread |
 | Papillon | Butterfly |
 | Vente couverte | Covered call |
 | Put protecteur | Protective put |
 | Exercice anticipé | Early exercise |
 | Assignation | Assignment |
+| Risque d’épinglage | Pin risk |
 | Option digitale | Digital, binary option |
 | Risque-neutre | Risk-neutral |
 

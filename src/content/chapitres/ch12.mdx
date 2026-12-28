@@ -35,6 +35,8 @@ import Regularisation from '../../components/Regularisation.astro';
 
 Tu as 40 signaux et deux ans de rendements quotidiens. Une régression explique 12 % de la variance du lendemain. Est-ce un trésor ou du bruit ? La régression est l’outil le plus utilisé de la finance quantitative, et le plus facile à mal lire. Ce chapitre montre d’abord ce qu’elle calcule, puis ce qui la trompe, enfin comment la brider.
 
+Deux mots de vocabulaire. Le **rendement** d’un titre sur une période est la variation relative de son prix, $\frac{P_t - P_{t-1}}{P_{t-1}}$. Un **signal** est une grandeur connue aujourd’hui, dont on espère qu’elle aide à prévoir le rendement à venir.
+
 ## La droite des moindres carrés
 
 On observe des couples $(x_i, y_i)$, pour $i = 1, \dots, n$. On cherche la droite $a + bx$ qui minimise la somme des carrés des écarts $\sum_i (y_i - a - b x_i)^2$. Notons
@@ -60,7 +62,7 @@ La droite passe donc par le point moyen $(\bar x, \bar y)$.
 À $b$ fixé, le meilleur $a$ est la moyenne des $y_i - b x_i$, soit $\bar y - b\bar x$. Il reste à minimiser $\sum_i \big((y_i - \bar y) - b(x_i - \bar x)\big)^2 = S_{yy} - 2b S_{xy} + b^2 S_{xx}$, un polynôme du second degré en $b$.
 </Preuve>
 
-C’est la version « échantillon » de la pente $\frac{\operatorname{Cov}(X, Y)}{\operatorname{Var}(X)}$ du chapitre 5. Avec les écarts types et la corrélation de l’échantillon, elle s’écrit $\hat b = r\,\frac{s_y}{s_x}$. En finance, la pente de la régression des rendements d’une action sur ceux du marché s’appelle son **bêta** : c’est le ratio de couverture.
+C’est la version « échantillon » de la pente $\frac{\operatorname{Cov}(X, Y)}{\operatorname{Var}(X)}$ du chapitre 5. Avec les écarts types et la corrélation de l’échantillon, elle s’écrit $\hat b = r\,\frac{s_y}{s_x}$. En finance, la pente de la régression des rendements d’une action sur ceux du marché, c’est-à-dire d’un indice large, s’appelle son **bêta**. Avec un bêta de $1{,}3$, l’action monte en moyenne de $1{,}3\,\%$ quand le marché monte de 1 %. C’est aussi le ratio de couverture : pour 100 euros d’action détenus, vendre 130 euros d’indice retire l’effet du marché (chapitre 14). L’ordonnée à l’origine est l’**alpha** : le rendement moyen qui reste quand le marché ne bouge pas.
 
 ### La part expliquée
 
@@ -100,7 +102,7 @@ Il faut garder cette image : **régresser, c’est projeter**. Elle donne sans c
 
 - Les résidus sont orthogonaux à chaque variable du modèle. S’il y a une constante, leur somme est nulle, et leur corrélation avec chaque variable aussi.
 - Ajouter une variable ne peut pas faire baisser $R^2$ : on projette sur un espace plus grand. Si deux variables donnent chacune 10 % seules, le $R^2$ des deux ensemble peut aller de 10 % (elles se répètent) à 100 % (elles se complètent).
-- La matrice $H = X(X^\top X)^{-1}X^\top$ transforme $y$ en $\hat y$. Sa trace vaut $k$, le nombre de coefficients.
+- La matrice $H = X(X^\top X)^{-1}X^\top$, dite matrice chapeau, transforme $y$ en $\hat y$. Sa trace vaut $k$, le nombre de coefficients.
 
 ### Ce que veut dire un coefficient
 
@@ -196,7 +198,7 @@ où $x_i$ est la $i$-ième ligne de $X$, écrite en colonne. Si l’on connaît 
 
 **Erreurs corrélées dans le temps.** Si tu régresses chaque jour le rendement des 20 jours **suivants**, deux observations voisines partagent 19 jours. Si le signal évolue lentement, 500 points n’en valent qu’à peu près 25 d’indépendants. S’il n’a lui-même aucune autocorrélation, l’erreur type habituelle reste à peu près juste : c’est le produit du signal et de l’erreur qui compte. L’estimateur de **Newey-West** ajoute à celui de White les produits voisins de ces termes, avec des poids décroissants ; ici, il faut remonter à au moins 19 jours.
 
-**Titres corrélés.** Mille actions observées le même jour ne sont pas mille observations indépendantes. Regroupe les erreurs par date, ou fais une régression par jour puis étudie la suite des coefficients. Si l’on connaît la covariance $\Omega$ des erreurs, les moindres carrés **généralisés** donnent $(X^\top\Omega^{-1}X)^{-1}X^\top\Omega^{-1}y$ : on transforme les données pour rendre les erreurs non corrélées, puis on régresse comme d’habitude.
+**Titres corrélés.** Mille actions observées le même jour ne sont pas mille observations indépendantes. Regroupe les erreurs par date, ou fais une régression par jour puis étudie la suite des coefficients (méthode de Fama et MacBeth). Si l’on connaît la covariance $\Omega$ des erreurs, les moindres carrés **généralisés** donnent $(X^\top\Omega^{-1}X)^{-1}X^\top\Omega^{-1}y$ : on transforme les données pour rendre les erreurs non corrélées, puis on régresse comme d’habitude.
 
 <Bloc genre="piege" titre="Copier les données">
 Si chaque ligne est copiée quatre fois, la pente ne change pas, mais la statistique $t$ affichée double à peu près. Des observations très dépendantes ont le même effet, en moins visible.
@@ -366,7 +368,7 @@ Il n’y a pas de formule, mais la méthode de Newton converge en général en q
 ## Un R² minuscule peut suffire
 
 <Bloc genre="theoreme" titre="De la corrélation au ratio de Sharpe">
-Soit $s$ un signal et $r$ le rendement de la période suivante. On suppose que $(s, r)$ est un couple normal, de moyennes nulles et de corrélation $\rho$. Si l’on prend une position proportionnelle à $s$, le ratio de Sharpe par période, sans coûts, vaut
+Soit $s$ un signal et $r$ le rendement de la période suivante. On suppose que $(s, r)$ est un couple normal, de moyennes nulles et de corrélation $\rho$. Si l’on prend une position proportionnelle à $s$, acheteuse quand $s > 0$ et vendeuse quand $s < 0$, le gain de la période est $sr$. Son ratio de Sharpe par période (moyenne du gain divisée par son écart type, chapitre 6), sans coûts de transaction, vaut
 
 $$
 \frac{\rho}{\sqrt{1 + \rho^2}} \approx \rho.
@@ -374,11 +376,11 @@ $$
 </Bloc>
 
 <Preuve>
-Prenons $s$ d’écart type 1, et écrivons $r = \rho\sigma s + u$, avec $u$ indépendant de $s$, de variance $\sigma^2(1 - \rho^2)$. Le gain est $sr = \rho\sigma s^2 + su$. Sa moyenne est $\rho\sigma$. Comme $\operatorname{Var}(s^2) = 2$, sa variance est $2\rho^2\sigma^2 + \sigma^2(1 - \rho^2) = \sigma^2(1 + \rho^2)$.
+Prenons $s$ d’écart type 1, et écrivons $r = \rho\sigma s + u$, avec $u$ indépendant de $s$, de variance $\sigma^2(1 - \rho^2)$. Le gain est $sr = \rho\sigma s^2 + su$. Sa moyenne est $\rho\sigma$. Les deux termes ne sont pas corrélés, $\operatorname{Var}(s^2) = 2$ et $\operatorname{Var}(su) = E[s^2]\,E[u^2]$ : sa variance est $2\rho^2\sigma^2 + \sigma^2(1 - \rho^2) = \sigma^2(1 + \rho^2)$.
 </Preuve>
 
 <Bloc genre="exemple" titre="Un quart de pour cent">
-Un signal quotidien de corrélation $0{,}05$ avec le rendement du lendemain a un $R^2$ de $0{,}25\,\%$. Si les jours sont indépendants, son ratio de Sharpe annuel est d’environ $0{,}05 \times \sqrt{252} \approx 0{,}79$, **avant les coûts**. Mais pour atteindre $t = 2$, il faut environ $\left(\frac{2}{0{,}05}\right)^2 = 1\,600$ jours, soit plus de six ans.
+Un signal quotidien de corrélation $0{,}05$ avec le rendement du lendemain a un $R^2$ de $0{,}25\,\%$. Si les jours sont indépendants, son ratio de Sharpe annuel est d’environ $0{,}05 \times \sqrt{252} \approx 0{,}79$ : sur 252 jours de bourse, la moyenne est multipliée par 252 et l’écart type par $\sqrt{252}$. C’est **avant les coûts** de transaction, que le chapitre 14 détaille : fourchette, frais, impact. Mais pour atteindre $t = 2$, avec $t \approx \rho\sqrt n$, il faut environ $\left(\frac{2}{0{,}05}\right)^2 = 1\,600$ jours, soit plus de six ans.
 </Bloc>
 
 Cela résume le métier : les relations utiles sont trop faibles pour se voir à l’œil, et il faut beaucoup de paris peu corrélés pour qu’elles comptent. Le chapitre 20 en tirera une méthode.
@@ -402,6 +404,7 @@ Cela résume le métier : les relations utiles sont trop faibles pour se voir à
 |---|---|
 | Moindres carrés ordinaires | Ordinary least squares (OLS) |
 | Résidu | Residual |
+| Erreur type | Standard error |
 | Ordonnée à l’origine, constante | Intercept |
 | Variable explicative | Regressor, predictor, feature |
 | Biais de variable omise | Omitted variable bias |
@@ -410,6 +413,7 @@ Cela résume le métier : les relations utiles sont trop faibles pour se voir à
 | Atténuation | Attenuation bias |
 | Levier | Leverage |
 | Surapprentissage | Overfitting |
+| Rétrécissement | Shrinkage |
 | Seuillage doux | Soft thresholding |
 | Validation croisée | Cross-validation |
 | Hors échantillon | Out of sample |

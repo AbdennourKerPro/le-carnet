@@ -37,7 +37,10 @@ Un prix, un temps d’attente, un rendement : beaucoup de grandeurs de marché s
 Une variable $X$ a pour **densité** (*probability density function*, PDF) la fonction $f \ge 0$ si, pour tous $a \le b$,
 
 $$
-P(a \le X \le b) = \int_a^b f(x)\, dx, \qquad \text{avec} \quad \int_{-\infty}^{+\infty} f(x)\, dx = 1.
+\begin{gathered}
+P(a \le X \le b) = \int_a^b f(x)\, dx, \\[.4em]
+\text{avec} \quad \int_{-\infty}^{+\infty} f(x)\, dx = 1.
+\end{gathered}
 $$
 </Bloc>
 
@@ -50,7 +53,10 @@ $f(x)$ peut dépasser 1 : une uniforme sur $[0, \frac12]$ a une densité égale 
 L’espérance et la formule de transfert se transposent, si les intégrales convergent absolument :
 
 $$
-E[X] = \int_{-\infty}^{+\infty} x f(x)\, dx, \qquad E[g(X)] = \int_{-\infty}^{+\infty} g(x) f(x)\, dx.
+\begin{gathered}
+E[X] = \int_{-\infty}^{+\infty} x f(x)\, dx, \\[.4em]
+E[g(X)] = \int_{-\infty}^{+\infty} g(x) f(x)\, dx.
+\end{gathered}
 $$
 
 La linéarité et les règles sur la variance sont inchangées. La formule des queues devient, pour $X \ge 0$,
@@ -109,18 +115,23 @@ Tout calcul se ramène à $\Phi$ en **standardisant**. Les repères à connaîtr
 
 </div>
 
-**Somme.** Si $X$ et $Y$ sont normales et **indépendantes**, $X + Y$ est normale : les moyennes et les variances s’ajoutent. On l’admet ici. Conséquence directe : si les rendements quotidiens sont indépendants et ont le même écart type $\sigma$, celui de la somme sur 252 jours de bourse est $\sigma\sqrt{252} \approx 16\,\sigma$. La **volatilité** d’un actif est l’écart type de ses rendements : 1 % par jour correspond donc à environ 16 % par an. Cette règle du 16 ne demande pas la normalité, seulement des rendements de même variance et non corrélés (de covariance nulle, chapitre 5), ce qui est le cas s’ils sont indépendants.
+**Somme.** Si $X$ et $Y$ sont normales et **indépendantes**, $X + Y$ est normale : les moyennes et les variances s’ajoutent. On l’admet ici (preuve au chapitre 5).
+
+Conséquence directe. Le **rendement** d’un actif sur une période est la variation relative de son prix : $+1\,\%$ s’il passe de 100 à 101. Le rendement d’une année est, à peu près, la somme des rendements de ses jours de bourse, environ 252 une fois retirés les week-ends et les jours fériés. Si les rendements quotidiens sont indépendants et ont le même écart type $\sigma$, la variance de leur somme est $252\,\sigma^2$, et son écart type $\sigma\sqrt{252} \approx 16\,\sigma$. La **volatilité** d’un actif est l’écart type de ses rendements, le plus souvent exprimé par an : 1 % par jour correspond donc à environ 16 % par an. Cette règle du 16 ne demande pas la normalité, seulement des rendements de même variance et non corrélés (de covariance nulle, chapitre 5), ce qui est le cas s’ils sont indépendants.
 
 **Partie positive.** Si $X$ suit $\mathcal N(0, \sigma^2)$, une intégration directe donne
 
 $$
-E[\max(X, 0)] = \int_0^{+\infty} x\, \frac{e^{-x^2/(2\sigma^2)}}{\sigma\sqrt{2\pi}}\, dx = \frac{\sigma}{\sqrt{2\pi}} \approx 0{,}4\,\sigma.
+\begin{aligned}
+E[\max(X, 0)] &= \int_0^{+\infty} x\, \frac{e^{-x^2/(2\sigma^2)}}{\sigma\sqrt{2\pi}}\, dx \\[.4em]
+&= \frac{\sigma}{\sqrt{2\pi}} \approx 0{,}4\,\sigma.
+\end{aligned}
 $$
 
-C’est la valeur moyenne d’un contrat qui paie la hausse et rien en cas de baisse, si la variation du prix est normale et centrée. On en déduit $E[\lvert X \rvert] = \sigma\sqrt{2/\pi} \approx 0{,}8\,\sigma$.
+L’intégrale se calcule directement, car $x\, e^{-x^2/(2\sigma^2)}$ a pour primitive $-\sigma^2 e^{-x^2/(2\sigma^2)}$. C’est la valeur moyenne d’un contrat qui paie la hausse et rien en cas de baisse, si la variation du prix est normale et centrée : le call du chapitre 3, quand le prix d’achat fixé par le contrat est le prix d’aujourd’hui. Comme $\lvert X \rvert = \max(X, 0) + \max(-X, 0)$ et que les deux termes ont la même moyenne par symétrie, on en déduit $E[\lvert X \rvert] = \sigma\sqrt{2/\pi} \approx 0{,}8\,\sigma$.
 
 <Bloc genre="piege" titre="Les marchés ne sont pas gaussiens">
-Dans le modèle normal, une variation de plus de 5 écarts types a une probabilité d’environ $6 \times 10^{-7}$ par jour, soit moins d’une fois en 6 000 ans. Les rendements observés ont des **queues bien plus épaisses** (Cont, 2001) : de tels écarts arrivent beaucoup plus souvent. La normale reste un point de départ commode, pas une description des extrêmes.
+Dans le modèle normal, une variation de plus de 5 écarts types a une probabilité d’environ $6 \times 10^{-7}$ par jour de bourse, soit moins d’une fois en 6 000 ans. Les rendements observés ont des **queues bien plus épaisses** (Cont, 2001) : de tels écarts arrivent beaucoup plus souvent. La normale reste un point de départ commode, pas une description des extrêmes.
 </Bloc>
 
 ### L’exponentielle
@@ -139,14 +150,17 @@ Soit $T_1, \dots, T_n$ indépendantes, exponentielles de taux $\lambda_1, \dots,
 La probabilité que $T_i$ soit le minimum et dépasse $t$ est
 
 $$
-\int_t^{+\infty} \lambda_i e^{-\lambda_i s} \prod_{j \ne i} e^{-\lambda_j s}\, ds = \int_t^{+\infty} \lambda_i e^{-\lambda s}\, ds = \frac{\lambda_i}{\lambda}\, e^{-\lambda t}.
+\begin{aligned}
+& \int_t^{+\infty} \lambda_i e^{-\lambda_i s} \prod_{j \ne i} e^{-\lambda_j s}\, ds \\[.4em]
+&= \int_t^{+\infty} \lambda_i e^{-\lambda s}\, ds = \frac{\lambda_i}{\lambda}\, e^{-\lambda t}.
+\end{aligned}
 $$
 
-Cette probabilité est un produit d’une fonction de $i$ et d’une fonction de $t$ : on y lit les deux lois et leur indépendance.
+On a intégré sur la valeur $s > t$ de $T_i$ : sa densité, fois la probabilité que tous les autres dépassent $s$. Cette probabilité est un produit d’une fonction de $i$ et d’une fonction de $t$ : on y lit les deux lois et leur indépendance.
 </Preuve>
 
 <Bloc genre="exemple" titre="Le dernier de trois">
-Trois ordres seront exécutés après des temps indépendants, exponentiels de moyenne 1 minute. Quand le dernier l’est-il, en moyenne ? Le premier arrive après $\frac13$ de minute. Par absence de mémoire, il reste une course à deux, qui dure $\frac12$, puis un seul ordre, qui prend 1. Total : $\frac13 + \frac12 + 1 = \frac{11}{6}$ de minute.
+Trois ordres attendent d’être exécutés, c’est-à-dire de trouver quelqu’un en face pour conclure la transaction. Leurs temps d’attente sont indépendants, exponentiels de moyenne 1 minute. Quand le dernier est-il exécuté, en moyenne ? Le premier l’est après $\frac13$ de minute : c’est le minimum de trois exponentielles de taux 1, donc une exponentielle de taux 3. Par absence de mémoire, il reste une course à deux, qui dure $\frac12$, puis un seul ordre, qui prend 1. Total : $\frac13 + \frac12 + 1 = \frac{11}{6}$ de minute.
 </Bloc>
 
 En général, le maximum de $n$ exponentielles i.i.d. de moyenne $m$ a pour espérance $m\left(1 + \frac12 + \dots + \frac1n\right)$.
@@ -191,14 +205,14 @@ Soit $U$ uniforme sur $]0, 1[$ et $T = -\ln U$. Alors $P(T > t) = P(U < e^{-t}) 
 
 ### La loi log-normale
 
-Si $X$ suit $\mathcal N(\mu, \sigma^2)$, la variable $S = e^X$ suit une loi **log-normale**. Elle sert souvent de premier modèle pour un prix, car elle reste positive. Sa médiane est $e^\mu$, mais sa moyenne est plus grande :
+Si $X$ suit $\mathcal N(\mu, \sigma^2)$, la variable $S = e^X$ suit une loi **log-normale**. Elle sert souvent de premier modèle pour un prix, car elle reste positive. Sa médiane est $e^\mu$, puisque $X$ dépasse $\mu$ une fois sur deux, mais sa moyenne est plus grande :
 
 $$
 E[e^X] = e^{\mu + \sigma^2/2}.
 $$
 
 <Preuve>
-Il suffit de traiter $\mu = 0$. On complète le carré : $x - \frac{x^2}{2\sigma^2} = \frac{\sigma^2}{2} - \frac{(x - \sigma^2)^2}{2\sigma^2}$. L’intégrale de $e^x f(x)$ vaut donc $e^{\sigma^2/2}$ fois l’intégrale de la densité $\mathcal N(\sigma^2, \sigma^2)$, qui est 1.
+Il suffit de traiter $\mu = 0$, car $e^X = e^\mu\, e^{X - \mu}$. On complète le carré : $x - \frac{x^2}{2\sigma^2} = \frac{\sigma^2}{2} - \frac{(x - \sigma^2)^2}{2\sigma^2}$. L’intégrale de $e^x f(x)$ vaut donc $e^{\sigma^2/2}$ fois l’intégrale de la densité $\mathcal N(\sigma^2, \sigma^2)$, qui est 1.
 </Preuve>
 
 Ici, la médiane est $e^{E[X]}$ : l’écart avec la moyenne est donc celui de l’inégalité de Jensen. On a vu le même effet au chapitre 3, avec le placement à $+50\,\%$ ou $-40\,\%$. Ce terme $\sigma^2/2$ reviendra partout au chapitre 18.
@@ -237,7 +251,7 @@ $$
 f_{X \mid Y}(x \mid y) = \frac{f_{Y \mid X}(y \mid x)\, f_X(x)}{f_Y(y)}.
 $$
 
-On peut aussi mélanger une variable discrète et une continue. Prends une pièce dont la probabilité $p$ de donner face est inconnue, avec un a priori uniforme sur $[0, 1]$. Après 10 faces en 10 lancers, la densité a posteriori est proportionnelle à $p^{10}$ : c’est $11 p^{10}$. La probabilité d’un onzième face est donc
+On peut aussi mélanger une variable discrète et une continue. Prends une pièce dont la probabilité $p$ de donner face est inconnue, avec un a priori uniforme sur $[0, 1]$. Après 10 faces en 10 lancers, la densité a posteriori est proportionnelle à l’a priori, 1, fois la probabilité $p^{10}$ de l’observation. Elle doit avoir pour intégrale 1 : c’est $11 p^{10}$. La probabilité d’un onzième face est donc
 
 $$
 \int_0^1 p \cdot 11 p^{10}\, dp = \frac{11}{12}.
@@ -250,7 +264,10 @@ C’est une réponse chiffrée à l’exercice 2.25, pour cet a priori. Plus gé
 La loi **multinomiale** généralise la binomiale. Chacun des $n$ essais indépendants tombe dans l’une de $k$ catégories, de probabilités $p_1, \dots, p_k$ de somme 1. Pour des effectifs $n_1 + \dots + n_k = n$,
 
 $$
-P(N_1 = n_1, \dots, N_k = n_k) = \frac{n!}{n_1! \cdots n_k!}\, p_1^{n_1} \cdots p_k^{n_k}.
+\begin{aligned}
+& P(N_1 = n_1, \dots, N_k = n_k) \\[.4em]
+&= \frac{n!}{n_1! \cdots n_k!}\, p_1^{n_1} \cdots p_k^{n_k}.
+\end{aligned}
 $$
 
 Chaque $N_i$ est une binomiale$(n, p_i)$, mais les $N_i$ sont dépendants : leur somme est fixée.
@@ -283,18 +300,27 @@ Des variables i.i.d. à densité sont presque sûrement toutes différentes, et 
 Pour des variables i.i.d. de densité $f$ et de répartition $F$,
 
 $$
-P(X_{(k)} \le x) = \sum_{j=k}^n \binom nj F(x)^j (1 - F(x))^{n-j},
+\begin{aligned}
+& P(X_{(k)} \le x) \\[.2em]
+&= \sum_{j=k}^n \binom nj F(x)^j (1 - F(x))^{n-j},
+\end{aligned}
 $$
 
 $$
-f_{(k)}(x) = \frac{n!}{(k-1)!\,(n-k)!}\, f(x)\, F(x)^{k-1} (1 - F(x))^{n-k}.
+\begin{aligned}
+f_{(k)}(x) ={}& \frac{n!}{(k-1)!\,(n-k)!}\, f(x) \\[.4em]
+& \times F(x)^{k-1} (1 - F(x))^{n-k}.
+\end{aligned}
 $$
 </Bloc>
 
-La première formule compte les variables inférieures à $x$ : il en faut au moins $k$, et leur nombre est binomial. La seconde se lit comme un dénombrement : $k-1$ variables sous $x$, une autour de $x$, et $n - k$ au-dessus. Retiens surtout les deux extrêmes :
+La première formule compte les variables inférieures à $x$ : il en faut au moins $k$, et leur nombre est binomial. La seconde se lit comme un dénombrement : $k-1$ variables sous $x$, une autour de $x$, et $n - k$ au-dessus. Le coefficient compte les façons de répartir ces trois rôles entre les $n$ variables. Retiens surtout les deux extrêmes :
 
 $$
-P(\max \le x) = F(x)^n, \qquad P(\min > x) = (1 - F(x))^n.
+\begin{gathered}
+P(\max \le x) = F(x)^n, \\[.4em]
+P(\min > x) = (1 - F(x))^n.
+\end{gathered}
 $$
 
 ### Le cas uniforme
@@ -321,7 +347,7 @@ Un dernier lien, admis mais utile à reconnaître : si $X$ et $Y$ sont des gamma
 
 ## Gagner une enchère est une information
 
-Dix acheteurs veulent le même actif, de valeur $v$ inconnue. Chacun l’estime sans biais : son estimation vaut $v$ plus une erreur uniforme sur $[-10, 10]$, et les erreurs sont indépendantes. Si chacun propose son estimation, le gagnant est celui qui s’est **le plus trompé vers le haut**. Son erreur est le maximum de 10 uniformes, et vaut en moyenne
+Dix acheteurs veulent le même actif, de valeur $v$ inconnue. Chacun l’estime sans biais : son estimation vaut $v$ plus une erreur uniforme sur $[-10, 10]$, et les erreurs sont indépendantes. L’actif va au plus offrant, qui paie son offre. Si chacun propose son estimation, le gagnant est celui qui s’est **le plus trompé vers le haut**. Son erreur est le maximum de 10 uniformes, et vaut en moyenne
 
 $$
 -10 + 20 \times \frac{10}{11} \approx 8{,}2.
@@ -333,7 +359,7 @@ Chaque estimation est juste en moyenne, et pourtant le gagnant paie en moyenne e
 
 **« Au hasard » ne suffit pas.** Tire une corde « au hasard » dans un cercle. Selon que tu choisis ses deux extrémités, son milieu sur un rayon au hasard, ou son milieu dans le disque, la probabilité qu’elle soit plus longue que le côté du triangle équilatéral inscrit vaut $\frac13$, $\frac12$ ou $\frac14$. C’est le **paradoxe de Bertrand**. Demande toujours quelle quantité est uniforme.
 
-**$X + X$ n’est pas $X + Y$.** Si $X$ et $Y$ sont i.i.d. de variance $\sigma^2$, $2X$ a une variance de $4\sigma^2$ et $X + Y$ de $2\sigma^2$. Multiplier une position par 2 n’est pas diversifier.
+**$X + X$ n’est pas $X + Y$.** Si $X$ et $Y$ sont i.i.d. de variance $\sigma^2$, $2X$ a une variance de $4\sigma^2$ et $X + Y$ de $2\sigma^2$. Multiplier une position par 2 n’est pas **diversifier**, c’est-à-dire répartir son capital entre plusieurs paris.
 
 **Une moyenne peut ne pas exister.** Le quotient de deux normales centrées réduites indépendantes suit une loi de **Cauchy**, de densité $\frac{1}{\pi(1 + x^2)}$. Elle est symétrique, mais $E[\lvert X \rvert] = +\infty$ : elle n’a pas d’espérance, et la moyenne de $n$ observations indépendantes a la même loi qu’une seule. Attention aux ratios dont le dénominateur peut approcher zéro.
 
@@ -364,6 +390,10 @@ Chaque estimation est juste en moyenne, et pourtant le gagnant paie en moyenne e
 | Convolution | Convolution |
 | Statistique d’ordre | Order statistic |
 | Étendue | Range |
+| Absence de mémoire | Memoryless property |
+| Processus de Poisson | Poisson process |
+| Loi log-normale | Lognormal distribution |
+| Rendement, volatilité | Return, volatility |
 | Queues épaisses | Fat tails, heavy tails |
 | Malédiction du vainqueur | Winner’s curse |
 | Règle de succession | Rule of succession |

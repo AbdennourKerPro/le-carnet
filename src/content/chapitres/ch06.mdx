@@ -52,9 +52,9 @@ $$
 On a toujours $a\, 1_{X \ge a} \le X$ : si $X \ge a$, c’est $a \le X$ ; sinon, c’est $0 \le X$. On prend l’espérance des deux côtés.
 </Preuve>
 
-Au plus un quart des gens gagnent au moins quatre fois le revenu moyen, quelle que soit la répartition des revenus. L’hypothèse $X \ge 0$ est indispensable : sans elle, des valeurs très négatives peuvent compenser des valeurs très grandes.
+Au plus un quart des gens gagnent au moins quatre fois le revenu moyen, quelle que soit la répartition des revenus (un revenu n’est jamais négatif). L’hypothèse $X \ge 0$ est indispensable : sans elle, des valeurs très négatives peuvent compenser des valeurs très grandes.
 
-En appliquant Markov à $(X - \mu)^2$, on obtient une borne sur l’écart à la moyenne.
+En appliquant Markov à $(X - \mu)^2$, qui est positive et de moyenne $\sigma^2$, avec le seuil $a = k^2\sigma^2$, on obtient une borne sur l’écart à la moyenne.
 
 <Bloc genre="theoreme" titre="Inégalité de Tchebychev">
 Si $X$ a pour moyenne $\mu$ et pour écart type $\sigma > 0$, alors pour tout $k > 0$
@@ -69,7 +69,7 @@ $$
 Si un seul côté t’intéresse, par exemple les pertes, la borne s’améliore.
 
 <Bloc genre="theoreme" titre="Version d’un seul côté (Cantelli)">
-Pour tout $a > 0$,
+Si $X$ a pour moyenne $\mu$ et pour variance $\sigma^2$ finie, alors pour tout $a > 0$,
 
 $$
 P(X - \mu \ge a) \le \frac{\sigma^2}{\sigma^2 + a^2}.
@@ -77,7 +77,7 @@ $$
 </Bloc>
 
 <Preuve>
-Pour tout $t \ge 0$, l’événement $X - \mu \ge a$ entraîne $(X - \mu + t)^2 \ge (a + t)^2$. Par Markov, sa probabilité est au plus $\frac{\sigma^2 + t^2}{(a + t)^2}$. Le minimum est atteint en $t = \frac{\sigma^2}{a}$ et donne la borne annoncée.
+Pour tout $t \ge 0$, l’événement $X - \mu \ge a$ entraîne $(X - \mu + t)^2 \ge (a + t)^2$. Par Markov, sa probabilité est au plus $\frac{E[(X - \mu + t)^2]}{(a + t)^2} = \frac{\sigma^2 + t^2}{(a + t)^2}$ (le terme croisé est de moyenne nulle). Le minimum est atteint en $t = \frac{\sigma^2}{a}$ et donne la borne annoncée.
 </Preuve>
 
 ### Les bornes exponentielles
@@ -90,7 +90,7 @@ $$
 
 On choisit ensuite le $t$ qui rend la borne la plus petite : c’est la **borne de Chernoff**. La fonction $M(t) = E[e^{tX}]$ s’appelle la **fonction génératrice des moments**. Pour une somme de variables indépendantes, elle se factorise, et la borne devient exponentiellement petite.
 
-Si $M$ est finie près de 0, elle détermine la loi, et ses dérivées en 0 donnent les moments : $M'(0) = E[X]$ et $M''(0) = E[X^2]$. Pour une normale centrée réduite, $M(t) = e^{t^2/2}$ (chapitre 4), et la borne de Chernoff donne $P(Z \ge a) \le e^{-a^2/2}$ pour $a > 0$.
+Si $M$ est finie près de 0, elle détermine la loi, et ses dérivées en 0 donnent les moments : $M'(0) = E[X]$ et $M''(0) = E[X^2]$. Pour une normale centrée réduite $Z$, $M(t) = e^{t^2/2}$ : c’est la moyenne de la log-normale $e^{tZ}$ (chapitre 4). La borne vaut alors $e^{-ta + t^2/2}$, minimale en $t = a$ : $P(Z \ge a) \le e^{-a^2/2}$ pour $a > 0$.
 
 <Bloc genre="theoreme" titre="Inégalité de Hoeffding">
 Si $X_1, \dots, X_n$ sont indépendantes, de même moyenne $\mu$ et à valeurs dans $[a, b]$, alors pour tout $\varepsilon > 0$
@@ -101,7 +101,7 @@ $$
 </Bloc>
 
 <Preuve titre="Preuve pour des pas de ±1 équiprobables">
-Ici $E[e^{tX}] = \frac{e^t + e^{-t}}{2} = \sum_k \frac{t^{2k}}{(2k)!}$. Comme $(2k)! \ge 2^k k!$, cette somme est au plus $\sum_k \frac{(t^2/2)^k}{k!} = e^{t^2/2}$. Donc $P(S_n \ge s) \le e^{-ts + nt^2/2}$, et $t = \frac sn$ donne $e^{-s^2/(2n)}$. C’est bien le théorème avec $s = n\varepsilon$ et $b - a = 2$. Le cas général repose sur la même idée.
+Ici $E[e^{tX}] = \frac{e^t + e^{-t}}{2} = \sum_k \frac{t^{2k}}{(2k)!}$. Comme $(2k)! \ge 2^k k!$, cette somme est au plus $\sum_k \frac{(t^2/2)^k}{k!} = e^{t^2/2}$. Par indépendance, $E[e^{tS_n}] = E[e^{tX}]^n \le e^{nt^2/2}$. Donc $P(S_n \ge s) \le e^{-ts + nt^2/2}$, et $t = \frac sn$ donne $e^{-s^2/(2n)}$. C’est bien le théorème avec $s = n\varepsilon$ et $b - a = 2$. Le cas général repose sur la même idée.
 </Preuve>
 
 Par symétrie, la même borne vaut pour l’écart vers le bas. Pour $\lvert \bar X_n - \mu \rvert$, on multiplie donc par 2.
@@ -121,18 +121,20 @@ La moyenne est 50 et l’écart type 5. Voici ce que donne chaque outil pour $P(
 
 </div>
 
+Le détail : Markov donne $\frac{50}{60}$. Cantelli, avec $a = 10$, donne $\frac{25}{25 + 100}$. Pour Hoeffding, la proportion de faces doit dépasser sa moyenne de $\varepsilon = 0{,}1$, avec des valeurs dans $[0, 1]$ : $e^{-2 \times 100 \times 0{,}01} = e^{-2}$.
+
 Plus on utilise d’information sur la loi, plus la réponse est précise. Les trois premières lignes sont des garanties, la quatrième une approximation.
 </Bloc>
 
 <Bloc genre="methode" titre="Beaucoup d’essais, un seul gagnant">
-La probabilité qu’au moins un événement se produise est au plus la **somme** de leurs probabilités, même s’ils sont dépendants. Si tu testes $m$ stratégies sans avantage, la probabilité que la meilleure dépasse $\varepsilon$ est donc au plus $m$ fois la borne d’une seule. Avec Hoeffding, le seuil à exiger ne croît que comme $\sqrt{\ln m}$. C’est la première défense contre les fausses découvertes, que le chapitre 10 développe.
+La probabilité qu’au moins un événement se produise est au plus la **somme** de leurs probabilités, même s’ils sont dépendants : c’est la **borne de l’union**. Si tu testes $m$ stratégies sans avantage, la probabilité que la meilleure dépasse $\varepsilon$ est donc au plus $m$ fois la borne d’une seule. Avec Hoeffding et des valeurs dans $[0, 1]$, c’est $m\,e^{-2n\varepsilon^2}$. Pour que cette probabilité reste sous un niveau $\delta$, il faut $\varepsilon = \sqrt{\frac{\ln(m/\delta)}{2n}}$ : le seuil à exiger ne croît que comme $\sqrt{\ln m}$. C’est la première défense contre les fausses découvertes, que le chapitre 10 développe.
 </Bloc>
 
 ### Jensen et Cauchy-Schwarz
 
 Tu connais **Jensen** depuis le chapitre 3 : si $g$ est convexe, $E[g(X)] \ge g(E[X])$. Retiens le dessin plutôt que la formule : une fonction convexe est au-dessus de sa tangente au point $E[X]$, et il suffit de prendre l’espérance. Pour une fonction concave comme $\ln$, l’inégalité s’inverse.
 
-Une conséquence utile dans les paris : si les vraies probabilités des issues sont $p_i > 0$ et que tu raisonnes avec des probabilités $q_i > 0$, de somme 1 elles aussi, alors $\sum_i p_i \ln\frac{p_i}{q_i} \ge 0$, avec égalité seulement si $q = p$. Cette quantité, la **divergence de Kullback-Leibler**, mesure le coût d’un modèle faux. Elle reviendra avec le critère de Kelly au chapitre 16.
+Une conséquence utile dans les paris : si les vraies probabilités des issues sont $p_i > 0$ et que tu raisonnes avec des probabilités $q_i > 0$, de somme 1 elles aussi, alors $\sum_i p_i \ln\frac{p_i}{q_i} \ge 0$, avec égalité seulement si $q = p$. En effet, $\ln$ est concave, donc $\sum_i p_i \ln\frac{q_i}{p_i} \le \ln \sum_i p_i\, \frac{q_i}{p_i} = \ln 1 = 0$. Cette quantité, la **divergence de Kullback-Leibler**, mesure le coût d’un modèle faux. Elle reviendra avec le critère de Kelly au chapitre 16.
 
 <Bloc genre="theoreme" titre="Inégalité de Cauchy-Schwarz">
 Si $E[X^2]$ et $E[Y^2]$ sont finies,
@@ -148,7 +150,7 @@ $$
 P(X > 0) \ge \frac{E[X]^2}{E[X^2]}.
 $$
 
-Pour un comptage, Markov et cette inégalité se complètent. La première montre que $X$ vaut souvent 0 quand sa moyenne est petite. La seconde montre que $X$ est souvent non nulle quand sa moyenne est grande et sa dispersion modérée.
+Pour un comptage ($X$ entier, positif ou nul), Markov et cette inégalité se complètent. La première, $P(X \ge 1) \le E[X]$, montre que $X$ vaut souvent 0 quand sa moyenne est petite. La seconde montre que $X$ est souvent non nulle quand sa moyenne est grande et sa dispersion modérée.
 
 ## La loi des grands nombres
 
@@ -185,7 +187,7 @@ $$
 \frac1n \ln\frac{W_n}{W_0} \to E[\ln R].
 $$
 
-Reprends le placement du chapitre 3 : $R = 1{,}5$ ou $0{,}6$ à pile ou face. Son espérance est $1{,}05$, donc $E[W_n]$ augmente de 5 % par étape. Mais $E[\ln R] = \frac12 \ln 0{,}9 < 0$ : avec probabilité 1, ton capital tend vers **zéro**. La moyenne est portée par quelques trajectoires de plus en plus rares et de plus en plus riches. Jensen garantit que $E[\ln R] \le \ln E[R]$. L’écart entre les deux est ce que la variabilité te coûte quand tu réinvestis tout (*volatility drag*) : environ la moitié de la variance de $R$ par étape, pour de petites variations autour de 1.
+Reprends le placement du chapitre 3 : $R = 1{,}5$ ou $0{,}6$ à pile ou face. Son espérance est $1{,}05$, donc $E[W_n]$ augmente de 5 % par étape. Mais $E[\ln R] = \frac12 \ln 0{,}9 < 0$ : avec probabilité 1, ton capital tend vers **zéro**. La moyenne est portée par quelques trajectoires de plus en plus rares et de plus en plus riches. Jensen garantit que $E[\ln R] \le \ln E[R]$. L’écart entre les deux est ce que la variabilité te coûte quand tu réinvestis tout (*volatility drag*) : environ la moitié de la variance de $R$ par étape, pour de petites variations autour de 1. Ici, l’écart vaut $\ln 1{,}05 - \frac12 \ln 0{,}9 \approx 0{,}10$, et la moitié de la variance $\frac{0{,}45^2}{2} \approx 0{,}10$ aussi.
 
 ## Le théorème central limite
 
@@ -202,7 +204,7 @@ $$
 En pratique, pour $n$ grand, $S_n$ suit à peu près $\mathcal N(n\mu, n\sigma^2)$ et $\bar X_n$ à peu près $\mathcal N(\mu, \frac{\sigma^2}{n})$. La loi de départ n’intervient que par sa moyenne et sa variance.
 
 <Preuve titre="Idée de la preuve">
-On se ramène à $\mu = 0$ et $\sigma = 1$, et l’on suppose $M(t) = E[e^{tX}]$ finie près de 0. Un développement donne $M(t) = 1 + \frac{t^2}{2} + o(t^2)$. Par indépendance, la fonction génératrice de $\frac{S_n}{\sqrt n}$ est
+On se ramène à $\mu = 0$ et $\sigma = 1$, et l’on suppose $M(t) = E[e^{tX}]$ finie près de 0. Comme $M(0) = 1$, $M'(0) = E[X] = 0$ et $M''(0) = E[X^2] = 1$, un développement donne $M(t) = 1 + \frac{t^2}{2} + o(t^2)$. Par indépendance, la fonction génératrice de $\frac{S_n}{\sqrt n}$ est
 
 $$
 \begin{aligned}
@@ -222,10 +224,10 @@ C’est celle de $\mathcal N(0, 1)$, d’après la moyenne de la log-normale (ch
 </Bloc>
 
 <Bloc genre="exemple" titre="Cent dés">
-Quelle est la probabilité que la somme de 100 dés atteigne 380 ? La moyenne est 350, la variance $100 \times \frac{35}{12} \approx 292$, l’écart type $17{,}1$. Avec la correction, on standardise $379{,}5$ : $\frac{29{,}5}{17{,}1} \approx 1{,}73$. La probabilité est d’environ $4{,}2\,\%$, comme le calcul exact.
+Quelle est la probabilité que la somme de 100 dés atteigne 380 ? Un dé a pour moyenne $3{,}5$ et pour variance $\frac{35}{12}$. Pour la somme, la moyenne est 350, la variance $100 \times \frac{35}{12} \approx 292$, l’écart type $17{,}1$. Avec la correction, on standardise $379{,}5$ : $\frac{29{,}5}{17{,}1} \approx 1{,}73$. La probabilité est d’environ $4{,}2\,\%$, comme le calcul exact.
 </Bloc>
 
-Le TCL sert aussi à encadrer une moyenne inconnue. Avec $S$ l’écart type mesuré sur les données et $n$ grand, l’intervalle $\bar X_n \pm 1{,}96\,\frac{S}{\sqrt n}$ contient $\mu$ environ 95 % du temps : c’est un **intervalle de confiance** à 95 %, que le chapitre 9 reprendra.
+Le TCL sert aussi à encadrer une moyenne inconnue. Avec $S$ l’écart type mesuré sur les données (défini plus bas) et $n$ grand, l’intervalle $\bar X_n \pm 1{,}96\,\frac{S}{\sqrt n}$ contient $\mu$ environ 95 % du temps : c’est un **intervalle de confiance** à 95 %, que le chapitre 9 reprendra.
 
 Les lois qui s’écrivent comme des sommes héritent du résultat. La binomiale est proche d’une normale quand $np$ et $n(1-p)$ sont grands, la loi de Poisson quand $\lambda$ est grand, la loi gamma quand son premier paramètre $a$ est grand. Quand $n$ est grand mais que $np$ reste modéré, la bonne approximation est celle de Poisson (chapitre 3).
 
@@ -236,7 +238,7 @@ Choisis une loi et fais varier $n$. Les barres montrent la loi exacte de la somm
 ### À quelle vitesse ?
 
 <Bloc genre="theoreme" titre="Berry-Esseen">
-Si les $X_i$ sont i.i.d., de variance non nulle et de moment d’ordre 3 fini, l’erreur sur la répartition est, pour tout $x$ et tout $n$, au plus
+Si les $X_i$ sont i.i.d., de variance non nulle et de moment d’ordre 3 fini, l’écart entre la fonction de répartition de la somme standardisée et $\Phi$ est, pour tout $x$ et tout $n$, au plus
 
 $$
 \frac{0{,}4748}{\sqrt n} \times \frac{E[\lvert X - \mu \rvert^3]}{\sigma^3}.
@@ -246,7 +248,7 @@ $$
 L’erreur diminue donc au moins aussi vite que $\frac{1}{\sqrt n}$, et la borne est d’autant plus grande que la loi est asymétrique ou à queues épaisses. La règle « $n \ge 30$ suffit » n’a pas de valeur générale : elle est large pour un dé, et très insuffisante pour un gain qui tombe une fois sur mille.
 
 <Bloc genre="piege" titre="Les queues convergent en dernier">
-Une stratégie gagne 1 avec probabilité $0{,}95$ et perd 19 sinon. Son gain moyen est nul. Après 100 opérations indépendantes, compare la loi exacte à la normale :
+Une stratégie gagne 1 avec probabilité $0{,}95$ et perd 19 sinon. Son gain moyen est nul, et sa variance vaut $0{,}95 + 0{,}05 \times 19^2 = 19$. Après 100 opérations indépendantes, l’écart type du total est $\sqrt{1900} \approx 43{,}6$. Avec $K$ pertes, de loi binomiale $(100 ;\, 0{,}05)$, le total vaut $100 - 20K$. Compare la loi exacte à la normale :
 
 <div class="defile">
 
@@ -263,7 +265,7 @@ Une stratégie gagne 1 avec probabilité $0{,}95$ et perd 19 sinon. Son gain moy
 
 Le TCL demande aussi une **variance finie** et des termes **indépendants**, ou du moins peu dépendants. Il existe des versions pour des variables de lois différentes, à condition qu’aucune ne domine la somme, et pour des dépendances qui s’oublient vite.
 
-Sur les marchés, les rendements quotidiens ont des queues épaisses. Quand l’horizon s’allonge, leur loi se rapproche de la normale (Cont, 2001). Mais les périodes agitées se suivent, donc les rendements ne sont pas indépendants, et la convergence est lente.
+Sur les marchés, les rendements quotidiens (les variations relatives du prix d’un jour à l’autre) ont des queues épaisses : les très grands mouvements sont bien plus fréquents que sous une loi normale. Quand l’horizon s’allonge, leur loi se rapproche de la normale (Cont, 2001). Mais les périodes agitées se suivent, donc les rendements ne sont pas indépendants, et la convergence est lente.
 
 ### Les produits et les fonctions d’une moyenne
 
@@ -279,7 +281,7 @@ C’est un développement au premier ordre : près de $\mu$, $g$ est presque aff
 
 ## Talent ou chance ?
 
-Le **ratio de Sharpe** annuel d’une stratégie est son gain moyen par an, au-delà de ce que rapporte un placement sans risque, divisé par l’écart type annuel de ce gain. Notons-le $s$.
+Le **ratio de Sharpe** annuel d’une stratégie est son gain moyen par an, au-delà de ce que rapporte un placement sans risque, divisé par l’écart type annuel de ce gain. Notons-le $s$. Le placement sans risque est, par exemple, un prêt de courte durée à un État solide : son taux est le **taux sans risque**. On le retire parce que ce gain-là ne demande aucun talent. Une stratégie qui rapporte en moyenne 8 % de plus que ce taux, avec un écart type de 16 %, a un ratio de $0{,}5$.
 
 Si les gains de périodes distinctes sont indépendants et de même loi, sur $T$ années la moyenne est multipliée par $T$ et l’écart type par $\sqrt T$. Le rapport des deux devient $s\sqrt T$, et le TCL donne
 
@@ -289,7 +291,7 @@ $$
 
 Ici, « gain » veut dire gain **au-delà du placement sans risque**. L’approximation demande assez de périodes. Pour un horizon d’un jour ou d’un mois, elle suppose en plus que les gains quotidiens sont eux-mêmes à peu près normaux.
 
-Avec un ratio de Sharpe de 1, ce qui est déjà bon :
+Avec un ratio de Sharpe de 1, ce qui est déjà bon, et 252 jours de bourse par an (un jour vaut $T = \frac{1}{252}$) :
 
 <div class="defile">
 
@@ -319,7 +321,7 @@ Avec $z = 2$ : 4 ans pour un ratio de Sharpe de 1, 16 ans pour $0{,}5$, un an po
 Attention : à cette date, le résultat **attendu** est juste au seuil. Une stratégie vraiment bonne ne le dépasse donc qu’environ une fois sur deux. Pour qu’elle dépasse 2 écarts types avec 80 % de chances, il faut $T = \left(\frac{2 + 0{,}84}{s}\right)^2$, soit 8 ans au lieu de 4 pour un ratio de 1.
 </Bloc>
 
-C’est la raison pour laquelle un market maker aime les petits avantages répétés des milliers de fois : si les opérations sont à peu près indépendantes, le gain moyen croît comme $n$ et le risque comme $\sqrt n$. S’il accumule une position dans le même sens, cette compensation disparaît. À avantage et à risque égaux par opération, une stratégie qui ne parie qu’une fois par mois met bien plus longtemps à faire ses preuves.
+C’est la raison pour laquelle un market maker (il affiche en permanence un prix d’achat et un prix de vente, chapitre 0) aime les petits avantages répétés des milliers de fois : si les $n$ opérations sont à peu près indépendantes, le gain attendu croît comme $n$ et son écart type comme $\sqrt n$. S’il a surtout acheté, ou surtout vendu, il porte une **position** : ses gains dépendent alors tous du même mouvement de prix, ils ne sont plus indépendants, et cette compensation disparaît. À avantage et à risque égaux par opération, une stratégie qui ne parie qu’une fois par mois met bien plus longtemps à faire ses preuves.
 
 ## Chi-deux et Student
 
@@ -366,7 +368,7 @@ La loi de Student est symétrique, avec des queues plus épaisses que la normale
 Sa variance vaut $\frac{m}{m-2}$ si $m > 2$, et elle est infinie pour $m = 2$. C’est pourquoi on l’emploie aussi, avec un petit $m$, pour modéliser des rendements à queues épaisses.
 
 <Bloc genre="exemple" titre="Précision d’une volatilité estimée">
-Pour des données normales, $\operatorname{Var}(S^2) = \frac{2\sigma^4}{n-1}$. Par la méthode delta avec $g(v) = \sqrt v$, l’écart type de $S$ est d’environ $\frac{\sigma}{\sqrt{2n}}$. Un an de rendements quotidiens, $n = 252$, donne donc la volatilité avec une erreur type de $4{,}5\,\%$ en valeur relative. Une volatilité de 20 % est connue à environ un point près, alors que le gain moyen annuel a une erreur type de 20 points. Avec des queues épaisses, l’erreur est plus grande.
+La volatilité est l’écart type des rendements, ramené à l’année (chapitre 4). L’**erreur type** d’une estimation est son écart type. Pour des données normales, $\operatorname{Var}(S^2) = \frac{2\sigma^4}{n-1}$, puisqu’un chi-deux à $n - 1$ degrés de liberté a pour variance $2(n-1)$. Par la méthode delta avec $g(v) = \sqrt v$ et $g'(\sigma^2) = \frac{1}{2\sigma}$, l’écart type de $S$ est d’environ $\frac{\sigma}{\sqrt{2n}}$. Un an de rendements quotidiens, $n = 252$, donne donc la volatilité avec une erreur type de $4{,}5\,\%$ en valeur relative. Une volatilité de 20 % est connue à environ un point près. Le gain moyen annuel, lui, a une erreur type de $\frac{\sigma}{\sqrt T}$ après $T$ années : 20 points après un an. On mesure bien le risque, et mal l’avantage. Avec des queues épaisses, l’erreur est plus grande.
 </Bloc>
 
 ## La méthode à l’oral
@@ -387,11 +389,16 @@ Pour des données normales, $\operatorname{Var}(S^2) = \frac{2\sigma^4}{n-1}$. P
 | Français | Anglais |
 |---|---|
 | Borne, majorant | Bound, upper bound |
+| Borne de l’union | Union bound |
+| Borne de Chernoff | Chernoff bound |
 | Fonction génératrice des moments | Moment generating function (MGF) |
 | Loi des grands nombres | Law of large numbers (LLN) |
 | Théorème central limite | Central limit theorem (CLT) |
 | Correction de continuité | Continuity correction |
 | Erreur type | Standard error |
+| Méthode delta | Delta method |
+| Divergence de Kullback-Leibler | Kullback-Leibler divergence, relative entropy |
+| Coût de la variabilité | Volatility drag |
 | Variance d’échantillon | Sample variance |
 | Sans biais | Unbiased |
 | Chi-deux, Student | Chi-square, Student’s t |

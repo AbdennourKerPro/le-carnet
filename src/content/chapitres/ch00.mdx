@@ -46,7 +46,14 @@ Les intitulés varient d’une entreprise à l’autre, et les frontières sont 
 
 </div>
 
-Un **market maker** affiche en permanence un prix d’achat (*bid*) et un prix de vente (*ask*). Il gagne en moyenne l’écart entre les deux (*spread*), et perd quand il traite avec quelqu’un de mieux informé que lui. Le chapitre 17 est consacré à ce métier.
+Quelques mots du tableau, si tu n’as jamais vu un marché :
+
+- **Trading pour compte propre** (*proprietary trading*) : l’entreprise engage son propre argent, pas celui de clients. Son résultat, gains moins pertes, s’appelle le **P&L**.
+- **Fonds systématique** : il gère l’argent d’investisseurs en suivant des règles programmées, tirées de l’analyse statistique des données, plutôt que le jugement d’un gérant.
+- **Signal** : une quantité calculée à partir des données, qui aide à prévoir un prix. **Exécuter**, c’est passer concrètement les ordres d’achat et de vente.
+- **En banque**, un *desk* est une équipe de trading spécialisée dans un type de produit, et les vendeurs (*sales*) sont ceux qui parlent aux clients. Valoriser un produit, c’est calculer ce qu’il vaut. Le couvrir (*hedge*), c’est prendre une position opposée pour réduire le risque.
+
+Un **market maker** (teneur de marché) affiche en permanence un prix auquel il achète (*bid*) et un prix, plus élevé, auquel il vend (*ask*). S’il cote 99 à l’achat et 101 à la vente, puis achète à un client et revend à un autre, il gagne l’écart de 2 (*spread*) sans avoir parié sur le sens du marché. Il perd quand il traite avec quelqu’un de mieux informé que lui : il achète à 99 juste avant que le prix ne tombe à 95. Son gain moyen par opération est son avantage (*edge*). Le chapitre 17 est consacré à ce métier.
 
 ### Où sont les postes ?
 
@@ -78,13 +85,13 @@ Chez Optiver en Europe, on ne passe les tests en ligne qu’[une fois tous les 8
 
 Des candidats décrivent chez Optiver environ 80 calculs en 8 minutes, puis un test de suites. Optiver confirme l’existence de tests en ligne, mais pas ce format. Les sites de préparation [se contredisent](https://www.quantt.co.uk/resources/optiver-80-in-8-guide) sur la pénalité et sur le droit de passer une question. Le jour J, lis les consignes : elles seules comptent.
 
-Si une erreur coûte 1 point et qu’une question passée n’en coûte aucun, répondre au hasard parmi 4 choix rapporte en moyenne $\frac14 - \frac34 = -\frac12$ point. Si tu élimines deux choix, l’espérance est nulle. Il faut donc répondre dès que tu es sûr à plus de 50 %.
+Si une erreur coûte 1 point et qu’une question passée n’en coûte aucun, répondre au hasard parmi 4 choix rapporte en moyenne $\frac14 - \frac34 = -\frac12$ point. Si tu élimines deux choix, l’espérance est nulle. Plus généralement, si tu as raison avec probabilité $p$, l’espérance est $p - (1-p) = 2p - 1$ : avec ce barème, il faut répondre dès que $p$ dépasse 50 %.
 
 ### Ce que l’on évalue
 
 Jane Street cite la résolution de problèmes, les probabilités et statistiques, le code dans le langage de ton choix et l’analyse de données. Son site précise que ni la finance ni des mathématiques compliquées ne sont exigées. Son guide insiste sur ta façon de raisonner, de prendre un indice et de réagir à une erreur.
 
-Pour un fonds systématique, attends-toi à plus de statistiques et de Python. Pour une banque, à plus de calcul stochastique et de produits dérivés. C’est pourquoi le parcours garde un tronc commun, puis se spécialise à la semaine 23.
+Pour un fonds systématique, attends-toi à plus de statistiques et de Python. Pour une banque, à plus de calcul stochastique (les mathématiques des prix qui évoluent au hasard en temps continu) et de produits dérivés (des contrats dont la valeur dépend du prix d’un autre actif, comme les options). C’est pourquoi le parcours garde un tronc commun, puis se spécialise à la semaine 23.
 
 ## Raisonner à voix haute
 
@@ -131,13 +138,18 @@ Apprends aussi ces fractions : $\frac18 = 0{,}125$, $\frac38 = 0{,}375$, $\frac1
 
 ### Des approximations utiles
 
-Pour $x$ petit :
+Pour $x$ petit (et, pour la première, $n x^2$ petit aussi) :
 
 $$
-(1+x)^n \approx e^{nx}, \qquad \sqrt{1+x} \approx 1 + \frac x2, \qquad \frac{1}{1+x} \approx 1 - x, \qquad \ln(1+x) \approx x.
+\begin{gathered}
+(1+x)^n \approx e^{nx}, \qquad \ln(1+x) \approx x, \\
+\sqrt{1+x} \approx 1 + \frac x2, \qquad \frac{1}{1+x} \approx 1 - x.
+\end{gathered}
 $$
 
-La **règle de 72** en découle : un capital placé à $r\,\%$ par an double en environ $72/r$ années. La valeur exacte est $\ln 2 / \ln(1 + r/100)$, et 72 a l’avantage de se diviser facilement.
+Par exemple, $1{,}01^{50} \approx e^{0{,}5} \approx 1{,}65$.
+
+La **règle de 72** en découle : un capital placé à $r\,\%$ par an double en environ $72/r$ années. En effet, il double quand $e^{nr/100} \approx 2$, soit $n \approx 100 \ln 2 / r \approx 69{,}3 / r$. La valeur exacte est $\ln 2 / \ln(1 + r/100)$, un peu plus grande : 72 compense cet écart pour les taux usuels (la règle est presque exacte vers 8 %) et a l’avantage de se diviser facilement.
 
 ### Reconnaître une suite
 
@@ -147,7 +159,7 @@ Teste dans cet ordre : les différences, les différences des différences, les 
 
 Une question d’estimation (dite de Fermi) demande un ordre de grandeur. Décompose en facteurs que tu connais, arrondis franchement, puis annonce un intervalle.
 
-Un **intervalle de confiance à 90 %** doit contenir la vraie valeur 9 fois sur 10. La plupart des gens donnent des intervalles trop étroits. Un trader doit connaître son incertitude : coter trop serré quand on ne sait pas coûte cher. L’exercice 0.8 te permet de tester ta calibration.
+Un **intervalle de confiance à 90 %** doit contenir la vraie valeur 9 fois sur 10. La plupart des gens donnent des intervalles trop étroits. Un trader doit connaître son incertitude : coter trop serré (annoncer un prix d’achat et un prix de vente trop proches) quand on ne sait pas coûte cher. L’exercice 0.8 te permet de tester ta calibration.
 
 ## Ta semaine type
 
@@ -170,6 +182,10 @@ Quand tu bloques 15 minutes sur un exercice, ouvre un indice. Quand tu lis un co
 | Trading pour compte propre | Proprietary trading, « prop » |
 | Prix d’achat, prix de vente, fourchette | Bid, ask (ou offer), spread |
 | Avantage statistique | Edge |
+| Fonds systématique | Systematic fund |
+| Vendeur (en banque) | Sales |
+| Couverture | Hedge |
+| Produit dérivé | Derivative |
 | Résultat, gains et pertes | P&L (profit and loss) |
 | Test en ligne | Online assessment |
 | Entretien comportemental | Behavioural interview |

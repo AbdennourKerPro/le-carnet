@@ -33,12 +33,12 @@ sources:
 ---
 import Decouvertes from '../../components/Decouvertes.astro';
 
-Une stratégie a gagné de l’argent l’an dernier. Talent ou hasard ? Un test répond à une question plus modeste : **si tout n’était que hasard, ce résultat serait-il surprenant ?** Bien utilisé, il protège des fausses découvertes. Mal utilisé, il en fabrique.
+Une stratégie, c’est-à-dire une règle fixe qui décide quoi acheter et vendre, a gagné de l’argent l’an dernier. Talent ou hasard ? Un test répond à une question plus modeste : **si tout n’était que hasard, ce résultat serait-il surprenant ?** Bien utilisé, il protège des fausses découvertes. Mal utilisé, il en fabrique.
 
 ## Poser un test
 
 <Bloc genre="definition" titre="Hypothèses et région de rejet">
-- L’**hypothèse nulle** $H_0$ est celle que l’on garde tant que les données ne la contredisent pas nettement : « la stratégie n’a pas d’avantage ».
+- L’**hypothèse nulle** $H_0$ est celle que l’on garde tant que les données ne la contredisent pas nettement : « la stratégie n’a pas d’avantage », c’est-à-dire que son gain moyen est nul.
 - L’**alternative** $H_1$ est ce que l’on espère montrer : « elle en a un ».
 - Une **statistique de test** est un nombre calculé sur les données, dont on connaît la loi sous $H_0$.
 - On **rejette** $H_0$ si cette statistique tombe dans une région choisie d’avance.
@@ -53,7 +53,7 @@ Une stratégie a gagné de l’argent l’an dernier. Talent ou hasard ? Un test
 
 </div>
 
-Le **niveau** $\alpha$ est la probabilité maximale de rejeter $H_0$ quand elle est vraie. On le fixe avant de regarder les données, souvent à 5 % ou 1 %. La **puissance** est la probabilité de rejeter $H_0$ quand elle est fausse. Elle dépend de la taille du vrai effet. Avec les mêmes données, abaisser $\alpha$ réduit aussi la puissance.
+Le **niveau** $\alpha$ est la probabilité maximale de rejeter $H_0$ quand elle est vraie. On le fixe avant de regarder les données, souvent à 5 % ou 1 %. La **puissance** est la probabilité de rejeter $H_0$ quand elle est fausse. Elle dépend de la taille du vrai effet, c’est-à-dire de l’écart entre la réalité et $H_0$ : ici, le gain moyen de la stratégie. Avec les mêmes données, abaisser $\alpha$ réduit aussi la puissance.
 
 Si $H_0$ regroupe plusieurs valeurs, par exemple « la moyenne est négative ou nulle », on retient la pire : ici, le risque de fausse découverte est le plus grand pour une moyenne exactement nulle, et c’est elle qui fixe le niveau.
 
@@ -79,7 +79,7 @@ Un intervalle de confiance à 95 % contient exactement les valeurs que l’on ne
 La probabilité, **si $H_0$ est vraie**, d’obtenir un résultat au moins aussi extrême que celui observé. C’est aussi le plus petit niveau auquel on rejetterait $H_0$.
 </Bloc>
 
-On rejette donc au niveau $\alpha$ quand la p-value est inférieure ou égale à $\alpha$. Pour une statistique $Z$ de loi $\mathcal N(0, 1)$ sous $H_0$ et une valeur observée $z$, elle vaut $1 - \Phi(z)$ si l’on cherche un effet positif, et $2\big(1 - \Phi(\lvert z \rvert)\big)$ en bilatéral.
+On rejette donc au niveau $\alpha$ quand la p-value est inférieure ou égale à $\alpha$. Pour une statistique $Z$ de loi $\mathcal N(0, 1)$ sous $H_0$ et une valeur observée $z$, elle vaut $1 - \Phi(z)$ si l’on cherche un effet positif, et $2\big(1 - \Phi(\lvert z \rvert)\big)$ en bilatéral, où $\Phi$ est la répartition de la normale centrée réduite. Pour les 58 faces, $z = \frac{58 - 50}{5} = 1{,}6$ et la p-value bilatérale est d’environ $0{,}11$.
 
 <Bloc genre="theoreme" titre="La loi d’une p-value">
 Si la statistique a une loi continue, connue sous $H_0$, la p-value suit, **sous $H_0$**, une loi uniforme sur $[0, 1]$.
@@ -115,10 +115,10 @@ Soit $Z$ de loi $\mathcal N(\mu, 1)$, avec $\mu = 0$ sous $H_0$. Quelle que soit
 </Bloc>
 
 <Preuve>
-Le rapport vaut $\exp\left(\mu z - \frac{\mu^2}{2}\right)$, maximal en $\mu = z$.
+Ce rapport est la densité de $z$ sous $H_1$ divisée par sa densité sous $H_0$. Il vaut $\exp\left(\mu z - \frac{\mu^2}{2}\right)$, maximal en $\mu = z$.
 </Preuve>
 
-Pour $z = 1{,}96$, ce maximum vaut $6{,}8$. Si $H_0$ et $H_1$ étaient aussi probables l’une que l’autre au départ, $H_0$ garde donc une probabilité d’au moins $\frac{1}{1 + 6{,}8} \approx 13\,\%$, bien plus que 5 %. Et si $H_1$ était peu plausible au départ, beaucoup plus.
+Pour $z = 1{,}96$, ce maximum vaut $6{,}8$. La cote a posteriori est la cote a priori multipliée par ce rapport (chapitre 2). Si $H_0$ et $H_1$ étaient aussi probables l’une que l’autre au départ, $H_0$ garde donc une probabilité d’au moins $\frac{1}{1 + 6{,}8} \approx 13\,\%$, bien plus que 5 %. Et si $H_1$ était peu plausible au départ, beaucoup plus.
 
 ## Les tests à connaître
 
@@ -147,7 +147,7 @@ Travaille sur la **différence** quotidienne $D_i = X_i - Y_i$, et teste si sa m
 </Bloc>
 
 <Bloc genre="piege" titre="Comparer des étoiles">
-La stratégie A est significative, la stratégie B ne l’est pas. On ne peut pas en conclure que A est meilleure que B : il faut tester **la différence**. Un gain de $25 \pm 10$ et un gain de $10 \pm 10$ ne sont séparés que d’environ une erreur type.
+La stratégie A est significative, la stratégie B ne l’est pas. On ne peut pas en conclure que A est meilleure que B : il faut tester **la différence**. Un gain de $25 \pm 10$ (estimation $\pm$ erreur type) est à $2{,}5$ erreurs types de 0, un gain de $10 \pm 10$ à une seule. Mais leur différence, 15, a une erreur type de $\sqrt{10^2 + 10^2} \approx 14$ si les deux mesures sont indépendantes : les deux gains ne sont séparés que d’environ une erreur type.
 </Bloc>
 
 ### Sans hypothèse sur la loi
@@ -176,12 +176,12 @@ Soit $\varphi(x) = 1$ si ce test rejette et 0 sinon, et $\varphi'$ la même fonc
 
 Quand il reste des paramètres inconnus, on compare les vraisemblances maximales sous $H_0$ et sans contrainte. Sous des conditions de régularité, et pour $n$ grand, $2(\ell_{\text{libre}} - \ell_{H_0})$ suit à peu près sous $H_0$ une loi du chi-deux, avec un degré de liberté par contrainte (théorème de Wilks, admis). C’est de là que venait le seuil $3{,}84$ du chapitre 9.
 
-Par exemple, avec 60 faces sur 100 lancers, on compare $\hat p = 0{,}6$ à $p = 0{,}5$ : $2(60\ln 1{,}2 + 40\ln 0{,}8) \approx 4{,}03$. On rejette tout juste, comme avec $z^2 = 2^2 = 4$.
+Par exemple, avec 60 faces sur 100 lancers, $\ell(p) = 60 \ln p + 40 \ln(1 - p)$. On compare $\hat p = 0{,}6$ à $p = 0{,}5$ : $2\big(\ell(0{,}6) - \ell(0{,}5)\big) = 2(60\ln 1{,}2 + 40\ln 0{,}8) \approx 4{,}03$. On rejette tout juste, comme avec $z^2 = 2^2 = 4$.
 
 ## La puissance
 
 <Bloc genre="methode" titre="Combien de données ?">
-Test unilatéral sur une moyenne, d’écart type $\sigma$ connu, pour un vrai effet $\delta > 0$. On rejette si $\frac{\bar X \sqrt n}{\sigma} > z_{1 - \alpha}$, où $z_q$ est le quantile d’ordre $q$ de la normale. La puissance est
+Test unilatéral sur une moyenne, d’écart type $\sigma$ connu, pour un vrai effet $\delta > 0$. On rejette si $\frac{\bar X \sqrt n}{\sigma} > z_{1 - \alpha}$, où $z_q$ est le quantile d’ordre $q$ de la normale. Si le vrai effet est $\delta$, cette statistique suit $\mathcal N\left(\frac{\delta\sqrt n}{\sigma}, 1\right)$. La puissance est donc
 
 $$
 \Phi\left(\frac{\delta \sqrt n}{\sigma} - z_{1-\alpha}\right).
@@ -200,7 +200,7 @@ En bilatéral au niveau 5 %, le même repère convient : la probabilité de reje
 
 Pour **comparer deux groupes** indépendants de même taille, la variance de la différence est double : il faut $n \approx 16\,\frac{\sigma^2}{\delta^2}$ observations **par groupe**. C’est la formule des tests A/B.
 
-Pour une stratégie de ratio de Sharpe annuel $s$ sur $T$ années, la statistique de test vaut environ $\hat s \sqrt T$ (chapitre 9). Il faut donc $T \approx \frac{8}{s^2}$ années : 8 ans pour un ratio de 1, et 32 pour $0{,}5$. À avantage égal par pari, ce ratio croît comme la racine du nombre de paris indépendants par an. C’est pourquoi l’on préfère les stratégies qui en font beaucoup : leur avantage se vérifie plus vite.
+Le ratio de Sharpe annuel $s$ d’une stratégie est son gain moyen par an, au-delà de ce que rapporte un placement sans risque, divisé par l’écart type annuel de ce gain. Mesuré sur $T$ années, il a une erreur type d’environ $\frac{1}{\sqrt T}$ (chapitre 9) : la statistique de test vaut environ $\hat s \sqrt T$. Il faut donc $T \approx \frac{8}{s^2}$ années : 8 ans pour un ratio de 1, et 32 pour $0{,}5$. Le chapitre 6 trouvait 4 ans pour un ratio de 1 : il demandait seulement que le ratio attendu soit à 2 erreurs types de 0, ce qui ne laisse qu’une chance sur deux de passer le seuil. À avantage égal par pari, ce ratio croît comme la racine du nombre de paris indépendants par an. C’est pourquoi l’on préfère les stratégies qui en font beaucoup : leur avantage se vérifie plus vite.
 
 <Bloc genre="piege" titre="Un test peu puissant exagère">
 Si la puissance est faible, seuls les résultats chanceux passent le seuil. Supposons que le vrai effet soit de 1 erreur type, et que l’on ne retienne que $Z > 1{,}96$. Le test réussit dans 17 % des cas, et l’effet mesuré vaut alors en moyenne $2{,}5$ fois le vrai. Un résultat significatif sur un petit échantillon doit donc être revu **à la baisse**.
@@ -223,7 +223,7 @@ Sur $m$ tests, notons $R$ le nombre de rejets et $V$ le nombre de rejets à tort
 - Le **FDR** (*false discovery rate*) est $E\left[\frac{V}{\max(R, 1)}\right]$ : la proportion moyenne d’erreurs parmi les découvertes.
 </Bloc>
 
-Le premier convient si une seule erreur coûte cher, par exemple mettre une stratégie en production. Le second convient pour trier beaucoup de signaux, dont chacun sera vérifié ensuite.
+Le premier convient si une seule erreur coûte cher, par exemple mettre une stratégie en production, c’est-à-dire lui confier de l’argent réel. Le second convient pour trier beaucoup de **signaux** (des quantités calculées sur les données et censées prévoir les rendements), dont chacun sera vérifié ensuite.
 
 ### Contrôler la moindre erreur
 
@@ -262,6 +262,8 @@ Soit $m_0 \ge 1$ le nombre d’hypothèses nulles vraies. Considère la premièr
 3. Rejette les $k$ premières hypothèses, même si certaines dépassent leur propre seuil.
 </Bloc>
 
+Avec cinq p-values $0{,}001$, $0{,}045$, $0{,}05$, $0{,}07$ et $0{,}5$, et $q = 10\,\%$, les seuils $\frac km q$ sont $0{,}02$, $0{,}04$, $0{,}06$, $0{,}08$ et $0{,}10$. Le plus grand $k$ qui passe est 4 : on rejette les quatre premières, y compris la deuxième, qui dépasse son seuil. Holm, au niveau 10 %, s’arrête à la deuxième ($0{,}045 > \frac{0{,}10}{4}$) et n’en rejette qu’une.
+
 <Bloc genre="theoreme" titre="Garantie">
 Si les p-values des hypothèses nulles vraies sont uniformes, indépendantes entre elles et des autres, le FDR vaut exactement $\frac{m_0}{m}\,q \le q$.
 </Bloc>
@@ -293,11 +295,11 @@ Baisse la part de vraies stratégies à 1 % : au seuil habituel, les trois quart
 
 ### Le vrai nombre de tests
 
-La difficulté n’est pas la formule, mais $m$. Il faut compter **tout ce qui a été essayé** : les paramètres, les périodes, les actifs, les façons de nettoyer les données, et ce que tes collègues ont essayé avant toi. Essayer des analyses jusqu’à passer le seuil s’appelle le *p-hacking*.
+La difficulté n’est pas la formule, mais $m$. Il faut compter **tout ce qui a été essayé** : les paramètres, les périodes, les actifs (actions, devises, matières premières), les façons de nettoyer les données, et ce que tes collègues ont essayé avant toi. Essayer des analyses jusqu’à passer le seuil s’appelle le *p-hacking*.
 
 On peut aussi se tromper sans jamais lancer de second test : si l’analyse a été choisie **après** avoir vu les données, d’autres données auraient conduit à un autre choix. On parle de *garden of forking paths*.
 
-Harvey, Liu et Zhu (2016) ont étudié les centaines de « facteurs » publiés, ces caractéristiques censées expliquer les rendements des actions. Vu le nombre d’essais, ils proposent d’exiger d’un nouveau facteur une statistique supérieure à 3, et non à 2.
+Harvey, Liu et Zhu (2016) ont étudié les centaines de « facteurs » publiés, ces caractéristiques censées expliquer les rendements des actions. Vu le nombre d’essais, ils proposent d’exiger d’un nouveau facteur une statistique de test supérieure à 3, et non à 2.
 
 <Bloc genre="methode" titre="Tester la meilleure de m stratégies">
 Bonferroni est trop sévère si les stratégies se ressemblent. On peut simuler directement la loi du **maximum** sans avantage :
@@ -332,7 +334,7 @@ Tu testes chaque jour, et tu t’arrêtes dès que $\lvert z \rvert \ge 1{,}96$.
 Et cette probabilité tend vers 1 si l’on continue sans fin (chapitre 8). Trois solutions :
 
 - **Fixer la date à l’avance**, et ne décider qu’une fois.
-- **Prévoir les regards**, avec un seuil plus sévère à chacun. Bonferroni sur le nombre de regards convient, en restant prudent.
+- **Prévoir les regards**, avec un seuil plus sévère à chacun. Bonferroni sur le nombre de regards convient, mais il est plus sévère que nécessaire, car les regards successifs sont très corrélés.
 - **Utiliser un rapport de vraisemblance.** Le test qui rejette dès que $L_n \ge \frac1\alpha$ garde un niveau d’au plus $\alpha$, quel que soit le moment où l’on s’arrête (chapitre 8). Il faut que $H_0$ et $H_1$ soient deux lois fixées d’avance : si l’on estime l’effet sur les mêmes données pour maximiser $L_n$, la garantie disparaît.
 
 En ajoutant un seuil bas, pour abandonner quand les données favorisent $H_0$, on obtient le test **séquentiel** de Wald. À erreurs égales, il décide en moyenne plus vite qu’un test à taille fixe si $H_0$ ou $H_1$ est exactement vraie. Pour un effet entre les deux, il peut être plus long.
@@ -341,8 +343,8 @@ En ajoutant un seuil bas, pour abandonner quand les données favorisent $H_0$, o
 
 - **Des jours dépendants** : la formule habituelle sous-estime en général l’erreur type si les gains sont corrélés positivement. Corrige-la, ou travaille par blocs (chapitre 9).
 - **Des jours communs** : cent stratégies testées sur la même année partagent la même chance. Leurs résultats sont corrélés, et une bonne année les rend toutes « significatives » ensemble.
-- **Les absents** : si les données ne contiennent que les actions qui existent encore, les faillites ont disparu et tout paraît meilleur. C’est le **biais du survivant** (*survivorship bias*).
-- **La taille compte** : un avantage très significatif peut être plus petit que les coûts. Compare l’intervalle de confiance aux coûts, pas à zéro.
+- **Les absents** : si les données ne contiennent que les actions des sociétés qui existent encore, les faillites ont disparu et tout paraît meilleur. C’est le **biais du survivant** (*survivorship bias*).
+- **La taille compte** : un avantage très significatif peut être plus petit que les coûts de transaction (les commissions, et l’écart entre le prix auquel on achète et celui auquel on vend). Compare l’intervalle de confiance aux coûts, pas à zéro.
 - **La raison compte** : un résultat que tu sais expliquer avant de le voir part d’un meilleur a priori qu’une coïncidence trouvée par un ordinateur.
 
 ## La méthode à l’oral
@@ -363,6 +365,7 @@ En ajoutant un seuil bas, pour abandonner quand les données favorisent $H_0$, o
 | Français | Anglais |
 |---|---|
 | Hypothèse nulle, alternative | Null, alternative hypothesis |
+| Statistique de test | Test statistic |
 | Niveau | Significance level, size |
 | Puissance | Power |
 | Unilatéral, bilatéral | One-sided, two-sided |
@@ -370,11 +373,14 @@ En ajoutant un seuil bas, pour abandonner quand les données favorisent $H_0$, o
 | Test apparié | Paired test |
 | Test d’ajustement | Goodness-of-fit test |
 | Test de permutation | Permutation test |
+| Rapport de vraisemblance | Likelihood ratio |
+| Test séquentiel | Sequential test |
 | Tests multiples | Multiple testing |
 | Probabilité d’au moins une erreur | Family-wise error rate (FWER) |
 | Taux de fausses découvertes | False discovery rate (FDR) |
 | Chercher jusqu’à trouver | Data snooping, data dredging |
 | Biais du survivant | Survivorship bias |
+| Coûts de transaction | Transaction costs |
 | Échantillon jamais regardé | Holdout set |
 
 </div>

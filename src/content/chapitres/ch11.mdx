@@ -33,7 +33,7 @@ sources:
 ---
 import Croyance from '../../components/Croyance.astro';
 
-Un trader a gagné 12 de ses 20 premiers paris. Quelle est la probabilité qu’il soit meilleur que le hasard ? Le chapitre 10 ne répond pas à cette question : une p-value suppose l’absence d’avantage, elle n’en donne pas la probabilité. Pour répondre, il faut dire ce que l’on croyait **avant** de voir les données. C’est l’approche bayésienne, et c’est aussi le raisonnement quotidien d’un market maker : une opinion, une information, une nouvelle opinion.
+Un trader a gagné 12 de ses 20 premiers paris. Quelle est la probabilité qu’il soit meilleur que le hasard ? Le chapitre 10 ne répond pas à cette question : une p-value suppose l’absence d’avantage, elle n’en donne pas la probabilité. Pour répondre, il faut dire ce que l’on croyait **avant** de voir les données. C’est l’approche bayésienne, et c’est aussi le raisonnement quotidien d’un market maker, celui qui affiche en permanence un prix d’achat et un prix de vente : une opinion, une information, une nouvelle opinion.
 
 ## Le principe
 
@@ -117,9 +117,9 @@ $$
 $$
 
 <Bloc genre="exemple" titre="Le trader aux 12 paris gagnés sur 20">
-Avec un a priori uniforme, bêta$(1, 1)$, l’a posteriori est bêta$(13, 9)$ : moyenne 59 %, et une probabilité de 81 % que $p$ dépasse $\frac12$.
+Avec un a priori uniforme, bêta$(1, 1)$, l’a posteriori est bêta$(13, 9)$ : moyenne $\frac{13}{22} \approx 59\,\%$, et une probabilité de 81 % que $p$ dépasse $\frac12$ (calcul numérique). La p-value unilatérale du chapitre 10, elle, vaut 25 % : c’est la probabilité de gagner au moins 12 paris sur 20 si $p = \frac12$, pas celle que $p$ dépasse $\frac12$.
 
-Mais peu de traders sont loin de 50 %. Avec l’a priori bêta$(10, 10)$, l’a posteriori est bêta$(22, 18)$ : moyenne 55 %, et 74 % de chances que $p$ dépasse $\frac12$. Ici, l’a priori pèse exactement autant que les 20 paris.
+Mais peu de traders sont loin de 50 %. Avec l’a priori bêta$(10, 10)$, centré sur 50 % avec un écart type de 11 points, l’a posteriori est bêta$(22, 18)$ : moyenne 55 %, et 74 % de chances que $p$ dépasse $\frac12$. Ici, l’a priori pèse exactement autant que les 20 paris.
 </Bloc>
 
 Choisis l’a priori et les données. Les trois courbes montrent la croyance de départ, la vraisemblance et le résultat :
@@ -197,14 +197,14 @@ Pour le trader et l’a priori bêta$(10, 10)$, cet intervalle va de 40 % à 70 
 
 ### Décider, ce n’est pas estimer
 
-Pour choisir une action, calcule le gain moyen de chacune sous l’a posteriori, puis prends la meilleure. Un pari qui rapporte 1 si $p > \frac12$ et coûte 5 sinon se refuse avec une probabilité de 74 %, car $0{,}74 - 5 \times 0{,}26 < 0$.
+Pour choisir une action, calcule le gain moyen de chacune sous l’a posteriori, puis prends la meilleure. Un pari qui rapporte 1 si $p > \frac12$ et coûte 5 sinon se refuse, même si $p > \frac12$ a une probabilité de 74 % : le gain moyen est $0{,}74 - 5 \times 0{,}26 = -0{,}56$.
 
 L’information a aussi une valeur. Tester une stratégie incertaine peut valoir la peine même si elle paraît un peu moins bonne que la stratégie connue, car on pourra la garder si elle marche et l’abandonner sinon. C’est le compromis entre **explorer** et **exploiter**. Une règle simple, l’**échantillonnage de Thompson**, tire une valeur dans l’a posteriori de chaque stratégie et joue celle qui a tiré la plus grande.
 
 ## Choisir l’a priori
 
 - **La fréquence de base.** Demande d’abord ce que valent les cas semblables : la plupart des stratégies testées n’ont pas d’avantage net.
-- **Un a priori peu informatif.** Il exclut les valeurs absurdes et laisse parler les données pour le reste. Pour une stratégie qui garde ses positions plusieurs jours, un ratio de Sharpe annuel de 10 mérite un poids très faible.
+- **Un a priori peu informatif.** Il exclut les valeurs absurdes et laisse parler les données pour le reste. Pour une stratégie qui garde ses **positions** (ce qu’elle a acheté ou vendu) plusieurs jours, un ratio de Sharpe annuel de 10 mérite un poids très faible : elle fait trop peu de paris indépendants par an pour l’atteindre (chapitre 10).
 - **Un contrôle du modèle.** Simule de nouvelles données avec l’a posteriori et compare-les aux vraies (*posterior predictive check*). En finance, la vraisemblance est souvent plus fausse que l’a priori : queues trop fines, jours supposés indépendants.
 - **Une analyse de sensibilité.** Refais le calcul avec un a priori optimiste et un autre sceptique. Si la décision change, les données ne suffisent pas : dis-le.
 
@@ -240,7 +240,7 @@ Avec beaucoup de données, deux personnes d’a priori différents finissent don
 
 ## Rétrécir
 
-Tu mesures les ratios de Sharpe de $m$ stratégies. Chaque mesure $X_i$ suit $\mathcal N(\theta_i, s^2)$, avec $s$ connu et des erreurs **indépendantes** d’une stratégie à l’autre. Si les vraies valeurs $\theta_i$ sont elles aussi indépendantes, de loi $\mathcal N(\mu, \tau^2)$, la meilleure estimation de chacune est
+Tu mesures les ratios de Sharpe de $m$ stratégies (gain moyen annuel divisé par son écart type, chapitre 6). Chaque mesure $X_i$ suit $\mathcal N(\theta_i, s^2)$, avec $s$ connu et des erreurs **indépendantes** d’une stratégie à l’autre. Si les vraies valeurs $\theta_i$ sont elles aussi indépendantes, de loi $\mathcal N(\mu, \tau^2)$, la meilleure estimation de chacune est
 
 $$
 \mu + \frac{\tau^2}{\tau^2 + s^2}\,(X_i - \mu).
@@ -249,7 +249,7 @@ $$
 Toutes les mesures sont tirées vers le centre, et les plus extrêmes bougent le plus. C’est la **régression vers la moyenne**.
 
 <Bloc genre="exemple" titre="Un beau backtest">
-Supposons que les vrais ratios annuels suivent $\mathcal N(0,\ 0{,}5^2)$. Un ratio mesuré sur $T$ années a une erreur type d’environ $\frac{1}{\sqrt T}$. On garde donc la fraction $\frac{0{,}25}{0{,}25 + 1/T}$ de la mesure :
+Un **backtest** est la simulation d’une stratégie sur des données passées. Supposons que les vrais ratios annuels suivent $\mathcal N(0,\ 0{,}5^2)$. Un ratio mesuré sur $T$ années a une erreur type d’environ $\frac{1}{\sqrt T}$. On garde donc la fraction $\frac{\tau^2}{\tau^2 + s^2} = \frac{0{,}25}{0{,}25 + 1/T}$ de la mesure :
 
 <div class="defile">
 
@@ -274,7 +274,7 @@ $$
 Les autres stratégies renseignent ainsi sur chacune d’elles. Ce raccourci oublie l’incertitude sur $\mu$ et $\tau$, ce qui compte si $m$ est petit. Et si les erreurs sont corrélées positivement, par exemple parce que les stratégies ont vécu le même marché, cette soustraction sous-estime $\tau^2$.
 
 <Bloc genre="theoreme" titre="James-Stein">
-Soit $X_i$ de lois $\mathcal N(\theta_i, s^2)$, indépendantes, pour $i = 1, \dots, m$ avec $m \ge 3$. Quelles que soient les valeurs **fixes** $\theta_i$, l’estimateur
+Soient $X_i$ de lois $\mathcal N(\theta_i, s^2)$, indépendantes, pour $i = 1, \dots, m$ avec $m \ge 3$. Quelles que soient les valeurs **fixes** $\theta_i$, l’estimateur
 
 $$
 \left(1 - \frac{(m-2)\,s^2}{\sum_j X_j^2}\right) X_i
@@ -308,7 +308,7 @@ Si les couples $(\theta_i, X_i)$ sont indépendants et si l’a priori est le bo
 La malédiction du vainqueur n’a pas disparu : le rétrécissement l’a déjà corrigée. Mais tout repose sur l’a priori. S’il est trop large ($\tau$ trop grand), on ne rétrécit pas assez : la meilleure stratégie est surestimée, et d’autant plus que l’on en a essayé beaucoup.
 
 <Bloc genre="exemple" titre="Black-Litterman en une phrase">
-Pour construire un portefeuille, Black et Litterman (1992) prennent comme a priori les rendements attendus qui justifieraient le portefeuille du marché, puis traitent les opinions du gérant comme des observations bruitées. Le calcul est celui de la normale, avec des matrices. Le chapitre 20 y reviendra.
+Un portefeuille est une répartition de capital entre des actifs. Pour la choisir, il faut les rendements attendus de chaque actif, et le chapitre 9 a montré qu’on les estime très mal : les moyennes passées donnent des portefeuilles extrêmes. Black et Litterman (1992) prennent donc comme a priori les rendements attendus qui justifieraient le **portefeuille du marché**, celui qui détient chaque actif en proportion de sa valeur totale en bourse. Ils traitent ensuite les opinions du gérant, celui qui décide de la répartition, comme des observations bruitées. Le calcul est celui de la normale, avec des matrices. Le chapitre 20 y reviendra.
 </Bloc>
 
 ## Comparer deux modèles
@@ -326,7 +326,7 @@ La cote a posteriori est la cote a priori multipliée par $B_{10}$.
 C’est la formule du chapitre 2, où le rapport de vraisemblance devient une moyenne. Un modèle souple qui aurait pu expliquer n’importe quoi répartit sa probabilité sur beaucoup de résultats, et en donne peu à celui qui s’est produit. La complexité est donc pénalisée d’elle-même.
 
 <Bloc genre="theoreme" titre="Une moyenne est-elle nulle ?">
-La statistique $Z$ d’une moyenne de $n$ valeurs normales d’écart type $\sigma$ teste $H_0 : \mu = 0$ contre $H_1 : \mu \sim \mathcal N(0, \tau^2)$. Avec $r = \frac{n\tau^2}{\sigma^2}$,
+La statistique $Z = \frac{\bar x \sqrt n}{\sigma}$ d’une moyenne de $n$ valeurs normales d’écart type $\sigma$ connu teste $H_0 : \mu = 0$ contre $H_1 : \mu \sim \mathcal N(0, \tau^2)$. Avec $r = \frac{n\tau^2}{\sigma^2}$,
 
 $$
 B_{10} = \frac{1}{\sqrt{1 + r}}\, \exp\left(\frac{z^2}{2} \cdot \frac{r}{1 + r}\right).
@@ -334,7 +334,7 @@ $$
 </Bloc>
 
 <Preuve>
-$Z$ suit $\mathcal N(0, 1)$ sous $H_0$ et $\mathcal N(0, 1 + r)$ sous $H_1$. $B_{10}$ est le rapport des deux densités en $z$.
+$Z$ suit $\mathcal N(0, 1)$ sous $H_0$. Sous $H_1$, $Z$ suit $\mathcal N\left(\frac{\mu\sqrt n}{\sigma}, 1\right)$ sachant $\mu$, et $\frac{\mu\sqrt n}{\sigma}$ a pour variance $r$ : $Z$ suit donc $\mathcal N(0, 1 + r)$. $B_{10}$ est le rapport des deux densités en $z$.
 </Preuve>
 
 Prenons $z = 1{,}96$, juste significatif à 5 %, et deux hypothèses aussi probables au départ :
@@ -399,7 +399,7 @@ L’**échantillonnage de Gibbs** tire chaque paramètre tour à tour, sachant l
 
 ## Suivre une quantité qui bouge
 
-Jusqu’ici, $\theta$ ne changeait pas. Mais la juste valeur d’un actif bouge pendant que tu l’estimes.
+Jusqu’ici, $\theta$ ne changeait pas. Mais la juste valeur d’un actif, le prix auquel tu serais indifférent entre l’acheter et le vendre, bouge pendant que tu l’estimes. Tu ne la vois pas : tu vois des prix échangés, qui s’en écartent un peu à chaque fois.
 
 <Bloc genre="definition" titre="Le modèle le plus simple">
 À chaque date, une valeur cachée $X_t$ bouge, puis tu la mesures avec du bruit :
@@ -429,9 +429,9 @@ $$
 M = \frac{Q + \sqrt{Q^2 + 4QR}}{2}.
 $$
 
-Avec un gain constant, l’estimation est une **moyenne exponentielle** des observations : $m_t = (1 - K)\,m_{t-1} + K\,Y_t$. Le modèle dit donc quel poids choisir. Si $Q$ est petit devant $R$, $K \approx \sqrt{Q/R}$.
+Avec un gain constant, l’estimation est une **moyenne exponentielle** des observations : $m_t = (1 - K)\,m_{t-1} + K\,Y_t$. Le modèle dit donc quel poids choisir. Si $Q$ est petit devant $R$, $M \approx \sqrt{QR}$ et $K \approx \sqrt{Q/R}$. Avec $Q = 0{,}01$ et $R = 1$, $M \approx 0{,}105$ et $K \approx 0{,}095$ : chaque nouveau prix ne compte que pour un dixième.
 
-Le cas général remplace ces nombres par des matrices, avec le même raisonnement. Si les bruits ne sont pas normaux, le filtre reste le meilleur parmi les estimateurs **linéaires** (à variances égales), mais un saut du prix ou une mesure aberrante peut le tromper. En pratique, $Q$ et $R$ sont inconnus et se calibrent par maximum de vraisemblance. Le chapitre 13 y reviendra pour les séries temporelles.
+Le cas général remplace ces nombres par des matrices, avec le même raisonnement. Si les bruits ne sont pas normaux, le filtre reste le meilleur parmi les estimateurs **linéaires** (à variances égales), mais un saut du prix ou une mesure aberrante peut le tromper. En pratique, $Q$ et $R$ sont inconnus et se calibrent par maximum de vraisemblance. Le chapitre 13 retrouvera ce modèle, une marche aléatoire observée avec un bruit de mesure, parmi les séries temporelles.
 
 ## La méthode à l’oral
 
@@ -450,6 +450,7 @@ Le cas général remplace ces nombres par des matrices, avec le même raisonneme
 
 | Français | Anglais |
 |---|---|
+| A priori, a posteriori | Prior, posterior |
 | A priori conjugué | Conjugate prior |
 | Vraisemblance marginale | Marginal likelihood, evidence |
 | Loi prédictive a posteriori | Posterior predictive distribution |
@@ -460,7 +461,12 @@ Le cas général remplace ces nombres par des matrices, avec le même raisonneme
 | Modèle hiérarchique | Hierarchical model |
 | Bayes empirique | Empirical Bayes |
 | Rétrécissement | Shrinkage |
+| Régression vers la moyenne | Regression to the mean |
+| Backtest | Backtest |
+| Portefeuille du marché | Market portfolio |
 | Explorer, exploiter | Exploration, exploitation |
+| Échantillonnage de Thompson | Thompson sampling |
+| Tirages pondérés | Importance sampling |
 | Taille effective | Effective sample size |
 | Filtre de Kalman, gain | Kalman filter, Kalman gain |
 

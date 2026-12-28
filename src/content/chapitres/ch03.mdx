@@ -40,7 +40,10 @@ import Poisson from '../../components/Poisson.astro';
 Une variable aléatoire réelle $X$ associe un nombre $X(\omega)$ à chaque issue $\omega \in \Omega$. Elle est **discrète** si elle prend ses valeurs dans un ensemble fini ou dénombrable. Sa **loi** est alors décrite par ses probabilités ponctuelles (*probability mass function*, PMF) :
 
 $$
-p_X(x) = P(X = x), \qquad p_X(x) \ge 0, \qquad \sum_x p_X(x) = 1.
+\begin{gathered}
+p_X(x) = P(X = x), \\[.4em]
+p_X(x) \ge 0, \qquad \sum_x p_X(x) = 1.
+\end{gathered}
 $$
 </Bloc>
 
@@ -50,7 +53,7 @@ La **fonction de répartition** (*cumulative distribution function*, CDF) est $F
 Soit $M$ le plus grand des deux résultats. On pourrait compter les cas $M = k$, mais la répartition va plus vite et se généralise à $n$ dés : $M \le k$ signifie que **les deux** dés sont inférieurs ou égaux à $k$, donc $P(M \le k) = (k/6)^2$ pour $k = 1, \dots, 6$. On en déduit $P(M = k) = \frac{k^2 - (k-1)^2}{36} = \frac{2k - 1}{36}$.
 </Bloc>
 
-Retiens le réflexe : **maximum, pense à $P(M \le k)$ ; minimum, pense à $P(m \ge k)$**.
+Retiens le réflexe : **maximum, pense à $P(M \le k)$ ; minimum, pense à $P(m \ge k)$**. Le minimum $m$ est au moins égal à $k$ quand **tous** les dés le sont : pour deux dés, $P(m \ge k) = \left(\frac{7-k}{6}\right)^2$.
 
 <Bloc genre="piege" titre="Même loi ne veut pas dire égales">
 Lance une pièce équilibrée. Soit $X = 1$ pour face et $0$ pour pile, et $Y = 1 - X$. Les deux variables ont exactement la même loi, et pourtant elles ne sont **jamais** égales.
@@ -133,16 +136,19 @@ Avec 23 personnes, le nombre moyen de paires ayant le même anniversaire est $\b
 Deux propriétés servent souvent :
 
 - **Somme.** Si $X$ et $Y$ sont indépendantes, de lois de Poisson de paramètres $\lambda$ et $\mu$, alors $X + Y$ suit une loi de Poisson de paramètre $\lambda + \mu$.
-- **Tri** (*thinning*). Le nombre d’ordres suit une loi de Poisson$(\lambda)$, et chaque ordre est un achat avec probabilité $p$, indépendamment du reste. Alors le nombre d’achats suit une loi de Poisson$(\lambda p)$, le nombre de ventes une loi de Poisson$(\lambda q)$, et ces deux nombres sont **indépendants**.
+- **Tri** (*thinning*). Un **ordre** est une instruction d’acheter ou de vendre, envoyée au marché. Le nombre d’ordres reçus pendant une minute suit une loi de Poisson$(\lambda)$, et chaque ordre est un achat avec probabilité $p$, indépendamment du reste. Alors le nombre d’achats suit une loi de Poisson$(\lambda p)$, le nombre de ventes une loi de Poisson$(\lambda q)$, et ces deux nombres sont **indépendants**.
 
 <Preuve titre="Preuve du tri">
 Pour observer $i$ achats et $j$ ventes, il faut $i + j$ ordres, puis $i$ achats parmi eux :
 
 $$
-e^{-\lambda} \frac{\lambda^{i+j}}{(i+j)!} \binom{i+j}{i} p^i q^j = \left(e^{-\lambda p} \frac{(\lambda p)^i}{i!}\right) \left(e^{-\lambda q} \frac{(\lambda q)^j}{j!}\right).
+\begin{aligned}
+& e^{-\lambda} \frac{\lambda^{i+j}}{(i+j)!} \binom{i+j}{i} p^i q^j \\[.4em]
+&= e^{-\lambda p} \frac{(\lambda p)^i}{i!} \times e^{-\lambda q} \frac{(\lambda q)^j}{j!}.
+\end{aligned}
 $$
 
-La probabilité jointe se factorise : c’est exactement l’indépendance, et l’on lit les deux lois.
+On a utilisé $\binom{i+j}{i} = \frac{(i+j)!}{i!\,j!}$, $\lambda^{i+j} = \lambda^i \lambda^j$ et $e^{-\lambda} = e^{-\lambda p}\, e^{-\lambda q}$, puisque $p + q = 1$. La probabilité jointe se factorise : c’est exactement l’indépendance, et l’on lit les deux lois.
 </Preuve>
 
 Cette indépendance surprend. Elle est propre à la loi de Poisson : avec un nombre d’ordres **fixé**, plus d’achats impliquerait moins de ventes. C’est un modèle : en pratique, les ordres arrivent souvent par grappes.
@@ -161,7 +167,7 @@ $$
 Si $X \ge 0$, on garde la même formule, en acceptant la valeur $+\infty$.
 </Bloc>
 
-C’est la moyenne des valeurs, pondérée par leurs probabilités. Pour un jeu, c’est la **valeur juste** (*fair value*) : le prix qui rend le jeu neutre en moyenne. Si tu paies moins, ton **avantage** (*edge*) est la différence.
+C’est la moyenne des valeurs, pondérée par leurs probabilités. Pour un jeu, c’est la **valeur juste** (*fair value*) : le prix qui rend le jeu neutre en moyenne. Si tu paies moins, ton **avantage** (*edge*) est la différence : un jeu qui vaut $3{,}5$ et que tu paies 3 te rapporte $0{,}5$ en moyenne par partie.
 
 <Bloc genre="theoreme" titre="Formule des queues">
 Si $X$ est à valeurs dans $\{0, 1, 2, \dots\}$, alors $E[X] = \sum_{k \ge 1} P(X \ge k)$.
@@ -183,7 +189,7 @@ Si $\sum_x |g(x)|\,P(X = x) < \infty$, alors $E[g(X)] = \sum_x g(x)\, P(X = x)$.
 En général, $E[g(X)] \ne g(E[X])$. Si $g$ est **convexe**, l’inégalité de Jensen donne $E[g(X)] \ge g(E[X])$, dès que ces espérances existent.
 </Bloc>
 
-Exemple parlant pour la suite : un actif vaudra 90 ou 110, avec probabilité $1/2$ chacun. Un contrat paie $\max(S - 100, 0)$. À la valeur moyenne de l’actif, 100, il paierait 0. Mais sa valeur moyenne est $\frac12 \times 10 + \frac12 \times 0 = 5$. Ce contrat est un **call**, et c’est l’incertitude qui lui donne ici toute sa valeur. Le chapitre 15 part de là.
+Exemple parlant pour la suite : un actif (une action, par exemple) vaudra $S = 90$ ou $S = 110$ dans un an, avec probabilité $1/2$ chacun. Un contrat donne le droit, sans l’obligation, de l’acheter à 100 à cette date. Si l’actif vaut 110, tu l’achètes 100 et tu gagnes 10 ; s’il vaut 90, tu n’utilises pas ton droit. Le contrat paie donc $\max(S - 100, 0)$. À la valeur moyenne de l’actif, 100, il paierait 0. Mais sa valeur moyenne est $\frac12 \times 10 + \frac12 \times 0 = 5$ : la fonction $s \mapsto \max(s - 100, 0)$ est convexe, et c’est Jensen. Ce contrat est une option d’achat, ou **call**, et c’est l’incertitude qui lui donne ici toute sa valeur. Le chapitre 15 part de là.
 
 ## La linéarité, sans condition
 
@@ -218,16 +224,22 @@ Cette égalité banale transforme un problème de comptage en une somme de proba
 </Bloc>
 
 <Bloc genre="exemple" titre="Des lieux d’exécution vides">
-Dix ordres sont envoyés chacun vers une plateforme choisie au hasard parmi 5, indépendamment. Combien de plateformes ne reçoivent rien, en moyenne ? La plateforme $i$ reste vide avec probabilité $(4/5)^{10}$. Donc $E[N] = 5 \times (4/5)^{10} \approx 0{,}54$. Trouver la loi de $N$ demanderait une inclusion-exclusion.
+Une même action peut s’échanger sur plusieurs plateformes (des bourses concurrentes). Dix ordres sont envoyés chacun vers une plateforme choisie au hasard parmi 5, indépendamment. Combien de plateformes ne reçoivent rien, en moyenne ? La plateforme $i$ reste vide si les dix ordres vont ailleurs, donc avec probabilité $(4/5)^{10}$. Donc $E[N] = 5 \times (4/5)^{10} \approx 0{,}54$. Trouver la loi de $N$ demanderait une inclusion-exclusion.
 </Bloc>
 
 ### Découper un temps d’attente
 
-La même idée s’applique aux durées. Tu tires au hasard, avec remise, l’une de $n$ vignettes. Combien de tirages faut-il pour les avoir toutes ? C’est le **collectionneur** (*coupon collector*). Quand il te manque $k$ vignettes, un tirage en apporte une nouvelle avec probabilité $k/n$, ce qui prend $n/k$ tirages en moyenne. On additionne :
+La même idée s’applique aux durées. Tu tires au hasard, avec remise, l’une de $n$ vignettes. Combien de tirages faut-il pour les avoir toutes ? C’est le **collectionneur** (*coupon collector*). Quand il te manque $k$ vignettes, un tirage en apporte une nouvelle avec probabilité $k/n$ : l’attente de la suivante est géométrique, et prend $n/k$ tirages en moyenne. On additionne :
 
 $$
-E[T] = \frac nn + \frac n{n-1} + \dots + \frac n1 = n\left(1 + \frac12 + \dots + \frac1n\right) \approx n (\ln n + 0{,}577).
+\begin{aligned}
+E[T] &= \frac nn + \frac n{n-1} + \dots + \frac n1 \\[.4em]
+&= n\left(1 + \frac12 + \dots + \frac1n\right) \\[.4em]
+&\approx n (\ln n + 0{,}577).
+\end{aligned}
 $$
+
+Pour $n = 6$, les six faces d’un dé : $6 \times 2{,}45 = 14{,}7$ lancers.
 
 ### Une moyenne prouve une existence
 
@@ -247,7 +259,7 @@ et l’écart type est $\sigma_X = \sqrt{\operatorname{Var}(X)}$. Il s’exprime
 
 Trois règles :
 
-- $\operatorname{Var}(aX + b) = a^2 \operatorname{Var}(X)$. Doubler une position multiplie la variance par 4 et l’écart type par 2.
+- $\operatorname{Var}(aX + b) = a^2 \operatorname{Var}(X)$. Doubler une position (la quantité que tu détiens d’un actif) multiplie la variance par 4 et l’écart type par 2.
 - Si $X$ et $Y$ sont **indépendantes**, $\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)$. Sans indépendance, il faut ajouter un terme de covariance (chapitre 5).
 - Si $X$ et $Y$ sont indépendantes, $\operatorname{Var}(X - Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)$ aussi : les variances s’ajoutent, même pour une différence.
 
@@ -258,10 +270,13 @@ Pour $n$ paris i.i.d. d’espérance $\mu$ et d’écart type $\sigma$, le gain 
 Pour $N = \sum_i \mathbf 1_{A_i}$, le produit $N(N-1)$ compte les **couples ordonnés** d’événements distincts réalisés. Donc
 
 $$
-E[N(N-1)] = \sum_{i \ne j} P(A_i \cap A_j), \qquad \operatorname{Var}(N) = E[N(N-1)] + E[N] - E[N]^2.
+\begin{gathered}
+E[N(N-1)] = \sum_{i \ne j} P(A_i \cap A_j), \\[.4em]
+\operatorname{Var}(N) = E[N(N-1)] + E[N] - E[N]^2.
+\end{gathered}
 $$
 
-Pour les plateformes vides, deux plateformes données le sont ensemble avec probabilité $(3/5)^{10}$. Donc $E[N(N-1)] = 20 \times (3/5)^{10} \approx 0{,}121$, et $\operatorname{Var}(N) \approx 0{,}121 + 0{,}537 - 0{,}288 = 0{,}370$.
+La seconde égalité vient de $E[N^2] = E[N(N-1)] + E[N]$. Pour les plateformes vides, deux plateformes données le sont ensemble avec probabilité $(3/5)^{10}$, et il y a $5 \times 4 = 20$ couples ordonnés. Donc $E[N(N-1)] = 20 \times (3/5)^{10} \approx 0{,}121$, et $\operatorname{Var}(N) \approx 0{,}121 + 0{,}537 - 0{,}288 = 0{,}370$.
 
 ## Une équation sur la première étape
 
@@ -274,7 +289,7 @@ $$
 m = 1 + \tfrac56 m + \tfrac16 a, \qquad a = 1 + \tfrac56 m + \tfrac16 \times 0.
 $$
 
-On substitue : $\frac1{36} m = \frac76$, donc $m = 42$. C’est $6 + 36$, et non $36$ : après un 6 isolé suivi d’un échec, il faut tout recommencer.
+Chaque lancer coûte 1, puis on se retrouve dans l’un des deux états. On substitue $a$ dans la première équation : $m = \frac76 + \frac{35}{36} m$, soit $\frac1{36} m = \frac76$, donc $m = 42$. C’est $6 + 36$, et non $36$ : après un 6 isolé suivi d’un échec, il faut tout recommencer.
 </Bloc>
 
 Avant de résoudre, assure-toi que l’espérance est **finie** : sinon l’équation $m = \dots$ peut n’avoir que des solutions trompeuses. Ici, chaque bloc de deux lancers réussit avec probabilité $1/36$, indépendamment des autres blocs, donc l’attente est dominée par deux fois une variable géométrique.
@@ -303,16 +318,16 @@ Si le jeu n’a pas de fin fixée, il n’y a pas de dernière étape. Cherche a
 
 L’espérance donne le centre de ta fourchette. Elle ne dit ni combien miser, ni si le jeu est raisonnable.
 
-**Elle peut être infinie.** On lance une pièce équilibrée jusqu’au premier face, au lancer $k$, et tu reçois $2^k$ euros. L’espérance est $\sum_k 2^{-k}\, 2^k = 1 + 1 + \dots = +\infty$. Personne ne paierait pourtant une fortune : c’est le **paradoxe de Saint-Pétersbourg**. Une réponse concrète : aucune contrepartie ne peut payer sans limite. Si le gain est plafonné à $2^{20} \approx 1$ million d’euros, le jeu ne vaut plus que $20 + 1 = 21$ euros.
+**Elle peut être infinie.** On lance une pièce équilibrée jusqu’au premier face, au lancer $k$, et tu reçois $2^k$ euros. L’espérance est $\sum_k 2^{-k}\, 2^k = 1 + 1 + \dots = +\infty$. Personne ne paierait pourtant une fortune : c’est le **paradoxe de Saint-Pétersbourg**. Une réponse concrète : aucune contrepartie (celui qui est en face de toi et te paie) ne peut payer sans limite. Si le gain est plafonné à $2^{20} \approx 1$ million d’euros, les 20 premiers termes valent toujours 1 chacun, et tous les suivants réunis valent $2^{20} \times P(k > 20) = 1$ : le jeu ne vaut plus que $20 + 1 = 21$ euros.
 
-**Elle n’est pas la valeur typique.** Un placement gagne 50 % ou perd 40 % chaque année, avec probabilité $1/2$, indépendamment, et l’on réinvestit tout. Le rendement moyen est de $+5\,\%$ par an. Mais une bonne et une mauvaise année multiplient le capital par $1{,}5 \times 0{,}6 = 0{,}9$. Après 20 ans, le capital **moyen** est multiplié par $1{,}05^{20} \approx 2{,}65$, alors que le capital **médian** l’est par $0{,}9^{10} \approx 0{,}35$. Quelques trajectoires très chanceuses tirent la moyenne. Le chapitre 16 en déduit combien miser.
+**Elle n’est pas la valeur typique.** Un placement gagne 50 % ou perd 40 % chaque année, avec probabilité $1/2$, indépendamment, et l’on réinvestit tout. Le rendement moyen est de $+5\,\%$ par an. Mais une bonne et une mauvaise année multiplient le capital par $1{,}5 \times 0{,}6 = 0{,}9$. Après 20 ans, le capital **moyen** est multiplié par $1{,}05^{20} \approx 2{,}65$, alors que le capital **médian**, celui qu’une trajectoire sur deux dépasse, l’est par $0{,}9^{10} \approx 0{,}35$ : l’issue médiane compte 10 bonnes années et 10 mauvaises. Quelques trajectoires très chanceuses tirent la moyenne. Le chapitre 16 en déduit combien miser.
 
 **Elle dépend de la façon d’échantillonner.** Une école a deux classes, de 10 et 90 élèves. La taille moyenne des classes est 50. Mais si l’on interroge un élève au hasard, la taille moyenne de **sa** classe est $\frac{10 \times 10 + 90 \times 90}{100} = 82$ : les grandes classes sont surreprésentées.
 
 <Bloc genre="methode" titre="« Make me a market »">
 1. **Valeur juste** : calcule l’espérance, souvent par linéarité.
 2. **Écart type** : il mesure ce que tu risques sur une seule réalisation.
-3. **Fourchette** : un prix d’achat (*bid*) sous la valeur juste et un prix de vente (*ask*) au-dessus, d’autant plus écartés que l’incertitude ou l’information possible de l’autre est grande.
+3. **Fourchette** : un prix auquel tu acceptes d’acheter (*bid*), sous la valeur juste, et un prix auquel tu acceptes de vendre (*ask*), au-dessus. L’autre choisit le sens de la transaction : l’écart est ta marge. Il est d’autant plus large que l’incertitude ou l’information possible de l’autre est grande.
 4. **Après une transaction** : demande-toi ce qu’elle t’apprend (chapitre 2), puis ajuste.
 </Bloc>
 
@@ -338,11 +353,16 @@ L’espérance donne le centre de ta fourchette. Elle ne dit ni combien miser, n
 | Espérance | Expectation, expected value (EV) |
 | Indicatrice | Indicator |
 | Formule de transfert | Law of the unconscious statistician (LOTUS) |
-| Écart type | Standard deviation |
+| Variance, écart type | Variance, standard deviation |
+| Indépendantes et de même loi | Independent and identically distributed (i.i.d.) |
+| Tri d’une loi de Poisson | Poisson thinning |
 | Tirage sans remise | Sampling without replacement |
 | Absence de mémoire | Memoryless property |
 | Collectionneur de vignettes | Coupon collector |
 | Arrêt optimal | Optimal stopping |
 | Valeur juste, avantage | Fair value, edge |
+| Option d’achat | Call option |
+| Prix d’achat, prix de vente | Bid, ask |
+| Contrepartie | Counterparty |
 
 </div>

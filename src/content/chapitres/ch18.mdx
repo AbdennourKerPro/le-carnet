@@ -30,17 +30,19 @@ import Arbre from '../../components/Arbre.astro';
 
 Deux actions valent 100 et ont la même volatilité. L’une monte de 20 % par an en moyenne, l’autre de 2 %. Laquelle a le call le plus cher ? La réponse de Black, Scholes et Merton est : **aucune**, leurs prix sont égaux. Ce chapitre explique ce résultat trois fois, dans un arbre, avec une équation, puis avec une probabilité. Si tu peux raconter les trois, tu es prêt pour la plupart des questions.
 
+La **volatilité** $\sigma$ d’une action est l’écart type de son rendement sur un an. Comme les variances s’ajoutent dans le temps (chapitre 4), l’écart type sur une durée $T$, en années, est $\sigma\sqrt T$ : avec $\sigma = 20\,\%$, un mouvement typique est de 20 % en un an et de 10 % en un trimestre.
+
 ## Un pas d’arbre
 
 Une action vaut $S$. À la prochaine date, elle vaudra $uS$ ou $dS$, avec $d < u$. Un placement sans risque multiplie l’argent par $R$ sur la période. L’option paiera $V_u$ ou $V_d$.
 
-Achète $\Delta$ actions et place $B$ sans risque. Pour obtenir exactement $V_u$ ou $V_d$, il faut résoudre deux équations à deux inconnues :
+Achète $\Delta$ actions et place $B$ sans risque (si $B$ est négatif, tu empruntes). Pour obtenir exactement $V_u$ ou $V_d$, il faut $\Delta uS + BR = V_u$ et $\Delta dS + BR = V_d$, deux équations à deux inconnues :
 
 $$
 \Delta = \frac{V_u - V_d}{(u - d)S}, \qquad B = \frac{V_u - \Delta u S}{R}.
 $$
 
-Ce portefeuille **réplique** l’option. Il a donc le même prix, sinon il y a un arbitrage.
+Ce portefeuille **réplique** l’option. Il a donc le même prix, $V = \Delta S + B$, sinon il y a un arbitrage : on vendrait le plus cher des deux pour acheter l’autre.
 
 <Bloc genre="theoreme" titre="Prix dans un arbre">
 Si $d < R < u$, le prix de l’option est
@@ -54,27 +56,27 @@ $$
 En remplaçant, $V = \Delta S + B = \Delta S\left(1 - \frac uR\right) + \frac{V_u}{R}$. En reportant $\Delta$, le coefficient de $V_u$ est $\frac1R \cdot \frac{R - d}{u - d}$ et celui de $V_d$ est $\frac1R \cdot \frac{u - R}{u - d}$.
 </Preuve>
 
-Le nombre $q$ est entre 0 et 1, et sous cette probabilité l’action rapporte en moyenne le taux sans risque. On l’appelle la probabilité **risque-neutre**. Ce n’est pas une prévision : la vraie probabilité de hausse n’a **jamais servi**, car la réplication marche dans les deux cas.
+La condition $d < R < u$ est celle de l’absence d’arbitrage : si $R \ge u$, le placement ferait toujours au moins aussi bien que l’action, et si $R \le d$, l’inverse. Le nombre $q$ est alors entre 0 et 1, et sous cette probabilité l’action rapporte en moyenne le taux sans risque : $quS + (1 - q)dS = RS$. On l’appelle la probabilité **risque-neutre**. Ce n’est pas une prévision : la vraie probabilité de hausse n’a **jamais servi**, car la réplication marche dans les deux cas.
 
 <Bloc genre="exemple" titre="Un call en un pas">
 L’action vaut 100, puis 125 ou 80, avec un taux nul. $q = \frac{20}{45} = \frac49$. Le call de strike 100 vaut $\frac49 \times 25 \approx 11{,}11$. On le réplique avec $\frac{25}{45} = \frac59$ d’action et un emprunt de $44{,}44$.
 
-Quelqu’un te dit que l’action montera 9 fois sur 10 ? Le call vaut toujours $11{,}11$. Si le marché le vend 15, tu le vends, tu achètes $\frac59$ d’action, et tu gagnes $3{,}89$ dans tous les cas.
+Quelqu’un te dit que l’action montera 9 fois sur 10 ? Le call vaut toujours $11{,}11$. Si quelqu’un le paie 15, tu le lui vends, tu achètes $\frac59$ d’action en empruntant $44{,}44$, et tu gardes $15 - 11{,}11 = 3{,}89$ dans tous les cas : à l’échéance, ton portefeuille paie exactement ce que tu dois.
 </Bloc>
 
 ### Plusieurs pas
 
-On répète le calcul **depuis la fin**. À chaque nœud, on connaît les deux valeurs suivantes, donc le prix et la couverture. La quantité d’actions change à chaque pas : c’est la **couverture dynamique**. Elle ne demande aucun argent en cours de route.
+On répète le calcul **depuis la fin**. À chaque nœud, on connaît les deux valeurs suivantes, donc le prix et la couverture. La quantité d’actions change à chaque pas : c’est la **couverture dynamique**. Elle ne demande aucun argent en cours de route : à chaque nœud, le portefeuille vaut exactement ce que coûte le suivant. On le dit **autofinancé**.
 
 Pour une option **américaine**, on compare à chaque nœud la valeur de continuer et celle d’exercer, et l’on garde la plus grande. C’est l’arrêt optimal du chapitre 3.
 
-Pour représenter une volatilité $\sigma$ avec des pas de durée $h$, Cox, Ross et Rubinstein prennent
+Pour représenter une volatilité $\sigma$ avec des pas de durée $h$, en années, Cox, Ross et Rubinstein prennent
 
 $$
 u = e^{\sigma\sqrt h}, \qquad d = \frac1u.
 $$
 
-Quand le nombre de pas augmente, le logarithme du prix devient normal (chapitre 6), et le prix de l’option tend vers la formule de Black-Scholes :
+À chaque pas, le logarithme du prix bouge de $\pm\sigma\sqrt h$ : sa variance est d’environ $\sigma^2h$ par pas, donc $\sigma^2$ par an. Quand le nombre de pas augmente, le logarithme du prix devient normal (chapitre 6), et le prix de l’option tend vers la formule de Black-Scholes :
 
 <Arbre />
 
@@ -114,8 +116,10 @@ $M_t$ a donc la même loi que $|W_t|$, et $E[M_t] = \sqrt{\frac{2t}{\pi}}$.
 La même formule donne la loi du **premier passage** $\tau_a$ au niveau $a > 0$, car $\tau_a \le t$ équivaut à $M_t \ge a$ :
 
 $$
-P(\tau_a \le t) = 2N\left(-\frac{a}{\sqrt t}\right).
+P(\tau_a \le t) = 2N\left(-\frac{a}{\sqrt t}\right),
 $$
+
+où $N$ est la fonction de répartition de la loi normale centrée réduite.
 
 Quand $t$ grandit, elle tend vers 1 : le niveau est atteint **à coup sûr**. Mais $P(\tau_a > t)$ décroît seulement comme $\frac{1}{\sqrt t}$, donc $E[\tau_a] = \infty$. La médiane, elle, vaut environ $2{,}2\,a^2$. C’est une question d’entretien très fréquente.
 
@@ -129,7 +133,7 @@ C’est la ruine du joueur, en continu. Pour $a = b$, cela se simplifie en $\fra
 
 ### Une trajectoire rugueuse
 
-Découpe $[0, t]$ en $n$ morceaux et additionne les **carrés** des accroissements. La somme a pour moyenne $t$ et pour variance $\frac{2t^2}{n}$, qui tend vers 0.
+Découpe $[0, t]$ en $n$ morceaux égaux et additionne les **carrés** des accroissements. La somme a pour moyenne $t$ et pour variance $\frac{2t^2}{n}$, qui tend vers 0.
 
 <Bloc genre="theoreme" titre="Variation quadratique">
 $\sum (W_{t_{i+1}} - W_{t_i})^2 \to t$ en moyenne quadratique, quand le découpage devient fin.
@@ -139,7 +143,7 @@ Pour une fonction de dérivée continue, cette somme tendrait vers 0. Ici, elle 
 
 ## La formule d’Itô
 
-Un processus d’Itô s’écrit $dX = a\,dt + b\,dW$ : une tendance et un aléa, qui peuvent dépendre du temps et du passé.
+Un processus d’Itô s’écrit $dX = a\,dt + b\,dW$ : pendant un petit instant $dt$, il avance de $a\,dt$ (la **tendance**) et reçoit un choc normal, de moyenne nulle et d’écart type $b\sqrt{dt}$ (l’aléa). $a$ et $b$ peuvent dépendre du temps et du passé.
 
 <Bloc genre="theoreme" titre="Formule d’Itô">
 Si $f(t, x)$ est assez régulière,
@@ -159,7 +163,7 @@ Trois calculs à refaire jusqu’à ne plus hésiter :
 
 **Le carré.** $d(W^2) = dt + 2W\,dW$, donc $\int_0^t W\,dW = \frac{W_t^2 - t}{2}$. Le $-t$ n’existe pas en calcul ordinaire.
 
-**Le logarithme.** Si $dS = \mu S\,dt + \sigma S\,dW$, alors
+**Le logarithme.** Soit $dS = \mu S\,dt + \sigma S\,dW$ : le rendement $\frac{dS}{S}$ a une moyenne $\mu\,dt$ et un écart type $\sigma\sqrt{dt}$, donc $\sigma$ est bien la volatilité. Avec $f = \ln$, $\partial_xf = \frac1S$ et $\partial_{xx}f = -\frac{1}{S^2}$ : le terme de convexité vaut $-\frac{\sigma^2}{2}$, et
 
 $$
 d(\ln S) = \Big(\mu - \frac{\sigma^2}{2}\Big)dt + \sigma\,dW.
@@ -185,17 +189,23 @@ On suppose que l’action suit un mouvement brownien géométrique de volatilit�
 
 ### Par la couverture
 
-Soit $V(t, S)$ le prix de l’option. Achète l’option et vends $\Delta$ actions. Selon Itô, le terme aléatoire du portefeuille est $\sigma S(\partial_SV - \Delta)dW$. Avec $\Delta = \partial_SV$, il **disparaît**. Le portefeuille est sans risque à cet instant, et doit donc rapporter le taux $r$ :
+Soit $V(t, S)$ le prix de l’option. Achète l’option et vends $\Delta$ actions : le portefeuille vaut $\Pi = V - \Delta S$. Selon Itô,
+
+$$
+\begin{aligned}d\Pi ={}& \big(\partial_tV + \tfrac12\sigma^2S^2\,\partial_{SS}V\big)dt\\ &+ (\partial_SV - \Delta)\,dS.\end{aligned}
+$$
+
+Le terme aléatoire est $\sigma S(\partial_SV - \Delta)dW$. Avec $\Delta = \partial_SV$, il **disparaît**. Cette dérivée est le **delta** de l’option : ce que gagne son prix quand l’action monte de 1. Le portefeuille est sans risque à cet instant, et doit donc rapporter le taux $r$, soit $d\Pi = r(V - S\,\partial_SV)dt$, sinon il y a un arbitrage. C’est l’**équation de Black-Scholes** :
 
 $$
 \partial_tV + \tfrac12\sigma^2S^2\,\partial_{SS}V + rS\,\partial_SV - rV = 0.
 $$
 
-La tendance $\mu$ a disparu en même temps que l’aléa. C’est l’argument à savoir donner en deux phrases : **on élimine le risque en se couvrant ; ce qui reste ne dépend plus de la tendance**. Le contrat n’intervient que par sa valeur à l’échéance.
+La tendance $\mu$ a disparu en même temps que l’aléa. C’est l’argument à savoir donner en deux phrases : **on élimine le risque en se couvrant ; ce qui reste ne dépend plus de la tendance**. Le contrat n’intervient que par sa valeur à l’échéance, par exemple $V(T, S) = (S - K)^+$ pour un call.
 
 ### Par l’espérance
 
-L’autre lecture est celle de l’arbre. Il existe une probabilité $Q$ sous laquelle l’action rapporte en moyenne $r$, et
+L’autre lecture est celle de l’arbre. Il existe une probabilité $Q$, la probabilité (ou mesure) **risque-neutre**, sous laquelle l’action rapporte en moyenne $r$, et
 
 $$
 V_0 = e^{-rT}\,E^Q[\text{paiement}].
@@ -204,7 +214,7 @@ $$
 Passer à $Q$ remplace $\mu$ par $r$ et garde $\sigma$ : c’est le théorème de **Girsanov** (admis). Le lien entre l’équation et l’espérance s’appelle la formule de **Feynman-Kac** (admise elle aussi).
 
 <Bloc genre="theoreme" titre="Formule de Black-Scholes">
-Le call européen de strike $K$ vaut
+Le call européen de strike $K$, à échéance dans $T$ années, vaut
 
 $$
 C = S\,N(d_1) - Ke^{-rT}N(d_2),
@@ -214,23 +224,23 @@ $$
 \begin{aligned}d_1 &= \frac{\ln(S/K) + (r + \sigma^2/2)T}{\sigma\sqrt T},\\ d_2 &= d_1 - \sigma\sqrt T,\end{aligned}
 $$
 
-où $N$ est la fonction de répartition de la normale.
+où $N$ est la fonction de répartition de la normale centrée réduite.
 </Bloc>
 
 <Preuve>
-Sous $Q$, $S_T = Se^{(r - \sigma^2/2)T + \sigma\sqrt T Z}$, et $S_T > K$ équivaut à $Z > -d_2$. Donc $e^{-rT}K\,Q(S_T > K) = Ke^{-rT}N(d_2)$. Pour l’autre terme, $e^{-rT}E^Q[S_T\mathbf 1_{Z > -d_2}] = S\int_{-d_2}^\infty e^{\sigma\sqrt Tz - \sigma^2T/2}\varphi(z)dz$. En complétant le carré, c’est $S\,P(Z > -d_2 - \sigma\sqrt T) = S\,N(d_1)$.
+Sous $Q$, $S_T = Se^{(r - \sigma^2/2)T + \sigma\sqrt T Z}$, où $Z$ est normale centrée réduite, de densité $\varphi$, et $S_T > K$ équivaut à $Z > -d_2$. Donc $e^{-rT}K\,Q(S_T > K) = Ke^{-rT}N(d_2)$. Pour l’autre terme, $e^{-rT}E^Q[S_T\mathbf 1_{Z > -d_2}] = S\int_{-d_2}^\infty e^{\sigma\sqrt Tz - \sigma^2T/2}\varphi(z)dz$. En complétant le carré, c’est $S\,P(Z > -d_2 - \sigma\sqrt T) = S\,N(d_1)$.
 </Preuve>
 
 Chaque morceau a un sens :
 
-- $N(d_2)$ est la probabilité **risque-neutre** d’exercer. Un contrat qui paie 1 si $S_T > K$, une **option numérique**, vaut $e^{-rT}N(d_2)$.
-- $N(d_1)$ est le **delta** : le nombre d’actions à détenir. Un contrat qui paie l’action si $S_T > K$ vaut $S\,N(d_1)$. C’est aussi une probabilité d’exercer, mais quand on compte tout **en actions** plutôt qu’en euros : on parle de changement de **numéraire** (chapitre 22).
+- $N(d_2)$ est la probabilité **risque-neutre** d’exercer. Un contrat qui paie 1 si $S_T > K$, une **option numérique** (ou digitale, chapitre 15), vaut $e^{-rT}N(d_2)$.
+- $N(d_1)$ est le **delta** : le nombre d’actions à détenir pour répliquer le call. Un contrat qui paie l’action si $S_T > K$ vaut $S\,N(d_1)$. C’est aussi une probabilité d’exercer, mais quand on compte tout **en actions** plutôt qu’en euros : le **numéraire** est l’unité dans laquelle on compte, et l’on parle de changement de numéraire (chapitre 22).
 - Le put s’obtient par la parité du chapitre 15 : $P = Ke^{-rT}N(-d_2) - S\,N(-d_1)$.
 
 Il est souvent plus simple d’écrire la formule avec le prix à terme $F = Se^{rT}$ : $C = e^{-rT}\left(F N(d_1) - K N(d_2)\right)$, avec $d_1 = \frac{\ln(F/K)}{\sigma\sqrt T} + \frac{\sigma\sqrt T}{2}$. Avec un dividende continu $\delta$, il suffit de prendre $F = Se^{(r - \delta)T}$, et le delta devient $e^{-\delta T}N(d_1)$.
 
 <Bloc genre="methode" titre="À la monnaie, de tête">
-Pour $K = F$, $C = e^{-rT}F\left(2N\left(\frac{\sigma\sqrt T}{2}\right) - 1\right) \approx 0{,}4\,F\sigma\sqrt T$ si le taux est faible. Pour $F = 100$, $\sigma = 20\,\%$ et trois mois : $0{,}4 \times 100 \times 0{,}2 \times 0{,}5 = 4$. La valeur exacte est $3{,}99$.
+Pour $K = F$, $C = e^{-rT}F\left(2N\left(\frac{\sigma\sqrt T}{2}\right) - 1\right) \approx 0{,}4\,F\sigma\sqrt T$ si le taux est faible. Pour $F = 100$, $\sigma = 20\,\%$ et trois mois : $0{,}4 \times 100 \times 0{,}2 \times 0{,}5 = 4$. La valeur exacte est $3{,}99$. C’est le $0{,}4\,s$ du chapitre 15, avec $s = F\sigma\sqrt T$.
 </Bloc>
 
 ### Ce que la formule suppose
@@ -272,15 +282,20 @@ Les **sauts** cassent le plus profondément l’argument : aucune quantité d’
 
 | Français | Anglais |
 |---|---|
+| Volatilité | Volatility |
 | Arbre binomial | Binomial tree |
 | Réplication | Replication |
+| Autofinancé | Self-financing |
 | Probabilité risque-neutre | Risk-neutral probability |
 | Couverture dynamique | Dynamic hedging |
 | Mouvement brownien | Brownian motion |
+| Pont brownien | Brownian bridge |
+| Premier passage | First passage time, hitting time |
 | Variation quadratique | Quadratic variation |
 | Tendance | Drift |
 | Brownien géométrique | Geometric Brownian motion |
 | Changement de probabilité | Change of measure |
+| Numéraire | Numeraire |
 | À la monnaie | At the money |
 | Option numérique | Digital option, binary option |
 | Barrière | Barrier |

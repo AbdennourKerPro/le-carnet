@@ -50,14 +50,17 @@ Tout le reste se déduit de ces axiomes :
 - **Borne de l’union :** $P\big(\bigcup_i A_i\big) \le \sum_i P(A_i)$.
 - **Continuité :** si $A_n$ croît vers $A$, alors $P(A_n) \to P(A)$ ; de même si $A_n$ décroît vers $A$.
 
-De la troisième propriété et de $P(A \cup B) \le 1$, on tire l’encadrement de Fréchet, qui sert dès qu’on ignore la dépendance entre deux événements :
+De la troisième propriété et de $P(A \cup B) \le 1$ pour la borne basse, de la monotonie pour la borne haute, on tire l’encadrement de Fréchet, qui sert dès qu’on ignore la dépendance entre deux événements :
 
 $$
-\max\big(0,\; P(A) + P(B) - 1\big) \;\le\; P(A \cap B) \;\le\; \min\big(P(A), P(B)\big).
+\begin{gathered}
+P(A \cap B) \ge \max\big(0,\; P(A) + P(B) - 1\big), \\
+P(A \cap B) \le \min\big(P(A), P(B)\big).
+\end{gathered}
 $$
 
 <Bloc genre="exemple" titre="Encadrer sans connaître la dépendance">
-Un signal est juste 70 % du temps, un autre 60 % du temps. Ils sont justes ensemble au moins $0{,}7 + 0{,}6 - 1 = 30\,\%$ du temps, et au plus 60 %. La valeur 42 % suppose l’indépendance, que personne ne t’a donnée.
+Un signal (un indicateur qui annonce la hausse ou la baisse d’un prix) est juste 70 % du temps, un autre 60 % du temps. Ils sont justes ensemble au moins $0{,}7 + 0{,}6 - 1 = 30\,\%$ du temps, et au plus 60 %. La valeur 42 % suppose l’indépendance, que personne ne t’a donnée.
 </Bloc>
 
 ## L’équiprobabilité se vérifie
@@ -131,7 +134,7 @@ L’identité du capitaine servira au chapitre 3, pour l’espérance de la loi 
 
 ## Barres et étoiles
 
-Combien de solutions entières a l’équation $x_1 + \dots + x_r = k$ avec tous les $x_i \ge 0$ ? Dessine $k$ étoiles, et sépare-les par $r-1$ barres. Par exemple, `★★|★||★★★` représente $2 + 1 + 0 + 3 = 6$. Chaque dessin correspond à une solution et une seule : il suffit de choisir la place des barres.
+Combien de solutions entières a l’équation $x_1 + \dots + x_r = k$ avec tous les $x_i \ge 0$ ? Dessine $k$ étoiles, et sépare-les par $r-1$ barres. Par exemple, `★★|★||★★★` représente $2 + 1 + 0 + 3 = 6$. Chaque dessin correspond à une solution et une seule : il suffit de choisir la place des $r-1$ barres parmi $k + r - 1$ symboles.
 
 <Bloc genre="theoreme" titre="Barres et étoiles">
 Le nombre de solutions entières de $x_1 + \dots + x_r = k$ est :
@@ -141,6 +144,8 @@ Le nombre de solutions entières de $x_1 + \dots + x_r = k$ est :
 </Bloc>
 
 Le second cas se ramène au premier en posant $y_i = x_i - 1$. Le même changement de variable traite n’importe quelle borne inférieure. Pour une borne supérieure, il faut l’inclusion-exclusion, plus bas.
+
+C’est aussi la case « avec remise, l’ordre ne compte pas » du tableau : choisir $k$ objets parmi $n$ avec répétition, c’est dire combien de fois on prend chacun, soit $x_1 + \dots + x_n = k$. On retrouve $\binom{n+k-1}{n-1} = \binom{n+k-1}{k}$.
 
 <Bloc genre="piege" titre="Compter n’est pas pondérer">
 Barres et étoiles **compte** des répartitions. Si tu jettes 6 boules au hasard dans 4 boîtes, ces répartitions ne sont pas équiprobables : il y a $4^6$ issues équiprobables, et « 6 boules dans la boîte 1 » n’en représente qu’une, alors que « 2, 2, 1, 1 » en représente $\frac{6!}{2!\,2!\,1!\,1!} = 180$.
@@ -162,13 +167,16 @@ $$
 p_n = 1 - \prod_{i=0}^{n-1} \Big(1 - \frac{i}{N}\Big).
 $$
 
-Pour l’estimer de tête, on utilise $1 - x \approx e^{-x}$ :
+Pour l’estimer de tête, on utilise $1 - x \approx e^{-x}$ sur chaque facteur. Le produit devient l’exponentielle de $-\sum_{i < n} i/N = -\frac{n(n-1)}{2N}$ :
 
 $$
-p_n \approx 1 - \exp\Big(-\frac{n(n-1)}{2N}\Big), \qquad p_n = \tfrac12 \ \text{ pour } \ n \approx \sqrt{2N \ln 2} \approx 1{,}18 \sqrt{N}.
+\begin{gathered}
+p_n \approx 1 - \exp\Big(-\frac{n(n-1)}{2N}\Big), \\
+p_n = \tfrac12 \ \text{ pour } \ n \approx \sqrt{2N \ln 2} \approx 1{,}18 \sqrt{N}.
+\end{gathered}
 $$
 
-Avec $N = 365$, on trouve $n \approx 22{,}5$. La valeur exacte est $n = 23$, où $p_{23} \approx 50{,}7\,\%$. La bonne intuition est de compter les **paires** : 23 personnes en forment 253, et chacune coïncide avec probabilité $1/365$.
+La seconde ligne résout $\frac{n(n-1)}{2N} = \ln 2$ en remplaçant $n(n-1)$ par $n^2$. Avec $N = 365$, on trouve $n \approx 22{,}5$. La valeur exacte est $n = 23$, où $p_{23} \approx 50{,}7\,\%$. La bonne intuition est de compter les **paires** : 23 personnes en forment $\binom{23}{2} = 253$, et chacune coïncide avec probabilité $1/365$. On attend donc $253/365 \approx 0{,}69$ coïncidence, et $e^{-0{,}69} \approx \frac12$.
 
 <Anniversaires />
 
@@ -178,20 +186,25 @@ Quand les événements se chevauchent, additionner compte trop, puis soustraire 
 
 <Bloc genre="theoreme" titre="Formule d’inclusion-exclusion (Poincaré)">
 $$
-P\Big(\bigcup_{i=1}^n A_i\Big) = \sum_{k=1}^{n} (-1)^{k+1} \sum_{1 \le i_1 < \dots < i_k \le n} P(A_{i_1} \cap \dots \cap A_{i_k}).
+\begin{aligned}
+P\Big(\bigcup_{i} A_i\Big) &= \sum_{k=1}^{n} (-1)^{k+1} S_k, \\
+S_k &= \sum_{i_1 < \dots < i_k} P(A_{i_1} \cap \dots \cap A_{i_k}).
+\end{aligned}
 $$
+
+$S_k$, la somme intérieure d’ordre $k$, additionne les probabilités de toutes les intersections de $k$ événements : $S_1 = \sum_i P(A_i)$, $S_2 = \sum_{i < j} P(A_i \cap A_j)$, etc.
 </Bloc>
 
 <Preuve>
-Fixons une issue $\omega$ qui appartient à exactement $m \ge 1$ des $A_i$. Dans le membre de droite, elle est comptée $\sum_{k=1}^m (-1)^{k+1}\binom{m}{k}$ fois. Or $0 = (1-1)^m = \sum_{k=0}^m (-1)^k \binom{m}{k}$, donc cette somme vaut $\binom{m}{0} = 1$. L’issue est comptée une fois exactement, comme à gauche. Une issue qui n’est dans aucun $A_i$ est comptée zéro fois. On conclut en intégrant par rapport à $P$ cette égalité entre indicatrices.
+Fixons une issue $\omega$ qui appartient à exactement $m \ge 1$ des $A_i$. Dans le membre de droite, elle figure dans $\binom{m}{k}$ des intersections de $k$ événements : elle est donc comptée $\sum_{k=1}^m (-1)^{k+1}\binom{m}{k}$ fois. Or $0 = (1-1)^m = \sum_{k=0}^m (-1)^k \binom{m}{k}$, donc cette somme vaut $\binom{m}{0} = 1$. L’issue est comptée une fois exactement, comme à gauche. Une issue qui n’est dans aucun $A_i$ est comptée zéro fois. On conclut en intégrant par rapport à $P$ cette égalité entre indicatrices.
 </Preuve>
 
 Les sommes partielles encadrent le résultat (inégalités de Bonferroni) : s’arrêter après un terme positif donne un majorant, après un terme négatif un minorant. C’est commode pour borner une réponse à l’oral.
 
-Quand les événements sont **échangeables**, la somme intérieure se réduit à $\binom{n}{k} P(A_1 \cap \dots \cap A_k)$. Presque tous les cas d’entretien sont de ce type.
+Quand les événements sont **échangeables**, c’est-à-dire quand la probabilité d’une intersection ne dépend que du nombre d’événements qu’elle contient, $S_k$ se réduit à $\binom{n}{k} P(A_1 \cap \dots \cap A_k)$. Presque tous les cas d’entretien sont de ce type.
 
 <Bloc genre="exemple" titre="Les dérangements">
-On rend au hasard leurs $n$ manteaux à $n$ personnes. Soit $A_i$ : « la personne $i$ récupère le sien ». On a $P(A_1 \cap \dots \cap A_k) = \frac{(n-k)!}{n!}$, donc chaque somme intérieure vaut $\binom{n}{k}\frac{(n-k)!}{n!} = \frac{1}{k!}$. La probabilité que personne ne récupère le sien est
+On rend au hasard leurs $n$ manteaux à $n$ personnes. Soit $A_i$ : « la personne $i$ récupère le sien ». Si $k$ personnes données ont le leur, il reste $(n-k)!$ façons de distribuer les autres manteaux : $P(A_1 \cap \dots \cap A_k) = \frac{(n-k)!}{n!}$, donc $S_k = \binom{n}{k}\frac{(n-k)!}{n!} = \frac{1}{k!}$. Par complémentaire, la probabilité que personne ne récupère le sien est $1 - \sum_{k \ge 1} \frac{(-1)^{k+1}}{k!}$, soit
 
 $$
 \sum_{k=0}^{n} \frac{(-1)^k}{k!} \;\xrightarrow[n \to \infty]{}\; e^{-1} \approx 36{,}8\,\%.
@@ -200,19 +213,21 @@ $$
 La convergence est très rapide : l’erreur est inférieure à $\frac{1}{(n+1)!}$. Dès $n = 6$, la réponse vaut $0{,}368$ à trois décimales près.
 </Bloc>
 
-La même méthode compte les **surjections**. Si $k$ ordres sont envoyés au hasard vers $n$ plateformes, la probabilité que chacune en reçoive au moins un est
+La même méthode compte les **surjections**. Si $k$ ordres (des instructions d’achat ou de vente) sont envoyés au hasard, indépendamment et uniformément, vers $n$ plateformes de négociation, la probabilité que chacune en reçoive au moins un est
 
 $$
 \sum_{j=0}^{n} (-1)^j \binom{n}{j} \Big(1 - \frac{j}{n}\Big)^k.
 $$
+
+Ici $A_i$ est « la plateforme $i$ ne reçoit rien », et $j$ plateformes données restent toutes vides avec probabilité $(1 - j/n)^k$.
 
 ## Chercher la symétrie avant de calculer
 
 Beaucoup de questions s’effondrent si l’on repère un échange qui ne change pas la loi.
 
 - **Toutes les positions se valent.** Dans un jeu mélangé, la 37e carte est un as avec probabilité $4/52$, comme la première. Tant que tu n’as rien *observé*, les cartes déjà distribuées ne changent rien.
-- **Tous les ordres se valent.** Si $X_1, \dots, X_n$ sont i.i.d. de loi continue, chacun des $n!$ classements a la même probabilité. Donc $P(X_n \text{ est un nouveau record}) = 1/n$, quelle que soit la loi.
-- **Tous les espaces se valent.** Les 4 as découpent les 48 autres cartes en 5 intervalles, dont les longueurs suivent la même loi.
+- **Tous les ordres se valent.** Si $X_1, \dots, X_n$ sont indépendantes et de même loi (i.i.d.), et que cette loi est continue, chacun des $n!$ classements a la même probabilité. Donc $P(X_n \text{ est un nouveau record}) = 1/n$, quelle que soit la loi.
+- **Tous les espaces se valent.** Les 4 as découpent les 48 autres cartes en 5 intervalles, dont les longueurs suivent la même loi. Chacun contient donc $48/5 = 9{,}6$ cartes en moyenne, et le premier as apparaît en moyenne en position $10{,}6$.
 
 <Bloc genre="exemple" titre="Placer deux personnes">
 Un tournoi à élimination directe réunit 8 joueurs tirés au sort, et le meilleur gagne toujours. Quelle est la probabilité que le deuxième meilleur atteigne la finale ? Fixe le meilleur dans le tableau. Il reste 7 places équiprobables pour le deuxième, dont 4 dans l’autre moitié : la réponse est $4/7$.
@@ -220,7 +235,7 @@ Un tournoi à élimination directe réunit 8 joueurs tirés au sort, et le meill
 
 ## Chemins et principe de réflexion
 
-Un chemin de longueur $n$ fait des pas de $+1$ ou $-1$. Aller de $0$ à $x$ demande $u$ pas vers le haut et $d$ vers le bas, avec $u + d = n$ et $u - d = x$. Il y a donc $\binom{n}{(n+x)/2}$ chemins, si $n$ et $x$ ont la même parité.
+Un chemin de longueur $n$ fait des pas de $+1$ ou $-1$. Aller de $0$ à $x$ demande $u$ pas vers le haut et $d$ vers le bas, avec $u + d = n$ et $u - d = x$. Donc $u = (n+x)/2$, et il y a $\binom{n}{(n+x)/2}$ chemins, si $n$ et $x$ ont la même parité et $|x| \le n$. C’est le modèle le plus simple d’un prix qui monte ou descend d’un cran à chaque instant.
 
 Combien de ces chemins touchent un niveau donné ? On réfléchit le début du chemin.
 
@@ -252,17 +267,20 @@ $$
 et l’on divise par les $\binom{a+b}{a}$ ordres possibles.
 </Preuve>
 
-De la même façon, le nombre de chemins de $0$ à $0$ en $2n$ pas qui restent **positifs ou nuls** est le nombre de Catalan $C_n = \frac{1}{n+1}\binom{2n}{n}$ : $1, 2, 5, 14, 42, \dots$ Tu retrouveras ce principe au chapitre 7 pour le maximum d’une marche aléatoire, puis au chapitre 18 pour celui du mouvement brownien.
+De la même façon, le nombre de chemins de $0$ à $0$ en $2n$ pas qui restent **positifs ou nuls** est le nombre de Catalan $C_n = \frac{1}{n+1}\binom{2n}{n}$, soit $1, 2, 5, 14, 42, \dots$ pour $n = 1, 2, 3, 4, 5, \dots$ Tu retrouveras ce principe au chapitre 7 pour le maximum d’une marche aléatoire, puis au chapitre 18 pour celui du mouvement brownien.
 
 ## Des ordres de grandeur
 
 <Bloc genre="theoreme" titre="Formule de Stirling">
 $$
-n! \sim \sqrt{2 \pi n}\, \Big(\frac{n}{e}\Big)^n, \qquad \text{d’où} \qquad \binom{2n}{n} \sim \frac{4^n}{\sqrt{\pi n}}.
+\begin{gathered}
+n! \sim \sqrt{2 \pi n}\, \Big(\frac{n}{e}\Big)^n, \\
+\text{d’où} \quad \binom{2n}{n} = \frac{(2n)!}{(n!)^2} \sim \frac{4^n}{\sqrt{\pi n}}.
+\end{gathered}
 $$
 </Bloc>
 
-La probabilité d’obtenir exactement 50 piles en 100 lancers vaut donc environ $\frac{1}{\sqrt{50\pi}} \approx 0{,}0798$. La valeur exacte est $0{,}0796$.
+La probabilité d’obtenir exactement 50 piles en 100 lancers est $\binom{100}{50} / 2^{100}$. Avec $n = 50$, elle vaut donc environ $\frac{1}{\sqrt{50\pi}} \approx 0{,}0798$. La valeur exacte est $0{,}0796$.
 
 À connaître par cœur :
 
@@ -292,12 +310,18 @@ La probabilité d’obtenir exactement 50 piles en 100 lancers vaut donc environ
 | Avec remise, sans remise | With replacement, without replacement |
 | Arrangement, permutation | Ordered selection, permutation |
 | Coefficient binomial $\binom{n}{k}$ | Binomial coefficient, « n choose k » |
+| Coefficient multinomial | Multinomial coefficient |
+| Borne de l’union | Union bound |
+| Événements échangeables | Exchangeable events |
+| Indépendantes et de même loi | Independent and identically distributed (i.i.d.) |
 | Barres et étoiles | Stars and bars |
 | Complémentaire | Complement |
 | Inclusion-exclusion | Inclusion–exclusion |
 | Dérangement | Derangement |
 | Principe de réflexion | Reflection principle |
 | Théorème du scrutin | Ballot theorem |
+| Nombre de Catalan | Catalan number |
+| Formule de Stirling | Stirling’s formula |
 | Face, pile | Heads, tails |
 | Jeu de cartes, couleur, valeur | Deck, suit, rank |
 | Cœur, carreau, trèfle, pique | Hearts, diamonds, clubs, spades |

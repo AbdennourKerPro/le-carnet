@@ -52,7 +52,7 @@ Demande toujours **pourquoi** le signal rapporterait. Une rémunération d’un 
 4. **Neutraliser** : retirer la part expliquée par le marché, le secteur, la taille. C’est le résidu d’une régression (chapitre 12). Divise ensuite de nouveau par l’écart type.
 </Bloc>
 
-La troisième étape rend le signal **relatif** : il dit quels titres préférer aux autres, pas si le marché va monter.
+La troisième étape rend le signal **relatif** : il dit quels titres préférer aux autres, pas si le marché va monter. La quatrième retire les **facteurs**, les sources de rendement communes à beaucoup de titres : le marché, un secteur, un style comme la valeur ou la taille. Le rendement d’un titre se découpe ainsi en une part expliquée par les facteurs et un **rendement résiduel**, propre au titre. C’est lui que le signal cherche à prévoir.
 
 ## Mesurer un signal
 
@@ -60,9 +60,9 @@ La troisième étape rend le signal **relatif** : il dit quels titres préférer
 L’**IC** (*information coefficient*) est la corrélation entre le signal aujourd’hui et le rendement de la période suivante, calculée entre les titres d’une même date, puis moyennée sur les dates.
 </Bloc>
 
-Pour un horizon d’un jour, des valeurs de 0,01 à 0,05 sont déjà intéressantes ; pour un mois, on peut monter vers 0,10. Un IC de 0,3 sur des actions liquides doit te faire chercher une erreur. On la calcule souvent avec les **rangs**, moins sensibles aux extrêmes. Trois compléments :
+Pour un horizon d’un jour, des valeurs de 0,01 à 0,05 sont déjà intéressantes ; pour un mois, on peut monter vers 0,10. Un IC de 0,3 sur des actions liquides doit te faire chercher une erreur. On le calcule souvent avec les **rangs**, moins sensibles aux extrêmes. Trois compléments :
 
-- Sa **régularité** : la moyenne des IC quotidiennes divisée par leur écart type.
+- Sa **régularité** : la moyenne des IC quotidiens divisée par leur écart type.
 - Sa **décroissance** (*decay*) : l’IC avec le rendement **d’un seul jour**, 1, 5 ou 20 jours plus tard. Elle dit à quelle vitesse il faut traiter.
 - Sa **forme** : le rendement moyen de chaque dixième des titres. Si tout vient du dernier dixième, demande-toi si ces titres se vendent vraiment à découvert.
 
@@ -72,7 +72,7 @@ $$
 \alpha = \text{IC} \times \sigma \times z.
 $$
 
-C’est la droite de régression du chapitre 5, avec des noms différents.
+C’est la droite de régression du chapitre 5, avec des noms différents. Avec un IC de $0{,}02$, une volatilité résiduelle de 2 % par jour et un score de $1{,}5$, la prévision est de $0{,}06\,\%$ pour le lendemain, soit 6 points de base (un point de base vaut $0{,}01\,\%$).
 
 ### La loi fondamentale
 
@@ -102,6 +102,8 @@ $$
 \text{IC}^2 = \frac{c_1^2 + c_2^2 - 2\rho c_1c_2}{1 - \rho^2}.
 $$
 
+C’est le $R^2$ de la régression du rendement sur les deux signaux (chapitre 12).
+
 La même formule vaut pour les **ratios de Sharpe** de deux stratégies, avec $\rho$ la corrélation de leurs rendements. Trois cas à retenir :
 
 - **Non corrélés** : les carrés s’additionnent. Des Sharpe de 1,2 et 0,5 donnent 1,3.
@@ -112,7 +114,7 @@ En pratique, on pondère souvent à parts égales, ou avec des poids fortement r
 
 ## Construire le portefeuille
 
-Soit $\mu$ les rendements attendus en excès du taux sans risque, et $\Sigma$ leur covariance.
+Soit $w$ les poids du portefeuille (chapitre 5), $\mu$ les rendements attendus en excès du taux sans risque, et $\Sigma$ leur covariance. On retire au rendement attendu une pénalité proportionnelle à la variance : $\gamma > 0$ est l’**aversion au risque**.
 
 <Bloc genre="theoreme" titre="Moyenne-variance (Markowitz)">
 Le portefeuille qui maximise $w^\top\mu - \frac\gamma2w^\top\Sigma w$ est
@@ -140,13 +142,13 @@ Avec $\gamma = 1$, c’est Kelly en dimension quelconque (chapitre 16) ; $\gamma
 $\Sigma^{-1}\mu$ amplifie les erreurs. L’optimiseur choisit les titres dont le rendement est le plus **surestimé** et le risque le plus **sous-estimé**. Il parie énormément sur de petites différences entre titres très corrélés.
 
 <Bloc genre="exemple" titre="Le prix de l’ignorance">
-$N$ actifs non corrélés, de variance 1, et de rendements moyens inconnus $\mu$. On utilise les moyennes de $T$ années : $w = \hat\mu$. L’utilité moyenne obtenue est
+$N$ actifs non corrélés, de variance 1, et de rendements moyens inconnus $\mu$. On utilise les moyennes de $T$ années, chacune de variance $\frac1T$, et $\gamma = 1$ : $w = \hat\mu$. L’utilité moyenne obtenue est
 
 $$
 E\left[\mu^\top\hat\mu - \tfrac12|\hat\mu|^2\right] = \tfrac12\left(|\mu|^2 - \frac NT\right).
 $$
 
-Avec 25 actifs et un meilleur Sharpe annuel de 1, il faut **plus de 25 ans** de données pour battre une position nulle.
+Ici $|\mu|$ est le Sharpe du meilleur portefeuille. Avec 25 actifs et un meilleur Sharpe annuel de 1, il faut **plus de 25 ans** de données pour battre une position nulle.
 </Bloc>
 
 C’est aussi ce qu’ont observé DeMiguel, Garlappi et Uppal sur données réelles : aucune des 14 méthodes d’optimisation testées ne battait régulièrement les poids égaux en dehors de l’échantillon. Compare par toi-même :
@@ -160,14 +162,14 @@ $$
 \begin{aligned}(1 - \sqrt q)^2 &\approx 0{,}09\\ \text{et}\quad (1 + \sqrt q)^2 &\approx 2{,}9.\end{aligned}
 $$
 
-C’est la loi de **Marchenko-Pastur** (admise). L’optimiseur divise par ces valeurs : il croit avoir trouvé des portefeuilles dont la variance est onze fois plus petite, et y met tout.
+C’est la loi de **Marchenko-Pastur** (admise). L’optimiseur divise par ces valeurs : il croit avoir trouvé des portefeuilles dont la variance est plus de onze fois plus petite que la vraie, et y met tout.
 </Bloc>
 
 ### Les remèdes
 
-1. **Rétrécir la covariance.** Avec presque autant de titres que de dates, la matrice empirique est mauvaise, et n’est même plus inversible au-delà. Ledoit et Wolf la mélangent avec une matrice simple : $\hat\Sigma = (1 - \delta)S + \delta F$.
-2. **Un modèle à facteurs.** $\Sigma = B\,\Omega\,B^\top + D$ : quelques facteurs communs et des risques propres. On estime bien moins de nombres, et l’on sait expliquer chaque risque.
-3. **Rétrécir les rendements.** Black et Litterman partent des rendements **d’équilibre** $\Pi = \gamma\Sigma w_{marché}$, ceux qui rendraient le portefeuille de marché optimal. On y ajoute des opinions avec leur incertitude. C’est la mise à jour bayésienne du chapitre 11 : sans opinion, on détient le marché.
+1. **Rétrécir la covariance.** Avec presque autant de titres que de dates, la matrice empirique est mauvaise, et n’est même plus inversible au-delà. Ledoit et Wolf la mélangent avec une matrice simple : $\hat\Sigma = (1 - \delta)S + \delta F$, où $S$ est la matrice empirique, $F$ la matrice simple (par exemple la même corrélation pour toutes les paires) et $\delta$ un poids entre 0 et 1.
+2. **Un modèle à facteurs.** $\Sigma = B\,\Omega\,B^\top + D$ : quelques facteurs communs et des risques propres. $B$ contient l’exposition de chaque titre à chaque facteur, $\Omega$ est la covariance des facteurs et $D$, diagonale, les variances résiduelles. On estime bien moins de nombres, et l’on sait expliquer chaque risque.
+3. **Rétrécir les rendements.** Black et Litterman partent des rendements **d’équilibre** $\Pi = \gamma\Sigma w_{marché}$, ceux qui rendraient optimal le portefeuille de marché, où chaque titre pèse selon sa capitalisation. On y ajoute des opinions avec leur incertitude. C’est la mise à jour bayésienne du chapitre 11 : sans opinion, on détient le marché.
 4. **Ajouter des contraintes.** Limiter les poids agit comme un rétrécissement, et protège des pires erreurs.
 5. **Renoncer aux rendements.** La **parité de risque** (*risk parity*) égalise les contributions au risque.
 
@@ -175,23 +177,23 @@ C’est la loi de **Marchenko-Pastur** (admise). L’optimiseur divise par ces v
 La part de la variance due à l’actif $i$ est $\frac{w_i(\Sigma w)_i}{w^\top\Sigma w}$. Ces parts ont une somme égale à 1.
 </Bloc>
 
-Un portefeuille de 60 % d’actions à 16 % de volatilité et 40 % d’obligations à 5 %, sans corrélation, a **96 %** de sa variance dans les actions. Il a l’air équilibré en argent, et ne l’est pas du tout en risque.
+Un portefeuille de 60 % d’actions à 16 % de volatilité et 40 % d’obligations à 5 %, sans corrélation, a **96 %** de sa variance dans les actions : $0{,}6 \times 16 = 9{,}6$ contre $0{,}4 \times 5 = 2$, et $\frac{9{,}6^2}{9{,}6^2 + 2^2} \approx 0{,}96$. Il a l’air équilibré en argent, et ne l’est pas du tout en risque.
 
 ## Retirer les paris involontaires
 
-Un portefeuille long-short peut avoir une valeur nette nulle et un gros pari de marché. Être **neutre en argent** (autant d’achats que de ventes) n’est pas être **neutre en bêta** ($\sum w_i\beta_i = 0$), ni neutre par secteur ou par style.
+Un portefeuille **long-short** achète des titres et en vend d’autres à découvert. Il peut avoir une valeur nette nulle et un gros pari de marché. Être **neutre en argent** (autant d’achats que de ventes) n’est pas être **neutre en bêta** ($\sum w_i\beta_i = 0$, où le bêta $\beta_i$ est la sensibilité du titre $i$ au marché, chapitre 12), ni neutre par secteur ou par style. Acheter 100 d’actions de bêta $1{,}5$ et vendre 100 d’actions de bêta $0{,}5$, c’est encore être acheteur de 100 de marché.
 
-Pour chaque facteur $f$ indésirable, ajoute la contrainte $B_f^\top w = 0$, ou retire du signal sa part expliquée par ce facteur. Le second moyen ne suffit que si les poids sont proportionnels au signal : après une division par le risque, vérifie $B_f^\top w$. Ce qui reste est plus petit, et plus proche de paris indépendants : c’est là que la racine de $N$ travaille.
+Pour chaque facteur $f$ indésirable, ajoute la contrainte $B_f^\top w = 0$, où $B_f$ est la colonne des expositions des titres à ce facteur, ou retire du signal sa part expliquée par ce facteur. Le second moyen ne suffit que si les poids sont proportionnels au signal : après une division par le risque, vérifie $B_f^\top w$. Ce qui reste est plus petit, et plus proche de paris indépendants : c’est là que la racine de $N$ travaille.
 
 <Bloc genre="exemple" titre="Août 2007">
-Pendant quelques jours d’août 2007, beaucoup de fonds quantitatifs neutres au marché ont perdu ensemble, alors que les indices bougeaient peu. L’hypothèse de Khandani et Lo : un grand portefeuille a été liquidé rapidement, ce qui a fait bouger contre eux tous ceux qui détenaient des positions **semblables**, et les a forcés à réduire aussi. Un facteur manquait au modèle de risque : le fait que d’autres ont le même portefeuille.
+Pendant quelques jours d’août 2007, beaucoup de fonds quantitatifs neutres au marché ont perdu ensemble, alors que les indices bougeaient peu. L’hypothèse de Khandani et Lo : un grand portefeuille a été liquidé rapidement, ce qui a fait bouger contre eux tous ceux qui détenaient des positions **semblables**, et les a forcés à réduire aussi. Un facteur manquait au modèle de risque : le fait que d’autres ont le même portefeuille. On parle de stratégie **encombrée**.
 </Bloc>
 
-Le levier accélère ce mécanisme. Avec un levier de 5, une perte de 4 % sur les actifs coûte 20 % du capital. Pour revenir au même levier, il faut vendre un sixième de ses titres, au pire moment (exercice 20.22).
+Le levier (chapitre 14) accélère ce mécanisme. Avec un levier de 5, une perte de 4 % sur les actifs coûte 20 % du capital. Pour revenir au même levier, il faut vendre un sixième de ses titres, au pire moment (exercice 20.22).
 
 ## Tenir compte des coûts
 
-Le **taux de rotation** (*turnover*) est le montant échangé, rapporté au capital. Avec 40 % échangés par jour et 5 points de base de coût par euro échangé, on paie 5 % du capital par an.
+Le **taux de rotation** (*turnover*) est le montant échangé, rapporté au capital. Avec 40 % échangés par jour et 5 points de base de coût par euro échangé, on paie $0{,}4 \times 5 = 2$ points de base par jour, soit 5 % du capital en 252 jours de bourse. Le signal doit rapporter davantage avant de gagner un euro.
 
 Un signal qui a une autocorrélation $\phi$ d’un jour à l’autre impose un volume proportionnel à $\sqrt{2(1 - \phi)}$. Lisser un signal réduit donc ses coûts, et retarde ses paris. Le bon compromis dépend de sa vitesse de décroissance.
 
@@ -230,7 +232,11 @@ Deux équipes qui traitent en sens inverse peuvent **compenser** leurs ordres av
 | Ratio d’information | Information ratio (IR) |
 | Nombre de paris indépendants | Breadth |
 | Décroissance du signal | Signal decay |
+| Rendement résiduel | Residual return |
+| Coefficient de transfert | Transfer coefficient |
 | Neutraliser | To neutralise |
+| Neutre en bêta | Beta neutral |
+| Aversion au risque | Risk aversion |
 | Rétrécissement | Shrinkage |
 | Modèle à facteurs | Factor model |
 | Contribution au risque | Risk contribution |

@@ -50,7 +50,7 @@ Avec $\le$ au lieu de $=$, c’est une **surmartingale** : le jeu est défavorab
 En prenant l’espérance, on obtient $E[M_n] = E[M_0]$ pour tout $n$. La réciproque est fausse : une martingale est équilibrée **sachant tout le passé**, pas seulement en moyenne.
 
 <Bloc genre="exemple" titre="Quatre martingales à connaître">
-Soit $S_n = X_1 + \dots + X_n$ une somme de variables i.i.d., de moyenne $\mu$ et de variance $\sigma^2$.
+Soit $S_n = X_1 + \dots + X_n$ une somme de variables i.i.d., de moyenne $\mu$ et de variance $\sigma^2$ finie. L’information $\mathcal F_n$ est celle des $n$ premiers termes.
 
 - **La somme recentrée** : $S_n - n\mu$.
 - **Le carré compensé**, si $\mu = 0$ : $S_n^2 - n\sigma^2$.
@@ -59,12 +59,12 @@ Soit $S_n = X_1 + \dots + X_n$ une somme de variables i.i.d., de moyenne $\mu$ e
 </Bloc>
 
 <Preuve titre="Preuve pour le carré et pour la prévision">
-Avec $\mu = 0$, on a $S_{n+1}^2 = S_n^2 + 2 S_n X_{n+1} + X_{n+1}^2$. Sachant $\mathcal F_n$, le deuxième terme a une moyenne nulle et le troisième une moyenne $\sigma^2$. On retire donc $\sigma^2$ à chaque étape. Pour la prévision, c’est l’espérance itérée du chapitre 5 : $E\big[E[Y \mid \mathcal F_{n+1}] \mid \mathcal F_n\big] = E[Y \mid \mathcal F_n]$.
+Avec $\mu = 0$, on a $S_{n+1}^2 = S_n^2 + 2 S_n X_{n+1} + X_{n+1}^2$. Sachant $\mathcal F_n$, le deuxième terme a une moyenne nulle et le troisième une moyenne $\sigma^2$. On retire donc $\sigma^2$ à chaque étape. Pour l’exponentielle, on multiplie à chaque étape par $\frac{e^{\theta X_{n+1}}}{M(\theta)}$, indépendant du passé et de moyenne 1. Pour la prévision, c’est l’espérance totale du chapitre 5, dans sa version générale : $E\big[E[Y \mid \mathcal F_{n+1}] \mid \mathcal F_n\big] = E[Y \mid \mathcal F_n]$.
 </Preuve>
 
 Une fonction convexe d’une martingale est une sous-martingale, si elle reste d’espérance finie : c’est l’inégalité de Jensen, sachant le passé. C’est le cas de $\lvert M_n \rvert$, de $M_n^2$ et de $\max(M_n - K, 0)$, qui servira pour les options (chapitre 15).
 
-La prévision est la martingale la plus importante pour toi. Si tes prévisions sont bien faites, leur variation moyenne, vue d’aujourd’hui, est nulle. Une baisse peut être plus probable qu’une hausse, mais la hausse est alors plus grande. Si tu penses que ton estimation montera demain en moyenne, il faut la monter **aujourd’hui**.
+La prévision est la martingale la plus importante pour toi. Exemple : la probabilité qu’une équipe gagne, recalculée à chaque minute du match. Si tes prévisions sont bien faites, leur variation moyenne, vue d’aujourd’hui, est nulle. Une baisse peut être plus probable qu’une hausse, mais la hausse est alors plus grande. Si tu penses que ton estimation montera demain en moyenne, il faut la monter **aujourd’hui**.
 
 <Bloc genre="methode" titre="Fabriquer une martingale">
 Cherche une quantité $f(\text{état}, n)$ dont la variation moyenne est nulle à chaque étape.
@@ -103,7 +103,7 @@ Sachant $\mathcal F_{n-1}$, la mise $H_n$ est connue et sort de l’espérance :
 On peut changer la **forme** de la loi des gains, avec beaucoup de petits gains et une perte rare, ou l’inverse. On ne change pas sa moyenne. Pour gagner en moyenne, il faut que le jeu lui-même soit favorable.
 
 <Bloc genre="piege" titre="Doubler après chaque perte">
-Miser 1, puis 2, puis 4, et s’arrêter au premier gain : le profit final est toujours de 1. C’est la stratégie que les joueurs appellent justement « martingale ». Avec un capital de $2^k - 1$, on peut perdre $k$ fois de suite au plus. Pour un jeu équilibré, on gagne 1 avec probabilité $1 - 2^{-k}$ et on perd $2^k - 1$ avec probabilité $2^{-k}$ : la moyenne est exactement 0. 
+Miser 1, puis 2, puis 4, et s’arrêter au premier gain : le profit final est toujours de 1. C’est la stratégie que les joueurs appellent justement « martingale ». Avec un capital de $1 + 2 + \dots + 2^{k-1} = 2^k - 1$, on peut perdre $k$ fois de suite au plus. Pour un jeu équilibré, on gagne 1 avec probabilité $1 - 2^{-k}$ et on perd $2^k - 1$ avec probabilité $2^{-k}$ : la moyenne est exactement 0. 
 
 Sans limite de capital, le gain moyen reste nul à chaque date $n$ **fixée** : une perte énorme, de plus en plus rare, compense les gains de 1. Mais à la date **aléatoire** du premier gain, le profit vaut toujours 1, et cette date arrive après 2 coups en moyenne. Ce qui manque, c’est une borne commune à toutes les mises : c’est l’une des conditions du théorème d’arrêt, plus bas.
 </Bloc>
@@ -136,7 +136,7 @@ Pour une surmartingale, la même mise, qui n’est jamais négative, donne encor
 La marche symétrique $S_n$ est une martingale, et elle atteint $+1$ avec probabilité 1 à une date $T$. Pourtant $E[S_T] = 1$ et $E[S_0] = 0$. Aucune condition n’est remplie : $T$ n’est pas borné, la marche peut descendre aussi bas qu’on veut avant $T$, et $E[T] = \infty$ (chapitre 7). À l’oral, cite la condition que tu utilises : c’est souvent ce que l’on attend.
 </Bloc>
 
-Conséquence : si ta fortune ne peut pas descendre sous 0, aucune stratégie sur un jeu équilibré ou défavorable n’augmente sa moyenne, même sans limite de temps. Battre un jeu équilibré demanderait un crédit illimité.
+Conséquence : si ta fortune ne peut pas descendre sous 0, aucune stratégie sur un jeu équilibré ou défavorable n’augmente sa moyenne, même sans limite de temps. Ta fortune est alors une surmartingale positive : c’est la dernière phrase du théorème. Battre un jeu équilibré demanderait un crédit illimité.
 
 <Bloc genre="methode" titre="Vérifier que E[T] est finie">
 Suppose que, quoi qu’il se soit passé, tu t’arrêtes dans les $N$ prochaines étapes avec probabilité au moins $\varepsilon > 0$. Alors $P(T > kN) \le (1 - \varepsilon)^k$, et $E[T] \le \frac N\varepsilon$.
@@ -154,7 +154,7 @@ Avec $p = 0{,}5$, le gain moyen reste nul quels que soient les réglages. Dépla
 
 ### Une probabilité
 
-Une marche symétrique part de 0 et s’arrête en $+a$ ou en $-b$. $T$ est fini avec probabilité 1 et la marche est bornée jusqu’à $T$ : c’est la condition 2. Donc $0 = E[S_T] = a\,P(+a) - b\,(1 - P(+a))$ :
+Une marche symétrique part de 0 et s’arrête en $+a$ ou en $-b$. $T$ est fini avec probabilité 1 (méthode ci-dessus) et la marche est bornée jusqu’à $T$ : c’est la condition 2. Donc $0 = E[S_T] = a\,P(+a) - b\,(1 - P(+a))$ :
 
 $$
 P(\text{atteindre } {+a} \text{ avant } {-b}) = \frac{b}{a + b}.
@@ -170,7 +170,7 @@ $$
 E[T] = ab.
 $$
 
-Pour être rigoureux, on applique le théorème à la date bornée $T \wedge n$ : $E[T \wedge n] = E[S_{T \wedge n}^2]$, puis on fait tendre $n$ vers l’infini. Si les pas sont i.i.d., de moyenne nulle et de variance $\sigma^2$, et tombent exactement sur les barrières, $E[T] = \frac{ab}{\sigma^2}$.
+Pour être rigoureux, on applique le théorème à la date bornée $T \wedge n$ : $E[T \wedge n] = E[S_{T \wedge n}^2]$, puis on fait tendre $n$ vers l’infini. Si les pas sont i.i.d., de moyenne nulle et de variance $\sigma^2$, et tombent exactement sur les barrières (sans dépassement), $E[T] = \frac{ab}{\sigma^2}$.
 
 ### L’identité de Wald
 
@@ -188,7 +188,7 @@ Si de plus la variance $\sigma^2$ est finie, $E\big[(S_N - \mu N)^2\big] = \sigm
 Écris $S_N = \sum_{i \ge 1} X_i\, \mathbf 1_{N \ge i}$. L’événement $\{N \ge i\}$ signifie qu’on ne s’est pas arrêté avant $i$ : il ne dépend que des $i - 1$ premières variables, donc il est indépendant de $X_i$. Ainsi $E[S_N] = \sum_i \mu\, P(N \ge i) = \mu\,E[N]$. On peut échanger somme et espérance, car $\sum_i E[\lvert X_i \rvert]\,P(N \ge i)$ est finie.
 </Preuve>
 
-Contrairement à la formule de la somme aléatoire du chapitre 5, $N$ peut dépendre des $X_i$. Il suffit que la décision de continuer ne regarde pas l’avenir.
+Contrairement à la formule de la somme aléatoire du chapitre 5, $N$ peut dépendre des $X_i$. Il suffit que la décision de continuer ne regarde pas l’avenir. Lance un dé jusqu’au premier 6 : $E[N] = 6$ et $\mu = 3{,}5$, donc le total des points vaut 21 en moyenne, 6 final compris.
 
 Conséquence pour le trading : si les opérations sont i.i.d. et rapportent en moyenne $\mu$, ton profit moyen est $\mu\,E[N]$, pour **toute** règle de sortie qui ne regarde pas l’avenir et dont la durée moyenne est finie. Un objectif de gain (*take-profit*) ou un seuil de perte (*stop-loss*) ne crée pas d’avantage. Il décide combien de temps tu t’exposes à celui que tu as, et il change la forme du risque.
 
@@ -202,7 +202,7 @@ Chaque pari est équilibré, donc le gain total des parieurs est nul en moyenne.
 - le dernier arrivé, qui a gagné sur H : 2 euros ;
 - l’avant-dernier, qui a misé sur H et vu T : 0 euro.
 
-Donc $E[T] = 8 + 2 = 10$. Le même raisonnement donne la formule générale : on additionne ce que possèdent les parieurs encore en jeu, c’est-à-dire un terme par début du motif qui est aussi une fin. La condition 3 s’applique, car $E[T]$ est finie et le gain total varie d’un montant borné à chaque lancer.
+Le gain total des parieurs à la date $T$ est donc $10 - T$. Sa moyenne est nulle : $E[T] = 8 + 2 = 10$. Le même raisonnement donne la formule générale : on additionne ce que possèdent les parieurs encore en jeu, c’est-à-dire un terme par début du motif qui est aussi une fin. La condition 3 s’applique, car $E[T]$ est finie et le gain total varie d’un montant borné à chaque lancer.
 
 La méthode marche aussi pour des symboles de probabilités inégales. Un parieur qui gagne sur un symbole de probabilité $p_i$ voit sa mise multipliée par $\frac{1}{p_i}$, donc chaque terme $2^k$ devient l’inverse de la probabilité du début de longueur $k$.
 
@@ -223,7 +223,7 @@ Soit $T$ la première date où $M_n \ge a$. À la date bornée $T \wedge n$, $E[
 </Preuve>
 
 <Bloc genre="exemple" titre="Un contrat qui paie 0 ou 1">
-Un contrat paie 1 si un événement se produit et 0 sinon. Sans taux d’intérêt ni prime de risque (définie plus bas), son prix juste est la probabilité de l’événement sachant l’information du moment : c’est une martingale. Parti de $0{,}10$, il atteint un jour $0{,}50$ avec probabilité **au plus** $\frac{0{,}10}{0{,}50} = 20\,\%$. S’il bouge sans saut et finit par valoir 0 ou 1, c’est exactement 20 %.
+Un contrat paie 1 si un événement se produit et 0 sinon. Sans taux d’intérêt ni prime de risque (définie plus bas), son prix juste est la probabilité de l’événement sachant l’information du moment : c’est une martingale. Parti de $0{,}10$, il atteint un jour $0{,}50$ avec probabilité **au plus** $\frac{0{,}10}{0{,}50} = 20\,\%$. S’il bouge sans saut et finit par valoir 0 ou 1, c’est exactement 20 % : arrêté à son premier passage en $0{,}50$ ou en 0, il reste borné, et le théorème d’arrêt donne $0{,}10 = 0{,}50 \times P$.
 
 Une contrepartie : parmi les événements dont le prix a touché exactement 50 %, la moitié en moyenne n’a finalement pas lieu. Un renversement spectaculaire n’est donc pas la preuve d’un marché irrationnel.
 </Bloc>
@@ -231,7 +231,7 @@ Une contrepartie : parmi les événements dont le prix a touché exactement 50 %
 <Bloc genre="methode" titre="Surveiller un test en continu">
 Tu compares deux lois pour des données i.i.d. : $f$ (« la stratégie n’a pas d’avantage ») et $g$ (« elle en a un »). Le **rapport de vraisemblance** $L_n = \prod_{i \le n} \frac{g(X_i)}{f(X_i)}$ mesure combien les données favorisent $g$.
 
-Si $f$ est la vraie loi (et si $g$ ne charge que des valeurs possibles sous $f$), $L_n$ est une martingale de moyenne 1. La probabilité que $L_n$ atteigne **un jour** 20 est donc d’au plus 5 %. Tu peux regarder chaque jour et t’arrêter quand tu veux.
+Si $f$ est la vraie loi (et si $g$ ne charge que des valeurs possibles sous $f$), chaque facteur a pour moyenne $\sum_x f(x)\, \frac{g(x)}{f(x)} = 1$ : $L_n$ est une martingale de moyenne 1. La probabilité que $L_n$ atteigne **un jour** 20 est donc d’au plus 5 %. Tu peux regarder chaque jour et t’arrêter quand tu veux.
 
 Ce n’est pas le cas du critère habituel. Si tu calcules chaque jour de combien d’écarts types ta moyenne s’éloigne de 0, et que tu attends de voir 2, tu y arriveras avec probabilité 1, même sans aucun avantage (loi du logarithme itéré, admise). Le chapitre 10 y reviendra.
 </Bloc>
@@ -252,15 +252,15 @@ Elle converge donc, mais vers une limite **aléatoire**, ici de loi uniforme sur
 
 ## Les prix et les martingales
 
-Supposons un marché où tout le monde a la même information, où l’argent ne rapporte pas d’intérêt et où personne ne demande de compensation pour le risque. Le prix d’un actif est alors la prévision de sa valeur finale, donc une martingale. Le passé du prix ne permet pas de gagner en moyenne.
+Un **actif** est ce qui s’achète et se vend sur un marché, par exemple une **action**, c’est-à-dire une part d’une entreprise. Supposons un marché où tout le monde a la même information, où l’argent ne rapporte pas d’intérêt et où personne ne demande de compensation pour le risque. Le prix d’un actif est alors la prévision de sa valeur finale, donc une martingale. Le passé du prix ne permet pas de gagner en moyenne.
 
 <Bloc genre="piege" titre="Un vrai prix n’est pas exactement une martingale">
-Une action rapporte en moyenne plus qu’un placement sans risque : c’est la **prime de risque**, la compensation de ceux qui acceptent l’incertitude. Il faut donc retirer le taux sans risque et cette prime. Même alors, « pas prévisible en moyenne » est une approximation. Sur des horizons très courts, il existe de petits effets prévisibles, et c’est de cela que vivent des stratégies quantitatives. Ils doivent encore dépasser les coûts.
+Une action rapporte en moyenne plus qu’un placement sans risque, comme un prêt de courte durée à un État solide : c’est la **prime de risque**, la compensation de ceux qui acceptent l’incertitude. Il faut donc retirer le taux sans risque et cette prime. Même alors, « pas prévisible en moyenne » est une approximation. Sur des horizons très courts, il existe de petits effets prévisibles, et c’est de cela que vivent des stratégies quantitatives. Ils doivent encore dépasser les coûts.
 </Bloc>
 
 Il existe un lien plus surprenant. Une action vaut 100, et vaudra 120 ou 90 demain, sans taux d’intérêt. Un contrat paie 20 si elle monte et 0 sinon. Quel est son prix ? La probabilité de hausse **n’est pas donnée**, et l’on n’en a pas besoin.
 
-Achète $\frac23$ d’action en empruntant 60. Demain, tu auras $80 - 60 = 20$ en cas de hausse et $60 - 60 = 0$ en cas de baisse : exactement le contrat. Il doit donc coûter $\frac{200}{3} - 60 \approx 6{,}67$. Sinon, on gagnerait sans risque en achetant l’un et en vendant l’autre : c’est un **arbitrage**. S’il coûtait 8, par exemple, tu le vendrais 8, tu achèterais la combinaison pour 6,67, et tu garderais 1,33 dans tous les cas.
+Cherche une quantité $x$ d’actions qui varie comme le contrat : entre la hausse et la baisse, l’écart doit être de 20, donc $(120 - 90)\,x = 20$ et $x = \frac23$. Achète $\frac23$ d’action en empruntant 60, à rembourser demain sans intérêt. Demain, tu auras $80 - 60 = 20$ en cas de hausse et $60 - 60 = 0$ en cas de baisse : exactement le contrat. Il doit donc coûter $\frac{200}{3} - 60 \approx 6{,}67$. Sinon, on gagnerait sans risque en achetant l’un et en vendant l’autre : c’est un **arbitrage**. S’il coûtait 8, par exemple, tu le vendrais 8 (tu reçois 8 et tu t’engages à payer 20 en cas de hausse), tu achèterais la combinaison pour 6,67, qui paie exactement ce que tu dois, et tu garderais 1,33 dans tous les cas.
 
 On retrouve ce prix autrement. Cherche la probabilité $q$ qui fait du prix de l’action une martingale : $120q + 90(1 - q) = 100$, donc $q = \frac13$. Le contrat vaut alors $\frac13 \times 20 \approx 6{,}67$. Cette probabilité **risque-neutre** n’est pas une prévision, mais un outil de calcul. Les chapitres 15 et 18 construiront dessus tout le prix des options.
 
@@ -283,14 +283,19 @@ On retrouve ce prix autrement. Cherche la probabilité $q$ qui fait du prix de l
 |---|---|
 | Martingale, surmartingale, sous-martingale | Martingale, supermartingale, submartingale |
 | Filtration, information disponible | Filtration |
+| Adapté | Adapted |
 | Prévisible | Predictable |
 | Temps d’arrêt | Stopping time |
 | Théorème d’arrêt | Optional stopping theorem |
 | Identité de Wald | Wald’s identity |
 | Inégalité maximale (de Doob, de Ville) | Doob’s, Ville’s inequality |
+| Dépassement d’une barrière | Overshoot |
 | Rapport de vraisemblance | Likelihood ratio |
+| Loi du logarithme itéré | Law of the iterated logarithm |
 | Objectif de gain, seuil de perte | Take-profit, stop-loss |
 | Prime de risque | Risk premium |
+| Action | Stock, share |
+| Arbitrage | Arbitrage |
 | Probabilité risque-neutre | Risk-neutral probability |
 
 </div>
