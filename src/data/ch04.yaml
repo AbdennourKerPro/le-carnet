@@ -72,7 +72,7 @@ exercices:
     indices: ["En heures, ils se rencontrent si $|X - Y| \\le \\frac14$.", "L'aire du complémentaire est formée de deux triangles."]
     reponse: { valeur: "7/16", affichage: "$1 - \\left(\\frac34\\right)^2 = \\frac7{16}$" }
     solution: |
-      Ils se manquent si $|X - Y| > \frac14$ : deux triangles rectangles de côté $\frac34$, d'aire totale $\frac9{16}$. Reste $\frac7{16} \approx 44\,\%$.
+      Dans le carré des deux heures d'arrivée, ils se rencontrent dans la bande $|x - y| \le \frac14$ autour de la diagonale. Ils se manquent si $|X - Y| > \frac14$ : deux triangles rectangles de côté $\frac34$, d'aire totale $\frac9{16}$. Reste $\frac7{16} \approx 44\,\%$.
   - id: "4.10"
     niveau: 2
     titre: Buy or sell first?
@@ -80,7 +80,9 @@ exercices:
     indices: ["Course entre exponentielles pour le prochain ordre.", "Après chaque arrivée, tout recommence."]
     reponse: { valeur: "4/25", affichage: "$\\left(\\frac25\\right)^2 = \\frac4{25}$" }
     solution: |
-      Le prochain ordre est un achat avec probabilité $\frac{2}{2+3}$. Par absence de mémoire, la course suivante est indépendante de la première et identique : $\left(\frac25\right)^2 = 16\,\%$.
+      Le prochain ordre est un achat si l'attente du prochain achat, exponentielle de taux 2, est plus courte que celle de la prochaine vente, de taux 3. Par la course entre exponentielles, cela arrive avec probabilité $\frac{2}{2+3}$. Par absence de mémoire, la course suivante est indépendante de la première et identique : $\left(\frac25\right)^2 = 16\,\%$.
+
+      Autre lecture : la réunion des deux flux est un processus de Poisson de taux 5, dont chaque ordre est un achat avec probabilité $\frac25$, indépendamment des autres. Seul le rapport des taux compte.
   - id: "4.11"
     niveau: 2
     titre: All three servers
@@ -89,6 +91,8 @@ exercices:
     reponse: { valeur: "11", affichage: "$2 + 3 + 6 = 11$" }
     solution: |
       Première panne : $\frac63 = 2$ mois. Il reste deux serveurs, sans mémoire : $\frac62 = 3$ mois. Puis un seul : 6 mois. Total : 11.
+
+      C'est $6\left(\frac13 + \frac12 + 1\right)$, la formule du maximum d'exponentielles du cours. La dernière panne arrive bien après la durée de vie moyenne d'un serveur, 6 mois.
   - id: "4.12"
     niveau: 2
     titre: Second highest bid
@@ -96,7 +100,7 @@ exercices:
     indices: ["C'est la 3e plus petite de 4 valeurs.", "$E[U_{(k)}] = \\frac{k}{n+1}$, à multiplier par 100."]
     reponse: { valeur: "60", affichage: "$100 \\times \\frac35 = 60$" }
     solution: |
-      Les 4 points découpent $[0, 100]$ en 5 intervalles de longueur moyenne 20. La deuxième plus grande valeur est au bout de 3 d'entre eux.
+      Les 4 points découpent $[0, 100]$ en 5 intervalles de longueur moyenne 20. La deuxième plus grande valeur est au bout de 3 d'entre eux. La plus haute vaut 80 en moyenne.
 
       C'est le revenu moyen d'une enchère au second prix si chacun propose sa valeur. Le chapitre 16 expliquera pourquoi ils le font.
   - id: "4.13"
@@ -134,21 +138,27 @@ exercices:
   - id: "4.17"
     niveau: 2
     titre: Paid only on the upside
-    enonce: "The change in a price over a month is normal with mean 0 and standard deviation 10. A contract pays the change if it is positive, and nothing otherwise. What is its expected payoff? (Answer to within 1%.)"
+    enonce: "The change in a price over a month, in dollars, is normal with mean 0 and standard deviation 10. A contract pays the change if it is positive, and nothing otherwise. What is its expected payoff? (Answer to within 1%.)"
     indices: ["$E[\\max(X, 0)] = \\frac{\\sigma}{\\sqrt{2\\pi}}$", "$\\frac{1}{\\sqrt{2\\pi}} \\approx 0{,}4$"]
     reponse: { valeur: "10/sqrt(2*pi)", affichage: "$\\frac{10}{\\sqrt{2\\pi}} \\approx 3{,}99$", tolerance: 0.01 }
     solution: |
-      $\int_0^\infty x\,\frac{e^{-x^2/200}}{10\sqrt{2\pi}}\,dx = \frac{10}{\sqrt{2\pi}} \approx 3{,}99$. L'approximation $0{,}4\,\sigma$ suffit de tête.
+      $\int_0^\infty x\,\frac{e^{-x^2/200}}{10\sqrt{2\pi}}\,dx = \frac{10}{\sqrt{2\pi}} \approx 3{,}99$, car $x\,e^{-x^2/200}$ a pour primitive $-100\,e^{-x^2/200}$. L'approximation $0{,}4\,\sigma$ suffit de tête.
+
+      Ce n'est pas la moitié de l'écart type : la variation est positive une fois sur deux, et vaut alors $0{,}8\,\sigma$ en moyenne.
 
       Si l'écart type double, la valeur double. Le détenteur d'un tel contrat profite de l'incertitude, puisqu'il ne subit pas les baisses.
   - id: "4.18"
     niveau: 2
     titre: A learned coin
-    enonce: "A coin lands heads with unknown probability $p$, and your prior for $p$ is uniform on $[0, 1]$. You toss it 4 times and see 3 heads and 1 tail. What is the probability that the next toss is heads?"
+    enonce: "A coin lands heads with unknown probability $p$, and your prior for $p$ is uniform on $[0, 1]$. Given $p$, the tosses are independent. You toss it 4 times and see 3 heads and 1 tail. What is the probability that the next toss is heads?"
     indices: ["Densité a posteriori proportionnelle à $p^3(1-p)$ : une bêta.", "La réponse est la moyenne de cette bêta$(4, 2)$."]
     reponse: { valeur: "2/3", affichage: "$\\frac{3 + 1}{4 + 2} = \\frac23$" }
     solution: |
-      L'a posteriori est une loi bêta$(4, 2)$, de moyenne $\frac46$. C'est la règle de succession : tout se passe comme si l'on avait observé un face et un pile de plus.
+      Par Bayes, la densité a posteriori de $p$ est proportionnelle à l'a priori, 1, fois la probabilité $p^3(1-p)$ de l'observation : c'est une loi bêta$(4, 2)$. Sachant $p$, le lancer suivant donne face avec probabilité $p$. La réponse est donc la moyenne a posteriori de $p$, soit $\frac{4}{4+2}$.
+
+      Sans la formule de la bêta : $\int_0^1 p^3(1-p)\,dp = \frac1{20}$ et $\int_0^1 p \cdot p^3(1-p)\,dp = \frac1{30}$, de rapport $\frac23$.
+
+      C'est la règle de succession : tout se passe comme si l'on avait observé un face et un pile de plus.
 
       La fréquence observée est de $\frac34$. L'a priori la ramène vers $\frac12$, et cet effet s'efface quand les données s'accumulent.
   - id: "4.19"
@@ -158,7 +168,7 @@ exercices:
     indices: ["Il faut que chaque morceau soit plus court que $\\frac12$.", "Dans le carré unité, que devient cette condition si $X < Y$ ?", "$X < \\frac12$, $Y > \\frac12$ et $Y - X < \\frac12$."]
     reponse: { valeur: "1/4", affichage: "$1/4$" }
     solution: |
-      Un triangle existe si et seulement si aucun morceau n'atteint $\frac12$. Pour $X < Y$, il faut $X < \frac12$, $Y > \frac12$ et $Y - X < \frac12$ : un triangle d'aire $\frac18$. Par symétrie, le cas $Y < X$ donne autant. Total : $\frac14$.
+      Un triangle existe si et seulement si aucun morceau n'atteint $\frac12$ : chaque côté doit être plus court que la somme des deux autres, qui vaut 1 moins sa longueur. Pour $X < Y$, il faut $X < \frac12$, $Y > \frac12$ et $Y - X < \frac12$ : un triangle d'aire $\frac18$. Par symétrie, le cas $Y < X$ donne autant. Total : $\frac14$.
 
       Autre voie : l'un des trois morceaux dépasse $\frac12$ avec probabilité $3 \times \frac14$, car un morceau donné dépasse $x$ avec probabilité $(1-x)^2$, et deux morceaux ne peuvent pas dépasser $\frac12$ ensemble.
   - id: "4.20"
@@ -168,9 +178,11 @@ exercices:
     indices: ["Pour chaque point, considère l'événement : « les trois autres sont dans le demi-cercle qui commence en ce point, dans le sens horaire ».", "Ces quatre événements peuvent-ils se produire en même temps ?"]
     reponse: { valeur: "1/2", affichage: "$4 \\times \\left(\\frac12\\right)^3 = \\frac12$" }
     solution: |
-      Si un demi-cercle contient les quatre points, il y a presque sûrement un unique « premier » point dans le sens horaire, et les trois autres sont dans le demi-cercle qui le suit. Chacun de ces quatre événements incompatibles a une probabilité de $\left(\frac12\right)^3$.
+      Si un demi-cercle contient les quatre points, il y a presque sûrement un unique « premier » point dans le sens horaire, et les trois autres sont dans le demi-cercle qui le suit. Pour un point donné, chacun des trois autres tombe dans ce demi-cercle avec probabilité $\frac12$, indépendamment : $\left(\frac12\right)^3$. Deux de ces quatre événements ne peuvent pas se produire ensemble, car chacun des deux points devrait suivre l'autre à moins d'un demi-tour. Les probabilités s'ajoutent donc.
 
-      Pour $n$ points, la réponse est $\frac{n}{2^{n-1}}$.
+      Le piège est de fixer un seul demi-cercle à l'avance : la question porte sur l'existence d'un demi-cercle, qui dépend des points.
+
+      Pour $n$ points, la réponse est $\frac{n}{2^{n-1}}$. Contrôle : 1 pour deux points, $\frac34$ pour trois.
   - id: "4.21"
     niveau: 3
     titre: Adding until one
@@ -180,7 +192,7 @@ exercices:
     solution: |
       Soit $v_n(t) = P(U_1 + \dots + U_n \le t)$ pour $0 \le t \le 1$. En conditionnant sur le dernier tirage, $v_n(t) = \int_0^t v_{n-1}(t - u)\,du$. Avec $v_0 = 1$, on obtient par récurrence $v_n(t) = \frac{t^n}{n!}$.
 
-      Donc $P(N > n) = \frac{1}{n!}$, et la somme de ces queues vaut $e$.
+      Donc $P(N > n) = v_n(1) = \frac{1}{n!}$, et la somme de ces queues vaut $1 + 1 + \frac12 + \frac16 + \dots = e$. Contrôle : il faut toujours au moins 2 tirages, et la réponse est un peu au-dessus.
   - id: "4.22"
     niveau: 3
     titre: Shorter over longer
@@ -188,8 +200,13 @@ exercices:
     indices: ["Pour un bâton de longueur 1, le morceau le plus court est uniforme sur $[0, \\frac12]$.", "$\\frac{s}{1-s} = \\frac{1}{1-s} - 1$"]
     reponse: { valeur: "2*ln(2)-1", affichage: "$2\\ln 2 - 1 \\approx 0{,}386$" }
     solution: |
-      Le morceau le plus court $S$ a une densité égale à 2 sur $[0, \frac12]$. Donc
-      $$E\left[\frac{S}{1-S}\right] = 2\int_0^{1/2} \left(\frac{1}{1-s} - 1\right) ds = 2\left(\ln 2 - \tfrac12\right).$$
+      Si la cassure est en $U$, le morceau le plus court est $S = \min(U, 1 - U)$, et $P(S > s) = 1 - 2s$ : $S$ a une densité égale à 2 sur $[0, \frac12]$. Par la formule de transfert,
+      $$
+      \begin{aligned}
+      E\left[\frac{S}{1-S}\right] &= 2\int_0^{1/2} \left(\frac{1}{1-s} - 1\right) ds \\
+      &= 2\left(\ln 2 - \tfrac12\right).
+      \end{aligned}
+      $$
       Le rapport des moyennes serait $\frac{1/4}{3/4} = \frac13$ : la moyenne d'un rapport n'est pas le rapport des moyennes.
   - id: "4.23"
     niveau: 3
@@ -216,7 +233,7 @@ exercices:
     niveau: 3
     titre: The best price wins
     enonce: |
-      You and $n - 1$ other firms are asked, at the same time, for the price at which you would buy the same block of shares. The block is worth the same, unknown amount to every firm. Each firm has its own unbiased estimate of that value, with independent errors of the same size. The highest price wins and pays what it offered. How should your price depend on your estimate, on the size of the errors, and on $n$? You are told that you won: how do you feel? What changes if there are many firms, or if the others are much better informed than you?
+      You and $n - 1$ other firms are asked, at the same time, for the price at which you would buy the same block (a large quantity) of shares. The block is worth the same, unknown amount to every firm. Each firm has its own unbiased estimate of that value, with independent errors of the same size. The highest price wins and pays what it offered. How should your price depend on your estimate, on the size of the errors, and on $n$? You are told that you won: how do you feel? What changes if there are many firms, or if the others are much better informed than you?
     indices: ["Que vaut l'erreur du gagnant si chacun propose son estimation ? Prends des erreurs uniformes sur $[-a, a]$.", "Conditionne sur l'événement « je gagne », pas seulement sur ton estimation."]
     solution: |
       **Si chacun propose son estimation**, le gagnant a l'erreur la plus haute. Avec des erreurs uniformes sur $[-a, a]$, elle vaut en moyenne $-a + 2a\,\frac{n}{n+1} = a\,\frac{n-1}{n+1}$. Le gagnant paie trop cher de ce montant.
@@ -236,7 +253,7 @@ quiz:
       enonce: "$f$ is a probability density function. Which statement is true?"
       choix: ["$f(x) \\le 1$ for all $x$", "$f(x)$ is the probability that $X = x$", "$f(x)$ can be greater than 1", "$f$ must be continuous"]
       bonne: 2
-      explication: "Une uniforme sur $[0, \\frac12]$ a une densité de 2. Seule l'intégrale doit valoir 1, et une densité peut avoir des sauts."
+      explication: "Une uniforme sur $[0, \\frac12]$ a une densité de 2. Seule l'intégrale doit valoir 1, et une densité peut avoir des sauts. L'erreur tentante est de lire $f(x)$ comme une probabilité : $P(X = x)$ vaut 0."
     - id: q4-2
       enonce: "$U$ is uniform on $(0, 1)$. What is the distribution of $-\\ln U$?"
       choix: ["Uniform on $(0, \\infty)$", "Normal", "Exponential with rate 1", "Lognormal"]
@@ -246,42 +263,42 @@ quiz:
       enonce: Nine independent numbers are uniform on $[0, 1]$. What is the expected value of the largest?
       choix: ["$0.8$", "$0.889$", "$0.9$", "$0.99$"]
       bonne: 2
-      explication: "$\\frac{n}{n+1} = \\frac{9}{10}$."
+      explication: "$\\frac{n}{n+1} = \\frac{9}{10}$ : neuf points découpent $[0, 1]$ en dix intervalles de même longueur moyenne. La réponse $0{,}889 = \\frac89$ n'en compte que neuf."
     - id: q4-4
-      enonce: Daily returns are uncorrelated with a standard deviation of 1%. The standard deviation of their sum over 252 trading days is closest to
+      enonce: Daily returns are uncorrelated, each with a standard deviation of 1%. The standard deviation of their sum over 252 trading days is closest to
       choix: ["$1\\%$", "$16\\%$", "$25\\%$", "$252\\%$"]
       bonne: 1
-      explication: "$\\sqrt{252} \\approx 15{,}9$. Les variances s'ajoutent, pas les écarts types."
+      explication: "$\\sqrt{252} \\approx 15{,}9$. Les variances s'ajoutent, pas les écarts types : additionner les écarts types donnerait $252\\,\\%$."
     - id: q4-5
       enonce: "$X$ and $Y$ are independent standard normal variables. What is $\\operatorname{Var}(X - 2Y)$?"
       choix: ["$-3$", "$-1$", "$3$", "$5$"]
       bonne: 3
-      explication: "$1 + (-2)^2 \\times 1 = 5$."
+      explication: "$1 + (-2)^2 \\times 1 = 5$. La réponse $3$ oublie le carré du coefficient. Les réponses négatives soustraient, alors que les variances s'ajoutent même pour une différence."
     - id: q4-6
       enonce: "$(X, Y)$ is uniform on the triangle $0 < y < x < 1$. Then $X$ and $Y$ are"
       choix: ["independent, because the density is constant", "independent, because each lies between 0 and 1", "dependent", "independent, because they have the same distribution"]
       bonne: 2
-      explication: "Le domaine n'est pas un rectangle : si $X$ est petit, $Y$ l'est forcément."
+      explication: "Le domaine n'est pas un rectangle : si $X$ est petit, $Y$ l'est forcément. Une densité constante ne suffit pas pour conclure à l'indépendance."
     - id: q4-7
       enonce: "An exponential waiting time has mean 5 minutes. What is the probability that it exceeds 5 minutes?"
       choix: ["$0.135$", "$0.368$", "$0.5$", "$0.632$"]
       bonne: 1
-      explication: "$e^{-5/5} \\approx 0{,}368$. La médiane d'une exponentielle, $5\\ln 2 \\approx 3{,}5$, est inférieure à sa moyenne."
+      explication: "$e^{-5/5} \\approx 0{,}368$. Répondre $0{,}5$ confond moyenne et médiane : la médiane d'une exponentielle, ici $5\\ln 2 \\approx 3{,}5$, est inférieure à sa moyenne. Et $0{,}632$ est la probabilité de ne pas dépasser 5 minutes."
     - id: q4-8
       enonce: Six runners have independent, identically distributed finishing times with a density. What is the probability that runner 1 finishes first and runner 2 second?
       choix: ["$1/36$", "$1/30$", "$1/15$", "$1/6$"]
       bonne: 1
-      explication: "Les classements sont équiprobables : $\\frac16 \\times \\frac15 = \\frac1{30}$."
+      explication: "Les $6!$ classements sont équiprobables : $\\frac16 \\times \\frac15 = \\frac1{30}$. La réponse $\\frac1{36}$ traite les deux événements comme indépendants. Or, une fois le coureur 1 premier, il ne reste que cinq candidats à la deuxième place."
     - id: q4-9
       enonce: "$\\ln S$ is normal with mean 0 and positive variance. Which statement is true?"
       choix: ["The mean and the median of $S$ are both 1", "The mean is 1 and the median is greater than 1", "The median is 1 and the mean is greater than 1", "The median is 1 and the mean is less than 1"]
       bonne: 2
-      explication: "La médiane se transforme : $e^0 = 1$. La moyenne est $e^{\\sigma^2/2} > 1$."
+      explication: "La médiane se transforme : $e^0 = 1$. La moyenne est $e^{\\sigma^2/2} > 1$, car $e^x$ est convexe. Le dernier choix prend Jensen à l'envers."
     - id: q4-10
       enonce: "Two independent exponential clocks have rates 1 and 4 per minute. What is the expected time until the first one rings?"
       choix: ["12 seconds", "15 seconds", "37.5 seconds", "75 seconds"]
       bonne: 0
-      explication: "Les taux s'ajoutent : 5 par minute, soit $\\frac15$ de minute en moyenne."
+      explication: "Les taux s'ajoutent : 5 par minute, soit $\\frac15$ de minute en moyenne. Répondre 15 secondes, la moyenne de l'horloge la plus rapide, oublie que l'autre peut sonner avant elle."
 
 cartes:
   - { id: c4-1, recto: "Une densité peut-elle dépasser 1 ?", verso: "Oui. Seule son intégrale vaut 1. $f(x)\\,dx$ se lit comme une probabilité, pas $f(x)$." }
@@ -290,12 +307,12 @@ cartes:
   - { id: c4-4, recto: "Exponentielle de taux $\\lambda$ : $P(T > t)$, moyenne, variance ?", verso: "$e^{-\\lambda t}$, $\\frac1\\lambda$ et $\\frac1{\\lambda^2}$" }
   - { id: c4-5, recto: "Course entre exponentielles indépendantes de taux $\\lambda_i$ ?", verso: "Minimum exponentiel de taux $\\sum_j \\lambda_j$ ; $i$ gagne avec probabilité $\\lambda_i / \\sum_j \\lambda_j$, indépendamment du temps." }
   - { id: c4-6, recto: "Maximum de $n$ exponentielles i.i.d. de moyenne $m$ : espérance ?", verso: "$m\\left(1 + \\frac12 + \\dots + \\frac1n\\right)$" }
-  - { id: c4-7, recto: "Loi normale : probabilité d'être à plus de 1, 2, 3 écarts types ?", verso: "Environ 32 %, 4,6 % et 0,27 %" }
+  - { id: c4-7, recto: "Loi normale : probabilité d'être à plus de 1, 2, 3 écarts types de la moyenne, d'un côté ou de l'autre ?", verso: "Environ 32 %, 4,6 % et 0,27 %" }
   - { id: c4-8, recto: "$X \\sim \\mathcal N(0, \\sigma^2)$ : $E[\\max(X, 0)]$ et $E[|X|]$ ?", verso: "$\\frac{\\sigma}{\\sqrt{2\\pi}} \\approx 0{,}4\\,\\sigma$ et le double, environ $0{,}8\\,\\sigma$" }
   - { id: c4-9, recto: "$X \\sim \\mathcal N(\\mu, \\sigma^2)$ : moyenne et médiane de $e^X$ ?", verso: "$e^{\\mu + \\sigma^2/2}$ et $e^\\mu$" }
   - { id: c4-10, recto: "Règle du 16 ?", verso: "Volatilité annuelle ≈ 16 × volatilité quotidienne, car $\\sqrt{252} \\approx 15{,}9$ (rendements non corrélés, même variance)." }
   - { id: c4-11, recto: "$k$-ième plus petite de $n$ uniformes sur $[0, 1]$ : loi et moyenne ?", verso: "Bêta$(k, n-k+1)$, de moyenne $\\frac{k}{n+1}$" }
-  - { id: c4-12, recto: "Répartition du maximum et du minimum de $n$ variables i.i.d. ?", verso: "$P(\\max \\le x) = F(x)^n$ et $P(\\min > x) = (1 - F(x))^n$" }
+  - { id: c4-12, recto: "Répartition du maximum et du minimum de $n$ variables i.i.d. de répartition $F$ ?", verso: "$P(\\max \\le x) = F(x)^n$ et $P(\\min > x) = (1 - F(x))^n$" }
   - { id: c4-13, recto: "Règle de succession : $k$ faces en $n$ lancers, a priori uniforme. Probabilité d'un face au lancer suivant ?", verso: "$\\frac{k+1}{n+2}$" }
   - { id: c4-14, recto: "Qu'est-ce que la malédiction du vainqueur ?", verso: "Gagner une enchère à valeur commune indique que ton estimation était sans doute la plus haute, donc trop haute en moyenne." }
 
@@ -303,7 +320,7 @@ python:
   - id: p4-1
     titre: Sampling from any distribution
     enonce: |
-      Write `exponential(u, rate)`, which turns a uniform number `u` in $(0, 1)$ into an exponential variable of rate `rate`, using $F^{-1}(u)$ (an increasing function of `u`). Then write `inverse(F, u, lo, hi)`, which solves $F(x) = u$ on $[lo, hi]$ by bisection for any continuous, increasing function `F`.
+      Write `exponential(u, rate)`, which turns a uniform number `u` in $(0, 1)$ into an exponential variable of rate `rate`, using $F^{-1}(u)$ (an increasing function of `u`). Then write `inverse(F, u, lo, hi)`, which solves $F(x) = u$ on $[lo, hi]$ by bisection for any continuous, increasing function `F` with $F(lo) \le u \le F(hi)$. The result must be within $10^{-9}$ of the solution.
     depart: |
       import math
 
@@ -317,7 +334,7 @@ python:
       assert abs(exponential(0.5, 2) - math.log(2) / 2) < 1e-12, "la médiane d'une exponentielle de taux 2 est ln(2)/2"
       assert exponential(0.9, 1) > exponential(0.1, 1), "la fonction doit être croissante en u"
       F = lambda x: 1 - math.exp(-3 * x)
-      assert abs(inverse(F, 0.7, 0, 50) - exponential(0.7, 3)) < 1e-8, "la bissection doit retrouver la formule"
+      assert abs(inverse(F, 0.7, 0, 50) - exponential(0.7, 3)) < 1e-8, "la bissection doit retrouver la formule, à 1e-9 près : continue à couper assez longtemps"
       Phi = lambda x: 0.5 * math.erfc(-x / math.sqrt(2))
       assert abs(inverse(Phi, 0.95, -10, 10) - 1.644854) < 1e-5, "quantile normal à 95 % : on attend 1,645"
       m = sum(exponential(random.random(), 0.5) for _ in range(50_000)) / 50_000
@@ -340,7 +357,7 @@ python:
   - id: p4-2
     titre: Order statistics from the tail formula
     enonce: |
-      Write `tail(x, k, n)`, the probability that the $k$-th smallest of $n$ independent uniform numbers exceeds `x`. Then write `mean_order(k, n)`, which computes its expectation as $\int_0^1 P(U_{(k)} > x)\,dx$ with the midpoint rule.
+      Write `tail(x, k, n)`, the probability that the $k$-th smallest of $n$ independent uniform numbers on $[0, 1]$ exceeds `x`, for $0 \le x \le 1$ and $1 \le k \le n$. Then write `mean_order(k, n)`, which computes its expectation as $\int_0^1 P(U_{(k)} > x)\,dx$ with the midpoint rule.
     depart: |
       from math import comb
 
@@ -368,7 +385,7 @@ python:
   - id: p4-3
     titre: Monte Carlo with an error bar
     enonce: |
-      Write `estimate(event, trials)`, where `event()` runs one experiment and returns `True` or `False`. Return the pair (estimated probability, standard error), where the standard error is $\sqrt{\hat p (1 - \hat p) / n}$. Then write `triangle()`, one trial of the broken stick of exercise 4.19.
+      Write `estimate(event, trials)`, where `event()` runs one experiment and returns `True` or `False`. Return the pair (estimated probability, standard error), where the standard error is $\sqrt{\hat p (1 - \hat p) / n}$. Then write `triangle()`, which runs one trial of the broken stick of exercise 4.19 and returns `True` if the three pieces can form a triangle.
     depart: |
       import math, random
 

@@ -6,7 +6,7 @@ exercices:
     indices: ["Calcule d'abord ce que vaut le call à l'échéance."]
     reponse: { valeur: "5", affichage: "$9 - 4 = 5$" }
     solution: |
-      Le call vaut $109 - 100 = 9$. Tu l'as payé 4 : le gain est de 5. Le point mort est à 104.
+      Le call vaut $109 - 100 = 9$ à l'échéance. Tu l'as payé 4 : le gain est de 5. Le point mort est à 104 ; sous 100, tu perds la prime, jamais plus.
   - id: "15.2"
     niveau: 1
     titre: How far must it move?
@@ -14,7 +14,9 @@ exercices:
     indices: ["À la hausse, seul le call vaut quelque chose, mais tu as payé les deux."]
     reponse: { valeur: "109", affichage: "$100 + 5 + 4 = 109$" }
     solution: |
-      Il faut récupérer les 9 payés : le call doit valoir au moins 9, donc l'action dépasser 109. De l'autre côté, elle doit passer sous 91.
+      À la hausse, le put expire sans valeur. Il faut récupérer les 9 payés : le call doit valoir plus de 9, donc l'action dépasser 109. De l'autre côté, elle doit passer sous 91.
+
+      Entre les deux, tu perds, au pire 9 si elle finit à 100 : le straddle parie sur l'ampleur du mouvement, pas sur son sens.
   - id: "15.3"
     niveau: 1
     titre: The missing put
@@ -23,6 +25,8 @@ exercices:
     reponse: { valeur: "4", affichage: "$9 - 100 + 95 = 4$" }
     solution: |
       La parité donne $P = C - S_0 + K = 9 - 100 + 95 = 4$. Le call vaut 5 de plus que le put, car il est dans la monnaie de 5 : leurs valeurs temps sont égales.
+
+      Lecture : acheter le call et vendre le put, c'est acheter l'action 95 à l'échéance, quoi qu'il arrive. Cet engagement vaut $100 - 95 = 5$ aujourd'hui, et il coûte bien $9 - 4 = 5$.
   - id: "15.4"
     niveau: 1
     titre: Parity with interest
@@ -30,9 +34,9 @@ exercices:
     indices: ["$P = C - S_0 + Ke^{-rT}$."]
     reponse: { valeur: "6 - 50 + 50*exp(-0.04)", affichage: "$6 - 50 + 50\\,e^{-0{,}04} \\approx 4{,}04$" }
     solution: |
-      $P = 6 - 50 + 50\,e^{-0{,}04} \approx 6 - 1{,}96 = 4{,}04$.
+      $50\,e^{-0{,}04} \approx 48{,}04$ : c'est la somme à placer aujourd'hui pour avoir 50 dans un an. Donc $P = 6 - 50 + 48{,}04 = 4{,}04$.
 
-      À $K = S_0$, le call vaut plus que le put, de la valeur des intérêts sur $K$. Cela ne dit rien d'une hausse attendue.
+      À $K = S_0$, le call vaut $1{,}96$ de plus que le put : ce sont les intérêts gagnés en payant $K$ dans un an plutôt qu'aujourd'hui. Cela ne dit rien d'une hausse attendue.
   - id: "15.5"
     niveau: 1
     titre: Capped upside
@@ -40,7 +44,9 @@ exercices:
     indices: ["À l'échéance, l'écart vaut au plus $110 - 100$."]
     reponse: { valeur: "6", affichage: "$10 - (6 - 2) = 6$" }
     solution: |
-      L'écart coûte 4 et vaut au plus 10, dès que l'action finit à 110 ou plus. Le gain maximal est de 6, la perte maximale de 4.
+      L'écart coûte $6 - 2 = 4$. Sous 100, les deux calls expirent sans valeur : tu perds 4. Au-dessus de 110, ton call vaut $S_T - 100$ et celui que tu as vendu te coûte $S_T - 110$ : il reste 10, jamais plus.
+
+      Le gain maximal est $10 - 4 = 6$, la perte maximale 4, le point mort 104.
   - id: "15.6"
     niveau: 1
     titre: A straddle on dice
@@ -58,9 +64,11 @@ exercices:
     indices: ["Compare le call à un achat à terme au prix de 50."]
     reponse: { valeur: "60 - 50*exp(-0.05)", affichage: "$60 - 50\\,e^{-0{,}05} \\approx 12{,}44$" }
     solution: |
-      Le call donne au moins $S_T - 50$, que l'on obtient aussi avec une action et un emprunt de $50\,e^{-0{,}05}$. Il vaut donc au moins $60 - 47{,}56 = 12{,}44$.
+      Le call donne au moins $S_T - 50$. On obtient exactement $S_T - 50$ avec une action achetée 60 et un emprunt de $50\,e^{-0{,}05} \approx 47{,}56$, remboursé 50 dans un an. Le call vaut donc au moins $60 - 47{,}56 = 12{,}44$.
 
-      C'est plus que la valeur intrinsèque de 10 : exercer tout de suite serait une erreur, même si on le pouvait.
+      S'il cotait 12 : achète le call, vends l'action à découvert et place $47{,}56$. Tu encaisses $60 - 12 - 47{,}56 = 0{,}44$ aujourd'hui. Dans un an, le placement rend 50. Si $S_T > 50$, tu exerces : tu paies 50 et rends l'action. Sinon, tu la rachètes moins de 50 pour la rendre, et tu gardes la différence.
+
+      La borne dépasse la valeur intrinsèque de 10 : exercer tout de suite serait une erreur, même si on le pouvait.
   - id: "15.8"
     niveau: 1
     titre: A bet hidden in two calls
@@ -68,47 +76,68 @@ exercices:
     indices: ["Achète le premier et vends le second : que reçois-tu à l'échéance ?"]
     reponse: { valeur: "0.45", affichage: "$\\frac{3{,}30 - 2{,}85}{1} = 0{,}45$" }
     solution: |
-      L'écart paie 0 sous $99{,}5$ et 1 au-dessus de $100{,}5$ : c'est presque la digitale. Elle vaut environ $0{,}45$, soit une probabilité risque-neutre de 45 % de finir au-dessus de 100.
+      Acheter le call $99{,}5$ et vendre le call $100{,}5$ coûte $3{,}30 - 2{,}85 = 0{,}45$. À l'échéance, cet écart paie 0 sous $99{,}5$, 1 au-dessus de $100{,}5$, et monte en ligne droite entre les deux : c'est presque la digitale, lissée autour de 100.
+
+      Elle vaut donc environ $0{,}45$. C'est la formule $\frac{C(K - h) - C(K + h)}{2h}$ avec $h = 0{,}5$ et, à taux nul, une probabilité risque-neutre d'environ 45 % de finir au-dessus de 100.
   - id: "15.9"
     niveau: 2
     titre: Three calls that disagree
-    enonce: "Three European calls have the same expiry: strike 90 costs 13, strike 100 costs 9 and strike 110 costs 4. You trade one call with strike 90, two with strike 100 and one with strike 110. What profit are you sure to make, at least, if you choose the right directions? Interest rates are zero."
+    enonce: "Three European calls have the same expiry: strike 90 costs 13, strike 100 costs 9 and strike 110 costs 4. You trade one call with strike 90, two with strike 100 and one with strike 110. Interest rates are zero. What is the minimum profit you are sure to make if you choose the right direction (buy or sell) for each strike?"
     indices: ["Compare $2 \\times 9$ et $13 + 4$.", "Le papillon ne peut pas valoir moins que zéro à l'échéance."]
     reponse: { valeur: "1", affichage: "$2 \\times 9 - 13 - 4 = 1$" }
     solution: |
-      La convexité demande $C(100) \le \frac{13 + 4}{2} = 8{,}5$. Le call 100 est trop cher : vends-en deux et achète les deux autres. Tu reçois $18 - 17 = 1$.
+      La convexité demande $C(100) \le \frac{13 + 4}{2} = 8{,}5$. À 9, le call 100 est trop cher : vends-en deux, achète un call 90 et un call 110.
 
-      À l'échéance, le papillon vaut entre 0 et 10. Le gain est donc d'au moins 1, et il atteint 11 si l'action finit à 100.
+      **Aujourd'hui.** Tu reçois $2 \times 9 = 18$ et tu paies $13 + 4 = 17$ : il te reste 1.
+
+      **À l'échéance.** Tu détiens un papillon, qui vaut :
+      - 0 si $S_T \le 90$ : rien ne s'exerce ;
+      - $S_T - 90$ entre 90 et 100 : seul ton call 90 paie ;
+      - $110 - S_T$ entre 100 et 110 : chaque point de hausse te rapporte 1 et t'en coûte 2 ;
+      - 0 au-dessus de 110, car $(S_T - 90) + (S_T - 110) = 2\,(S_T - 100)$.
+
+      Tu n'as jamais rien à payer : le gain est d'au moins 1, et il atteint 11 si l'action finit à 100.
   - id: "15.10"
     niveau: 2
     titre: The highest price in the middle
-    enonce: "Two European calls have the same expiry: strike 90 costs 15 and strike 120 costs 3. What is the highest no-arbitrage price of the call with strike 100?"
-    indices: ["Écris 100 comme une moyenne pondérée de 90 et 120."]
+    enonce: "Two European calls on the same stock have the same expiry: strike 90 costs 15 and strike 120 costs 3. What is the highest no-arbitrage price of the call with strike 100?"
+    indices: ["Écris 100 comme une moyenne pondérée de 90 et 120.", "Avec les mêmes poids, compare le portefeuille des deux calls à un call 100, pour chaque prix final."]
     reponse: { valeur: "11", affichage: "$\\frac23 \\times 15 + \\frac13 \\times 3 = 11$" }
     solution: |
-      $100 = \frac23 \times 90 + \frac13 \times 120$. Le portefeuille de $\frac23$ de call 90 et $\frac13$ de call 120 vaut toujours au moins un call 100 : celui-ci ne peut pas dépasser $10 + 1 = 11$.
+      $100 = \frac23 \times 90 + \frac13 \times 120$. Compare, à l'échéance, $\frac23$ de call 90 plus $\frac13$ de call 120 à un call 100. Ils valent autant sous 90 (zéro) et au-dessus de 120 ($S_T - 100$) ; entre les deux, le portefeuille vaut plus (à 100, $\frac23 \times 10$ contre 0). Il coûte $10 + 1 = 11$ : le call 100 ne peut pas valoir plus.
 
-      L'erreur courante est de prendre la moyenne simple, 9 : 100 n'est pas au milieu.
+      S'il cotait 12 : vends trois calls 100, achète deux calls 90 et un call 120. Tu reçois $36 - 33 = 3$, et ta position ne vaut jamais moins que zéro à l'échéance.
+
+      L'erreur courante est de prendre la moyenne simple, 9 : 100 n'est pas au milieu. Le taux n'intervient pas : tout se paie aujourd'hui, tout se reçoit à l'échéance.
   - id: "15.11"
     niveau: 2
     titre: Reading the forward
     enonce: "Two European options have strike 100 and the same expiry. The call costs $6.20$ and the put costs $3.20$. One euro paid at expiry is worth $0.98$ euro today. What forward price of the stock do these prices imply?"
-    indices: ["$C - P = 0{,}98\\,(F - K)$."]
+    indices: ["Acheter le call et vendre le put, c'est acheter à terme au prix de 100.", "$C - P = 0{,}98\\,(F - K)$."]
     reponse: { valeur: "100 + 3/0.98", affichage: "$100 + \\frac{3}{0{,}98} \\approx 103{,}06$" }
     solution: |
-      $F = K + \frac{C - P}{0{,}98} = 100 + \frac{3}{0{,}98} \approx 103{,}06$.
+      Acheter le call et vendre le put coûte $6{,}20 - 3{,}20 = 3$ et revient à acheter l'action 100 à l'échéance, quoi qu'il arrive. Un achat à terme au prix $F$ ne coûte rien. Acheter à 100 plutôt qu'à $F$ fait gagner $F - 100$ à l'échéance, ce qui vaut $0{,}98\,(F - 100)$ aujourd'hui. Donc
+
+      $$
+      F = 100 + \frac{3}{0{,}98} \approx 103{,}06.
+      $$
 
       Aucun besoin de connaître le prix de l'action ni ses dividendes : les options les contiennent. C'est la première chose que calcule un desk d'options.
   - id: "15.12"
     niveau: 2
     titre: Lending with options
-    enonce: "With European options of the same expiry, you buy the call with strike 100, sell the call with strike 120, buy the put with strike 120 and sell the put with strike 100. The total cost is $19.60$. What rate of return do you earn until expiry, in percent?"
+    enonce: "With European options of the same expiry, you buy the call with strike 100, sell the call with strike 120, buy the put with strike 120 and sell the put with strike 100. The total cost is $19.60$. What rate of return do you earn until expiry, in percent (not annualized)?"
     indices: ["Calcule la valeur finale si l'action finit sous 100, entre 100 et 120, puis au-dessus."]
     reponse: { valeur: "100*(20/19.6 - 1)", affichage: "$\\frac{20}{19{,}6} - 1 \\approx 2{,}04\\,\\%$" }
     solution: |
-      L'écart de calls donne $S - 100$ entre les deux prix d'exercice, l'écart de puts donne $120 - S$ : la somme vaut toujours 20, et c'est encore vrai en dehors. C'est un prêt sans risque de marché : $\frac{20}{19{,}6} - 1 \approx 2{,}04\,\%$.
+      Tu achètes le call 100 et le put 120, tu vends le call 120 et le put 100. À l'échéance :
+      - sous 100, ton put 120 paie $120 - S_T$ et le put 100 vendu te coûte $100 - S_T$ : 20 ;
+      - entre 100 et 120, ton call paie $S_T - 100$ et ton put $120 - S_T$ : 20 ;
+      - au-dessus de 120, ton call paie $S_T - 100$ et le call 120 vendu te coûte $S_T - 120$ : 20.
 
-      Avec des options américaines, l'opération n'est plus sûre : on peut être exercé avant l'échéance.
+      Tu paies $19{,}60$ et tu reçois 20 quoi qu'il arrive : tu prêtes, au taux de $\frac{20}{19{,}6} - 1 \approx 2{,}04\,\%$ sur la période. C'est la box du cours ; la vendre, c'est emprunter.
+
+      Avec des options américaines, l'opération n'est plus sûre : celles que tu as vendues peuvent être exercées avant l'échéance.
   - id: "15.13"
     niveau: 2
     titre: Between a floor and a cap
@@ -116,7 +145,9 @@ exercices:
     indices: ["Pars de 90, puis suis les changements de pente."]
     reponse: { valeur: "99", affichage: "$90 + 13 - 4 = 99$" }
     solution: |
-      Sous 90, le contrat vaut 90 : de l'argent. À 90, la pente passe de 0 à 1 : achète un call 90. À 110, elle revient à 0 : vends un call 110. Le prix est $90 + 13 - 4 = 99$.
+      Sous 90, le contrat vaut 90 : de l'argent. À 90, la pente passe de 0 à 1 : achète un call 90. À 110, elle revient à 0 : vends un call 110. À taux nul, recevoir 90 à l'échéance coûte 90 aujourd'hui : le prix est $90 + 13 - 4 = 99$.
+
+      Vérification : entre 90 et 110, $90 + (S_T - 90) = S_T$ ; au-dessus, $90 + (S_T - 90) - (S_T - 110) = 110$.
   - id: "15.14"
     niveau: 2
     titre: Three possible endings
@@ -124,9 +155,11 @@ exercices:
     indices: ["Le call 100 donne la probabilité risque-neutre de 120.", "La moyenne du prix final doit être 100."]
     reponse: { valeur: "7", affichage: "$0{,}2 \\times 25 + 0{,}4 \\times 5 = 7$" }
     solution: |
-      Le call 100 ne paie que si l'action finit à 120 : $20\,q_{120} = 4$, donc $q_{120} = 0{,}2$. La moyenne vaut 100 : $20 \times 0{,}2 = 10\,q_{90}$, donc $q_{90} = 0{,}4$ et $q_{100} = 0{,}4$. Le call 95 vaut $0{,}2 \times 25 + 0{,}4 \times 5 = 7$.
+      Sans arbitrage, chaque prix est une moyenne sous une probabilité risque-neutre $q$ (sans actualisation, le taux est nul). Le call 100 ne paie que si l'action finit à 120 : $20\,q_{120} = 4$, donc $q_{120} = 0{,}2$. L'action aussi vaut sa moyenne, 100 : la baisse de 10 compense la hausse de 20, soit $10\,q_{90} = 20 \times 0{,}2$. Donc $q_{90} = 0{,}4$ et $q_{100} = 0{,}4$.
 
-      Trois issues, trois instruments (argent, action, call 100) : tout contrat se réplique.
+      Le call 95 paie 25 à 120 et 5 à 100 : $0{,}2 \times 25 + 0{,}4 \times 5 = 7$.
+
+      Trois issues, trois instruments (argent, action, call 100) : tout contrat se réplique. Ici, une demi-action, un demi-call 100 et un emprunt de 45 donnent 0, 5 et 25 : $50 + 2 - 45 = 7$.
   - id: "15.15"
     niveau: 2
     titre: At the money in your head
@@ -134,7 +167,13 @@ exercices:
     indices: ["L'écart type sur 3 mois est $20 \\times \\sqrt{0{,}25}$.", "$E[\\max(sZ, 0)] = \\frac{s}{\\sqrt{2\\pi}}$."]
     reponse: { valeur: "10/sqrt(2*pi)", affichage: "$\\frac{10}{\\sqrt{2\\pi}} \\approx 3{,}99$" }
     solution: |
-      Sur un trimestre, l'écart type est de $20 \times \frac12 = 10$. L'espérance de la partie positive est $\frac{10}{\sqrt{2\pi}} \approx 3{,}99$, soit environ $0{,}4 \times 10$.
+      Sur un trimestre, la variance est divisée par 4, donc l'écart type par 2 : $s = 10$. Le call paie $\max(sZ, 0)$, avec $Z$ normale centrée réduite de densité $\varphi$, et
+
+      $$
+      E[\max(Z, 0)] = \int_0^\infty z\,\varphi(z)\,dz = \varphi(0).
+      $$
+
+      D'où $\frac{10}{\sqrt{2\pi}} \approx 3{,}99$, soit environ $0{,}4 \times 10$. À retenir : une option à la monnaie vaut $0{,}4$ écart type du prix final, et le straddle $0{,}8$.
   - id: "15.16"
     niveau: 2
     titre: The put on a dead company
@@ -142,17 +181,21 @@ exercices:
     indices: ["Que fais-tu tout de suite avec le put américain ?"]
     reponse: { valeur: "100 - 100*exp(-0.05)", affichage: "$100 - 100\\,e^{-0{,}05} \\approx 4{,}88$" }
     solution: |
-      Le put américain s'exerce aujourd'hui et rapporte 100. L'européen rapporte 100, mais dans un an : $100\,e^{-0{,}05} \approx 95{,}12$. L'écart est de $4{,}88$, les intérêts d'une année.
+      Le put américain s'exerce aujourd'hui : tu livres une action qui ne vaut rien et tu reçois 100. L'européen rapporte 100 aussi, mais dans un an : il vaut $100\,e^{-0{,}05} \approx 95{,}12$. L'écart est de $4{,}88$, les intérêts d'une année.
 
       Rien de mieux ne peut arriver au put : attendre n'apporte rien et retarde l'argent.
   - id: "15.17"
     niveau: 2
     titre: The night before the dividend
-    enonce: "You hold an American call with strike 90. The stock trades at 100 and will drop by exactly 3 tonight, when its only dividend is detached (the strike is not adjusted). After that, the European put with the same strike and expiry will be worth $0.80$. Interest rates are zero. By how much is exercising now better than keeping the call?"
+    enonce: "You hold an American call with strike 90. The stock trades at 100 and will drop by exactly 3 tonight, when it goes ex-dividend: this is its only dividend before expiry, and the strike is not adjusted. After that, the European put with the same strike and expiry will be worth $0.80$. Interest rates are zero. By how much is exercising now better than keeping the call?"
     indices: ["Exercer maintenant rapporte $100 - 90$.", "Demain, le call vaut $P + S - K$ avec $S = 97$."]
     reponse: { valeur: "2.2", affichage: "$10 - (0{,}80 + 97 - 90) = 2{,}2$" }
     solution: |
-      Exercer donne 10. Garder le call donne demain $0{,}80 + 97 - 90 = 7{,}80$ d'après la parité. L'exercice rapporte $2{,}20$ de plus, soit le dividende moins la valeur du put : $3 - 0{,}80$.
+      **Exercer ce soir.** Tu paies 90 et reçois une action qui vaut 100, dividende compris : 10.
+
+      **Garder.** Demain, l'action vaut 97 et plus aucun dividende n'est attendu : le call américain vaut alors le call européen, que donne la parité à taux nul, $C = P + S - K = 0{,}80 + 97 - 90 = 7{,}80$.
+
+      L'exercice rapporte $2{,}20$ de plus, soit le dividende moins le put : $3 - 0{,}80$. C'est la règle $D > P$ du cours. En exerçant, tu touches le dividende, mais tu renonces à la protection contre une baisse sous 90, dont le put donne le prix.
 
       Ne pas exercer ce soir-là est un cadeau fait au vendeur du call.
   - id: "15.18"
@@ -162,7 +205,13 @@ exercices:
     indices: ["Quelle prime nette as-tu reçue ?", "L'action ne peut pas finir des deux côtés à la fois."]
     reponse: { valeur: "2.7", affichage: "$5 - 2{,}30 = 2{,}70$" }
     solution: |
-      Tu reçois $2{,}00 - 1{,}00 + 2{,}20 - 0{,}90 = 2{,}30$. Un seul des deux écarts peut coûter quelque chose, et au plus 5. La perte maximale est $5 - 2{,}30 = 2{,}70$.
+      Tu as vendu deux écarts : celui de puts 95/90 pour $2{,}00 - 1{,}00$, celui de calls 105/110 pour $2{,}20 - 0{,}90$. Tu reçois $2{,}30$ en tout.
+
+      - Entre 95 et 105, tout expire sans valeur : tu gardes $2{,}30$.
+      - Sous 90, le put 95 vendu te coûte $95 - S_T$ et ton put 90 te rend $90 - S_T$ : tu paies 5.
+      - Au-dessus de 110, même chose avec les calls : tu paies 5.
+
+      L'action ne finit que d'un seul côté : la perte maximale est $5 - 2{,}30 = 2{,}70$, pour un gain maximal de $2{,}30$.
   - id: "15.19"
     niveau: 3
     titre: The price of a dream
@@ -170,9 +219,11 @@ exercices:
     indices: ["Trouve un portefeuille d'actions qui vaut toujours au moins autant que le contrat.", "Combien d'actions valent 1 quand l'action est à 150 ?"]
     reponse: { valeur: "2/3", affichage: "$\\frac{100}{150} = \\frac23$" }
     solution: |
-      $\frac{1}{150}$ d'action vaut au moins 1 si le prix atteint 150, et au moins 0 sinon. Ce portefeuille coûte $\frac{100}{150} = \frac23$ : le contrat ne peut pas valoir plus.
+      $\frac{1}{150}$ d'action vaut au moins 1 si le prix atteint 150, et au moins 0 sinon : toujours au moins autant que le contrat. Ce portefeuille coûte $\frac{100}{150} = \frac23$ : le contrat ne peut pas valoir plus.
 
-      C'est l'inégalité de Markov du chapitre 6, écrite en prix. Et la borne est atteinte si l'action finit à 150 avec probabilité $\frac23$, à 0 sinon.
+      S'il cotait $0{,}70$ : vends-le et achète $\frac{1}{150}$ d'action. Tu gardes $0{,}70 - 0{,}667$ aujourd'hui, et ton morceau d'action suffit toujours à payer ce que tu dois.
+
+      C'est l'inégalité de Markov du chapitre 6, écrite en prix : $Q(S_T \ge 150) \le \frac{E_Q[S_T]}{150}$. Et la borne est atteinte si l'action finit à 150 avec probabilité $\frac23$, à 0 sinon.
   - id: "15.20"
     niveau: 3
     titre: Decide later
@@ -180,17 +231,21 @@ exercices:
     indices: ["Au moment du choix, compare $C$ et $P$ grâce à la parité.", "$\\max(C, P) = C + \\max(P - C, 0)$."]
     reponse: { valeur: "13", affichage: "$8 + 5 = 13$" }
     solution: |
-      Dans six mois, le contrat vaut $\max(C, P) = C + \max(P - C, 0)$. La parité donne $P - C = 100 - S$ à ce moment-là. Le contrat vaut donc le call d'un an, plus $\max(100 - S, 0)$ dans six mois, c'est-à-dire le put de six mois : $8 + 5 = 13$.
+      Dans six mois, le détenteur prend la plus chère des deux options : le contrat vaut $\max(C, P) = C + \max(P - C, 0)$, où $C$ et $P$ sont leurs prix à cette date. La parité, à taux nul, donne alors $P - C = 100 - S$. Le contrat vaut donc le call d'un an, plus $\max(100 - S, 0)$ dans six mois, c'est-à-dire le put de six mois : $8 + 5 = 13$.
+
+      En positions : achète aujourd'hui le call d'un an et le put de six mois. Dans six mois, si $S < 100$, le put paie $100 - S$ et, avec le call, tu as $C + 100 - S = P$. Sinon, le put expire et tu gardes le call. Tu as toujours la plus chère des deux.
 
       On évalue une décision future sans aucun modèle.
   - id: "15.21"
     niveau: 3
     titre: The worse of two stocks
     enonce: "Stock A trades at 100 and stock B at 90. Neither pays dividends. The right, but not the obligation, to give one share of B and receive one share of A in one year costs 15. What is the price of a contract that delivers, in one year, the value of the cheaper of the two shares?"
-    indices: ["Écris $\\min(A, B)$ à partir de $A$ et de $\\max(A - B, 0)$."]
+    indices: ["Écris $\\min(A, B)$ à partir de $A$ et de $\\max(A - B, 0)$.", "Que coûte aujourd'hui le fait de recevoir une action A dans un an ?"]
     reponse: { valeur: "85", affichage: "$100 - 15 = 85$" }
     solution: |
-      Le droit d'échanger paie $\max(A - B, 0)$, et $\min(A, B) = A - \max(A - B, 0)$. Le contrat vaut donc $100 - 15 = 85$.
+      Le droit d'échanger paie $\max(A - B, 0)$, et $\min(A, B) = A - \max(A - B, 0)$. Recevoir une action A dans un an coûte 100 aujourd'hui, quel que soit le taux : il suffit de l'acheter et d'attendre, puisqu'elle ne verse rien. Le contrat vaut donc $100 - 15 = 85$.
+
+      En positions : achète A et vends le droit d'échange. Si A finit au-dessus de B, on te prend A contre B ; sinon, tu gardes A. Il te reste toujours la moins chère.
 
       Le meilleur des deux vaut $B + \max(A - B, 0)$, soit $90 + 15 = 105$. La somme des deux contrats donne bien $190$.
   - id: "15.22"
@@ -200,9 +255,11 @@ exercices:
     indices: ["La décroissance donne $3{,}60$, mais on peut faire mieux.", "Utilise un troisième put, de prix d'exercice 0."]
     reponse: { valeur: "3.2", affichage: "$\\frac{80}{90} \\times 3{,}60 = 3{,}20$" }
     solution: |
-      Un put de prix d'exercice 0 ne vaut rien. Comme 80 est entre 0 et 90, la convexité donne $P(80) \le \frac{80}{90} P(90) = 3{,}20$.
+      La décroissance donne seulement $P(80) \le 3{,}60$. Mais un put de prix d'exercice 0 ne vaut rien, et $80 = \frac89 \times 90 + \frac19 \times 0$ : la convexité donne $P(80) \le \frac89 P(90) = 3{,}20$.
 
-      Vérification directe : $\frac89$ de put 90 paie $\left(80 - \frac89 S\right)^+$, au moins autant que $(80 - S)^+$. Un put 80 à $3{,}40$ respecte la décroissance, et donne pourtant un arbitrage.
+      Vérification directe : $\frac89$ de put 90 paie $\left(80 - \frac89 S_T\right)^+$, au moins autant que $(80 - S_T)^+$.
+
+      Un put 80 à $3{,}40$ respecte la décroissance, et donne pourtant un arbitrage : vends-en neuf et achète huit puts 90. Tu reçois $30{,}60 - 28{,}80 = 1{,}80$. À l'échéance, ta position vaut 0 au-dessus de 90, $8\,(90 - S_T)$ entre 80 et 90, et $S_T$ sous 80 : tu n'as jamais rien à payer.
   - id: "15.23"
     niveau: 3
     titre: Coins instead of volatility
@@ -210,19 +267,34 @@ exercices:
     indices: ["Par symétrie, c'est la moitié de $E\\lvert S_{100} \\rvert$, où $S$ est la marche partie de 0.", "Le modèle normal donne déjà une bonne approximation."]
     reponse: { valeur: "3.9794619", affichage: "$\\frac{50}{2^{100}}\\binom{100}{50} \\approx 3{,}98$" }
     solution: |
-      La marche $S$ a un écart type de 10 : le modèle normal donne $\frac{10}{\sqrt{2\pi}} \approx 3{,}989$.
+      **De tête.** La marche $S$, partie de 0, a un écart type de $\sqrt{100} = 10$ : le modèle normal donne $\frac{10}{\sqrt{2\pi}} \approx 3{,}989$.
 
-      Exactement : $\lvert S_n \rvert$ n'augmente en moyenne que lorsque la marche est en 0, de 1 à chaque fois. Donc $E\lvert S_{100} \rvert$ est le nombre moyen de passages en 0 avant le dernier pas, soit $\sum_{k=0}^{49} \binom{2k}{k}4^{-k} = 100\,\binom{100}{50}2^{-100} \approx 7{,}96$. Le call vaut la moitié, $3{,}979$.
+      **Exactement.** Le call paie $\max(S_{100}, 0) = \frac12\left(\lvert S_{100} \rvert + S_{100}\right)$ et $E[S_{100}] = 0$ : il vaut $\frac12 E\lvert S_{100} \rvert$.
+
+      Loin de 0, un pas ne change pas $\lvert S \rvert$ en moyenne ; en 0, il l'augmente de 1 à coup sûr. Donc $E\lvert S_{100} \rvert$ est le nombre moyen de passages en 0 aux dates 0 à 99. La marche n'y passe qu'aux dates paires, avec $P(S_{2k} = 0) = \binom{2k}{k}4^{-k}$ :
+
+      $$
+      \begin{aligned}
+      E\lvert S_{100} \rvert &= \sum_{k=0}^{49} \binom{2k}{k}4^{-k} \\
+      &= \frac{100}{2^{100}}\binom{100}{50} \approx 7{,}96.
+      \end{aligned}
+      $$
+
+      La dernière égalité se montre par récurrence. Le call vaut la moitié, $3{,}979$ : le modèle normal se trompe de moins de $0{,}3\,\%$.
   - id: "15.24"
     niveau: 3
     titre: Is there anything left?
-    enonce: "A stock is quoted $50.00$ bid, $50.02$ ask. For European options with strike 50 and 3 months to expiry, the call is quoted $2.10$ bid, $2.14$ ask, and the put $1.80$ bid, $1.84$ ask. The stock pays no dividend. You can borrow at $1.6\\%$ per year, simple interest. What profit per share can you lock in, measured at expiry?"
+    enonce: "A stock is quoted $50.00$ bid, $50.02$ ask. For European options with strike 50 and 3 months to expiry, the call is quoted $2.10$ bid, $2.14$ ask, and the put $1.80$ bid, $1.84$ ask. The stock pays no dividend. You can borrow at $1.6\\%$ per year, simple interest (borrowing 1 for a time $T$ in years costs $0.016\\,T$). What profit per share can you lock in, measured at expiry?"
     indices: ["Vends le call, achète le put, achète l'action, chacun au bon côté de la fourchette.", "Cette position vaut toujours 50 à l'échéance."]
     reponse: { valeur: "50 - 49.76*1.004", affichage: "$50 - 49{,}76 \\times 1{,}004 \\approx 0{,}041$" }
     solution: |
-      Tu paies $50{,}02 + 1{,}84 - 2{,}10 = 49{,}76$, empruntés jusqu'à l'échéance : tu dois $49{,}76 \times 1{,}004 = 49{,}959$. La position vaut exactement 50. Il reste $0{,}041$ par action.
+      **Aujourd'hui.** Tu achètes l'action à l'ask ($-50{,}02$), tu achètes le put à l'ask ($-1{,}84$) et tu vends le call au bid ($+2{,}10$). Il faut sortir $49{,}76$, que tu empruntes.
 
-      Avec un taux de $2\,\%$, il ne resterait plus que $-0{,}009$ : l'arbitrage existe seulement pour celui qui se finance bien.
+      **À l'échéance.** Si l'action finit au-dessus de 50, l'acheteur du call exerce et te prend l'action pour 50. Sinon, tu exerces ton put et tu la vends 50. Tu reçois 50 dans les deux cas, et tu n'as plus aucune position. Tu rembourses $49{,}76 \times \left(1 + 0{,}016 \times \frac14\right) = 49{,}959$. Il reste $0{,}041$ par action.
+
+      Dans l'autre sens (vendre l'action et le put au bid, acheter le call à l'ask), tu recevrais $49{,}66$ pour devoir 50 à l'échéance : une perte.
+
+      Avec un taux de $2\,\%$, il ne resterait plus que $-0{,}009$ : l'arbitrage existe seulement pour celui qui se finance bien. Et aux mids, on croirait gagner $0{,}09$ : les fourchettes en mangent plus de la moitié.
   - id: "15.25"
     niveau: 3
     titre: Free money?
@@ -236,7 +308,7 @@ exercices:
 
       **L'écart.** Sans dividende et à taux nul, $C - P$ devrait valoir $S_0 - K = 0$. Ici, il vaut $-2$ : le prix à terme implicite est de 98.
 
-      **L'arbitrage théorique.** Acheter le call, vendre le put et vendre l'action à découvert : on reçoit $100 + 10 - 8 = 102$ aujourd'hui, et on rachète l'action à 100 à l'échéance, quoi qu'il arrive. Gain : 2.
+      **L'arbitrage théorique.** Acheter le call ($-8$), vendre le put ($+10$) et vendre l'action à découvert ($+100$) : on reçoit 102 aujourd'hui. À l'échéance, on rachète l'action 100 quoi qu'il arrive, en exerçant le call si elle finit au-dessus, par le put exercé contre soi sinon, et on la rend à son prêteur. Gain : 2.
 
       **Les explications, de la plus banale à la plus rare.**
       - Un **dividende** de 2 avant l'échéance. Le vendeur à découvert doit le verser : le gain disparaît.
@@ -256,68 +328,68 @@ quiz:
   questions:
     - id: q15-1
       enonce: "Interest rates are zero and there are no dividends. Which position has the same payoff as a long European call?"
-      choix: ["Long stock, short put (same strike)", "Short stock, long put (same strike)", "Long put with a higher strike", "Long stock and long put (same strike), minus cash equal to the strike"]
+      choix: ["Long stock and short put (same strike), minus cash equal to the strike", "Short stock and long put (same strike), plus cash equal to the strike", "Short stock and short put (same strike), plus cash equal to the strike", "Long stock and long put (same strike), minus cash equal to the strike"]
       bonne: 3
-      explication: "$C = P + S - K$ : l'action donne la hausse, le put retire la baisse."
+      explication: "$C = P + S - K$ à l'échéance : l'action donne la hausse, le put efface la baisse sous $K$, et la dette de $K$ ramène le tout à zéro. Avec le put vendu au lieu d'acheté (premier choix), la perte sous $K$ est doublée au lieu d'être supprimée."
     - id: q15-2
       enonce: "You sell a call without owning the stock. Your maximum loss is"
       choix: ["the premium", "unlimited", "the strike", "the strike minus the premium"]
       bonne: 1
-      explication: "Le prix de l'action n'a pas de plafond. Le gain, lui, est limité à la prime."
+      explication: "Le call vendu coûte $S_T - K$ à l'échéance, et le prix de l'action n'a pas de plafond. La prime est le gain maximal du vendeur ; elle n'est la perte maximale que pour l'acheteur."
     - id: q15-3
       enonce: "You buy one call with strike 90, sell two with strike 100 and buy one with strike 110, all with the same expiry. The payoff is largest when the stock finishes at"
       choix: ["$90$", "$110$ or more", "$100$", "$0$"]
       bonne: 2
-      explication: "C'est un papillon : 10 à l'échéance si $S_T = 100$, 0 sous 90 et au-dessus de 110."
+      explication: "C'est un papillon : 10 à l'échéance si $S_T = 100$, 0 sous 90 et au-dessus de 110, où les deux calls vendus annulent exactement les deux calls achetés. Répondre « 110 ou plus », c'est oublier ces ventes."
     - id: q15-4
       enonce: "An American call on a stock that pays no dividend is deep in the money, and you no longer want to hold it. Interest rates are positive. The best action is to"
       choix: ["sell the call", "exercise the call", "wait until expiry in all cases", "exercise half of it"]
       bonne: 0
-      explication: "Le call vaut au moins $S - Ke^{-rT}$, donc plus que $S - K$. On le vend, on ne l'exerce pas."
+      explication: "Le call vaut au moins $S - Ke^{-rT}$, donc plus que $S - K$, ce que donne l'exercice. On le vend. Exercer, c'est payer $K$ trop tôt et abandonner la protection contre une baisse : être très dans la monnaie n'y change rien."
     - id: q15-5
       enonce: "The strike equals the forward price of the stock. For European options, most traders expect the stock to rise strongly. Without arbitrage,"
       choix: ["the call is more expensive than the put", "the put is more expensive than the call", "the answer depends on the volatility", "the call and the put have the same price"]
       bonne: 3
-      explication: "$C - P = e^{-rT}(F - K) = 0$. Les opinions agissent sur $F$, pas sur la parité."
+      explication: "$C - P = e^{-rT}(F - K) = 0$. Les opinions haussières sont déjà dans le prix de l'action, donc dans $F$. Si le call valait plus que le put, on le vendrait, on achèterait le put et on achèterait à terme : un gain sans risque."
     - id: q15-6
       enonce: "Which list of prices, for European calls with the same expiry and strikes 90, 100 and 110, is free of arbitrage when interest rates are zero?"
       choix: ["$12,\\ 8,\\ 3$", "$14,\\ 8,\\ 4$", "$8,\\ 9,\\ 10$", "$25,\\ 12,\\ 4$"]
       bonne: 1
-      explication: "Il faut décroître, sans perdre plus de 10 entre deux prix d'exercice, et être convexe : $14 - 16 + 4 = 2 \\ge 0$. La première liste échoue sur la convexité, la troisième sur la décroissance, la dernière baisse de 13 entre 90 et 100."
+      explication: "Il faut décroître, sans perdre plus de 10 entre deux prix d'exercice, et être convexe : $14 - 16 + 4 = 2 \\ge 0$. La première liste échoue sur la convexité ($12 - 16 + 3 < 0$) alors qu'elle décroît bien, la troisième sur la décroissance, la dernière baisse de 13 entre 90 et 100."
     - id: q15-7
       enonce: "In the usual models (normal or lognormal), the volatility of the stock increases and nothing else changes. The prices of a European call and a European put"
       choix: ["both increase, or stay the same", "move in opposite directions", "both decrease", "do not change if the expected return is the same"]
       bonne: 0
-      explication: "L'acheteur gagne plus dans les cas favorables et ne perd pas plus que la prime. La parité impose d'ailleurs que les deux prix varient du même montant."
+      explication: "L'acheteur gagne plus dans les cas favorables et ne perd pas plus que la prime. La parité impose d'ailleurs que les deux prix varient du même montant. « En sens opposés » est l'effet d'une hausse du prix de l'action, pas de sa volatilité."
     - id: q15-8
       enonce: "Interest rates are zero. The call with strike 100 costs $5.00$ and the call with strike 101 costs $4.40$. The risk-neutral probability that the stock finishes above about 100.5 is close to"
       choix: ["$5\\,\\%$", "$40\\,\\%$", "$60\\,\\%$", "$94\\,\\%$"]
       bonne: 2
-      explication: "L'écart coûte $0{,}60$ et paie environ 1 si l'action finit au-dessus : c'est une digitale."
+      explication: "Acheter le call 100 et vendre le call 101 coûte $0{,}60$ et paie 1 au-dessus de 101, 0 sous 100 : c'est presque une digitale, dont le prix à taux nul est une probabilité. 40 % est la probabilité de finir en dessous."
     - id: q15-9
       enonce: "In the normal model with zero interest rates, an at-the-money option with 1 month to expiry costs 2. With 4 months to expiry, it costs about"
       choix: ["$2$", "$4$", "$8$", "$16$"]
       bonne: 1
-      explication: "La valeur est proportionnelle à $\\sqrt T$ : quatre fois plus de temps, deux fois plus cher."
+      explication: "La valeur est proportionnelle à l'écart type du prix final, donc à $\\sqrt T$ : quatre fois plus de temps, deux fois plus cher. Répondre 8, c'est la croire proportionnelle à $T$ : seule la variance l'est."
     - id: q15-10
       enonce: "You own a stock and sell a call on it. Up to a constant amount of cash, this position is the same as"
       choix: ["selling a put with the same strike", "buying a put with the same strike", "buying a call with the same strike", "selling a straddle"]
       bonne: 0
-      explication: "$S - C = K - P$ à l'échéance : gain limité, perte importante si l'action s'effondre."
+      explication: "À l'échéance, $S_T - (S_T - K)^+ = K - (K - S_T)^+$ : la position paie $K$ en argent moins un put. Gain limité, perte importante si l'action s'effondre : posséder l'action ne rend pas la vente du call prudente."
 
 cartes:
   - { id: c15-1, recto: "Valeur à l'échéance d'un call et d'un put ?", verso: "$\\max(S_T - K, 0)$ et $\\max(K - S_T, 0)$. Le gain retire la prime." }
   - { id: c15-2, recto: "Parité call-put, sans dividende ?", verso: "$C - P = S_0 - Ke^{-rT}$, pour des options européennes." }
   - { id: c15-3, recto: "Parité avec le prix à terme ?", verso: "$C - P = e^{-rT}(F - K)$. Si $K = F$, le call et le put ont le même prix." }
-  - { id: c15-4, recto: "Bornes d'un call européen sans dividende ?", verso: "$(S_0 - Ke^{-rT})^+ \\le C \\le S_0$." }
-  - { id: c15-5, recto: "Les trois règles sur $C(K)$ ?", verso: "Décroissant ; baisse d'au plus $(K_2 - K_1)e^{-rT}$ ; convexe." }
+  - { id: c15-4, recto: "Bornes d'un call européen sans dividende ?", verso: "$(S_0 - Ke^{-rT})^+ \\le C \\le S_0$ : au moins l'achat à terme au prix $K$, au plus l'action." }
+  - { id: c15-5, recto: "Les trois règles sur le prix $C(K)$ d'un call européen, vu comme fonction de $K$ ?", verso: "Décroissant ; baisse d'au plus $(K_2 - K_1)e^{-rT}$ ; convexe." }
   - { id: c15-6, recto: "Un papillon a un prix négatif : que faire ?", verso: "L'acheter : $+1, -2, +1$. On est payé pour recevoir une valeur finale qui n'est jamais négative." }
   - { id: c15-7, recto: "Répliquer une ligne brisée ?", verso: "Argent et actions pour la partie gauche, puis à chaque angle autant de calls que la pente augmente." }
   - { id: c15-8, recto: "Exercer un call américain sans dividende avant l'échéance ?", verso: "Jamais utile si $r \\ge 0$ et si l'action s'emprunte sans frais : il vaut au moins $S - Ke^{-rT} \\ge S - K$. Mieux vaut le vendre." }
-  - { id: c15-9, recto: "Exercer un call américain juste avant un dividende $D$ ?", verso: "Si $D > P + K(1 - e^{-r\\tau})$, avec $P$ le put après le dividende, quand il n'y en a pas d'autre." }
+  - { id: c15-9, recto: "Exercer un call américain juste avant un dividende $D$ ?", verso: "Si $D > P + K(1 - e^{-r\\tau})$, avec $P$ le put européen de mêmes $K$ et échéance après le détachement, $\\tau$ la durée restante, et s'il n'y a pas d'autre dividende." }
   - { id: c15-10, recto: "Que donnent $C'(K)$ et $C''(K)$ ?", verso: "$-e^{-rT}Q(S_T > K)$ et $e^{-rT}f(K)$ : la loi risque-neutre du prix final." }
-  - { id: c15-11, recto: "Prix d'une digitale avec des calls ?", verso: "$\\frac{C(K - h) - C(K + h)}{2h}$ pour $h$ petit." }
-  - { id: c15-12, recto: "Option à la monnaie, ordre de grandeur ?", verso: "$\\frac{s}{\\sqrt{2\\pi}} \\approx 0{,}4\\,s$, avec $s$ l'écart type du prix final. Le straddle : $0{,}8\\,s$." }
+  - { id: c15-11, recto: "Prix d'une digitale qui paie 1 si $S_T > K$, avec des calls ?", verso: "$\\frac{C(K - h) - C(K + h)}{2h}$ pour $h$ petit : un écart de calls. À taux nul, c'est $Q(S_T > K)$." }
+  - { id: c15-12, recto: "Option à la monnaie, à taux nul et prix final normal : ordre de grandeur ?", verso: "$\\frac{s}{\\sqrt{2\\pi}} \\approx 0{,}4\\,s$, avec $s$ l'écart type du prix final. Le straddle : $0{,}8\\,s$." }
   - { id: c15-13, recto: "Vente couverte : à quoi est-elle équivalente ?", verso: "À la vente d'un put de même prix d'exercice, à une somme d'argent près." }
   - { id: c15-14, recto: "La parité semble fausse : que vérifier ?", verso: "Dividendes, coût d'emprunt du titre, prix simultanés et fourchettes, option américaine, contrat livré." }
 
@@ -325,7 +397,7 @@ python:
   - id: p15-1
     titre: From a picture to a portfolio
     enonce: |
-      A payoff is continuous and piecewise linear. It is given by `points`, a list of pairs `(price, value)` at its corners, in any order, and by its slopes `left` (below the first corner) and `right` (above the last corner). Write `replicate(points, left, right)` that returns `(cash, shares, calls)`, where `calls` is a dictionary `{strike: quantity}` without zero quantities, such that the payoff is `cash + shares * S` plus the calls. Use a tolerance of `1e-9` for zero.
+      A payoff is continuous and piecewise linear. It is given by `points`, a list of pairs `(price, value)` at its corners, in any order, and by its slopes `left` (below the first corner) and `right` (above the last corner). There is at least one corner, and the prices are distinct. Write `replicate(points, left, right)` that returns `(cash, shares, calls)`, where `calls` is a dictionary `{strike: quantity}` without zero quantities, such that the payoff at final price `S` is `cash + shares * S + sum(q * max(S - k, 0))`. A quantity is zero if its absolute value is at most `1e-9`.
     depart: |
       def replicate(points, left, right):
           ...
@@ -398,7 +470,7 @@ python:
   - id: p15-3
     titre: Conversion or reversal?
     enonce: |
-      `stock`, `call` and `put` are pairs `(bid, ask)`. The options are European with strike `K` and expiry `T` (in years), the stock pays no dividend, and money is borrowed or lent at the simple rate `r`. Write `parity_trade(stock, call, put, K, T, r)` that returns `(name, profit)`: `"conversion"` (buy the stock, buy the put, sell the call) or `"reversal"` (the opposite), with the profit per share measured at expiry, or `(None, 0)` if neither has a positive profit.
+      `stock`, `call` and `put` are pairs `(bid, ask)`. The options are European with strike `K` and expiry `T` (in years), the stock pays no dividend, and money is borrowed or lent at the simple rate `r` (1 becomes `1 + r * T`). Trades are done at the bid when you sell and at the ask when you buy. Write `parity_trade(stock, call, put, K, T, r)` that returns `(name, profit)`: `"conversion"` (buy the stock, buy the put, sell the call) or `"reversal"` (the opposite), with the profit per share measured at expiry, or `(None, 0)` if neither has a positive profit.
     depart: |
       def parity_trade(stock, call, put, K, T, r):
           ...
@@ -414,7 +486,7 @@ python:
       for s, k, r in ((100, 90, 0.03), (80, 85, 0.05), (120, 100, 0.0)):
           put = 7.0
           call = put + s - k / (1 + r)
-          assert abs(parity_trade((s, s), (call, call), (put, put), k, 1, r)[1]) < 1e-9
+          assert abs(parity_trade((s, s), (call, call), (put, put), k, 1, r)[1]) < 1e-9, "sans fourchette et au juste prix, aucun des deux sens ne rapporte"
       print(parity_trade((100, 100.1), (7.9, 8), (10, 10.1), 100, 0.25, 0))
     solution: |
       def parity_trade(stock, call, put, K, T, r):

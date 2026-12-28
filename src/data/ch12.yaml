@@ -8,7 +8,7 @@ exercices:
     solution: |
       Les écarts aux moyennes sont $(-1, 0, 1)$ pour $x$ et $(-2, -1, 3)$ pour $y$. Donc $S_{xy} = 2 + 0 + 3 = 5$ et $S_{xx} = 2$.
 
-      La pente vaut $2{,}5$. Le point du milieu n'intervient pas : son écart en $x$ est nul.
+      La pente vaut $\frac52 = 2{,}5$, et l'ordonnée à l'origine $\bar y - 2{,}5\,\bar x = 4 - 5 = -1$. Le point du milieu ne compte pas dans la pente : son écart en $x$ est nul.
   - id: "12.2"
     niveau: 1
     titre: Back to the correlation
@@ -16,7 +16,7 @@ exercices:
     indices: ["Calcule d'abord $R^2$.", "Avec une seule variable, $R^2 = r^2$, et la pente donne le signe."]
     reponse: { valeur: "-0.6", affichage: "$-\\sqrt{1 - \\frac{128}{200}} = -0{,}6$" }
     solution: |
-      $R^2 = 1 - \frac{128}{200} = 0{,}36$, donc $\lvert r \rvert = 0{,}6$. La corrélation a le signe de la pente : $-0{,}6$.
+      $R^2 = 1 - \frac{128}{200} = 0{,}36$, donc $\lvert r \rvert = 0{,}6$. La corrélation a le signe de la pente : $-0{,}6$. Le piège est de répondre $+0{,}6$ : $R^2$ ne garde pas le signe.
   - id: "12.3"
     niveau: 1
     titre: Two ways round
@@ -24,7 +24,7 @@ exercices:
     indices: ["Multiplie les deux pentes."]
     reponse: { valeur: "0.36", affichage: "$0{,}8 \\times 0{,}45 = 0{,}36$" }
     solution: |
-      Le produit des pentes est $\frac{S_{xy}}{S_{xx}} \cdot \frac{S_{xy}}{S_{yy}} = r^2 = R^2$, soit $0{,}36$. Les deux régressions ont le même $R^2$.
+      Le produit des pentes est $\frac{S_{xy}}{S_{xx}} \cdot \frac{S_{xy}}{S_{yy}} = r^2 = R^2$, soit $0{,}36$. Les deux régressions ont le même $R^2$. Si les points étaient alignés, la seconde pente serait $\frac{1}{0{,}8} = 1{,}25$ ; elle est plus petite, car chaque régression tire sa pente vers zéro.
   - id: "12.4"
     niveau: 1
     titre: Through the origin
@@ -42,9 +42,9 @@ exercices:
     indices: ["$t^2 = (n - 2)\\frac{R^2}{1 - R^2}$."]
     reponse: { valeur: "sqrt(100*0.04/0.96)", affichage: "$\\sqrt{100 \\cdot \\frac{0{,}04}{0{,}96}} \\approx 2{,}04$" }
     solution: |
-      $t^2 = 100 \times \frac{0{,}04}{0{,}96} \approx 4{,}17$, donc $\lvert t \rvert \approx 2{,}04$.
+      Ici $n - 2 = 100$ : $t^2 = 100 \times \frac{0{,}04}{0{,}96} \approx 4{,}17$, donc $\lvert t \rvert \approx 2{,}04$.
 
-      De tête : $r = 0{,}2$ et $r\sqrt n \approx 0{,}2 \times 10 = 2$.
+      De tête : $r = 0{,}2$ et $r\sqrt n \approx 0{,}2 \times 10 = 2$. Avec 100 points, un $R^2$ de 4 % est donc tout juste significatif à 5 %.
   - id: "12.6"
     niveau: 1
     titre: How noisy are the errors?
@@ -72,9 +72,9 @@ exercices:
     indices: ["Cherche d'abord un minimum avec $b > 0$, où $|b| = b$."]
     reponse: { valeur: "3/10", affichage: "$\\frac{30 - 24}{20} = 0{,}3$" }
     solution: |
-      Pour $b > 0$, la dérivée est $20b - 30 + 24$. Elle s'annule en $b = \frac{6}{20} = 0{,}3$.
+      Le critère vaut $\frac12(S_{yy} - 60b + 20b^2) + 24\lvert b \rvert$. Pour $b > 0$, sa dérivée est $20b - 30 + 24$. Elle s'annule en $b = \frac{6}{20} = 0{,}3$, qui est bien positif. Pour $b < 0$, la dérivée $20b - 54$ est négative : le critère baisse quand $b$ remonte vers 0. Le minimum est donc $0{,}3$.
 
-      Avec une pénalité de 30 ou plus, la solution serait exactement 0.
+      Sans pénalité, la pente serait $1{,}5$. Avec une pénalité de 30 ou plus, la dérivée serait positive dès que $b > 0$ : la solution serait exactement 0.
   - id: "12.9"
     niveau: 2
     titre: Explaining noise
@@ -85,6 +85,8 @@ exercices:
       Après centrage, $y$ est un vecteur de direction uniforme dans un espace de dimension $n - 1 = 100$. $R^2$ est la part de sa longueur au carré située dans un sous-espace de dimension 20.
 
       Par symétrie, chacune des 100 directions porte en moyenne $\frac{1}{100}$ de cette longueur au carré : $E[R^2] = \frac{20}{100}$.
+
+      C'est la formule $\frac{p}{n - 1}$ du cours. Le piège est de diviser par 101 : la constante a déjà pris une dimension. Un $R^2$ de 20 % ne prouve donc rien ici ; le $R^2$ ajusté, lui, est nul en moyenne.
   - id: "12.10"
     niveau: 2
     titre: A blurred signal
@@ -92,7 +94,7 @@ exercices:
     indices: ["La pente tend vers $\\frac{\\operatorname{Cov}(y, z)}{\\operatorname{Var}(z)}$."]
     reponse: { valeur: "1", affichage: "$1{,}5 \\cdot \\frac{4}{4 + 2} = 1$" }
     solution: |
-      $\operatorname{Cov}(y, z) = 1{,}5 \times 4 = 6$ et $\operatorname{Var}(z) = 6$. La pente tend vers 1 : c'est l'atténuation.
+      $u$ et $\varepsilon$ sont indépendants du reste : $\operatorname{Cov}(y, z) = 1{,}5\operatorname{Var}(x) = 6$, et $\operatorname{Var}(z) = 4 + 2 = 6$. La pente tend vers 1, soit $1{,}5 \times \frac{4}{4 + 2}$ : c'est l'atténuation.
 
       Pour **prévoir** $y$ à partir de $z$, 1 est la bonne pente. Pour connaître l'effet de $x$, non.
   - id: "12.11"
@@ -104,7 +106,7 @@ exercices:
     solution: |
       $x_2 = 0{,}5\,x_1 + r$, avec $r$ non corrélé à $x_1$. Donc $y = 3{,}5\,x_1 + 3r + \varepsilon$ : la pente tend vers $3{,}5$.
 
-      Le facteur gardé reçoit le mérite de celui que l'on a oublié.
+      Le facteur gardé reçoit le mérite de celui que l'on a oublié. Avec une corrélation de $-0{,}5$, on trouverait $2 - 1{,}5 = 0{,}5$ : le biais peut aller dans les deux sens.
   - id: "12.12"
     niveau: 2
     titre: Twin signals
@@ -114,7 +116,7 @@ exercices:
     solution: |
       Seule la partie de $x_1$ que $x_2$ n'explique pas renseigne sur son coefficient. Elle garde $1 - 0{,}64 = 36\,\%$ de la variance.
 
-      L'erreur type est donc multipliée par $\frac{1}{\sqrt{0{,}36}} = \frac53$.
+      L'erreur type est donc multipliée par $\frac{1}{\sqrt{0{,}36}} = \frac53$. La variance, elle, est multipliée par $\frac{1}{0{,}36} \approx 2{,}8$ : c'est le facteur d'inflation de la variance. Avec une corrélation de $0{,}99$, l'erreur type serait multipliée par 7.
   - id: "12.13"
     niveau: 2
     titre: A tiny correlation
@@ -122,9 +124,13 @@ exercices:
     indices: ["Écris $r = \\rho\\sigma s + u$ et calcule la moyenne et la variance de $sr$.", "Le ratio quotidien est $\\frac{\\rho}{\\sqrt{1 + \\rho^2}}$."]
     reponse: { valeur: "0.05*sqrt(252/1.0025)", affichage: "$\\frac{0{,}05}{\\sqrt{1{,}0025}}\\sqrt{252} \\approx 0{,}79$" }
     solution: |
-      Le gain quotidien $sr$ a pour moyenne $\rho\sigma$ et pour variance $\sigma^2(1 + \rho^2)$, si $s$ est d'écart type 1. Le ratio quotidien vaut $\frac{0{,}05}{\sqrt{1{,}0025}} \approx 0{,}0499$, et le ratio annuel $0{,}0499 \times 15{,}87 \approx 0{,}79$.
+      Prends $s$ d'écart type 1 et écris $r = \rho\sigma s + u$, où $u$ est indépendant de $s$, de variance $\sigma^2(1 - \rho^2)$. Le gain du jour est $sr = \rho\sigma s^2 + su$.
 
-      Le $R^2$ du signal n'est pourtant que de $0{,}25\,\%$.
+      Sa moyenne est $\rho\sigma E[s^2] = \rho\sigma$. Les deux termes ne sont pas corrélés, $\operatorname{Var}(s^2) = 2$ et $\operatorname{Var}(su) = \sigma^2(1 - \rho^2)$ : sa variance est $\sigma^2(1 + \rho^2)$.
+
+      Le ratio quotidien vaut $\frac{0{,}05}{\sqrt{1{,}0025}} \approx 0{,}0499$. Sur un an de jours indépendants, la moyenne est multipliée par 252 et l'écart type par $\sqrt{252} \approx 15{,}87$ : le ratio annuel est $0{,}0499 \times 15{,}87 \approx 0{,}79$.
+
+      Le $R^2$ du signal n'est pourtant que de $0{,}25\,\%$. De tête, $\rho\sqrt{252}$ suffit. La question suivante porte en général sur les coûts de transaction, absents ici.
   - id: "12.14"
     niveau: 2
     titre: Two overlapping signals
@@ -132,7 +138,9 @@ exercices:
     indices: ["Travaille avec des variables centrées et réduites. Par symétrie, les deux coefficients sont égaux.", "$R^2 = \\beta_1 r_{y1} + \\beta_2 r_{y2}$."]
     reponse: { valeur: "0.12", affichage: "$2 \\times 0{,}2 \\times 0{,}3 = 0{,}12$" }
     solution: |
-      Chaque coefficient vérifie $\beta + 0{,}5\beta = 0{,}3$, donc $\beta = 0{,}2$. Alors $R^2 = 2 \times 0{,}2 \times 0{,}3 = 0{,}12$.
+      Avec des variables centrées et réduites, les équations normales s'écrivent $\beta_1 + 0{,}5\beta_2 = 0{,}3$ et $0{,}5\beta_1 + \beta_2 = 0{,}3$. Par symétrie, $\beta_1 = \beta_2 = \beta$ : $1{,}5\beta = 0{,}3$, donc $\beta = 0{,}2$.
+
+      $R^2$ est la variance de la prévision. Comme le résidu lui est orthogonal, c'est aussi sa covariance avec $y$ : $R^2 = \beta_1 r_{y1} + \beta_2 r_{y2} = 2 \times 0{,}2 \times 0{,}3 = 0{,}12$.
 
       Un seul signal donne $0{,}09$, et deux signaux non corrélés donneraient $0{,}18$. Le second n'apporte ici qu'un tiers de plus.
   - id: "12.15"
@@ -142,9 +150,11 @@ exercices:
     indices: ["Additionne trois variances : le nouveau bruit, la moyenne, la pente.", "$S_{xx} = 16$ et $\\bar x = 0$."]
     reponse: { valeur: "3", affichage: "$2\\sqrt{1 + \\frac14 + \\frac{16}{16}} = 3$" }
     solution: |
-      La variance vaut $4\left(1 + \frac14 + \frac{4^2}{16}\right) = 4 \times 2{,}25 = 9$, donc l'écart type est 3.
+      L'erreur a trois sources non corrélées. Le bruit du nouveau point : $\sigma^2 = 4$. L'erreur sur la hauteur de la droite au centre, $\bar y$ : $\frac{\sigma^2}{n} = 1$. L'erreur sur la pente, multipliée par la distance au centre : $\sigma^2\,\frac{(x_0 - \bar x)^2}{S_{xx}} = 4 \times \frac{16}{16} = 4$.
 
-      Au centre des données, en $x = 0$, il vaudrait $2\sqrt{1{,}25} \approx 2{,}24$.
+      La variance vaut $4 + 1 + 4 = 9$, donc l'écart type est 3.
+
+      Au centre des données, en $x = 0$, il vaudrait $2\sqrt{1{,}25} \approx 2{,}24$. Prévoir hors des données coûte cher, même quand la droite est le bon modèle.
   - id: "12.16"
     niveau: 2
     titre: Who survives?
@@ -152,6 +162,8 @@ exercices:
     indices: ["Les colonnes sont orthogonales : le problème se sépare, coefficient par coefficient.", "Chaque coefficient est rapproché de zéro de 1, et s'arrête à zéro."]
     reponse: { valeur: "2.5", affichage: "$2 + 0{,}5 + 0 + 0 = 2{,}5$" }
     solution: |
+      Comme $X^\top X = I$, on a $\lVert y - X\beta \rVert^2 = \text{constante} + \sum_j (\beta_j - \hat\beta_j)^2$, où $\hat\beta_j$ est le coefficient des moindres carrés. Chaque coefficient minimise donc seul $\frac12(b - \hat\beta_j)^2 + \lvert b \rvert$ : c'est le lasso à une variable, avec $S_{xx} = 1$ et $S_{xy} = \hat\beta_j$.
+
       Le seuillage doux avec $\lambda = 1$ donne $2$, $-0{,}5$, $0$ et $0$. La somme des valeurs absolues est $2{,}5$.
 
       Le lasso élimine les deux petits effets, mais il réduit aussi les grands : $3$ devient $2$. On réestime parfois les coefficients gardés sans pénalité.
@@ -164,6 +176,8 @@ exercices:
     solution: |
       Prévoir par la moyenne, c'est une régression sur la constante seule, avec $h_{ii} = \frac1n$. L'erreur sans le point $i$ vaut $\frac{e_i}{1 - 1/5} = \frac54 e_i$.
 
+      Vérification directe : les cinq prévisions sont $4{,}75$, $4{,}5$, $4{,}25$, $4$ et $2{,}5$, d'où les erreurs $-3{,}75$, $-2{,}5$, $-1{,}25$, $0$ et $7{,}5$, soit $\frac54$ de chaque résidu.
+
       La somme des carrés des résidus est $9 + 4 + 1 + 0 + 36 = 50$, d'où $\frac{25}{16} \times 10 = 15{,}625$. L'erreur d'apprentissage, 10, était trop optimiste.
   - id: "12.18"
     niveau: 2
@@ -173,16 +187,20 @@ exercices:
     reponse: { valeur: "1/(1 + 4*exp(-1.4))", affichage: "$\\frac{1}{1 + 4e^{-1{,}4}} \\approx 50{,}3\\,\\%$" }
     solution: |
       La cote passe de $\frac14$ à $\frac14 e^{1{,}4} \approx 1{,}014$. La probabilité devient $\frac{1{,}014}{2{,}014} \approx 50{,}3\,\%$.
+
+      Autre chemin : le logarithme de la cote passe de $\ln\frac14 \approx -1{,}386$ à $0{,}014$, presque 0, donc presque 50 %. Le piège est d'appliquer le coefficient à la probabilité elle-même.
   - id: "12.19"
     niveau: 3
     titre: The best penalty
-    enonce: "In the model $y_i = \\beta x_i + \\varepsilon_i$, the errors are independent with mean 0 and standard deviation 3, and the true coefficient is $\\beta = 0.5$. You estimate it by $\\frac{\\sum x_i y_i}{\\sum x_i^2 + \\lambda}$. Which $\\lambda$ minimises the mean squared error of this estimate?"
+    enonce: "In the model $y_i = \\beta x_i + \\varepsilon_i$, the errors are independent with mean 0 and standard deviation 3, the $x_i$ are fixed numbers, and the true coefficient is $\\beta = 0.5$. You estimate it by $\\frac{\\sum x_i y_i}{\\sum x_i^2 + \\lambda}$. Which $\\lambda$ minimises the mean squared error of this estimate?"
     indices: ["Pose $S = \\sum x_i^2$ et calcule le biais et la variance.", "L'erreur vaut $\\frac{\\lambda^2\\beta^2 + \\sigma^2 S}{(S + \\lambda)^2}$."]
     reponse: { valeur: "36", affichage: "$\\frac{\\sigma^2}{\\beta^2} = 36$" }
     solution: |
       L'estimateur a pour moyenne $\frac{S\beta}{S + \lambda}$, donc un biais de $-\frac{\lambda\beta}{S + \lambda}$, et pour variance $\frac{\sigma^2 S}{(S + \lambda)^2}$. L'erreur est $\frac{\lambda^2\beta^2 + \sigma^2 S}{(S + \lambda)^2}$.
 
-      En dérivant, $\lambda\beta^2(S + \lambda) = \lambda^2\beta^2 + \sigma^2 S$, d'où $\lambda = \frac{\sigma^2}{\beta^2} = \frac{9}{0{,}25} = 36$, quel que soit $S$.
+      Plus $\lambda$ est grand, plus le biais augmente et plus la variance baisse. En annulant la dérivée en $\lambda$, on obtient $\lambda\beta^2(S + \lambda) = \lambda^2\beta^2 + \sigma^2 S$. Les termes en $\lambda^2$ s'éliminent : $\lambda\beta^2 S = \sigma^2 S$, d'où $\lambda = \frac{\sigma^2}{\beta^2} = \frac{9}{0{,}25} = 36$, quel que soit $S$.
+
+      En $\lambda = 0$, la dérivée est négative : un peu de pénalité fait toujours mieux que les moindres carrés.
 
       C'est le rapport $\frac{\sigma^2}{\tau^2}$ de la lecture bayésienne. En pratique, $\beta$ est inconnu : on choisit $\lambda$ par validation croisée.
   - id: "12.20"
@@ -192,9 +210,9 @@ exercices:
     indices: ["Sur les données d'origine, l'erreur moyenne est $\\sigma^2(1 - \\frac{k}{n})$.", "Sur les nouvelles, l'erreur d'estimation s'ajoute au bruit au lieu de s'en retrancher."]
     reponse: { valeur: "11/9", affichage: "$\\frac{1 + 0{,}1}{1 - 0{,}1} = \\frac{11}{9} \\approx 1{,}22$" }
     solution: |
-      Sur les données d'origine, l'erreur est $\sigma^2 \times 0{,}9$ : les coefficients se sont adaptés au bruit. Sur les nouvelles, elle est $\sigma^2 \times 1{,}1$ : le bruit nouveau, plus l'erreur sur les coefficients.
+      Ici $\frac kn = \frac{10}{100} = 0{,}1$. Sur les données d'origine, l'erreur moyenne est $\sigma^2 \times 0{,}9$ : les coefficients se sont adaptés au bruit, et les résidus sont plus petits que les vraies erreurs. Sur les nouvelles valeurs, elle est $\sigma^2 \times 1{,}1$ : le bruit nouveau, entier, plus l'erreur sur les coefficients, qui en est indépendante.
 
-      Le modèle est juste, et l'erreur d'apprentissage reste trop optimiste de 18 %.
+      Le rapport est $\frac{1{,}1}{0{,}9} = \frac{11}{9}$. Le modèle est juste, et l'erreur d'apprentissage reste pourtant trop optimiste de 18 %. Le piège est de répondre $1{,}1$, en oubliant que l'erreur d'apprentissage est elle-même sous $\sigma^2$.
   - id: "12.21"
     niveau: 3
     titre: Two good days make a bad week
@@ -204,7 +222,9 @@ exercices:
     solution: |
       À l'intérieur des jours, $S_{xy} = 2 + 2 = 4$ et $S_{xx} = 4$. Entre les jours, les moyennes $(1, 4)$ et $(5, 1)$ ajoutent $3 \times (-2)(1{,}5) \times 2 = -18$ à $S_{xy}$ et $3 \times 4 \times 2 = 24$ à $S_{xx}$.
 
-      La pente est $\frac{4 - 18}{4 + 24} = -\frac12$. Une constante par jour redonnerait 1 : c'est le rôle des indicatrices.
+      La pente est $\frac{4 - 18}{4 + 24} = -\frac12$. Vérification directe : avec les moyennes 3 et $2{,}5$, les six points donnent $S_{xy} = -14$ et $S_{xx} = 28$.
+
+      C'est le paradoxe de Simpson : l'écart entre les deux jours domine l'effet à l'intérieur de chaque jour. Une constante par jour redonnerait 1 : c'est le rôle des indicatrices.
   - id: "12.22"
     niveau: 3
     titre: What is left once the market is known
@@ -212,7 +232,7 @@ exercices:
     indices: ["Utilise Frisch-Waugh : retire d'abord $M$ de $X$.", "Le résidu de $X$ est $X - 0{,}8M$, de variance $0{,}36$."]
     reponse: { valeur: "1/6", affichage: "$\\frac{0{,}7 - 0{,}8 \\times 0{,}8}{1 - 0{,}64} = \\frac16$" }
     solution: |
-      Le résidu de $X$ sachant $M$ est $X - 0{,}8M$, de variance $1 - 0{,}64 = 0{,}36$. Sa covariance avec $Y$ vaut $0{,}7 - 0{,}8 \times 0{,}8 = 0{,}06$. Le coefficient est $\frac{0{,}06}{0{,}36} = \frac16$.
+      Les variables sont réduites : la pente de $X$ sur $M$ est leur corrélation, $0{,}8$. Le résidu de $X$ sachant $M$ est donc $X - 0{,}8M$, de variance $1 - 0{,}64 = 0{,}36$. Sa covariance avec $Y$ vaut $0{,}7 - 0{,}8 \times 0{,}8 = 0{,}06$. Le coefficient est $\frac{0{,}06}{0{,}36} = \frac16$.
 
       La corrélation de $0{,}7$ venait presque entièrement du marché. Si elle avait été de $0{,}6$, le coefficient aurait été négatif.
   - id: "12.23"
@@ -222,7 +242,7 @@ exercices:
     indices: ["La variance de la pente est $\\frac{\\sigma^2}{S_{xx}}$, et $S_{xx} \\approx n\\operatorname{Var}(x)$."]
     reponse: { valeur: "3", affichage: "$\\frac{1}{1/3} = 3$" }
     solution: |
-      La variance de $x$ vaut 1 dans le plan A et $\frac{2^2}{12} = \frac13$ dans le plan B. Il faut donc 3 fois plus d'observations.
+      La variance de $x$ vaut 1 dans le plan A et $\frac{2^2}{12} = \frac13$ dans le plan B. La variance de la pente est $\frac{\sigma^2}{S_{xx}} \approx \frac{\sigma^2}{n\operatorname{Var}(x)}$ : pour l'égaler, il faut 3 fois plus d'observations.
 
       Le plan A a un défaut : avec deux valeurs de $x$, on ne peut pas vérifier que la relation est droite.
   - id: "12.24"
@@ -232,9 +252,9 @@ exercices:
     indices: ["$E[X^k] = k!$.", "$R^2 = \\frac{\\operatorname{Cov}(X, Y)^2}{\\operatorname{Var}(X)\\operatorname{Var}(Y)}$."]
     reponse: { valeur: "4/5", affichage: "$\\frac{4^2}{1 \\times 20} = \\frac45$" }
     solution: |
-      $\operatorname{Cov}(X, X^2) = E[X^3] - E[X]E[X^2] = 6 - 2 = 4$. $\operatorname{Var}(X) = 1$ et $\operatorname{Var}(X^2) = 24 - 4 = 20$. Donc $R^2 = \frac{16}{20} = 0{,}8$.
+      $\operatorname{Cov}(X, X^2) = E[X^3] - E[X]E[X^2] = 6 - 2 = 4$. $\operatorname{Var}(X) = 1$ et $\operatorname{Var}(X^2) = E[X^4] - E[X^2]^2 = 24 - 4 = 20$. Donc $R^2 = \frac{16}{20} = 0{,}8$.
 
-      $R^2$ est élevé alors que la relation n'est pas droite. Et si $X$ était normale centrée, $R^2$ serait nul alors que $Y$ dépend entièrement de $X$.
+      $R^2$ est élevé alors que la relation n'est pas droite. Et si $X$ était normale centrée, $\operatorname{Cov}(X, X^2) = E[X^3] = 0$ : $R^2$ serait nul alors que $Y$ dépend entièrement de $X$.
   - id: "12.25"
     niveau: 3
     titre: Forty signals and a promising R²
@@ -265,12 +285,12 @@ quiz:
       enonce: "You add a pure noise variable to a least squares regression. On the same data, the $R^2$"
       choix: ["always decreases", "cannot decrease", "stays exactly the same", "decreases only if the variable is not significant"]
       bonne: 1
-      explication: "On projette sur un espace plus grand : la somme des carrés des résidus ne peut pas augmenter. Le $R^2$ ajusté, lui, peut baisser."
+      explication: "On projette sur un espace plus grand : la somme des carrés des résidus ne peut pas augmenter. Le $R^2$ ajusté, lui, peut baisser. En pratique il monte toujours un peu : sur un échantillon, un bruit garde une petite corrélation avec les résidus. C'est ce qui rend faux « stays exactly the same », le choix le plus tentant."
     - id: q12-2
       enonce: "A dataset is copied so that each row appears four times, and you run the same regression. The slope is unchanged. The reported $t$ statistic is multiplied by about"
       choix: ["$1$", "$4$", "$\\frac12$", "$2$"]
       bonne: 3
-      explication: "Le logiciel croit avoir quatre fois plus de données : l'erreur type est divisée par $\\sqrt 4 = 2$. L'information, elle, n'a pas changé."
+      explication: "Le logiciel croit avoir quatre fois plus de données : l'erreur type est divisée par $\\sqrt 4 = 2$. L'information, elle, n'a pas changé. Répondre 4, c'est oublier que la précision progresse comme $\\sqrt n$."
     - id: q12-3
       enonce: "The explanatory variable $x$ is measured with independent noise. The estimated slope of $y$ on $x$ is"
       choix: ["biased towards zero", "unbiased but less precise", "biased away from zero", "biased, with an unpredictable sign"]
@@ -278,14 +298,14 @@ quiz:
       explication: "C'est l'atténuation. Un bruit sur $y$ laisserait la pente sans biais, mais moins précise."
     - id: q12-4
       enonce: "Two explanatory variables have a correlation of $0.99$. Which statement is the most accurate?"
-      choix: ["The predictions are necessarily bad", "The coefficients are biased", "The individual coefficients are very imprecise, but the predictions can still be good", "One of the two variables must be useless"]
+      choix: ["The predictions are necessarily bad, in sample and out of sample", "The coefficients are biased, although they are precisely estimated", "The individual coefficients are very imprecise, but the predictions can still be good", "One of the two variables must be useless and has a true coefficient of zero"]
       bonne: 2
-      explication: "La colinéarité ne crée pas de biais. Les données ne savent pas répartir l'effet entre les deux variables, mais leur somme est bien estimée."
+      explication: "La colinéarité ne crée pas de biais. Les données ne savent pas répartir l'effet entre les deux variables, mais leur somme est bien estimée. L'erreur courante est de parler de biais : c'est la variance qui explose, d'un facteur $\\frac{1}{1 - 0{,}99^2} \\approx 50$."
     - id: q12-5
       enonce: "You regress daily observations of the return over the next 20 days on a slowly changing signal, and use the usual standard errors. The $t$ statistic is probably"
       choix: ["too large, because the errors of nearby days are positively correlated", "too small, because 20-day returns are more volatile", "correct, because the slope is unbiased", "correct if the signal is standardised"]
       bonne: 0
-      explication: "Deux jours voisins partagent 19 rendements sur 20. Comme le signal évolue lentement, le nombre d'observations utiles est bien plus petit que le nombre de lignes."
+      explication: "Deux jours voisins partagent 19 rendements sur 20. Comme le signal évolue lentement, le nombre d'observations utiles est bien plus petit que le nombre de lignes. La pente, elle, reste sans biais : c'est ce qui rend le troisième choix tentant, mais une pente sans biais n'empêche pas une erreur type fausse."
     - id: q12-6
       enonce: "Which penalty can set some coefficients exactly to zero?"
       choix: ["Ridge only", "Both ridge and lasso", "Neither", "Lasso only"]
@@ -295,12 +315,12 @@ quiz:
       enonce: "When the ridge penalty $\\lambda$ increases, the squared bias and the variance of the predictions typically"
       choix: ["both increase", "increase and decrease, respectively", "decrease and increase, respectively", "both decrease"]
       bonne: 1
-      explication: "Plus de rétrécissement : les coefficients bougent moins d'un échantillon à l'autre, mais ils sont en moyenne trop petits."
+      explication: "Plus de rétrécissement : les coefficients bougent moins d'un échantillon à l'autre, mais ils sont en moyenne trop petits. L'ordre de la question compte : le biais au carré monte, la variance baisse."
     - id: q12-8
       enonce: "You have 5 years of daily data and want to choose a penalty for a model that predicts the next day's return. The safest validation is"
-      choix: ["to shuffle the days, then use 10 random folds", "to choose the penalty with the best $R^2$ on all the data", "to fit on past data and test on the following period, then move forward", "to test on the first year and fit on the last four"]
+      choix: ["to shuffle the days, then use 10 random folds of equal size", "to choose the penalty with the best $R^2$ on all the data, then refit", "to fit on past data and test on the following period, then move forward", "to test on the first year and fit on the last four years"]
       bonne: 2
-      explication: "Le modèle ne doit jamais apprendre sur des jours postérieurs à ceux qu'il prévoit."
+      explication: "Le modèle ne doit jamais apprendre sur des jours postérieurs à ceux qu'il prévoit. Mélanger les jours est le réflexe du cours de statistique, mais il fait apprendre sur demain pour prévoir hier. Le meilleur $R^2$ sur toutes les données choisit toujours la pénalité la plus faible."
     - id: q12-9
       enonce: "In a logistic regression, a coefficient equals $\\ln 2$. When the variable increases by 1, everything else fixed,"
       choix: ["the probability doubles", "the odds double", "the probability increases by $0.5$", "the odds increase by $\\ln 2$"]
@@ -310,21 +330,21 @@ quiz:
       enonce: "A daily signal has a correlation of $0.04$ with the next day's return. About how many independent days do you need for a $t$ statistic of 2?"
       choix: ["$250$", "$625$", "$1\\,250$", "$2\\,500$"]
       bonne: 3
-      explication: "$t \\approx \\rho\\sqrt n$, donc $n \\approx \\left(\\frac{2}{0{,}04}\\right)^2 = 2\\,500$ jours, soit une dizaine d'années."
+      explication: "$t \\approx \\rho\\sqrt n$, donc $n \\approx \\left(\\frac{2}{0{,}04}\\right)^2 = 2\\,500$ jours, soit une dizaine d'années. Avec 625 jours, on n'aurait que $t = 1$ : pour doubler $t$, il faut quatre fois plus de données."
 
 cartes:
   - { id: c12-1, recto: "Pente des moindres carrés, avec une variable et une constante ?", verso: "$\\hat b = \\frac{S_{xy}}{S_{xx}} = r\\,\\frac{s_y}{s_x}$. La droite passe par le point moyen." }
-  - { id: c12-2, recto: "Solution des moindres carrés avec plusieurs variables ?", verso: "$\\hat\\beta = (X^\\top X)^{-1}X^\\top y$ : la projection de $y$ sur l'espace des colonnes de $X$." }
-  - { id: c12-3, recto: "Variance de $\\hat\\beta$ sous les hypothèses habituelles ?", verso: "$\\sigma^2(X^\\top X)^{-1}$. Avec une variable et une constante, $\\frac{\\sigma^2}{S_{xx}}$ pour la pente." }
+  - { id: c12-2, recto: "Solution des moindres carrés avec plusieurs variables ?", verso: "$\\hat\\beta = (X^\\top X)^{-1}X^\\top y$, si les colonnes de $X$ sont linéairement indépendantes. $X\\hat\\beta$ est la projection de $y$ sur l'espace des colonnes." }
+  - { id: c12-3, recto: "Variance de $\\hat\\beta$ sous les hypothèses habituelles (erreurs non corrélées, de même variance $\\sigma^2$) ?", verso: "$\\sigma^2(X^\\top X)^{-1}$. Avec une variable et une constante, $\\frac{\\sigma^2}{S_{xx}}$ pour la pente." }
   - { id: c12-4, recto: "Lien entre $t$ et $R^2$, avec une seule variable ?", verso: "$t^2 = (n-2)\\frac{R^2}{1 - R^2}$, donc $t \\approx r\\sqrt n$ si $R^2$ est petit." }
   - { id: c12-5, recto: "$R^2$ moyen avec $p$ variables de bruit pur et une constante ?", verso: "$\\frac{p}{n - 1}$ (erreurs normales)." }
-  - { id: c12-6, recto: "Biais de variable oubliée ?", verso: "$\\beta_2\\,\\frac{\\operatorname{Cov}(x_1, x_2)}{\\operatorname{Var}(x_1)}$ : l'effet de la variable oubliée, fois sa pente sur celle que l'on garde." }
+  - { id: c12-6, recto: "Biais de la pente de $x_1$ quand on oublie $x_2$, de coefficient $\\beta_2$ ?", verso: "$\\beta_2\\,\\frac{\\operatorname{Cov}(x_1, x_2)}{\\operatorname{Var}(x_1)}$ : l'effet de la variable oubliée, fois sa pente sur celle que l'on garde." }
   - { id: c12-7, recto: "Que dit le théorème de Frisch-Waugh ?", verso: "Le coefficient de $x_j$ s'obtient en régressant $y$ sur le résidu de $x_j$, une fois retirées les autres variables." }
   - { id: c12-8, recto: "Régression à une variable : effet d'un bruit de mesure sur $x$ ?", verso: "La pente est multipliée par $\\frac{\\operatorname{Var}(x)}{\\operatorname{Var}(x) + \\operatorname{Var}(u)}$ : elle est tirée vers zéro." }
-  - { id: c12-9, recto: "Facteur d'inflation de la variance (VIF) ?", verso: "$\\frac{1}{1 - R_j^2}$, où $R_j^2$ est le $R^2$ de $x_j$ sur les autres variables." }
+  - { id: c12-9, recto: "Facteur d'inflation de la variance (VIF) ?", verso: "$\\frac{1}{1 - R_j^2}$, où $R_j^2$ est le $R^2$ de $x_j$ sur les autres variables. L'erreur type du coefficient est multipliée par sa racine." }
   - { id: c12-10, recto: "Solution ridge, et sa lecture bayésienne ?", verso: "$(X^\\top X + \\lambda I)^{-1}X^\\top y$ : un a priori $\\mathcal N(0, \\tau^2)$ sur chaque coefficient, avec $\\lambda = \\frac{\\sigma^2}{\\tau^2}$." }
   - { id: c12-11, recto: "Lasso avec une seule variable centrée (critère $\\frac12$RSS $+ \\lambda|b|$) ?", verso: "$\\operatorname{signe}(S_{xy})\\,\\frac{\\max(|S_{xy}| - \\lambda,\\ 0)}{S_{xx}}$ : le seuillage doux." }
-  - { id: c12-12, recto: "Erreur moyenne d'apprentissage et sur de nouveaux $y$, pour un modèle juste à $k$ coefficients ?", verso: "$\\sigma^2\\left(1 - \\frac kn\\right)$ et $\\sigma^2\\left(1 + \\frac kn\\right)$." }
+  - { id: c12-12, recto: "Erreur moyenne d'apprentissage et sur de nouveaux $y$, pour un modèle juste à $k$ coefficients, à $X$ fixée ?", verso: "$\\sigma^2\\left(1 - \\frac kn\\right)$ et $\\sigma^2\\left(1 + \\frac kn\\right)$." }
   - { id: c12-13, recto: "Erreur de prévision du point $i$ si on l'enlève, sans refaire la régression ?", verso: "$\\frac{e_i}{1 - h_{ii}}$, où $h_{ii}$ est son levier." }
   - { id: c12-14, recto: "Ratio de Sharpe par période d'un signal de corrélation $\\rho$ avec le rendement suivant ?", verso: "$\\frac{\\rho}{\\sqrt{1 + \\rho^2}} \\approx \\rho$, avant les coûts, si le couple est normal et centré et la position proportionnelle au signal." }
 
@@ -332,7 +352,7 @@ python:
   - id: p12-1
     titre: Least squares and ridge
     enonce: |
-      Write `ridge(X, y, lam)`. `X` is a list of rows (one list of variables per observation) and `y` the list of targets. Return the list `[a, b1, ..., bp]` that minimises the sum of squared errors of `a + b1*x1 + ... + bp*xp`, plus `lam` times the sum of the squares of `b1, ..., bp`. The intercept `a` is not penalised. With `lam = 0`, this is ordinary least squares. Use plain Python: solve the linear system by Gaussian elimination.
+      Write `ridge(X, y, lam)`. `X` is a list of rows (one list of variables per observation) and `y` the list of targets. Return the list `[a, b1, ..., bp]` that minimises the sum of squared errors of `a + b1*x1 + ... + bp*xp`, plus `lam` times the sum of the squares of `b1, ..., bp`. The intercept `a` is not penalised. With `lam = 0`, this is ordinary least squares. Use plain Python: solve the linear system by Gaussian elimination. Assume that the solution is unique. Do not modify `X` or `y`. The tests compare with a tolerance of `1e-7`.
     depart: |
       def ridge(X, y, lam):
           ...
@@ -373,7 +393,7 @@ python:
   - id: p12-2
     titre: Lasso, one coordinate at a time
     enonce: |
-      Write `lasso(X, y, lam)`, which minimises `0.5 * (sum of squared errors) + lam * (sum of |b_j|)`, without intercept. Start from zero coefficients. Repeat: for each `j`, update `b_j` to its best value with the others fixed (soft thresholding), until no coefficient moves by more than `1e-10`. Return the list of coefficients. No column is identically zero.
+      Write `lasso(X, y, lam)`, which minimises `0.5 * (sum of squared errors) + lam * (sum of |b_j|)`, without intercept. Start from zero coefficients. Repeat: for each `j`, update `b_j` to its best value with the others fixed (soft thresholding), until no coefficient moves by more than `1e-10`. Return the list of coefficients. No column is identically zero. Reminder: if `rho` is the sum of `x_ij` times the residual computed without variable `j`, the best `b_j` is `sign(rho) * max(abs(rho) - lam, 0) / sum(x_ij**2)`. The tests compare with a tolerance of `1e-6`.
     depart: |
       def lasso(X, y, lam):
           ...
@@ -417,7 +437,7 @@ python:
   - id: p12-3
     titre: An honest R²
     enonce: |
-      `x[t]` is known just before `y[t]`. Write `walk_forward_r2(x, y, first)`. For each `t` from `first` to the end, estimate the slope of `y` on `x` **without intercept**, using only the observations before `t`, then predict `y[t]`. Return the out-of-sample R², which is 1 minus the sum of squared errors divided by the sum of the `y[t]**2` over the same dates. The benchmark is therefore a prediction of 0.
+      `x[t]` is known just before `y[t]`. Write `walk_forward_r2(x, y, first)`. For each `t` from `first` to the end, estimate the slope of `y` on `x` **without intercept**, using only the observations before `t`, then predict `y[t]`. Return the out-of-sample R², which is 1 minus the sum of squared errors divided by the sum of the `y[t]**2` over the same dates. The benchmark is therefore a prediction of 0. Assume `1 <= first < len(y)` and that the past values of `x` are never all zero.
     depart: |
       def walk_forward_r2(x, y, first):
           ...

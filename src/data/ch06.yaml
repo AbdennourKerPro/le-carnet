@@ -6,7 +6,7 @@ exercices:
     indices: ["Une seule information, la moyenne, et $X \\ge 0$ : c'est Markov."]
     reponse: { valeur: "1/4", affichage: "$\\frac{5}{20} = \\frac14$" }
     solution: |
-      Markov donne $P(X \ge 20) \le \frac{5}{20}$. On ne peut pas faire mieux : la variable qui vaut 20 avec probabilité $\frac14$ et 0 sinon a bien pour moyenne 5 et atteint la borne.
+      Markov s'applique, car $X \ge 0$ : $P(X \ge 20) \le \frac{5}{20}$. « La plus petite borne » demande aussi de montrer qu'on ne peut pas faire mieux : la variable qui vaut 20 avec probabilité $\frac14$ et 0 sinon a bien pour moyenne 5 et atteint la borne. Sans l'hypothèse $X \ge 0$, aucune borne plus petite que 1 ne tiendrait.
   - id: "6.2"
     niveau: 1
     titre: Mean and standard deviation
@@ -14,7 +14,7 @@ exercices:
     indices: ["À combien d'écarts types se trouvent les bornes ?", "Tchebychev borne la probabilité d'être **dehors**."]
     reponse: { valeur: "8/9", affichage: "$1 - \\frac{1}{3^2} = \\frac89$" }
     solution: |
-      Les bornes sont à 3 écarts types de la moyenne. La probabilité d'être à 3 écarts types ou plus est au plus $\frac19$, donc celle d'être strictement à l'intérieur est au moins $\frac89 \approx 89\,\%$. Pour une loi normale, ce serait $99{,}7\,\%$.
+      Les bornes sont à $\frac{15}{5} = 3$ écarts types de la moyenne. Par Tchebychev, la probabilité d'être à 3 écarts types ou plus est au plus $\frac19$, donc celle d'être strictement à l'intérieur est au moins $\frac89 \approx 89\,\%$. Pour une loi normale, ce serait $99{,}7\,\%$.
   - id: "6.3"
     niveau: 1
     titre: Four times more precise
@@ -22,7 +22,7 @@ exercices:
     indices: ["L'erreur type est $\\frac{\\sigma}{\\sqrt n}$."]
     reponse: { valeur: "160000", affichage: "$10\\,000 \\times 4^2 = 160\\,000$" }
     solution: |
-      Diviser l'erreur par 4 demande $4^2 = 16$ fois plus de tirages. C'est la lenteur caractéristique de Monte-Carlo : d'où l'intérêt des techniques qui réduisent $\sigma$ au lieu d'augmenter $n$.
+      L'erreur type vaut $\frac{\sigma}{\sqrt n}$, et $\sigma$ ne change pas : diviser l'erreur par 4 demande $4^2 = 16$ fois plus de tirages, soit 150 000 de plus. C'est la lenteur caractéristique de Monte-Carlo : d'où l'intérêt des techniques qui réduisent $\sigma$ au lieu d'augmenter $n$.
   - id: "6.4"
     niveau: 1
     titre: Is this coin fair?
@@ -30,7 +30,7 @@ exercices:
     indices: ["L'écart type du nombre de faces est $\\sqrt{np(1-p)}$."]
     reponse: { valeur: "2.5", affichage: "$\\frac{225 - 200}{10} = 2{,}5$" }
     solution: |
-      Moyenne 200, écart type $\sqrt{400 \times \frac14} = 10$. À $2{,}5$ écarts types, une pièce équilibrée donne un résultat au moins aussi élevé environ $0{,}7\,\%$ du temps (calcul exact ; $0{,}6\,\%$ par la normale sans correction). C'est suspect, mais ta conclusion doit aussi dépendre de la rareté des pièces truquées (chapitre 2).
+      Si la pièce est équilibrée, le nombre de faces a pour moyenne 200 et pour écart type $\sqrt{400 \times \frac14} = 10$. À $2{,}5$ écarts types, une pièce équilibrée donne un résultat au moins aussi élevé environ $0{,}7\,\%$ du temps (calcul exact ; $0{,}6\,\%$ par la normale sans correction). C'est suspect, mais ta conclusion doit aussi dépendre de la rareté des pièces truquées (chapitre 2).
   - id: "6.5"
     niveau: 1
     titre: From daily to yearly
@@ -38,7 +38,7 @@ exercices:
     indices: ["La moyenne est multipliée par 256, l'écart type par $\\sqrt{256}$."]
     reponse: { valeur: "1.6", affichage: "$\\frac{256 \\times 1}{16 \\times 10} = 1{,}6$" }
     solution: |
-      Sur un an, la moyenne est 256 et l'écart type $16 \times 10 = 160$. Le ratio de Sharpe quotidien, $0{,}1$, est donc multiplié par $\sqrt{256} = 16$. Si les gains quotidiens étaient corrélés positivement, le vrai ratio annuel serait plus faible.
+      Par indépendance, les variances s'ajoutent : sur un an, la moyenne est 256 et l'écart type $\sqrt{256} \times 10 = 160$. Le ratio de Sharpe quotidien, $0{,}1$, est donc multiplié par $\sqrt{256} = 16$. Si les gains quotidiens étaient corrélés positivement, le vrai ratio annuel serait plus faible. Avec 252 jours, le facteur serait $\sqrt{252} \approx 15{,}9$.
   - id: "6.6"
     niveau: 1
     titre: A lot of dice
@@ -46,7 +46,7 @@ exercices:
     indices: ["La variance d'un dé est $\\frac{35}{12}$."]
     reponse: { valeur: "17.5", affichage: "$\\sqrt{105 \\times \\frac{35}{12}} = 17{,}5$" }
     solution: |
-      $105 \times \frac{35}{12} = 306{,}25 = 17{,}5^2$. La moyenne est $367{,}5$. Le total sera donc entre 332 et 403 environ 95 % du temps.
+      Pour un dé, $E[X^2] - E[X]^2 = \frac{91}{6} - \frac{49}{4} = \frac{35}{12}$. Par indépendance, les variances s'ajoutent : $105 \times \frac{35}{12} = 306{,}25 = 17{,}5^2$. La moyenne est $367{,}5$. Par le TCL, le total sera donc entre 333 et 402 environ 95 % du temps.
   - id: "6.7"
     niveau: 1
     titre: Growth in the long run
@@ -54,7 +54,7 @@ exercices:
     indices: ["Passe au logarithme, puis applique la loi des grands nombres.", "$E[\\ln R] = \\frac12(\\ln 1{,}5 + \\ln 0{,}6)$"]
     reponse: { valeur: "sqrt(0.9)", affichage: "$\\sqrt{1{,}5 \\times 0{,}6} = \\sqrt{0{,}9} \\approx 0{,}949$" }
     solution: |
-      $\frac1n \ln W_n \to E[\ln R] = \frac12 \ln 0{,}9$, donc $W_n^{1/n} \to \sqrt{0{,}9}$. Ton capital perd à long terme environ 5 % par étape, alors que son **espérance** gagne 5 % par étape. C'est la moyenne géométrique qui compte quand on réinvestit.
+      $\ln W_n$ est la somme des $\ln R_i$, qui sont i.i.d. La loi forte des grands nombres donne, avec probabilité 1, $\frac1n \ln W_n \to E[\ln R] = \frac12 \ln 0{,}9$, donc $W_n^{1/n} \to \sqrt{0{,}9}$. Ton capital perd à long terme environ 5 % par étape, alors que son **espérance** gagne 5 % par étape. C'est la moyenne géométrique qui compte quand on réinvestit.
   - id: "6.8"
     niveau: 1
     titre: Squares of normals
@@ -62,7 +62,7 @@ exercices:
     indices: ["Quelle est la loi de cette somme ?", "$E[Z^4] = 3$"]
     reponse: { valeur: "20", affichage: "$2 \\times 10 = 20$" }
     solution: |
-      C'est un chi-deux à 10 degrés de liberté. Pour un terme, $\operatorname{Var}(Z^2) = E[Z^4] - E[Z^2]^2 = 3 - 1 = 2$, et les variances s'ajoutent.
+      C'est un chi-deux à 10 degrés de liberté. Pour un terme, avec $E[Z^4] = 3$, $\operatorname{Var}(Z^2) = E[Z^4] - E[Z^2]^2 = 3 - 1 = 2$, et les variances s'ajoutent par indépendance.
   - id: "6.9"
     niveau: 2
     titre: A guaranteed number of tosses
@@ -70,7 +70,7 @@ exercices:
     indices: ["$\\operatorname{Var}(\\bar X_n) = \\frac{1}{4n}$", "Résous $\\frac{1}{4n \\times 0{,}05^2} \\le 0{,}05$."]
     reponse: { valeur: "2000", affichage: "$\\frac{1}{4 \\times 0{,}05^2 \\times 0{,}05} = 2\\,000$" }
     solution: |
-      Tchebychev donne $P(\lvert \bar X_n - \frac12 \rvert \ge 0{,}05) \le \frac{1/(4n)}{0{,}0025} = \frac{100}{n}$. On veut au plus $0{,}05$, donc $n \ge 2\,000$. L'exercice suivant montre que cette garantie coûte cher.
+      Par indépendance, $\operatorname{Var}(\bar X_n) = \frac{1/4}{n}$. Tchebychev donne $P(\lvert \bar X_n - \frac12 \rvert \ge 0{,}05) \le \frac{1/(4n)}{0{,}0025} = \frac{100}{n}$. On veut au plus $0{,}05$, donc $n \ge 2\,000$. C'est une garantie, vraie pour tout $n$. L'exercice suivant montre qu'elle coûte cher.
   - id: "6.10"
     niveau: 2
     titre: The same question, with the CLT
@@ -78,7 +78,7 @@ exercices:
     indices: ["Il faut $1{,}96 \\times \\frac{0{,}5}{\\sqrt n} \\le 0{,}05$."]
     reponse: { valeur: "385", affichage: "$\\left(\\frac{1{,}96 \\times 0{,}5}{0{,}05}\\right)^2 = 384{,}16$, donc $385$" }
     solution: |
-      $\sqrt n \ge 19{,}6$, donc $n \ge 384{,}16$ et l'on arrondit au-dessus. C'est 5 fois moins qu'avec Tchebychev. À l'oral, retiens la version avec 2 : la marge d'erreur à 95 % d'un sondage est d'environ $\frac{1}{\sqrt n}$.
+      Par le TCL, $\bar X_n$ suit à peu près une loi normale de moyenne $\frac12$ et d'écart type $\frac{0{,}5}{\sqrt n}$, et une normale reste à moins de $1{,}96$ écart type de sa moyenne avec probabilité 95 %. Il faut donc $1{,}96 \times \frac{0{,}5}{\sqrt n} \le 0{,}05$, soit $\sqrt n \ge 19{,}6$, donc $n \ge 384{,}16$ et l'on arrondit au-dessus. C'est 5 fois moins qu'avec Tchebychev, mais c'est une approximation et non une garantie. À l'oral, retiens la version avec 2 : la marge d'erreur à 95 % d'un sondage est d'environ $\frac{1}{\sqrt n}$.
   - id: "6.11"
     niveau: 2
     titre: Losses only
@@ -86,7 +86,11 @@ exercices:
     indices: ["Tchebychev borne les deux côtés à la fois. Peut-on faire mieux d'un seul côté ?", "Pour tout $t \\ge 0$, applique Markov à $(X - t)^2$."]
     reponse: { valeur: "1/5", affichage: "$\\frac{10^2}{10^2 + 20^2} = \\frac15$" }
     solution: |
-      C'est l'inégalité de Cantelli appliquée à $-X$ : $\frac{\sigma^2}{\sigma^2 + a^2} = \frac{100}{500}$. Tchebychev donne seulement $\frac14$. La borne est atteinte par la loi qui vaut $-20$ avec probabilité $\frac15$ et $+5$ avec probabilité $\frac45$ : moyenne 0, variance $80 + 20 = 100$. Petits gains fréquents, grosse perte rare : c'est le pire profil possible.
+      La perte est $-X$, de moyenne 0 et d'écart type 10, et un seul côté t'intéresse. C'est l'inégalité de Cantelli, avec $a = 20$ : $P(-X \ge 20) \le \frac{\sigma^2}{\sigma^2 + a^2} = \frac{100}{500}$. Tchebychev, qui borne les deux côtés à la fois, donne seulement $\frac14$.
+
+      Pour la retrouver : si $X \le -20$, alors $(X - t)^2 \ge (20 + t)^2$ pour tout $t \ge 0$. Markov donne donc la borne $\frac{E[(X - t)^2]}{(20 + t)^2} = \frac{100 + t^2}{(20 + t)^2}$, minimale en $t = 5$, où elle vaut $\frac{125}{625} = \frac15$.
+
+      La borne est atteinte par la loi qui vaut $-20$ avec probabilité $\frac15$ et $+5$ avec probabilité $\frac45$ : moyenne 0, variance $80 + 20 = 100$. Petits gains fréquents, grosse perte rare : c'est le pire profil possible.
   - id: "6.12"
     niveau: 2
     titre: How often is it zero?
@@ -94,7 +98,7 @@ exercices:
     indices: ["Écris $X = X \\cdot 1_{X > 0}$ et applique Cauchy-Schwarz.", "$P(X > 0) \\ge \\frac{E[X]^2}{E[X^2]}$"]
     reponse: { valeur: "1/5", affichage: "$1 - \\frac{4}{5} = \\frac15$" }
     solution: |
-      $P(X > 0) \ge \frac{2^2}{5} = \frac45$, donc $P(X = 0) \le \frac15$. L'égalité a lieu si $X$ est constante quand elle n'est pas nulle : $X = 2{,}5$ avec probabilité $\frac45$ convient, car $\frac45 \times 6{,}25 = 5$.
+      Comme $X = X \cdot 1_{X > 0}$, Cauchy-Schwarz donne $E[X]^2 \le E[X^2]\,E[1_{X > 0}^2] = E[X^2]\,P(X > 0)$. Donc $P(X > 0) \ge \frac{2^2}{5} = \frac45$ et $P(X = 0) \le \frac15$. L'égalité a lieu si $X$ est constante quand elle n'est pas nulle : $X = 2{,}5$ avec probabilité $\frac45$ convient, car $\frac45 \times 6{,}25 = 5$.
   - id: "6.13"
     niveau: 2
     titre: The house edge
@@ -102,7 +106,7 @@ exercices:
     indices: ["Pour un pari : moyenne $\\frac1{37}$, variance $1 - \\frac{1}{37^2}$.", "Résous $n\\mu = 2\\sigma\\sqrt n$."]
     reponse: { valeur: "5472", affichage: "$4 \\times \\left(37^2 - 1\\right) = 5\\,472$" }
     solution: |
-      $\sqrt n = \frac{2\sigma}{\mu}$, donc $n = \frac{4\sigma^2}{\mu^2} = 4 \times 37^2 \left(1 - \frac{1}{37^2}\right) = 4 \times 1\,368$. À ce stade, le casino est gagnant avec une probabilité d'environ $97{,}7\,\%$. Un avantage de $2{,}7\,\%$ suffit, à condition de le répéter.
+      Sur un pari, le gain du casino a pour moyenne $\mu = \frac{19 - 18}{37} = \frac1{37}$. Son carré vaut toujours 1, donc sa variance est $\sigma^2 = 1 - \frac{1}{37^2}$. Après $n$ paris indépendants, la moyenne est $n\mu$ et l'écart type $\sigma\sqrt n$. L'égalité $n\mu = 2\sigma\sqrt n$ donne $\sqrt n = \frac{2\sigma}{\mu}$, donc $n = \frac{4\sigma^2}{\mu^2} = 4 \times 37^2 \left(1 - \frac{1}{37^2}\right) = 4 \times 1\,368$. À ce stade, le casino est gagnant avec une probabilité d'environ $\Phi(2) \approx 97{,}7\,\%$ (TCL). Un avantage de $2{,}7\,\%$ suffit, à condition de le répéter.
   - id: "6.14"
     niveau: 2
     titre: How long to prove it?
@@ -110,7 +114,7 @@ exercices:
     indices: ["Sur $T$ années, le rapport entre moyenne et écart type est $0{,}5\\sqrt T$."]
     reponse: { valeur: "16", affichage: "$\\left(\\frac{2}{0{,}5}\\right)^2 = 16$" }
     solution: |
-      $0{,}5\sqrt T = 2$ donne $T = 16$ ans. Et même alors, la stratégie n'aura qu'environ une chance sur deux d'**afficher** plus de 2 écarts types : la moyenne attendue est juste au seuil. Beaucoup de gérants changent de métier avant.
+      Sur $T$ années i.i.d., la moyenne est multipliée par $T$ et l'écart type par $\sqrt T$ : leur rapport vaut $0{,}5\sqrt T$. $0{,}5\sqrt T = 2$ donne $T = 16$ ans. Et même alors, la stratégie n'aura qu'environ une chance sur deux d'**afficher** plus de 2 écarts types : la moyenne attendue est juste au seuil. Beaucoup de gérants changent de métier avant.
   - id: "6.15"
     niveau: 2
     titre: Rounding errors
@@ -118,7 +122,7 @@ exercices:
     indices: ["Une uniforme sur un intervalle de longueur 1 a pour variance $\\frac1{12}$.", "Quel est l'écart type du total ?"]
     reponse: { valeur: "0.0455003", affichage: "$P(\\lvert Z \\rvert > 2) \\approx 4{,}6\\,\\%$", tolerance: 0.12 }
     solution: |
-      La variance totale est $1\,200 \times \frac1{12} = 100$, donc l'écart type est 10. L'erreur dépasse 2 écarts types avec une probabilité d'environ $4{,}6\,\%$. Au pire, elle pourrait atteindre 600 : les erreurs indépendantes se compensent en grande partie.
+      L'erreur totale est une somme de 1 200 termes i.i.d. de moyenne nulle : le TCL s'applique. La variance totale est $1\,200 \times \frac1{12} = 100$, donc l'écart type est 10. L'erreur dépasse 2 écarts types avec une probabilité d'environ $4{,}6\,\%$. Au pire, elle pourrait atteindre 600 : les erreurs indépendantes se compensent en grande partie.
   - id: "6.16"
     niveau: 2
     titre: Up or down one percent
@@ -126,7 +130,7 @@ exercices:
     indices: ["Le logarithme du prix est une somme de pas $\\pm \\ln 1{,}01$.", "Il faut que le nombre de hausses dépasse celui des baisses d'au moins 15. Quel est l'écart type de cette différence ?"]
     reponse: { valeur: "0.1586553", affichage: "$P(Z \\ge 1) \\approx 15{,}9\\,\\%$", tolerance: 0.02 }
     solution: |
-      Le logarithme du prix, divisé par $\ln 1{,}01$, est une somme de 225 pas $\pm 1$ : moyenne 0, écart type 15. Le seuil est donc à exactement un écart type. Le calcul exact donne $17{,}5\,\%$. La correction de continuité explique l'écart : la somme n'avance que de 2 en 2, donc on standardise 14, ce qui donne $P(Z \ge 0{,}933) \approx 17{,}5\,\%$.
+      Le logarithme du prix, divisé par $\ln 1{,}01$, est une somme $S$ de 225 pas $\pm 1$ indépendants : moyenne 0, écart type $\sqrt{225} = 15$. Le prix atteint $1{,}01^{15}$ si $S \ge 15$ : le seuil est à exactement un écart type, d'où $P(Z \ge 1)$. Le calcul exact donne $17{,}5\,\%$. La correction de continuité explique l'écart : $S$ est impaire et n'avance que de 2 en 2, donc on standardise 14, à mi-chemin entre 13 et 15, ce qui donne $P(Z \ge 0{,}933) \approx 17{,}5\,\%$.
   - id: "6.17"
     niveau: 2
     titre: Variance of a variance
@@ -134,7 +138,7 @@ exercices:
     indices: ["$(n-1)S^2 / \\sigma^2$ suit un chi-deux à $n - 1$ degrés de liberté."]
     reponse: { valeur: "1/4", affichage: "$\\frac{2}{9 - 1} = \\frac14$" }
     solution: |
-      $8S^2$ suit $\chi^2_8$, de variance 16. Donc $\operatorname{Var}(S^2) = \frac{16}{64} = \frac14$. L'écart type de $S^2$ est de $0{,}5$ pour une vraie valeur de 1 : avec 9 observations, une variance est très mal connue.
+      Pour des observations normales, $8S^2$ suit $\chi^2_8$, de variance $2 \times 8 = 16$. Donc $\operatorname{Var}(S^2) = \frac{16}{64} = \frac14$. L'écart type de $S^2$ est de $0{,}5$ pour une vraie valeur de 1 : avec 9 observations, une variance est très mal connue. Sans la normalité, le résultat changerait : il dépend du moment d'ordre 4 de la loi.
   - id: "6.18"
     niveau: 3
     titre: The best of a hundred
@@ -142,7 +146,9 @@ exercices:
     indices: ["Pour une stratégie : $e^{-2nt^2/(b-a)^2}$ avec $b - a = 2$.", "Résous $100\\, e^{-nt^2/2} = 0{,}01$."]
     reponse: { valeur: "sqrt(2*ln(10000)/1250)", affichage: "$\\sqrt{\\frac{2\\ln(10^4)}{1\\,250}} \\approx 0{,}121$" }
     solution: |
-      $100\,e^{-1250\,t^2/2} = 10^{-2}$ donne $t^2 = \frac{2\ln(10^4)}{1\,250} \approx 0{,}0147$. Pour **une** stratégie choisie d'avance, le seuil serait $\sqrt{\frac{2\ln 100}{1\,250}} \approx 0{,}086$. Essayer 100 idées relève donc la barre d'un facteur $\sqrt2$ ici. Les stratégies peuvent être dépendantes entre elles : la borne de l'union reste valable.
+      Pour une stratégie, les rendements sont indépendants, de moyenne nulle et dans $[-1, 1]$ : Hoeffding avec $b - a = 2$ donne $P(\bar X \ge t) \le e^{-2nt^2/4} = e^{-nt^2/2}$. Par la borne de l'union, la probabilité qu'au moins une des 100 moyennes atteigne $t$ est au plus 100 fois cette valeur.
+
+      $100\,e^{-1250\,t^2/2} = 10^{-2}$ donne $t^2 = \frac{2\ln(10^4)}{1\,250} \approx 0{,}0147$. Pour **une** stratégie choisie d'avance, le seuil serait $\sqrt{\frac{2\ln 100}{1\,250}} \approx 0{,}086$. Essayer 100 idées relève donc la barre d'un facteur $\sqrt2$ ici. Les stratégies peuvent être dépendantes entre elles : la borne de l'union reste valable. Le seuil est élevé parce que Hoeffding n'utilise que l'intervalle $[-1, 1]$, pas l'écart type réel des rendements.
   - id: "6.19"
     niveau: 3
     titre: Heads minus tails
@@ -150,7 +156,7 @@ exercices:
     indices: ["La différence est une somme de 10 000 pas $\\pm 1$.", "$E[\\lvert Z \\rvert] = \\sqrt{\\frac2\\pi}$ (chapitre 4)"]
     reponse: { valeur: "100*sqrt(2/pi)", affichage: "$100\\sqrt{\\frac2\\pi} \\approx 79{,}8$", tolerance: 0.01 }
     solution: |
-      La différence est à peu près $\mathcal N(0, 100^2)$, donc sa valeur absolue moyenne est $100 \times 0{,}798$. L'écart en nombre est de l'ordre de 80, mais l'écart en proportion est minuscule : c'est toute la différence entre la loi des grands nombres, qui porte sur la proportion, et la croyance que l'écart en nombre se réduit avec le temps.
+      La différence $D$ est une somme de 10 000 pas $\pm 1$ indépendants : moyenne 0, variance 10 000. Par le TCL, elle suit à peu près $\mathcal N(0, 100^2)$, donc $E[\lvert D \rvert] \approx 100\,E[\lvert Z \rvert] = 100 \times 0{,}798$. Le TCL ne donne qu'une convergence en loi ; elle passe ici à la moyenne de la valeur absolue parce que $E[(D/100)^2] = 1$ reste borné. Le calcul exact donne aussi $79{,}8$. L'écart en nombre est de l'ordre de 80, mais l'écart en proportion est minuscule : c'est toute la différence entre la loi des grands nombres, qui porte sur la proportion, et la croyance que l'écart en nombre se réduit avec le temps.
   - id: "6.20"
     niveau: 3
     titre: A limit in disguise
@@ -158,7 +164,7 @@ exercices:
     indices: ["Reconnais une probabilité : quelle loi donne le poids $e^{-n}\\frac{n^k}{k!}$ à $k$ ?", "Une loi de Poisson$(n)$ est une somme de $n$ lois de Poisson(1) indépendantes."]
     reponse: { valeur: "1/2", affichage: "$\\frac12$" }
     solution: |
-      C'est $P(N \le n)$ où $N$ suit une loi de Poisson$(n)$. Comme $N$ a la loi d'une somme de $n$ variables i.i.d. de moyenne 1 et de variance 1, le TCL donne $P\left(\frac{N - n}{\sqrt n} \le 0\right) \to \Phi(0) = \frac12$. On serait tenté de répondre 1, car la série complète vaut $e^n$. Mais la moitié de la masse se trouve après $n$.
+      C'est $P(N \le n)$ où $N$ suit une loi de Poisson$(n)$. Comme $N$ a la loi d'une somme de $n$ variables i.i.d. de moyenne 1 et de variance 1, le TCL s'applique et donne $P\left(\frac{N - n}{\sqrt n} \le 0\right) \to \Phi(0) = \frac12$. On serait tenté de répondre 1, car la série complète vaut $e^n$. Mais la moitié de la masse se trouve après $n$. La convergence est lente : pour $n = 100$, l'expression vaut encore $0{,}527$.
   - id: "6.21"
     niveau: 3
     titre: Twice as many orders
@@ -166,7 +172,7 @@ exercices:
     indices: ["Pour une loi de Poisson de moyenne $\\lambda$, $E[e^{tX}] = e^{\\lambda(e^t - 1)}$.", "Minimise $10(e^t - 1) - 20t$."]
     reponse: { valeur: "exp(10)/2^20", affichage: "$\\frac{e^{10}}{2^{20}} \\approx 0{,}021$" }
     solution: |
-      La dérivée de $10(e^t - 1) - 20t$ s'annule en $e^t = 2$. La borne vaut $e^{10 - 20\ln 2} = \frac{e^{10}}{2^{20}} \approx 2{,}1\,\%$. La probabilité exacte est d'environ $0{,}35\,\%$, et Markov ne donne que 50 %. La borne de Chernoff capture la décroissance exponentielle, pas la valeur exacte.
+      C'est Markov appliqué à $e^{tX}$ : la borne vaut $e^{10(e^t - 1) - 20t}$. L'exposant est convexe, donc minimal là où sa dérivée $10e^t - 20$ s'annule : $e^t = 2$, soit $t = \ln 2 > 0$. La borne vaut $e^{10 - 20\ln 2} = \frac{e^{10}}{2^{20}} \approx 2{,}1\,\%$. La probabilité exacte est d'environ $0{,}35\,\%$, et Markov ne donne que 50 %. La borne de Chernoff capture la décroissance exponentielle, pas la valeur exacte.
   - id: "6.22"
     niveau: 3
     titre: A big integral
@@ -174,7 +180,7 @@ exercices:
     indices: ["L'intégrale est une espérance. De quelles variables ?", "Divise le numérateur et le dénominateur par $n$."]
     reponse: { valeur: "2/3", affichage: "$\\frac{1/3}{1/2} = \\frac23$" }
     solution: |
-      C'est $E\left[\frac{\overline{U^2}}{\overline{U}}\right]$, où $U_1, \dots, U_n$ sont uniformes et indépendantes. Par la loi des grands nombres, le numérateur tend vers $E[U^2] = \frac13$ et le dénominateur vers $\frac12$. Le rapport reste entre 0 et 1, car $x_i^2 \le x_i$ : la convergence passe donc à l'espérance (convergence dominée).
+      C'est $E\left[\frac{\overline{U^2}}{\overline{U}}\right]$, où $U_1, \dots, U_n$ sont uniformes et indépendantes. Par la loi forte des grands nombres, avec probabilité 1, le numérateur tend vers $E[U^2] = \frac13$ et le dénominateur vers $\frac12$. Le rapport reste entre 0 et 1, car $x_i^2 \le x_i$ : la convergence passe donc à l'espérance (convergence dominée).
   - id: "6.23"
     niveau: 3
     titre: Overbooking
@@ -182,15 +188,15 @@ exercices:
     indices: ["Le nombre de passagers présents a pour moyenne $0{,}9n$ et pour écart type $0{,}3\\sqrt n$.", "Il faut $0{,}9n + 1{,}96 \\times 0{,}3\\sqrt n \\le 400{,}5$. Pose $s = \\sqrt n$."]
     reponse: { valeur: "431", affichage: "$431$" }
     solution: |
-      Le problème survient si 401 passagers ou plus se présentent, donc on standardise $400{,}5$. L'équation $0{,}9s^2 + 0{,}588s - 400{,}5 = 0$ donne $s \approx 20{,}77$, soit $n \approx 431{,}4$. On vend 431 billets. Le calcul binomial exact confirme : la probabilité est de $1{,}8\,\%$ pour 431 billets et de $2{,}6\,\%$ pour 432.
+      Le problème survient si 401 passagers ou plus se présentent, donc on standardise $400{,}5$ : il faut $\frac{400{,}5 - 0{,}9n}{0{,}3\sqrt n} \ge 1{,}96$. Avec $s = \sqrt n$, l'équation $0{,}9s^2 + 0{,}588s - 400{,}5 = 0$ a pour racine positive $s \approx 20{,}77$, soit $n \le 431{,}4$. On vend 431 billets, pour 388 passagers attendus. Le calcul binomial exact confirme : la probabilité est de $1{,}8\,\%$ pour 431 billets et de $2{,}6\,\%$ pour 432. Sans la correction de continuité, on aurait trouvé 430.
   - id: "6.24"
     niveau: 3
     titre: Which manager is better?
-    enonce: "Two managers have independent returns, independent from year to year. A earns 10% a year on average and B earns 8%. Each has an annual volatility of 10%. Adding up yearly returns, after how many years does A's expected lead equal 2 standard deviations of the lead?"
+    enonce: "Two managers have independent returns, independent from year to year. A earns 10% a year on average and B earns 8%. Each has an annual volatility (the standard deviation of the yearly return) of 10%. Adding up yearly returns, after how many years does A's expected lead equal 2 standard deviations of the lead?"
     indices: ["La différence annuelle a pour moyenne 2 % et pour variance $2 \\times (10\\,\\%)^2$.", "Résous $2T = 2 \\times 10\\sqrt{2T}$."]
     reponse: { valeur: "200", affichage: "$\\left(\\frac{2 \\times 10\\sqrt2}{2}\\right)^2 = 200$" }
     solution: |
-      L'avance annuelle a un écart type de $10\sqrt2 \approx 14{,}1\,\%$ et une moyenne de 2 %. Il faut donc $\sqrt T = \frac{2 \times 14{,}1}{2}$, soit 200 ans. Comparer deux gérants sur quelques années de performance ne dit presque rien. Si leurs rendements étaient corrélés à $0{,}9$, l'écart type de la différence tomberait à $4{,}5\,\%$ et il faudrait 20 ans.
+      Les deux rendements sont indépendants, donc les variances s'ajoutent : l'avance d'une année a un écart type de $10\sqrt2 \approx 14{,}1\,\%$ et une moyenne de 2 %. Sur $T$ années, la moyenne est $2T$ et l'écart type $14{,}1\sqrt T$. Il faut donc $\sqrt T = \frac{2 \times 14{,}1}{2}$, soit 200 ans. Comparer deux gérants sur quelques années de performance ne dit presque rien. Si leurs rendements étaient corrélés à $0{,}9$, l'écart type de la différence tomberait à $4{,}5\,\%$ et il faudrait 20 ans.
   - id: "6.25"
     niveau: 3
     titre: Once in fourteen thousand years
@@ -217,37 +223,37 @@ quiz:
       enonce: "$X$ has mean 0 and standard deviation 1. Without further information, the best upper bound on $P(\\lvert X \\rvert \\ge 4)$ is"
       choix: ["$1/4$", "$1/16$", "$1/17$", "about $0.00006$"]
       bonne: 1
-      explication: "Tchebychev, atteint par une loi à trois valeurs. $\\frac1{17}$ est la borne d'un **seul** côté, et la dernière réponse suppose une loi normale."
+      explication: "Tchebychev avec $k = 4$ : $\\frac{1}{4^2}$, atteint par la loi qui vaut $\\pm 4$ avec probabilité $\\frac1{32}$ chacun et 0 sinon. $\\frac14$ oublie le carré, $\\frac1{17}$ est la borne d'un **seul** côté, et la dernière réponse suppose une loi normale."
     - id: q6-2
       enonce: "Independent draws have a finite variance. To halve the standard error of their average, you need to multiply the number of draws by"
       choix: ["$\\sqrt2$", "$2$", "$4$", "$8$"]
       bonne: 2
-      explication: "L'erreur type est $\\sigma / \\sqrt n$."
+      explication: "L'erreur type est $\\sigma / \\sqrt n$ : la diviser par 2 demande $2^2 = 4$ fois plus de tirages. Répondre 2 revient à croire que l'erreur décroît comme $1/n$."
     - id: q6-3
       enonce: "A fair coin lands heads 8 times in a row. What does the law of large numbers say about the next tosses?"
-      choix: ["Tails is now more likely", "Heads is now more likely", "After 1,000 more tosses, the numbers of heads and tails will be equal", "Nothing: each toss is still 50/50, and the first 8 tosses will be diluted"]
+      choix: ["Tails is now more likely, so that the proportions even out", "Heads is now more likely, because the coin is on a streak", "After 1,000 more tosses, the numbers of heads and tails will be equal", "Nothing: each toss is still 50/50, and the first 8 tosses will be diluted"]
       bonne: 3
-      explication: "La proportion converge parce que le nombre de lancers augmente, pas parce que l'excès de faces est corrigé."
+      explication: "La proportion converge parce que le nombre de lancers augmente, pas parce que l'excès de faces est corrigé. L'écart attendu en **nombre** reste de 8 : c'est la proportion qui tend vers $\\frac12$, pas les deux totaux qui se rejoignent."
     - id: q6-4
       enonce: "In 100 tosses of a fair coin, the probability of 60 heads or more is closest to"
       choix: ["$0.3\\%$", "$3\\%$", "$10\\%$", "$16\\%$"]
       bonne: 1
-      explication: "L'écart type est 5. Avec la correction de continuité, on standardise $59{,}5$ : $z = 1{,}9$, soit $2{,}9\\,\\%$."
+      explication: "L'écart type est 5. Avec la correction de continuité, on standardise $59{,}5$ : $z = 1{,}9$, soit $2{,}9\\,\\%$ (exact : $2{,}8\\,\\%$). Les 16 % viennent d'un écart type de 10 au lieu de 5, quand on oublie le facteur $p(1-p)$."
     - id: q6-5
       enonce: "A strategy has an annual Sharpe ratio of 1, with a zero risk-free rate, and independent, identically distributed daily results. Using the normal approximation, the probability that it makes money over a given year is closest to"
       choix: ["$55\\%$", "$68\\%$", "$84\\%$", "$98\\%$"]
       bonne: 2
-      explication: "$\\Phi(1) \\approx 84\\,\\%$. Les 68 % sont la probabilité d'être à moins d'un écart type de la moyenne."
+      explication: "Sur un an, le gain attendu vaut un écart type : la probabilité d'être au-dessus de zéro est $\\Phi(1) \\approx 84\\,\\%$. Les 68 % sont la probabilité d'être à moins d'un écart type de la moyenne."
     - id: q6-6
       enonce: "$X_1, X_2, \\dots$ are independent and identically distributed, and not normal. Which condition is needed for the classical central limit theorem?"
       choix: ["A symmetric distribution", "A bounded distribution", "A finite positive variance", "A continuous distribution"]
       bonne: 2
-      explication: "Ni la symétrie, ni la continuité, ni des valeurs bornées ne sont nécessaires. Elles influent seulement sur la vitesse."
+      explication: "Ni la symétrie, ni la continuité, ni des valeurs bornées ne sont nécessaires. Elles influent seulement sur la vitesse. Une loi bornée a bien une variance finie, mais c'est une condition suffisante, pas nécessaire."
     - id: q6-7
       enonce: "The variables $X_i$ are standard Cauchy and independent. As $n$ grows, their average"
       choix: ["converges to 0", "is approximately normal", "has the same distribution as $X_1$ for every $n$", "converges to 1"]
       bonne: 2
-      explication: "La loi de Cauchy n'a pas d'espérance. Faire la moyenne n'apporte aucune précision."
+      explication: "La loi de Cauchy n'a pas d'espérance. Faire la moyenne n'apporte aucune précision : la loi des grands nombres ne s'applique pas. Répondre 0 confond la médiane, qui existe, avec une moyenne qui n'existe pas."
     - id: q6-8
       enonce: "$X$ is positive and not constant, and all the expectations below are finite. Which statement is always true?"
       choix: ["$E[\\ln X] > \\ln E[X]$", "$E[\\ln X] < \\ln E[X]$", "$E[1/X] < 1/E[X]$", "$E[X^2] < E[X]^2$"]
@@ -257,26 +263,26 @@ quiz:
       enonce: "A trade wins 1 with probability 95% and loses 19 otherwise. For the total of 100 independent trades, the normal approximation"
       choix: ["overestimates the probability of a loss of 4 standard deviations or more", "underestimates it", "is exact", "cannot be used, because the variance is infinite"]
       bonne: 1
-      explication: "La loi est très asymétrique du côté des pertes. La probabilité exacte est environ 15 fois plus élevée que celle de la normale."
+      explication: "La loi est très asymétrique du côté des pertes. La probabilité exacte est environ 15 fois plus élevée que celle de la normale. La variance est bien finie (19 par opération) : le TCL s'applique, mais il ne contrôle pas l'erreur relative dans les queues."
     - id: q6-10
       enonce: "You have 5 independent normal observations with unknown mean and variance. The statistic $\\frac{\\bar X - \\mu}{S / \\sqrt5}$ follows"
       choix: ["a standard normal distribution", "a Student $t$ distribution with 4 degrees of freedom", "a Student $t$ distribution with 5 degrees of freedom", "a chi-square distribution with 4 degrees of freedom"]
       bonne: 1
-      explication: "Estimer la moyenne coûte un degré de liberté. Avec $\\sigma$ à la place de $S$, ce serait une normale centrée réduite."
+      explication: "Estimer la moyenne coûte un degré de liberté. Avec $\\sigma$ à la place de $S$, ce serait une normale centrée réduite. Répondre 5 degrés, c'est oublier que $S$ est calculé autour de $\\bar X$ et non de $\\mu$."
 
 cartes:
   - { id: c6-1, recto: "Markov ?", verso: "Si $X \\ge 0$ et $a > 0$ : $P(X \\ge a) \\le \\frac{E[X]}{a}$" }
-  - { id: c6-2, recto: "Tchebychev, et sa version d'un seul côté ?", verso: "$P(|X - \\mu| \\ge k\\sigma) \\le \\frac1{k^2}$ et $P(X - \\mu \\ge k\\sigma) \\le \\frac{1}{1 + k^2}$" }
+  - { id: c6-2, recto: "Tchebychev, et sa version d'un seul côté ?", verso: "Pour $k > 0$ : $P(|X - \\mu| \\ge k\\sigma) \\le \\frac1{k^2}$ et $P(X - \\mu \\ge k\\sigma) \\le \\frac{1}{1 + k^2}$. Aucune hypothèse sur la loi, sauf une variance finie." }
   - { id: c6-3, recto: "Borne de Chernoff ?", verso: "$P(X \\ge a) \\le e^{-ta}E[e^{tX}]$ pour tout $t > 0$ ; on minimise en $t$." }
   - { id: c6-4, recto: "Hoeffding, pour la moyenne de $n$ variables indépendantes à valeurs dans $[a, b]$ ?", verso: "$P(\\bar X_n - \\mu \\ge \\varepsilon) \\le e^{-2n\\varepsilon^2/(b-a)^2}$" }
   - { id: c6-5, recto: "Loi forte des grands nombres : quelle hypothèse, quelle conclusion ?", verso: "i.i.d. avec $E[|X|] < \\infty$ ; $\\bar X_n \\to \\mu$ avec probabilité 1." }
   - { id: c6-6, recto: "Théorème central limite ?", verso: "i.i.d. de variance finie $\\sigma^2 > 0$ : $\\frac{S_n - n\\mu}{\\sigma\\sqrt n}$ converge en loi vers $\\mathcal N(0, 1)$." }
   - { id: c6-7, recto: "Correction de continuité pour $P(S_n \\ge k)$, si $S_n$ avance par pas de 1 ?", verso: "On standardise $k - \\frac12$ au lieu de $k$. En général, on décale de la moitié du pas : 1 pour une somme de $\\pm 1$." }
-  - { id: c6-8, recto: "Combien de tirages de plus pour gagner une décimale en Monte-Carlo ?", verso: "100 fois plus : l'erreur est en $\\sigma / \\sqrt n$." }
+  - { id: c6-8, recto: "Combien de tirages de plus pour gagner une décimale en Monte-Carlo ?", verso: "100 fois plus : l'erreur est en $\\sigma / \\sqrt n$, et $\\sqrt{100} = 10$." }
   - { id: c6-9, recto: "Où l'approximation normale d'une somme est-elle la moins fiable ?", verso: "Dans les queues : l'erreur absolue est petite, mais l'erreur relative peut être énorme." }
-  - { id: c6-10, recto: "Ratio de Sharpe annuel $s$ : probabilité d'être gagnant après $T$ années, gains i.i.d. ?", verso: "Environ $\\Phi(s\\sqrt T)$ ; pour $s = 1$ : 84 % sur un an." }
+  - { id: c6-10, recto: "Ratio de Sharpe annuel $s$ : probabilité d'être gagnant après $T$ années, gains i.i.d. ?", verso: "Environ $\\Phi(s\\sqrt T)$, par le TCL ; pour $s = 1$ : 84 % sur un an." }
   - { id: c6-11, recto: "Années nécessaires pour que le gain attendu soit à $z$ écarts types de zéro ?", verso: "$T = (z / s)^2$, avec $s$ le ratio de Sharpe annuel. Pour $s = 1$ et $z = 2$ : 4 ans." }
-  - { id: c6-12, recto: "Capital multiplié à chaque étape par $R_i$ i.i.d. : croissance à long terme ?", verso: "$\\frac1n \\ln W_n \\to E[\\ln R]$, toujours $\\le \\ln E[R]$. Il peut tendre vers 0 même si $E[R] > 1$." }
+  - { id: c6-12, recto: "Capital multiplié à chaque étape par $R_i$ i.i.d. : croissance à long terme ?", verso: "$\\frac1n \\ln W_n \\to E[\\ln R]$, toujours $\\le \\ln E[R]$. Le capital peut donc tendre vers 0 même si $E[R] > 1$." }
   - { id: c6-13, recto: "$\\chi^2_m$ : définition, moyenne, variance ?", verso: "Somme de $m$ carrés de normales centrées réduites indépendantes ; moyenne $m$, variance $2m$." }
   - { id: c6-14, recto: "Loi de $\\frac{\\bar X - \\mu}{S/\\sqrt n}$ pour $n$ observations normales i.i.d. ?", verso: "Student à $n - 1$ degrés de liberté : comme une normale, avec des queues plus épaisses." }
 
@@ -284,7 +290,7 @@ python:
   - id: p6-1
     titre: How good are the bounds?
     enonce: |
-      $X$ is the number of successes in $n$ independent trials with success probability $p$. Write `bounds(n, p, k)`, which returns the tuple (exact, Markov, Cantelli, Hoeffding) for $P(X \ge k)$, where $k > np$. The last three are the upper bounds of the lesson.
+      $X$ is the number of successes in $n$ independent trials with success probability $p$. Write `bounds(n, p, k)`, which returns the tuple (exact, Markov, Cantelli, Hoeffding) for $P(X \ge k)$, where $k$ is an integer with $np < k \le n$. The first value is the exact binomial probability. The last three are the upper bounds of the lesson; apply Hoeffding to the proportion $X / n$, an average of $n$ variables with values in $[0, 1]$.
     depart: |
       import math
 
@@ -314,7 +320,7 @@ python:
   - id: p6-2
     titre: Skill or luck
     enonce: |
-      Write `prob_positive(sharpe, years)`, the approximate probability that a strategy with this annual Sharpe ratio has made money after `years` years, and `years_needed(sharpe, z)`, the number of years after which its expected profit equals `z` standard deviations. You can use `math.erf`.
+      Write `prob_positive(sharpe, years)`, the approximate probability that a strategy with this annual Sharpe ratio has made money after `years` years, and `years_needed(sharpe, z)`, the number of years after which its expected profit equals `z` standard deviations of that profit. Assume independent and identically distributed results, a zero risk-free rate and the normal approximation. `years` may be a fraction, `sharpe` may be negative or zero in `prob_positive` and is non-zero in `years_needed`. You can use `math.erf`.
     depart: |
       import math
 
@@ -347,7 +353,7 @@ python:
   - id: p6-3
     titre: Watching the CLT fail in the tail
     enonce: |
-      A random variable takes integer values, given as a dict `{value: probability}`. Write `sum_law(law, n)`, the exact law of the sum of `n` independent copies, as a dict. Then write `tail_ratio(law, n, z)`: the exact probability that the sum is at least `z` standard deviations **below** its mean, divided by the normal probability $\Phi(-z)$.
+      A random variable takes integer values, given as a dict `{value: probability}`. Write `sum_law(law, n)`, the exact law of the sum of `n` independent copies, as a dict. Then write `tail_ratio(law, n, z)`: the exact probability that the sum is at least `z` standard deviations **below** its mean, divided by the normal probability $\Phi(-z)$. A sum exactly at the threshold counts: compare with a small tolerance such as `1e-9`, because the threshold is a float.
     depart: |
       import math
 
@@ -362,7 +368,7 @@ python:
       assert len(two) == 11 and abs(two[7] - 1 / 6) < 1e-9, "deux dés : la somme vaut 7 une fois sur six"
       assert abs(sum(sum_law(die, 30).values()) - 1) < 1e-9, "les probabilités doivent sommer à 1"
       trade = {1: 0.95, -19: 0.05}
-      assert abs(tail_ratio(trade, 100, 4) - 14.63) < 0.05, "100 opérations, 4 écarts types : rapport d'environ 14,6"
+      assert abs(tail_ratio(trade, 100, 4) - 14.63) < 0.05, "100 opérations, 4 écarts types : rapport d'environ 14,6 (queue exacte divisée par Phi(-4), côté des pertes)"
       assert abs(tail_ratio(trade, 100, 2) - 1.239) < 0.005, "100 opérations, 2 écarts types : rapport d'environ 1,24"
       assert abs(tail_ratio({1: 0.5, -1: 0.5}, 100, 2) - 1.2503) < 0.001, "« au moins » : une somme exactement à z écarts types compte (tolère 1e-9 d'arrondi)"
       assert 0.6 < tail_ratio(die, 50, 3) < 1.1, "dés : la normale est correcte même à 3 écarts types"

@@ -6,7 +6,7 @@ exercices:
     indices: ["Travaille avec les 36 couples ordonnés, puis compte les sommes 10, 11 et 12."]
     reponse: { valeur: "1/6", affichage: "$1/6$" }
     solution: |
-      Les sommes 10, 11 et 12 correspondent à $3$, $2$ et $1$ couples ordonnés. La probabilité est $6/36 = 1/6$.
+      Les sommes 10, 11 et 12 correspondent à $3$, $2$ et $1$ couples ordonnés : $(4,6), (5,5), (6,4)$, puis $(5,6), (6,5)$, puis $(6,6)$. La probabilité est $6/36 = 1/6$.
   - id: "1.2"
     niveau: 1
     titre: At least one six
@@ -38,6 +38,8 @@ exercices:
     reponse: { valeur: "34650", affichage: "$\\frac{11!}{1!\\,4!\\,4!\\,2!} = 34\\,650$" }
     solution: |
       Il y a $11!$ ordres si les lettres sont étiquetées. Permuter entre elles les lettres identiques ne change rien : on divise par $4!\,4!\,2!$.
+
+      Contrôle : on place les 4 I, puis les 4 S, puis les 2 P, soit $\binom{11}{4}\binom{7}{4}\binom{3}{2} = 330 \times 35 \times 3 = 34\,650$.
   - id: "1.5"
     niveau: 1
     titre: Mixed team
@@ -65,7 +67,7 @@ exercices:
     indices: ["La première carte est libre."]
     reponse: { valeur: "1/17", affichage: "$\\frac{3}{51} = \\frac{1}{17} \\approx 5{,}9\\,\\%$" }
     solution: |
-      Quelle que soit la première carte, il reste 3 cartes de même valeur parmi 51.
+      Quelle que soit la première carte, il reste 3 cartes de même valeur parmi 51. Par comptage : $13\binom42 / \binom{52}{2} = 78 / 1\,326$, la même valeur.
   - id: "1.8"
     niveau: 1
     titre: Two signals
@@ -95,7 +97,7 @@ exercices:
     niveau: 2
     titre: Splitting an order
     enonce: |
-      You must split an order of 20 identical lots across 4 different venues, sending a whole number of lots and at least one lot to each venue. How many splits are possible?
+      You must split an order of 20 identical lots (a lot is the standard unit in which an asset is traded) across 4 different trading venues (exchanges or other platforms where orders are executed), sending a whole number of lots and at least one lot to each venue. How many splits are possible?
     indices: ["Aligne les 20 lots et place des séparations entre eux.", "Il y a 19 espaces entre 20 lots."]
     reponse: { valeur: "969", affichage: "$\\binom{19}{3} = 969$" }
     solution: |
@@ -110,8 +112,16 @@ exercices:
     indices: ["Inclusion-exclusion sur les événements « la personne $i$ récupère son manteau ».", "La somme intérieure d'ordre $k$ vaut $1/k!$."]
     reponse: { valeur: "11/30", affichage: "$\\frac{44}{120} = \\frac{11}{30} \\approx 36{,}7\\,\\%$" }
     solution: |
-      $$\sum_{k=0}^{5} \frac{(-1)^k}{k!} = 1 - 1 + \frac12 - \frac16 + \frac1{24} - \frac1{120} = \frac{44}{120} = \frac{11}{30}.$$
-      C'est déjà très proche de $e^{-1} \approx 0{,}368$.
+      Soit $A_i$ : « l'invité $i$ récupère son manteau ». Si $k$ invités donnés ont le leur, les autres manteaux se distribuent de $(5-k)!$ façons, donc $S_k = \binom5k \frac{(5-k)!}{5!} = \frac{1}{k!}$. La probabilité qu'aucun $A_i$ n'ait lieu est
+
+      $$
+      \begin{aligned}
+      \sum_{k=0}^{5} \frac{(-1)^k}{k!} &= \frac12 - \frac16 + \frac1{24} - \frac1{120} \\
+      &= \frac{44}{120} = \frac{11}{30}.
+      \end{aligned}
+      $$
+
+      Les deux premiers termes, $1 - 1$, s'annulent. Le résultat est déjà très proche de $e^{-1} \approx 0{,}368$.
   - id: "1.12"
     niveau: 2
     titre: Right after the first ace
@@ -148,7 +158,7 @@ exercices:
     niveau: 2
     titre: No two in a row
     enonce: |
-      You want to pick 4 of the next 12 trading days for execution, with no two chosen days next to each other in the list of 12. How many choices are there?
+      You want to pick 4 of the next 12 trading days (days on which the market is open) for execution, with no two chosen days next to each other in the list of 12. How many choices are there?
     indices: ["Aligne d'abord les 8 jours non choisis.", "Combien d'emplacements y a-t-il autour de ces 8 jours ?"]
     reponse: { valeur: "126", affichage: "$\\binom{9}{4} = 126$" }
     solution: |
@@ -175,6 +185,8 @@ exercices:
     reponse: { valeur: "8/15", affichage: "$8/15 \\approx 53{,}3\\,\\%$" }
     solution: |
       Le deuxième meilleur atteint la finale si et seulement s'il est dans l'autre moitié du tableau. Une fois le meilleur placé, il reste 15 places équiprobables, dont 8 dans l'autre moitié.
+
+      Avec $2^n$ joueurs, le même argument donne $\frac{2^{n-1}}{2^n - 1}$, toujours un peu plus de $\frac12$. C'est aussi la probabilité que les deux meilleurs se rencontrent en finale.
   - id: "1.18"
     niveau: 3
     titre: Always ahead
@@ -183,9 +195,16 @@ exercices:
     indices: ["Représente le dépouillement par un chemin de pas $+1$ et $-1$.", "Le premier bulletin est pour A. Compte ensuite les chemins de $1$ à $2$ qui évitent $0$, par réflexion."]
     reponse: { valeur: "1/4", affichage: "$\\frac{5-3}{5+3} = \\frac14$" }
     solution: |
-      Le théorème du scrutin donne $\frac{a-b}{a+b} = \frac{2}{8}$.
+      Le théorème du scrutin donne $\frac{a-b}{a+b} = \frac{2}{8}$. Si l'on te demande de le justifier, refais le comptage.
 
-      Vérification directe : il y a $\binom{8}{5} = 56$ ordres. Les chemins favorables commencent par A, puis vont de $1$ à $2$ en 7 pas sans toucher $0$ : $\binom{7}{4} - \binom{7}{5} = 35 - 21 = 14$. Et $14/56 = 1/4$.
+      Il y a $\binom{8}{5} = 56$ ordres équiprobables. Compte $+1$ pour un bulletin A et $-1$ pour un bulletin B : l'avance de A doit rester strictement positive. Le premier bulletin est donc pour A, puis le chemin va de $1$ à $2$ en 7 pas (4 vers le haut, 3 vers le bas) sans toucher $0$.
+
+      - Chemins de $1$ à $2$ en 7 pas : $\binom{7}{4} = 35$.
+      - Ceux qui touchent $0$ : par réflexion, autant que de chemins de $-1$ à $2$, qui ont 5 pas vers le haut, soit $\binom{7}{5} = 21$.
+
+      Il reste $35 - 21 = 14$ ordres favorables, et $14/56 = 1/4$.
+
+      Variante fréquente : si l'on tolère les égalités (A n'est jamais derrière), la probabilité devient $\frac{a-b+1}{a+1} = \frac12$.
   - id: "1.19"
     niveau: 3
     titre: No change
@@ -196,9 +215,9 @@ exercices:
     solution: |
       Le nombre de billets de 5 € en caisse suit un chemin de $0$ à $0$ en 10 pas, qui ne doit jamais toucher $-1$.
 
-      Il y a $\binom{10}{5} = 252$ chemins. Par réflexion autour de $-1$, ceux qui touchent $-1$ sont aussi nombreux que les chemins de $-2$ à $0$ en 10 pas : $\binom{10}{6} = 210$. Il reste $42$ chemins (le nombre de Catalan $C_5$), et $42/252 = 1/6$.
+      Il y a $\binom{10}{5} = 252$ chemins. Par réflexion autour de $-1$ (on retourne le début du chemin jusqu'à son premier passage en $-1$, ce qui déplace le départ de $0$ à $-2$), ceux qui touchent $-1$ sont aussi nombreux que les chemins de $-2$ à $0$ en 10 pas : $\binom{10}{6} = 210$. Il reste $42$ chemins (le nombre de Catalan $C_5$), et $42/252 = 1/6$.
 
-      En général, avec $n$ personnes de chaque sorte, la probabilité est $\frac{1}{n+1}$.
+      En général, avec $n$ personnes de chaque sorte, la probabilité est $\frac{1}{n+1}$. Contrôle pour $n = 2$ : sur les 6 ordres, seuls 5-5-10-10 et 5-10-5-10 passent, soit $\frac13$.
   - id: "1.20"
     niveau: 3
     titre: Four dice
@@ -221,7 +240,15 @@ exercices:
     indices: ["Soit $A_i$ l'événement « la plateforme $i$ ne reçoit rien ». Inclusion-exclusion.", "$P(A_1 \\cap \\dots \\cap A_j) = (1 - j/4)^7$."]
     reponse: { valeur: "525/1024", affichage: "$\\frac{8\\,400}{4^7} = \\frac{525}{1\\,024} \\approx 51{,}3\\,\\%$" }
     solution: |
-      $$1 - 4\Big(\frac34\Big)^7 + 6\Big(\frac24\Big)^7 - 4\Big(\frac14\Big)^7 = \frac{16\,384 - 8\,748 + 768 - 4}{16\,384} = \frac{8\,400}{16\,384}.$$
+      Soit $A_i$ : « la plateforme $i$ ne reçoit rien ». Ces événements sont échangeables, et $j$ plateformes données restent toutes vides avec probabilité $(1 - j/4)^7$. La probabilité qu'aucune ne soit vide est
+
+      $$
+      \begin{aligned}
+      & 1 - 4\Big(\frac34\Big)^7 + 6\Big(\frac24\Big)^7 - 4\Big(\frac14\Big)^7 \\
+      &= \frac{16\,384 - 8\,748 + 768 - 4}{16\,384} \\
+      &= \frac{8\,400}{16\,384} = \frac{525}{1\,024}.
+      \end{aligned}
+      $$
 
       Barres et étoiles serait faux ici : les répartitions $(4,1,1,1)$ et $(2,2,2,1)$ n'ont pas la même probabilité.
   - id: "1.22"
@@ -259,9 +286,19 @@ exercices:
     indices: ["Fixe une personne pour neutraliser les rotations : $7!$ placements.", "Inclusion-exclusion : un couple assis ensemble devient un bloc, avec 2 ordres internes.", "Avec $k$ blocs, il y a $8-k$ objets autour de la table."]
     reponse: { valeur: "31/105", affichage: "$\\frac{1\\,488}{5\\,040} = \\frac{31}{105} \\approx 29{,}5\\,\\%$" }
     solution: |
-      À rotation près, il y a $7! = 5\,040$ placements. Si $k$ couples donnés sont soudés, on place $8 - k$ objets en cercle, soit $(7-k)!$ façons, avec $2^k$ ordres internes. Donc
+      On fixe une personne : à rotation près, il y a $7! = 5\,040$ placements équiprobables. Soit $A_i$ : « le couple $i$ est assis côte à côte ». Si $k$ couples donnés le sont, chacun devient un bloc : on place $8 - k$ objets en cercle, soit $(7-k)!$ façons, avec $2^k$ ordres à l'intérieur des blocs. Le nombre de placements sans aucun couple voisin est donc
 
-      $$\sum_{k=0}^4 (-1)^k \binom4k 2^k (7-k)! = 5\,040 - 5\,760 + 2\,880 - 768 + 96 = 1\,488.$$
+      $$
+      \begin{aligned}
+      & \sum_{k=0}^4 (-1)^k \binom4k 2^k (7-k)! \\
+      &= 5\,040 - 5\,760 + 2\,880 - 768 + 96 \\
+      &= 1\,488,
+      \end{aligned}
+      $$
+
+      et la probabilité vaut $1\,488 / 5\,040 = 31/105$.
+
+      Contrôle sur un petit cas : avec 2 couples, la formule donne $6 - 8 + 4 = 2$ placements sur 6. À la main : ton partenaire doit être en face de toi (1 place sur 3), et l'autre couple se place de 2 façons.
   - id: "1.25"
     niveau: 3
     titre: Prove it without algebra
@@ -269,12 +306,19 @@ exercices:
       Give a combinatorial proof that $\displaystyle\sum_{k=0}^{n} \binom{n}{k}^2 = \binom{2n}{n}$. Then use it to write the probability that two people who each toss a fair coin $n$ times, independently, get the same number of heads.
     indices: ["Remplace un des deux facteurs par $\\binom{n}{n-k}$.", "Un groupe de $n$ femmes et $n$ hommes, dont on choisit $n$ personnes."]
     solution: |
-      On choisit $n$ personnes parmi $n$ femmes et $n$ hommes : $\binom{2n}{n}$ façons. En triant selon le nombre $k$ de femmes choisies, on obtient $\binom{n}{k}\binom{n}{n-k} = \binom{n}{k}^2$ façons pour chaque $k$. C'est Vandermonde avec $m = n = k$.
+      On choisit $n$ personnes parmi $n$ femmes et $n$ hommes : $\binom{2n}{n}$ façons. En triant selon le nombre $k$ de femmes choisies, on obtient $\binom{n}{k}\binom{n}{n-k} = \binom{n}{k}^2$ façons pour chaque $k$. C'est l'identité de Vandermonde avec $m = n$ et $k = n$.
 
       Pour les lancers :
-      $$P(X = Y) = \sum_{k=0}^n \left(\frac{\binom nk}{2^n}\right)^2 = \frac{\binom{2n}{n}}{4^n} \approx \frac{1}{\sqrt{\pi n}}.$$
+      $$
+      \begin{aligned}
+      P(X = Y) &= \sum_{k=0}^n \left(\frac{\binom nk}{2^n}\right)^2 \\
+      &= \frac{\binom{2n}{n}}{4^n} \approx \frac{1}{\sqrt{\pi n}}.
+      \end{aligned}
+      $$
 
-      Interprétation directe : $n - Y$ a la même loi que $Y$, donc $P(X = Y) = P(X + Y' = n)$, la probabilité d'exactement $n$ faces en $2n$ lancers.
+      L'approximation vient de la formule de Stirling : pour $n = 100$, environ 5,6 %.
+
+      Interprétation directe : $Y' = n - Y$, le nombre de piles du second joueur, a la même loi que $Y$. Donc $P(X = Y) = P(X + Y' = n)$, la probabilité d'exactement $n$ faces en $2n$ lancers.
 
 quiz:
   minutes: 12
@@ -283,47 +327,47 @@ quiz:
       enonce: How many subsets of a 10-element set have an even number of elements?
       choix: ["256", "511", "512", "1024"]
       bonne: 2
-      explication: "Fixe un élément : l'ajouter ou le retirer apparie les parties paires et impaires. Il y en a donc $2^{10}/2 = 512$ de chaque sorte (l'ensemble vide compte)."
+      explication: "Fixe un élément : l'ajouter ou le retirer apparie les parties paires et impaires. Il y en a donc $2^{10}/2 = 512$ de chaque sorte. Répondre 511 écarte l'ensemble vide, qui a pourtant 0 élément, un nombre pair."
     - id: q1-2
       enonce: You toss a fair coin five times. What is the probability of at least one head?
       choix: ["$15/16$", "$31/32$", "$1/2$", "$5/32$"]
       bonne: 1
-      explication: "Complémentaire : $1 - (1/2)^5 = 31/32$."
+      explication: "Complémentaire : $1 - (1/2)^5 = 31/32$. La valeur $15/16$ correspond à quatre lancers, $5/32$ à exactement une face."
     - id: q1-3
       enonce: Two fair dice are rolled. What is the probability that their product is even?
       choix: ["$1/2$", "$2/3$", "$3/4$", "$5/6$"]
       bonne: 2
-      explication: "Le produit est impair seulement si les deux dés sont impairs : $1/4$. Donc $3/4$."
+      explication: "Le produit est impair seulement si les deux dés sont impairs : $1/4$. Donc $3/4$. Répondre $1/2$ oublie qu'un seul dé pair suffit."
     - id: q1-4
       enonce: An urn holds 5 red and 5 blue balls. You draw three without replacement. What is the probability that all are red?
       choix: ["$1/8$", "$1/10$", "$1/12$", "$1/20$"]
       bonne: 2
-      explication: "$\\binom53 / \\binom{10}{3} = 10/120 = 1/12$. Avec remise, ce serait $1/8$."
+      explication: "$\\binom53 / \\binom{10}{3} = 10/120 = 1/12$, ou encore $\\frac{5}{10} \\cdot \\frac49 \\cdot \\frac38$. Avec remise, ce serait $1/8$."
     - id: q1-5
       enonce: In how many ways can 8 people be split into two unnamed teams of 4?
       choix: ["35", "70", "140", "1680"]
       bonne: 0
-      explication: "$\\binom84 = 70$ si les équipes sont nommées. Sans nom, on divise par 2."
+      explication: "$\\binom84 = 70$ si les équipes sont nommées. Sans nom, chaque partage est compté deux fois : on divise par 2. Contrôle : une personne fixée choisit ses 3 coéquipiers parmi 7, soit $\\binom73 = 35$."
     - id: q1-6
       enonce: Three indistinguishable dice are rolled. How many visibly different outcomes are there?
       choix: ["20", "36", "56", "216"]
       bonne: 2
-      explication: "Sans ordre et avec répétition : $\\binom{6+3-1}{3} = \\binom83 = 56$. Ces 56 issues ne sont pas équiprobables."
+      explication: "Sans ordre et avec répétition : $\\binom{6+3-1}{3} = \\binom83 = 56$. Ces 56 issues ne sont pas équiprobables. La valeur 216 compte les triplets ordonnés, et 20 suppose trois valeurs distinctes."
     - id: q1-7
       enonce: 200 letters are placed at random into 200 addressed envelopes. The probability that no letter is in its own envelope is closest to
       choix: ["$0$", "$1/200$", "$0.37$", "$0.63$"]
       bonne: 2
-      explication: "Dérangements : la probabilité tend vers $e^{-1} \\approx 0{,}368$, sans dépendre de $n$."
+      explication: "Dérangements : la probabilité tend vers $e^{-1} \\approx 0{,}368$ et ne dépend presque plus de $n$ dès $n = 6$. La valeur $0{,}63$ est son complémentaire : au moins une lettre dans la bonne enveloppe."
     - id: q1-8
       enonce: IDs are drawn independently and uniformly from 10,000 values. Roughly how many draws give a 50% chance of a collision?
       choix: ["$37$", "$120$", "$1{,}000$", "$5{,}000$"]
       bonne: 1
-      explication: "$1{,}18\\sqrt{N} = 1{,}18 \\times 100 \\approx 118$. La valeur exacte est 119."
+      explication: "$1{,}18\\sqrt{N} = 1{,}18 \\times 100 \\approx 118$. La valeur exacte est 119. Répondre 5 000, la moitié des valeurs, est l'intuition fausse : ce sont les paires de tirages qui comptent, et il y en a environ $n^2/2$."
     - id: q1-9
       enonce: A deck is shuffled and 10 cards are dealt face down. What is the probability that the 11th card is a king?
       choix: ["$4/42$", "$1/13$", "$3/42$", "It depends on the 10 cards"]
       bonne: 1
-      explication: "Les 10 cartes sont faces cachées : tu n'as rien appris. Par symétrie, chaque position porte un roi avec probabilité $4/52$."
+      explication: "Les 10 cartes sont faces cachées : tu n'as rien appris. Par symétrie, chaque position porte un roi avec probabilité $4/52$. La valeur $4/42$ suppose qu'aucun roi n'est parmi les 10 premières cartes, ce que tu ignores."
     - id: q1-10
       enonce: "How many solutions in non-negative integers does $x + y + z = 10$ have?"
       choix: ["36", "66", "120", "286"]
@@ -332,27 +376,27 @@ quiz:
 
 cartes:
   - { id: c1-1, recto: "Bornes de $P(A \\cap B)$ sans rien savoir de la dépendance ?", verso: "$\\max(0, P(A)+P(B)-1) \\le P(A \\cap B) \\le \\min(P(A), P(B))$" }
-  - { id: c1-2, recto: "Choisir $k$ parmi $n$, sans ordre et avec remise ?", verso: "$\\binom{n+k-1}{k}$" }
+  - { id: c1-2, recto: "Choisir $k$ parmi $n$, sans ordre et avec remise ?", verso: "$\\binom{n+k-1}{k}$ : barres et étoiles, avec $k$ étoiles et $n-1$ barres." }
   - { id: c1-3, recto: "Nombre de solutions de $x_1 + \\dots + x_r = k$, avec $x_i \\ge 0$ ? Et avec $x_i \\ge 1$ ?", verso: "$\\binom{k+r-1}{r-1}$, puis $\\binom{k-1}{r-1}$" }
   - { id: c1-4, recto: "Anagrammes d'un mot de $n$ lettres avec des répétitions $n_1, \\dots, n_r$ ?", verso: "$\\frac{n!}{n_1! \\cdots n_r!}$" }
-  - { id: c1-5, recto: "Identité de Vandermonde, et son histoire ?", verso: "$\\binom{m+n}{k} = \\sum_j \\binom mj \\binom n{k-j}$. On trie selon le nombre de personnes prises dans le premier groupe." }
+  - { id: c1-5, recto: "Identité de Vandermonde, et sa preuve en une phrase ?", verso: "$\\binom{m+n}{k} = \\sum_j \\binom mj \\binom n{k-j}$. On trie selon le nombre de personnes prises dans le premier groupe." }
   - { id: c1-6, recto: "Que vaut $k \\binom nk$, et pourquoi ?", verso: "$n\\binom{n-1}{k-1}$ : choisir l'équipe puis le capitaine, ou l'inverse." }
-  - { id: c1-7, recto: "Combien de tirages dans $N$ valeurs pour 50 % de chances de collision ?", verso: "Environ $1{,}18\\sqrt N$, soit $\\sqrt{2N\\ln 2}$" }
+  - { id: c1-7, recto: "Combien de tirages uniformes et indépendants parmi $N$ valeurs pour 50 % de chances de collision ?", verso: "Environ $1{,}18\\sqrt N$, soit $\\sqrt{2N\\ln 2}$" }
   - { id: c1-8, recto: "Probabilité qu'une permutation aléatoire n'ait aucun point fixe ?", verso: "$\\sum_{k=0}^n \\frac{(-1)^k}{k!} \\to e^{-1} \\approx 0{,}368$" }
-  - { id: c1-9, recto: "Inclusion-exclusion pour $n$ événements échangeables ?", verso: "$\\sum_{k=1}^n (-1)^{k+1} \\binom nk P(A_1 \\cap \\dots \\cap A_k)$" }
-  - { id: c1-10, recto: "Énonce le théorème du scrutin.", verso: "Avec $a > b$ voix, A est strictement en tête tout du long avec probabilité $\\frac{a-b}{a+b}$." }
+  - { id: c1-9, recto: "Inclusion-exclusion : $P(A_1 \\cup \\dots \\cup A_n)$ pour des événements échangeables ?", verso: "$\\sum_{k=1}^n (-1)^{k+1} \\binom nk P(A_1 \\cap \\dots \\cap A_k)$" }
+  - { id: c1-10, recto: "Énonce le théorème du scrutin.", verso: "Avec $a > b$ voix et un dépouillement dans un ordre uniforme, A est strictement en tête tout du long avec probabilité $\\frac{a-b}{a+b}$." }
   - { id: c1-11, recto: "Énonce le principe de réflexion pour les chemins.", verso: "Avec $a, b > 0$ : chemins de $a$ à $b$ touchant $0$ = tous les chemins de $-a$ à $b$, à longueur égale." }
   - { id: c1-12, recto: "Équivalent de $n!$ et de $\\binom{2n}{n}$ ?", verso: "$n! \\sim \\sqrt{2\\pi n}(n/e)^n$ et $\\binom{2n}{n} \\sim \\frac{4^n}{\\sqrt{\\pi n}}$" }
   - { id: c1-13, recto: "Nombre de Catalan $C_n$ : formule et sens ?", verso: "$\\frac{1}{n+1}\\binom{2n}{n}$ : chemins de $0$ à $0$ en $2n$ pas qui restent positifs ou nuls." }
-  - { id: c1-14, recto: "Choisir $k$ éléments non consécutifs parmi $n$ en ligne ?", verso: "$\\binom{n-k+1}{k}$" }
+  - { id: c1-14, recto: "Choisir $k$ éléments non consécutifs parmi $n$ en ligne ?", verso: "$\\binom{n-k+1}{k}$ : les $n-k$ non choisis créent $n-k+1$ emplacements, au plus un choisi par emplacement." }
   - { id: c1-15, recto: "$X_1, \\dots, X_n$ i.i.d. de loi continue. Probabilité que $X_n$ soit le maximum ?", verso: "$1/n$, par symétrie, quelle que soit la loi." }
-  - { id: c1-16, recto: "Un événement de probabilité $1/n$ est tenté $n$ fois. Probabilité qu'il arrive au moins une fois ?", verso: "Environ $1 - e^{-1} \\approx 63\\,\\%$ pour $n$ grand." }
+  - { id: c1-16, recto: "Un événement de probabilité $1/n$ est tenté $n$ fois, indépendamment. Probabilité qu'il arrive au moins une fois ?", verso: "$1 - (1 - 1/n)^n$, soit environ $1 - e^{-1} \\approx 63\\,\\%$ pour $n$ grand." }
 
 python:
   - id: p1-1
     titre: Birthday problem, exact and simulated
     enonce: |
-      Write `exact(n, N)`, the probability that at least two of `n` people share a birthday among `N` equally likely days, and `simulate(n, N, trials)`, a Monte Carlo estimate of the same quantity.
+      Write `exact(n, N)`, the probability that at least two of `n` people share a birthday among `N` equally likely days (birthdays are independent), and `simulate(n, N, trials)`, a Monte Carlo estimate of the same quantity: the fraction of `trials` random groups in which a birthday is shared. Both return a float. `exact` must return 0 when `n <= 1` and 1 when `n > N`.
     depart: |
       import random
 
@@ -364,9 +408,10 @@ python:
     tests: |
       assert abs(exact(23) - 0.5072972) < 1e-6, "exact(23) devrait valoir environ 0.5073"
       assert abs(exact(5, 12) - 89/144) < 1e-9, "exact(5, 12) devrait valoir 89/144"
-      assert exact(1) == 0, "une personne seule ne coïncide avec personne"
+      assert exact(1) == 0 and exact(0) == 0, "moins de deux personnes : aucune coïncidence possible"
       assert abs(exact(366) - 1) < 1e-12, "366 personnes pour 365 jours : coïncidence certaine"
-      assert abs(simulate(23) - exact(23)) < 0.025, "la simulation est trop loin de la valeur exacte"
+      assert abs(simulate(23) - exact(23)) < 0.025, "simulate(23) est trop loin de la valeur exacte, environ 0.507"
+      assert abs(simulate(5, 12) - 89/144) < 0.025, "simulate(5, 12) devrait être proche de 0.618 : N est-il bien utilisé ?"
       print("exact(23) =", round(exact(23), 4), " simulation =", simulate(23))
     solution: |
       import random
@@ -386,7 +431,7 @@ python:
   - id: p1-2
     titre: Inclusion–exclusion against brute force
     enonce: |
-      Write `surjections(k, n)`, the number of ways to send `k` distinct orders to `n` venues so that every venue gets at least one, using inclusion–exclusion. Write `brute(k, n)`, which counts the same thing by enumeration. Checking a formula on small cases is a habit worth showing in an interview.
+      Write `surjections(k, n)`, the number of ways to send `k` distinct orders to `n` venues so that every venue gets at least one, using inclusion–exclusion. Write `brute(k, n)`, which counts the same thing by enumeration. Both take integers `k >= 1` and `n >= 1` and return an integer. Checking a formula on small cases is a habit worth showing in an interview.
     depart: |
       from itertools import product
       from math import comb
@@ -399,6 +444,7 @@ python:
     tests: |
       assert surjections(7, 4) == 8400, "surjections(7, 4) devrait valoir 8400"
       assert surjections(3, 4) == 0, "3 ordres ne couvrent pas 4 plateformes"
+      assert brute(4, 2) == 14, "brute(4, 2) : 16 envois possibles, moins les 2 qui n'utilisent qu'une plateforme"
       for k in range(1, 7):
           for n in range(1, 5):
               assert surjections(k, n) == brute(k, n), f"désaccord pour k={k}, n={n}"
@@ -415,7 +461,7 @@ python:
   - id: p1-3
     titre: Reflection principle
     enonce: |
-      Write `touches_zero(n, a, b)`, the number of ±1 paths of `n` steps from `a > 0` to `b > 0` that touch 0, using the reflection principle. Return 0 when no such path exists.
+      Write `touches_zero(n, a, b)`, the number of ±1 paths of `n` steps from `a > 0` to `b > 0` that touch 0 at least once, using the reflection principle (a closed formula, no enumeration). `n`, `a` and `b` are positive integers. Return 0 when no such path exists: too few steps, or the wrong parity.
     depart: |
       from math import comb
 

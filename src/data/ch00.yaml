@@ -14,7 +14,7 @@ exercices:
     indices: ["Les deux nombres sont à égale distance de 70."]
     reponse: { valeur: "4891", affichage: "$70^2 - 3^2 = 4\\,891$" }
     solution: |
-      $(70 - 3)(70 + 3) = 4\,900 - 9 = 4\,891$.
+      $(70 - 3)(70 + 3) = 4\,900 - 9 = 4\,891$. Contrôle du dernier chiffre : $7 \times 3 = 21$, donc le résultat finit par 1.
   - id: "0.3"
     niveau: 1
     titre: Swap the percentage
@@ -22,7 +22,7 @@ exercices:
     indices: ["$a\\,\\%$ de $b$ est égal à $b\\,\\%$ de $a$."]
     reponse: { valeur: "33", affichage: "$33$" }
     solution: |
-      C'est $75\,\%$ de $44$, soit $\frac34 \times 44 = 33$.
+      C'est $75\,\%$ de $44$, soit $\frac34 \times 44 = 33$. L'échange est permis car $\frac{a}{100} \times b = \frac{b}{100} \times a$. Pense-y dès qu'un des deux nombres vaut 20, 25, 50 ou 75.
   - id: "0.4"
     niveau: 1
     titre: Next term
@@ -30,7 +30,7 @@ exercices:
     indices: ["Regarde les différences : 4, 8, 16, 32."]
     reponse: { valeur: "127", affichage: "$127$" }
     solution: |
-      On multiplie par 2 puis on ajoute 1. Le terme de rang $n$ vaut $2^{n+1} - 1$, donc $2^7 - 1 = 127$.
+      Les différences 4, 8, 16, 32 doublent : la suivante vaut 64, et $63 + 64 = 127$. Autre lecture : on multiplie par 2 puis on ajoute 1. Le terme de rang $n$ vaut $2^{n+1} - 1$, et le sixième $2^7 - 1 = 127$.
   - id: "0.5"
     niveau: 2
     titre: Compounding by hand
@@ -39,7 +39,9 @@ exercices:
     indices: ["$(1+x)^n = e^{n \\ln(1+x)}$ et $\\ln(1{,}01) \\approx 0{,}01$.", "$e^{0{,}7} \\approx 2$, car $\\ln 2 \\approx 0{,}693$."]
     reponse: { valeur: "1.01^70", affichage: "$1{,}01^{70} \\approx 2{,}007$", tolerance: 0.03 }
     solution: |
-      $1{,}01^{70} \approx e^{0{,}7}$, et $\ln 2 \approx 0{,}693$, donc le facteur est très proche de 2. La règle de 72 le confirme : à 1 %, le capital double en environ 72 périodes.
+      $1{,}01^{70} = e^{70 \ln 1{,}01} \approx e^{0{,}7}$, et $\ln 2 \approx 0{,}693$, donc le facteur est très proche de 2.
+
+      L'approximation $\ln(1+x) \approx x$ est sûre ici : le terme suivant, $-x^2/2$, ne déplace l'exposant que de $70 \times 0{,}00005 = 0{,}0035$. La règle de 72 donne le même ordre de grandeur : à 1 %, elle annonce un doublement en 72 périodes, un peu trop (le calcul exact donne 69,7).
   - id: "0.6"
     niveau: 2
     titre: To guess or not to guess
@@ -48,7 +50,7 @@ exercices:
     indices: ["Tu as 1 chance sur 3 d'avoir juste."]
     reponse: { valeur: "-1/3", affichage: "$\\frac13 - \\frac23 = -\\frac13$" }
     solution: |
-      L'espérance vaut $\frac13 \times 1 + \frac23 \times (-1) = -\frac13$. Il vaut mieux passer. Avec ce barème, on répond seulement si la probabilité d'avoir juste dépasse $\frac12$.
+      L'espérance vaut $\frac13 \times 1 + \frac23 \times (-1) = -\frac13$. Il vaut mieux passer. Avec ce barème, l'espérance vaut $p - (1-p) = 2p - 1$ si tu as raison avec probabilité $p$ : on répond seulement si $p$ dépasse $\frac12$. Écarter deux choix sur cinq ne suffit donc pas : il en faudrait trois pour une espérance nulle.
   - id: "0.7"
     niveau: 2
     titre: Heartbeats
@@ -58,7 +60,7 @@ exercices:
     solution: |
       Hypothèse : 70 battements par minute en moyenne. Une année compte $60 \times 24 \times 365 \approx 525\,000$ minutes, donc environ $3{,}7 \times 10^7$ battements. Sur 80 ans : $2{,}9 \times 10^9$, soit **environ 3 milliards**.
 
-      La seule vraie inconnue est la fréquence moyenne. Entre 55 et 90 battements par minute, on obtient un intervalle de 2,3 à 3,8 milliards.
+      L'incertitude vient presque entièrement de la fréquence moyenne sur une vie (sommeil, effort, enfance). Entre 55 et 90 battements par minute, on obtient un intervalle de 2,3 à 3,8 milliards.
 
       Pour t'évaluer : as-tu dit tes hypothèses, arrondi franchement et expliqué d'où vient l'incertitude ?
   - id: "0.8"
@@ -79,18 +81,20 @@ exercices:
       10. The probability of exactly 5 heads in 10 fair tosses
     indices: ["Un intervalle à 90 % doit te sembler presque trop large."]
     solution: |
-      1. $31\,536\,000$
-      2. $\approx 1{,}0995 \times 10^{12}$
-      3. $2\,598\,960$
-      4. $\approx 1{,}3077 \times 10^{12}$
-      5. $\approx 11{,}47$
-      6. $456\,976$
-      7. $168$
-      8. $\approx 45{,}01$
-      9. $\binom{50}{2} - 50 = 1\,175$
-      10. $\frac{252}{1\,024} \approx 0{,}246$
+      Valeurs exactes et repères :
 
-      Compte les intervalles qui contiennent la vraie valeur. Un résultat de 9 sur 10 est idéal. À 6 ou moins, tes intervalles sont probablement trop étroits : si tu étais bien calibré, cela arriverait environ 1 fois sur 80. À 10 sur 10, vérifie qu'ils ne sont pas démesurés.
+      1. $31\,536\,000$ : $86\,400 \times 365$, proche de $\pi \times 10^7$.
+      2. $\approx 1{,}0995 \times 10^{12}$ : $2^{10} \approx 10^3$, à la puissance 4.
+      3. $2\,598\,960$ : c'est $\binom{52}{5}$, environ 2,6 millions (à connaître).
+      4. $\approx 1{,}3077 \times 10^{12}$ : $10! \approx 3{,}6 \times 10^6$, fois $11 \times 12 \times 13 \times 14 \times 15 \approx 3{,}6 \times 10^5$.
+      5. $\approx 11{,}47$ : règle de 72, un doublement tous les 14 ans environ, soit 3,5 doublements.
+      6. $456\,976$ : $26^2 = 676$, au carré.
+      7. $168$ : près de $N$, environ un entier sur $\ln N$ est premier, et $\ln 1000 \approx 6{,}9$.
+      8. $\approx 45{,}01$ : $45^2 = 2\,025$.
+      9. $\binom{50}{2} - 50 = 1\,175$ : toutes les paires de sommets, moins les 50 côtés.
+      10. $\frac{252}{1\,024} \approx 0{,}246$ : c'est $\binom{10}{5} / 2^{10}$, environ un quart.
+
+      Compte les intervalles qui contiennent la vraie valeur. Un résultat de 9 sur 10 est idéal. À 6 ou moins, tes intervalles sont probablement trop étroits : si tu étais bien calibré, cela arriverait environ 1 fois sur 80. À 10 sur 10 (ce qui arrive une fois sur trois quand on est bien calibré), vérifie seulement qu'ils ne sont pas démesurés.
 
 quiz:
   minutes: 25
@@ -100,114 +104,114 @@ quiz:
       enonce: How many distinct arrangements does the word LEVEL have?
       choix: ["20", "30", "60", "120"]
       bonne: 1
-      explication: "$\\frac{5!}{2!\\,2!} = 30$ : deux L et deux E sont interchangeables."
+      explication: "$\\frac{5!}{2!\\,2!} = 30$ : $5! = 120$ ordres, divisés par $2!$ pour les deux L et par $2!$ pour les deux E. Répondre 60 oublie l'une des deux divisions. À revoir : anagrammes et coefficient multinomial, chapitre 1."
     - id: d-2
       theme: Dénombrement
       enonce: You draw two cards from a standard deck without replacement. What is the probability that both are hearts?
       choix: ["$1/16$", "$1/17$", "$1/13$", "$2/52$"]
       bonne: 1
-      explication: "$\\frac{13}{52} \\cdot \\frac{12}{51} = \\frac{1}{17}$. La valeur $1/16$ correspond à un tirage avec remise."
+      explication: "$\\frac{13}{52} \\cdot \\frac{12}{51} = \\frac{1}{17}$. La valeur $1/16$ correspond à un tirage avec remise ; $2/52$ additionne là où il faut multiplier. À revoir : tirages sans remise, chapitre 1, et règle du produit, chapitre 2."
     - id: d-3
       theme: Dénombrement
       enonce: In how many ways can 10 identical coins be shared among 3 people, if someone may get nothing?
       choix: ["30", "36", "66", "1000"]
       bonne: 2
-      explication: "Barres et étoiles : $\\binom{12}{2} = 66$."
+      explication: "Barres et étoiles : on aligne 10 pièces et 2 séparations, puis on choisit la place des séparations, $\\binom{12}{2} = 66$. La valeur 36, soit $\\binom{9}{2}$, impose au moins une pièce à chacun. À revoir : barres et étoiles, chapitre 1."
     - id: d-4
       theme: Conditionnement
       enonce: Each child is independently a boy or a girl with probability 1/2. Among all two-child families with at least one boy, what fraction have two boys?
       choix: ["$1/4$", "$1/3$", "$1/2$", "$2/3$"]
       bonne: 1
-      explication: "Il reste trois issues équiprobables : GG, GF, FG (G pour garçon). Une seule convient. Attention : si tu croises au hasard un des deux enfants et que c'est un garçon, la réponse devient $1/2$. La façon dont l'information arrive compte."
+      explication: "Il reste trois issues équiprobables : GG, GF, FG (G pour garçon). Une seule convient. Attention : si tu croises au hasard un des deux enfants et que c'est un garçon, la réponse devient $1/2$. La façon dont l'information arrive compte. À revoir : les deux enfants, chapitre 2."
     - id: d-5
       theme: Conditionnement
       enonce: A disease affects 1% of people. A test detects 99% of cases and wrongly flags 5% of healthy people. You test positive. What is the probability that you have the disease?
       choix: ["about 17%", "about 50%", "about 95%", "about 99%"]
       bonne: 0
-      explication: "$\\frac{0{,}01 \\times 0{,}99}{0{,}01 \\times 0{,}99 + 0{,}99 \\times 0{,}05} = \\frac16$. Les faux positifs viennent d'un groupe 99 fois plus nombreux."
+      explication: "$\\frac{0{,}01 \\times 0{,}99}{0{,}01 \\times 0{,}99 + 0{,}99 \\times 0{,}05} = \\frac16$. Les faux positifs viennent d'un groupe 99 fois plus nombreux. Répondre 95 % ou 99 %, c'est confondre $P(\\text{positif} \\mid \\text{malade})$ et $P(\\text{malade} \\mid \\text{positif})$. À revoir : formule de Bayes et cotes, chapitre 2."
     - id: d-6
       theme: Conditionnement
       enonce: "$A$ and $B$ are independent with $P(A) = 0.5$ and $P(B) = 0.4$. What is $P(A \\mid A \\cup B)$?"
       choix: ["$0.5$", "$5/9$", "$5/7$", "$0.7$"]
       bonne: 2
-      explication: "$P(A \\cup B) = 0{,}5 + 0{,}4 - 0{,}2 = 0{,}7$, et $A \\subset A \\cup B$, donc $0{,}5 / 0{,}7 = 5/7$."
+      explication: "$P(A \\cup B) = 0{,}5 + 0{,}4 - 0{,}2 = 0{,}7$, et $A \\subset A \\cup B$, donc $P(A \\mid A \\cup B) = 0{,}5 / 0{,}7 = 5/7$. La valeur $5/9$ divise par $P(A) + P(B)$ sans retirer l'intersection. À revoir : probabilité conditionnelle et indépendance, chapitre 2."
     - id: d-7
       theme: Espérance
       enonce: On average, how many rolls of a fair die does it take to see the first six?
       choix: ["3", "3.5", "6", "36"]
       bonne: 2
-      explication: "Loi géométrique de paramètre $p = 1/6$, d'espérance $1/p = 6$."
+      explication: "Loi géométrique de paramètre $p = 1/6$, d'espérance $1/p = 6$. La valeur 3,5 est la moyenne d'un lancer, pas un nombre de lancers. À revoir : loi géométrique, chapitre 3."
     - id: d-8
       theme: Espérance
       enonce: Fifty people put their names in a hat and each draws one at random. What is the expected number of people who draw their own name?
       choix: ["$1/50$", "$1$", "$50/e$", "$25$"]
       bonne: 1
-      explication: "Linéarité : 50 indicatrices, chacune d'espérance $1/50$. L'absence d'indépendance ne gêne pas."
+      explication: "Linéarité : 50 indicatrices, chacune d'espérance $1/50$. L'absence d'indépendance ne gêne pas. Le nombre $e$ intervient ailleurs : $1/e$ est à peu près la probabilité que personne ne tire son nom. À revoir : indicatrices et linéarité de l'espérance, chapitre 3."
     - id: d-9
       theme: Espérance
       enonce: You roll two fair dice and are paid the higher of the two. What is the fair price of this game, to two decimals?
       choix: ["3.50", "4.00", "4.47", "4.83"]
       bonne: 2
-      explication: "$P(\\max \\ge k) = 1 - \\left(\\frac{k-1}{6}\\right)^2$, et la somme sur $k = 1, \\dots, 6$ donne $161/36 \\approx 4{,}47$."
+      explication: "$P(\\max \\ge k) = 1 - \\left(\\frac{k-1}{6}\\right)^2$, et la somme sur $k = 1, \\dots, 6$ donne $161/36 \\approx 4{,}47$. La valeur 3,50 est l'espérance d'un seul dé : le plus grand de deux dés vaut forcément plus en moyenne. À revoir : espérance par les queues, chapitre 3."
     - id: d-10
       theme: Lois continues
       enonce: "$X$ and $Y$ are independent and uniform on $[0,1]$. What is $E[\\min(X,Y)]$?"
       choix: ["$1/4$", "$1/3$", "$1/2$", "$2/3$"]
       bonne: 1
-      explication: "$P(\\min > t) = (1-t)^2$, dont l'intégrale sur $[0,1]$ vaut $1/3$."
+      explication: "$P(\\min > t) = (1-t)^2$, dont l'intégrale sur $[0,1]$ vaut $1/3$. La valeur $2/3$ est l'espérance du maximum, $1/2$ celle d'une seule variable. À revoir : statistiques d'ordre, chapitre 4."
     - id: d-11
       theme: Lois continues
       enonce: "$X$ and $Y$ have variance 1 and correlation 0.5. What is the variance of $X - Y$?"
       choix: ["$0.5$", "$1$", "$2$", "$3$"]
       bonne: 1
-      explication: "$1 + 1 - 2 \\times 0{,}5 = 1$."
+      explication: "$\\operatorname{Var}(X - Y) = \\operatorname{Var}(X) + \\operatorname{Var}(Y) - 2\\operatorname{Cov}(X, Y) = 1 + 1 - 2 \\times 0{,}5 = 1$. Répondre 2 oublie la covariance ; répondre 3 lui donne le mauvais signe (c'est la variance de $X + Y$). À revoir : covariance, chapitre 5."
     - id: d-12
       theme: Lois continues
       enonce: You toss a fair coin 100 times. The probability of getting at least 60 heads is closest to
       choix: ["$0.1\\%$", "$3\\%$", "$10\\%$", "$16\\%$"]
       bonne: 1
-      explication: "L'écart-type vaut $\\sqrt{100}/2 = 5$. Avec la correction de continuité, $z = (59{,}5 - 50)/5 = 1{,}9$, soit environ 2,9 %. La valeur exacte est 2,84 %."
+      explication: "L'écart-type vaut $\\sqrt{100}/2 = 5$. Avec la correction de continuité, $z = (59{,}5 - 50)/5 = 1{,}9$, soit environ 2,9 %. La valeur exacte est 2,84 %. La valeur 16 % correspond à un seul écart-type au-dessus de la moyenne, soit 55 faces. À revoir : théorème central limite, chapitre 6."
     - id: d-13
       theme: Processus
       enonce: You start with 3 dollars and bet 1 dollar on each fair coin toss until you have 10 dollars or nothing. What is the probability that you reach 10 dollars?
       choix: ["$3/10$", "$3/7$", "$1/2$", "$(1/2)^7$"]
       bonne: 0
-      explication: "Ta fortune est une martingale : $10p = 3$, donc $p = 3/10$."
+      explication: "Ta fortune est une martingale : son espérance à l'arrêt, $10p$, vaut la fortune de départ, 3. Donc $p = 3/10$. La valeur $(1/2)^7$ suppose qu'il faut gagner 7 fois de suite. À revoir : ruine du joueur, chapitre 2, et théorème d'arrêt, chapitre 8."
     - id: d-14
       theme: Processus
       enonce: On average, how many tosses of a fair coin does it take to see two heads in a row for the first time?
       choix: ["4", "6", "7", "8"]
       bonne: 1
-      explication: "Avec $E$ depuis le départ et $F$ après un premier face : $E = 1 + \\frac12 F + \\frac12 E$ et $F = 1 + \\frac12 E$. On trouve $E = 6$."
+      explication: "Avec $E$ depuis le départ et $F$ après un premier face : $E = 1 + \\frac12 F + \\frac12 E$ et $F = 1 + \\frac12 E$. On trouve $E = 6$. Répondre 4 traite les paires de lancers comme des essais indépendants de probabilité $1/4$, alors qu'elles se chevauchent. À revoir : analyse de la première étape, chapitres 2 et 7."
     - id: d-15
       theme: Processus
       enonce: "$S_n$ is a simple symmetric random walk started at 0. Which process is a martingale?"
       choix: ["$S_n^2$", "$S_n^2 - n$", "$|S_n|$", "$S_n + n$"]
       bonne: 1
-      explication: "$E[S_{n+1}^2 \\mid \\mathcal F_n] = S_n^2 + 1$. Il faut retirer $n$ pour compenser."
+      explication: "$E[S_{n+1}^2 \\mid \\mathcal F_n] = S_n^2 + 1$. Il faut retirer $n$ pour compenser. $S_n^2$ et $|S_n|$ augmentent en moyenne : ce ne sont pas des martingales. À revoir : martingales, chapitre 8."
     - id: d-16
       theme: Statistiques
       enonce: You multiply the size of an i.i.d. sample by 4. What happens to the standard error of the sample mean?
       choix: ["It stays the same", "It is divided by 2", "It is divided by 4", "It is divided by 16"]
       bonne: 1
-      explication: "L'erreur type est $\\sigma/\\sqrt n$."
+      explication: "L'erreur type est $\\sigma/\\sqrt n$ : quatre fois plus de données la divisent par $\\sqrt 4 = 2$. C'est la variance de la moyenne, $\\sigma^2/n$, qui est divisée par 4. À revoir : chapitres 6 et 9."
     - id: d-17
       theme: Statistiques
       enonce: A test of a simple null hypothesis $H_0$ returns a p-value of 0.03. Which statement is correct?
       choix: ["$H_0$ is true with probability 3%", "Under $H_0$, a result at least this extreme has probability 3%", "The alternative is true with probability 97%", "The effect is large"]
       bonne: 1
-      explication: "La p-value se calcule sous $H_0$. Elle ne donne ni la probabilité de $H_0$, ni la taille de l'effet."
+      explication: "La p-value se calcule sous $H_0$. Elle ne donne ni la probabilité de $H_0$, ni la taille de l'effet. Le premier choix est l'erreur la plus répandue : la probabilité de $H_0$ sachant les données demanderait un a priori. À revoir : tests et p-values, chapitre 10."
     - id: d-18
       theme: Statistiques
       enonce: You add an irrelevant regressor to an ordinary least squares regression with an intercept. What happens to the in-sample $R^2$?
       choix: ["It always decreases", "It never decreases", "It always stays exactly the same", "It can go either way"]
       bonne: 1
-      explication: "Les moindres carrés pourraient donner un coefficient nul au nouveau régresseur : l'ajustement ne peut donc pas se dégrader dans l'échantillon."
+      explication: "Les moindres carrés pourraient donner un coefficient nul au nouveau régresseur : l'ajustement ne peut donc pas se dégrader dans l'échantillon. « It can go either way » vaut pour le $R^2$ ajusté ou mesuré hors échantillon. À revoir : régression, chapitre 12."
 
 cartes:
   - { id: c0-1, recto: "QCM : +1 si juste, −1 si faux, 0 si passé. À partir de quelle confiance répondre ?", verso: "Au-dessus de 50 %. L'espérance vaut $2p - 1$." }
   - { id: c0-2, recto: "Règle de 72 ?", verso: "À $r\\,\\%$ par période, un capital double en environ $72/r$ périodes." }
-  - { id: c0-3, recto: "Approximation de $(1+x)^n$ pour $x$ petit ?", verso: "$e^{nx}$" }
+  - { id: c0-3, recto: "Approximation de $(1+x)^n$ pour $x$ petit ?", verso: "$e^{nx}$, si $n x^2$ est petit lui aussi. Exemple : $1{,}01^{50} \\approx e^{0{,}5} \\approx 1{,}65$." }
   - { id: c0-4, recto: "Les cinq étapes d'une réponse à l'oral ?", verso: "Reformuler, estimer, annoncer le plan, calculer, vérifier." }
-  - { id: c0-5, recto: "Définis bid, ask et spread.", verso: "Prix auquel on achète, prix auquel on vend, écart entre les deux, du point de vue de celui qui cote." }
+  - { id: c0-5, recto: "Définis bid, ask et spread.", verso: "Bid : prix auquel le market maker achète. Ask : prix, plus élevé, auquel il vend. Spread : l'écart entre les deux." }
   - { id: c0-6, recto: "Comment calculer $a \\times b$ quand $a$ et $b$ entourent un nombre rond $m$ ?", verso: "$(m-d)(m+d) = m^2 - d^2$. Par exemple $48 \\times 52 = 2\\,496$." }

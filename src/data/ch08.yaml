@@ -6,7 +6,7 @@ exercices:
     indices: ["De combien $S_n^2$ augmente-t-il en moyenne à chaque étape ?"]
     reponse: { valeur: "4", affichage: "$c = \\sigma^2 = 4$" }
     solution: |
-      $E[(S_n + X)^2 \mid \mathcal F_n] = S_n^2 + 2 S_n E[X] + E[X^2] = S_n^2 + 4$. On retire donc 4 par étape.
+      Si $X$ est le pas suivant, indépendant du passé, $E[(S_n + X)^2 \mid \mathcal F_n] = S_n^2 + 2 S_n E[X] + E[X^2] = S_n^2 + 4$, car $E[X] = 0$ et $X^2 = 4$. Le carré gagne 4 par étape en moyenne : on retire donc $4n$.
   - id: "8.2"
     niveau: 1
     titre: The right base
@@ -14,7 +14,7 @@ exercices:
     indices: ["Il faut $E[r^X] = 1$.", "$0{,}6\\,r + \\frac{0{,}4}{r} = 1$"]
     reponse: { valeur: "2/3", affichage: "$r = \\frac{0{,}4}{0{,}6} = \\frac23$" }
     solution: |
-      L'équation $0{,}6\,r^2 - r + 0{,}4 = 0$ a pour racines $1$ et $\frac{0{,}4}{0{,}6} = \frac23$ (le produit des racines vaut $\frac{0{,}4}{0{,}6}$). La racine 1 donne une martingale constante, sans intérêt.
+      $E[r^{S_{n+1}} \mid \mathcal F_n] = r^{S_n}\,E[r^X]$, donc il faut $E[r^X] = 0{,}6\,r + \frac{0{,}4}{r} = 1$. L'équation $0{,}6\,r^2 - r + 0{,}4 = 0$ a pour racines $1$ et $\frac{0{,}4}{0{,}6} = \frac23$ (le produit des racines vaut $\frac{0{,}4}{0{,}6}$). La racine 1 donne une martingale constante, sans intérêt.
   - id: "8.3"
     niveau: 1
     titre: Fifty draws later
@@ -22,7 +22,7 @@ exercices:
     indices: ["La proportion de rouges est une martingale."]
     reponse: { valeur: "2/5", affichage: "$\\frac25$" }
     solution: |
-      C'est l'urne de Pólya. La proportion est une martingale, donc sa moyenne reste celle du départ : $\frac25$, après 50 tirages comme après un million.
+      C'est l'urne de Pólya. La proportion est une martingale (calcul du cours), donc sa moyenne à toute date fixée reste celle du départ : $\frac25$, après 50 tirages comme après un million. Aucun théorème d'arrêt n'est nécessaire, puisque la date est fixée.
   - id: "8.4"
     niveau: 1
     titre: Take-profit and stop-loss
@@ -30,7 +30,7 @@ exercices:
     indices: ["Le profit moyen à l'arrêt est nul."]
     reponse: { valeur: "1/4", affichage: "$\\frac{4}{12 + 4} = \\frac14$" }
     solution: |
-      Le profit est une martingale bornée jusqu'à l'arrêt, donc $12x - 4(1 - x) = 0$ et $x = \frac14$. Viser trois fois ce que l'on risque se paie : on gagne trois fois moins souvent qu'on ne perd.
+      Le profit est une martingale, l'arrêt arrive avec probabilité 1 et le profit reste entre $-4$ et $12$ jusque-là : c'est la condition 2 du théorème d'arrêt. Le profit moyen à l'arrêt est donc nul : $12x - 4(1 - x) = 0$ et $x = \frac14$. Viser trois fois ce que l'on risque se paie : on gagne trois fois moins souvent qu'on ne perd.
   - id: "8.5"
     niveau: 1
     titre: Stop after the first loss
@@ -38,9 +38,9 @@ exercices:
     indices: ["Combien d'opérations fais-tu en moyenne ?", "Le nombre d'opérations dépend des résultats, mais c'est un temps d'arrêt."]
     reponse: { valeur: "20", affichage: "$4 \\times \\frac{1}{0{,}2} = 20$" }
     solution: |
-      Le nombre d'opérations $N$ est géométrique de moyenne 5, et c'est un temps d'arrêt. L'identité de Wald donne $4 \times 5 = 20$.
+      Le nombre d'opérations $N$ est géométrique de moyenne $\frac{1}{0{,}2} = 5$. C'est un temps d'arrêt de moyenne finie, et les opérations sont i.i.d. : l'identité de Wald donne $4 \times 5 = 20$.
 
-      On pourrait croire qu'il faut corriger parce que la dernière opération est perdante. Elle l'est, mais les quatre précédentes, en moyenne, sont gagnantes : les deux effets se compensent exactement.
+      On pourrait croire qu'il faut corriger parce que la dernière opération est perdante. Elle l'est, mais les quatre précédentes, en moyenne, sont gagnantes : les deux effets se compensent exactement. Exemple : si une opération gagne 10 ou perd 20 (moyenne 4), tu encaisses en moyenne 4 gains de 10, puis une perte de 20.
   - id: "8.6"
     niveau: 1
     titre: Two possible prices
@@ -48,7 +48,7 @@ exercices:
     indices: ["Le prix est une martingale : sa moyenne demain est son prix d'aujourd'hui."]
     reponse: { valeur: "1/3", affichage: "$\\frac{0{,}30 - 0{,}20}{0{,}50 - 0{,}20} = \\frac13$" }
     solution: |
-      $0{,}5x + 0{,}2(1 - x) = 0{,}3$, donc $x = \frac13$. La hausse est deux fois plus grande que la baisse, donc deux fois moins probable.
+      Le prix est une martingale : sa moyenne demain est le prix d'aujourd'hui. $0{,}5x + 0{,}2(1 - x) = 0{,}3$, donc $x = \frac13$. La hausse est deux fois plus grande que la baisse, donc deux fois moins probable.
   - id: "8.7"
     niveau: 1
     titre: From five to forty
@@ -56,7 +56,7 @@ exercices:
     indices: ["Inégalité maximale."]
     reponse: { valeur: "1/8", affichage: "$\\frac{0{,}05}{0{,}40} = \\frac18$" }
     solution: |
-      Le prix est une martingale positive partie de $0{,}05$ : la probabilité d'atteindre un jour $0{,}40$ est au plus $\frac{0{,}05}{0{,}40}$. La borne est atteinte si le prix saute à $0{,}40$ avec probabilité $\frac18$ et tombe à 0 sinon.
+      Le prix est une martingale positive partie de $0{,}05$ : par l'inégalité maximale, la probabilité d'atteindre un jour $0{,}40$, à n'importe quelle date, est au plus $\frac{0{,}05}{0{,}40}$. La borne est atteinte si le prix saute à $0{,}40$ avec probabilité $\frac18$ et tombe à 0 sinon.
   - id: "8.8"
     niveau: 1
     titre: Six away from home
@@ -64,7 +64,7 @@ exercices:
     indices: ["$S_n^2 - n$ est une martingale. Que vaut $S_T^2$ ?"]
     reponse: { valeur: "36", affichage: "$6^2 = 36$" }
     solution: |
-      À l'arrêt, $S_T^2 = 36$ de façon certaine. Donc $E[T] = 36$ (condition 3 : $E[T]$ est finie et les accroissements sont bornés jusqu'à $T$). C'est aussi $ab$ avec $a = b = 6$.
+      $S_n^2 - n$ est une martingale, nulle au départ. À l'arrêt, $S_T^2 = 36$ de façon certaine, donc $E[S_T^2 - T] = 0$ donne $E[T] = 36$. C'est la condition 3 : $E[T]$ est finie (six pas de suite dans le même sens font sortir) et, jusqu'à $T$, $S_n^2 - n$ varie d'au plus 10 par étape. C'est aussi $ab$ avec $a = b = 6$.
   - id: "8.9"
     niveau: 2
     titre: A lazy walk
@@ -72,7 +72,7 @@ exercices:
     indices: ["Quelle est la variance d'un pas ?", "$S_n^2 - \\sigma^2 n$ est une martingale."]
     reponse: { valeur: "100/3", affichage: "$\\frac{5 \\times 4}{0{,}6} = \\frac{100}{3}$" }
     solution: |
-      La variance d'un pas est $0{,}6$. La probabilité d'arriver en $+5$ est $\frac49$, donc $E[S_T^2] = \frac49 \times 25 + \frac59 \times 16 = 20$. Comme $E[S_T^2] = 0{,}6\,E[T]$, on trouve $E[T] = \frac{20}{0{,}6} = \frac{100}{3}$. Attendre sur place 40 % du temps multiplie la durée par $\frac{1}{0{,}6}$.
+      Un pas a pour moyenne 0 et pour variance $0{,}3 + 0{,}3 = 0{,}6$. $S_n$ est une martingale bornée jusqu'à $T$ (condition 2), donc $5x - 4(1 - x) = 0$ : la probabilité d'arriver en $+5$ est $x = \frac49$, et $E[S_T^2] = \frac49 \times 25 + \frac59 \times 16 = 20$. La martingale $S_n^2 - 0{,}6\,n$, arrêtée en $T$ (condition 3), donne $E[S_T^2] = 0{,}6\,E[T]$. On trouve $E[T] = \frac{20}{0{,}6} = \frac{100}{3}$. Attendre sur place 40 % du temps multiplie la durée par $\frac{1}{0{,}6}$.
   - id: "8.10"
     niveau: 2
     titre: Time to plus ten
@@ -80,7 +80,7 @@ exercices:
     indices: ["Identité de Wald, avec $S_T = 10$."]
     reponse: { valeur: "50", affichage: "$\\frac{10}{0{,}2} = 50$" }
     solution: |
-      Le profit moyen par opération est $0{,}2$ et $S_T = 10$ exactement. Donc $10 = 0{,}2\,E[T]$ et $E[T] = 50$.
+      Le profit moyen par opération est $0{,}6 - 0{,}4 = 0{,}2$, et $S_T = 10$ exactement, car les pas sont de $\pm 1$. Donc $10 = 0{,}2\,E[T]$ et $E[T] = 50$.
 
       Wald demande $E[T] < \infty$. On le justifie avec la date bornée $T \wedge n$ : $0{,}2\,E[T \wedge n] = E[S_{T \wedge n}] \le 10$, donc $E[T] \le 50$. Avec $p = \frac12$, cet argument ne donne plus rien, et l'attente est bien infinie.
   - id: "8.11"
@@ -90,7 +90,7 @@ exercices:
     indices: ["Fais entrer un nouveau parieur avant chaque lancer.", "Quels débuts du motif sont aussi des fins ?"]
     reponse: { valeur: "222", affichage: "$6^3 + 6 = 222$" }
     solution: |
-      Un parieur qui gagne voit sa mise multipliée par 6. À la fin, celui qui a suivi tout le motif possède $6^3 = 216$, et le dernier arrivé, qui a misé sur 1, possède 6. Celui d'avant a misé sur 1 et vu 2 : il n'a plus rien. Les parieurs ont apporté $T$ en tout, donc $E[T] = 222$.
+      Méthode des parieurs du cours : avant chaque lancer, un nouveau parieur arrive avec 1 et mise tout sur le motif, symbole après symbole. Un parieur qui gagne voit sa mise multipliée par 6, donc chaque pari est équilibré. À la fin, celui qui a suivi tout le motif possède $6^3 = 216$, et le dernier arrivé, qui a misé sur 1, possède 6. Celui d'avant a misé sur 1 et vu 2 : il n'a plus rien. Les parieurs ont apporté $T$ en tout et leur gain total, $222 - T$, est nul en moyenne : $E[T] = 222$. La condition 3 s'applique : $E[T]$ est finie et le gain total varie d'un montant borné à chaque lancer.
   - id: "8.12"
     niveau: 2
     titre: A pattern with a biased coin
@@ -98,7 +98,7 @@ exercices:
     indices: ["Un pari équilibré sur H multiplie la mise par 3, et sur T par $\\frac32$."]
     reponse: { valeur: "33/2", affichage: "$3 \\times \\frac32 \\times 3 + 3 = \\frac{33}{2}$" }
     solution: |
-      Le parieur qui a suivi tout le motif possède $3 \times \frac32 \times 3 = 13{,}5$. Le dernier arrivé a gagné sur H et possède 3. L'avant-dernier a perdu. Donc $E[T] = 16{,}5$.
+      Même méthode, avec des cotes équilibrées : une mise gagnante est multipliée par l'inverse de la probabilité du symbole. Le parieur qui a suivi tout le motif possède $3 \times \frac32 \times 3 = 13{,}5$. Le dernier arrivé a gagné sur H et possède 3. L'avant-dernier a misé sur H et vu T : il a perdu. Donc $E[T] = 13{,}5 + 3 = 16{,}5$. Avec une pièce équilibrée, ce serait 10.
   - id: "8.13"
     niveau: 2
     titre: Say red
@@ -106,7 +106,7 @@ exercices:
     indices: ["Que devient, en moyenne, la proportion de cartes rouges restantes quand on tourne une carte ?", "À l'instant où tu parles, ta probabilité de gagner est cette proportion."]
     reponse: { valeur: "1/2", affichage: "$\\frac12$" }
     solution: |
-      La proportion de rouges parmi les cartes restantes est une martingale : la prochaine carte est comme un tirage au hasard dans le paquet restant. Quand tu parles à la date $T$, ta probabilité de gagner est cette proportion, et $T$ est borné. Sa moyenne est donc $\frac12$, **quelle que soit** la stratégie.
+      La proportion de rouges parmi les cartes restantes est une martingale : la prochaine carte est comme un tirage au hasard dans le paquet restant. Quand tu parles à la date $T$, ta probabilité de gagner est cette proportion. $T$ est un temps d'arrêt, car tu décides au vu des cartes déjà tournées, et il est borné par 51 : c'est la condition 1. La moyenne de la proportion à la date $T$ est donc sa valeur de départ, $\frac12$, **quelle que soit** la stratégie.
 
       Autre argument : à tout moment, la prochaine carte et la **dernière** carte du paquet ont la même probabilité d'être rouges. Le jeu revient donc à parier sur la dernière carte, que ta stratégie n'influence pas.
   - id: "8.14"
@@ -116,7 +116,7 @@ exercices:
     indices: ["Première étape : atteindre $0{,}50$ avant 0.", "Une fois à $0{,}50$, quelle est la probabilité de finir à 0 ?"]
     reponse: { valeur: "1/5", affichage: "$\\frac{0{,}20}{0{,}50} \\times \\frac12 = \\frac15$" }
     solution: |
-      Le prix part de $0{,}20$ et atteint $0{,}50$ avant 0 avec probabilité $\frac{0{,}20}{0{,}50} = 0{,}4$. De là, il finit à 0 une fois sur deux. Le produit vaut $0{,}2$ : autant de chances de voir l'événement se produire que de le voir passer par 50 % puis échouer.
+      Arrête le prix à son premier passage en $0{,}50$ ou en 0. Il avance par pas de $0{,}01$, donc il ne saute pas par-dessus $0{,}50$, et il reste borné : la condition 2 donne $0{,}20 = 0{,}50 \times P$, soit $P = 0{,}4$. À $0{,}50$, le prix est la probabilité de l'événement : il finit à 0 une fois sur deux. Le produit vaut $0{,}2$ : autant de chances de voir l'événement se produire que de le voir passer par 50 % puis échouer.
   - id: "8.15"
     niveau: 2
     titre: Doubling at the casino
@@ -124,7 +124,7 @@ exercices:
     indices: ["Combien de défaites de suite peux-tu supporter ?", "Le profit vaut $+1$ ou $-1023$."]
     reponse: { valeur: "1 - (38/37)^10", affichage: "$1 - 1024 \\left(\\frac{19}{37}\\right)^{10} \\approx -0{,}306$" }
     solution: |
-      $1 + 2 + \dots + 512 = 1023$ : tu peux perdre 10 fois de suite. Cela arrive avec probabilité $x = \left(\frac{19}{37}\right)^{10} \approx 0{,}13\,\%$. Le profit moyen est $(1 - x) - 1023x = 1 - 1024x = 1 - \left(\frac{38}{37}\right)^{10} \approx -0{,}306$.
+      $1 + 2 + \dots + 512 = 1023$ : tu peux perdre 10 fois de suite. Si tu gagnes au $k$-ième coup, tu récupères $2^{k-1}$ après avoir perdu $2^{k-1} - 1$ : le profit vaut toujours $+1$. Cela arrive avec probabilité $x = \left(\frac{19}{37}\right)^{10} \approx 0{,}13\,\%$. Le profit moyen est $(1 - x) - 1023x = 1 - 1024x = 1 - \left(\frac{38}{37}\right)^{10} \approx -0{,}306$.
 
       Contrôle : le casino garde en moyenne $\frac{1}{37}$ de chaque euro misé, et tu mises en moyenne $11{,}3$ euros. Doubler ne change pas ce taux, cela augmente seulement le montant misé.
   - id: "8.16"
@@ -134,7 +134,7 @@ exercices:
     indices: ["Calcule la loi du nombre de rouges après 1, 2, puis 3 tirages.", "Après $n$ tirages, le nombre de rouges ajoutées est uniforme sur $0, 1, \\dots, n$."]
     reponse: { valeur: "1/4", affichage: "$1 - \\frac34 = \\frac14$" }
     solution: |
-      Une suite donnée contenant $k$ rouges et $n - k$ noires a pour probabilité $\frac{k!\,(n-k)!}{(n+1)!}$, quel que soit l'ordre. Il y en a $\binom nk$, donc la probabilité d'avoir ajouté $k$ rouges est $\frac{1}{n+1}$ : la loi est uniforme sur $0, \dots, n$. À la limite, la proportion est uniforme sur $[0, 1]$, et la réponse est $\frac14$.
+      Une suite donnée contenant $k$ rouges et $n - k$ noires a pour probabilité $\frac{k!\,(n-k)!}{(n+1)!}$, quel que soit l'ordre : les dénominateurs sont $2, 3, \dots, n + 1$, et les numérateurs $1, \dots, k$ pour les rouges et $1, \dots, n - k$ pour les noires. Il y en a $\binom nk$, donc la probabilité d'avoir ajouté $k$ rouges est $\frac{1}{n+1}$ : la loi est uniforme sur $0, \dots, n$. La proportion converge (martingale positive), et sa limite est donc uniforme sur $[0, 1]$ : la réponse est $P(U > \frac34) = \frac14$.
   - id: "8.17"
     niveau: 2
     titre: The price of finishing ahead
@@ -142,7 +142,7 @@ exercices:
     indices: ["Quelle est la probabilité de finir à $+1$ ?", "La moyenne totale est nulle, car la date d'arrêt est bornée."]
     reponse: { valeur: "5/3", affichage: "$\\frac{5/8}{3/8} = \\frac53$" }
     solution: |
-      On finit à $+1$ après un coup (probabilité $\frac12$) ou après trois coups avec la suite perte, gain, gain (probabilité $\frac18$) : en tout $\frac58$. La moyenne totale est nulle, donc la perte moyenne dans les autres cas est $\frac{5/8}{3/8} = \frac53$.
+      On finit à $+1$ après un coup (probabilité $\frac12$) ou après trois coups avec la suite perte, gain, gain (probabilité $\frac18$) : en tout $\frac58$. La date d'arrêt est bornée par 3 (condition 1), donc le gain moyen est nul : $\frac58 \times 1 - \frac38 \times L = 0$. La perte moyenne dans les autres cas est $\frac{5/8}{3/8} = \frac53$.
 
       Contrôle direct : les trois autres suites finissent à $-3$, $-1$ et $-1$, avec la même probabilité.
   - id: "8.18"
@@ -154,7 +154,7 @@ exercices:
     solution: |
       On veut $\frac12 r^2 + \frac{1}{2r} = 1$, soit $r^3 - 2r + 1 = (r - 1)(r^2 + r - 1) = 0$. La racine entre 0 et 1 est $r = \frac{\sqrt5 - 1}{2}$.
 
-      Si $C_n$ est le nombre de jetons, $r^{C_n}$ est une martingale comprise entre 0 et 1. Sans ruine, $C_n \to \infty$ (le gain moyen est positif) et $r^{C_n} \to 0$. En cas de ruine, $r^{C_n} = r^0 = 1$. En passant à la limite, $r^1 = P(\text{ruine})$. La réponse est l'inverse du nombre d'or.
+      Si $C_n$ est le nombre de jetons, $r^{C_n}$ est une martingale comprise entre 0 et 1. Sans ruine, $C_n \to \infty$ (le gain moyen par tour est positif, loi des grands nombres) et $r^{C_n} \to 0$. En cas de ruine, elle s'arrête à $r^0 = 1$ : les pertes sont de 1, donc on tombe exactement sur 0. Sa moyenne vaut $r^1$ à toute date, et elle est bornée : on passe à la limite par convergence dominée, $r = P(\text{ruine})$. La réponse est l'inverse du nombre d'or. La racine $r = 1$ ne dit rien : elle donne la martingale constante.
   - id: "8.19"
     niveau: 3
     titre: How variable is the duration?
@@ -162,7 +162,16 @@ exercices:
     indices: ["Il faut une martingale contenant $n^2$, donc $S_n^4$.", "$S_n^4 - 6n S_n^2 + 3n^2 + 2n$ est une martingale.", "$S_T^2 = 9$ et $E[T] = 9$."]
     reponse: { valeur: "48", affichage: "$129 - 81 = 48$" }
     solution: |
-      $E[(S + X)^4] = S^4 + 6S^2 + 1$. On vérifie alors que $S_n^4 - 6nS_n^2 + 3n^2 + 2n$ est une martingale. On peut l'arrêter en $T$, car la probabilité que $T$ dépasse $n$ décroît géométriquement.
+      $E[(S + X)^4] = S^4 + 6S^2 + 1$ et $E[(S + X)^2] = S^2 + 1$. Pour $M_n = S_n^4 - 6nS_n^2 + 3n^2 + 2n$, la variation moyenne en une étape est donc
+
+      $$
+      \begin{gathered}
+      (6S^2 + 1) - 6S^2 - 6(n + 1) \\
+      {} + 3(2n + 1) + 2 = 0.
+      \end{gathered}
+      $$
+
+      C'est une martingale. Aucune des trois conditions du cours ne s'applique telle quelle, car $M$ n'est pas bornée et ses accroissements non plus. On revient à la preuve : jusqu'à $T$, $\lvert M_n \rvert \le 81 + 56T + 3T^2$, et $E[T^2]$ est finie puisque $P(T > n)$ décroît géométriquement. La convergence dominée donne $E[M_T] = M_0 = 0$.
 
       À l'arrêt, $S_T^2 = 9$ et $S_T^4 = 81$ :
 
@@ -178,10 +187,13 @@ exercices:
     indices: ["Il faut une martingale contenant $n \\times S_n$.", "Si $C_n$ est ton nombre de jetons, $C_n^3 - 3n\\,C_n$ est une martingale.", "À l'arrêt, elle vaut 0 si tu es ruiné."]
     reponse: { valeur: "125", affichage: "$\\frac{20^2 - 5^2}{3} = 125$" }
     solution: |
-      $E[(C + X)^3] = C^3 + 3C$, donc $C_n^3 - 3nC_n$ est une martingale. À l'arrêt, elle vaut 0 en cas de ruine et $20^3 - 60T$ en cas de succès. On peut l'arrêter : jusqu'à $T$, sa valeur absolue est au plus $8000 + 60T$, et $E[T]$ est finie. Le succès a pour probabilité $\frac14$ :
+      $E[(C + X)^3] = C^3 + 3C$, donc $C_n^3 - 3nC_n$ est une martingale. À l'arrêt, elle vaut 0 en cas de ruine et $20^3 - 60T$ en cas de succès. On peut l'arrêter, mais pas par la condition 3 telle quelle, car ses accroissements grandissent avec $n$. Jusqu'à $T$, sa valeur absolue est au plus $8000 + 60T$, et $E[T]$ est finie : on conclut par convergence dominée, comme dans la preuve du cours. Le succès a pour probabilité $\frac14$ :
 
       $$
-      125 = \tfrac14\left(8000 - 60\,E[T \mid \text{succès}]\right),
+      \begin{gathered}
+      5^3 = \tfrac34 \times 0 \\
+      {} + \tfrac14\left(8000 - 60\,E[T \mid \text{succès}]\right),
+      \end{gathered}
       $$
 
       d'où $E[T \mid \text{succès}] = 125$. En général, c'est $\frac{N^2 - i^2}{3}$. La durée moyenne sans condition est $5 \times 15 = 75$ : les parties gagnées sont bien plus longues que les parties perdues, qui durent $\frac{75 - 125/4}{3/4} \approx 58$ coups.
@@ -192,9 +204,9 @@ exercices:
     indices: ["Combien y a-t-il d'ordres possibles des couleurs ?", "Partage ton euro en parts égales, une par ordre possible. Chaque part mise tout sur son ordre.", "Pour voir qu'on ne peut pas faire mieux, imagine que les cartes sont remplacées par des pile ou face."]
     reponse: { valeur: "128/35", affichage: "$\\frac{2^8}{\\binom84} = \\frac{256}{70} \\approx 3{,}66$" }
     solution: |
-      **Atteindre ce montant.** Il y a $\binom84 = 70$ ordres. Partage ton euro en 70 parts, et fais miser chaque part, tout le temps et en entier, sur un ordre donné. Une seule part gagne ses 8 paris et devient $\frac{2^8}{70}$. Les autres tombent à 0. Le total final est donc toujours $\frac{256}{70}$.
+      **Atteindre ce montant.** Il y a $\binom84 = 70$ ordres. Partage ton euro en 70 parts, et fais miser chaque part, tout le temps et en entier, sur un ordre donné. C'est permis : les mises des parts sur rouge et sur noir se compensent, et la mise nette ne dépasse jamais ta fortune. Une seule part gagne ses 8 paris et devient $\frac{2^8}{70}$. Les autres tombent à 0. Le total final est donc toujours $\frac{256}{70}$.
 
-      **Ne pas faire mieux.** Remplace les cartes par 8 lancers d'une pièce équilibrée. Ta fortune est alors une martingale positive, de moyenne finale 1 sur les 256 suites possibles. Si elle vaut au moins $g$ sur les 70 suites équilibrées, alors $70g \le 256$.
+      **Ne pas faire mieux.** Remplace les cartes par 8 lancers d'une pièce équilibrée. Ta stratégie, appliquée à ces lancers, fait de ta fortune une martingale positive : sa moyenne finale sur les 256 suites équiprobables est 1 (date bornée, condition 1). Si elle vaut au moins $g$ sur les 70 suites équilibrées, alors $\frac{70}{256}\,g \le 1$, donc $g \le \frac{256}{70}$.
 
       Avec un vrai paquet de 52 cartes, on garantit $\frac{2^{52}}{\binom{52}{26}} \approx 9{,}08$ euros.
   - id: "8.22"
@@ -204,11 +216,12 @@ exercices:
     indices: ["Pour $x$ entre $0{,}20$ et 1, quelle est la probabilité que le maximum atteigne $x$ ?", "$E[M] = \\int_0^1 P(M \\ge x)\\,dx$"]
     reponse: { valeur: "0.2*(1+ln(5))", affichage: "$0{,}2\\,(1 + \\ln 5) \\approx 0{,}522$" }
     solution: |
-      Sans saut, le prix atteint $x$ avant 0 avec probabilité exactement $\frac{0{,}2}{x}$. Le maximum est toujours au moins $0{,}2$. Donc
+      Soit $M$ le maximum. Pour $x > 0{,}2$, arrête le prix à son premier passage en $x$ ou en 0 : sans saut, il vaut alors exactement $x$ ou 0, et il reste borné (condition 2). Donc $0{,}2 = x\,P(M \ge x)$, soit $P(M \ge x) = \frac{0{,}2}{x}$. Pour $x \le 0{,}2$, cette probabilité vaut 1. Donc
 
       $$
       \begin{aligned}
-      E[M] &= 0{,}2 + \int_{0{,}2}^1 \frac{0{,}2}{x}\,dx \\
+      E[M] &= \int_0^1 P(M \ge x)\,dx \\
+      &= 0{,}2 + \int_{0{,}2}^1 \frac{0{,}2}{x}\,dx \\
       &= 0{,}2\,(1 + \ln 5).
       \end{aligned}
       $$
@@ -221,9 +234,11 @@ exercices:
     indices: ["Cherche $r > 1$ tel que $0{,}8^n\\, r^{S_n}$ soit une martingale.", "Jusqu'à $T$, la marche ne dépasse pas 1 : cette martingale est bornée."]
     reponse: { valeur: "1/2", affichage: "$\\frac1r = \\frac12$" }
     solution: |
-      Il faut $0{,}8 \times \frac12\left(r + \frac1r\right) = 1$, soit $r + \frac1r = 2{,}5$ : $r = 2$ (ou $\frac12$). Avec $r = 2$, $0{,}8^n\,2^{S_n}$ est une martingale, comprise entre 0 et 2 jusqu'à $T$. À l'arrêt, elle vaut $2 \times 0{,}8^T$. Donc $E[0{,}8^T] = \frac12$.
+      Il faut $0{,}8 \times \frac12\left(r + \frac1r\right) = 1$, soit $r + \frac1r = 2{,}5$ : $r = 2$ (ou $\frac12$). Avec $r = 2$, $0{,}8^n\,2^{S_n}$ est une martingale, comprise entre 0 et 2 jusqu'à $T$, et $T$ est fini avec probabilité 1 (chapitre 7) : c'est la condition 2. Au départ, elle vaut 1. À l'arrêt, elle vaut $2 \times 0{,}8^T$. Donc $E[0{,}8^T] = \frac12$.
 
       Le choix $r = \frac12$ ne convient pas : quand la marche descend, $r^{S_n}$ n'est plus borné. Et si le temps moyen est infini, la valeur actualisée, elle, est bien finie.
+
+      Contrôle par la première étape : si $g = E[0{,}8^T]$, monter de 2 crans vaut $g^2$, donc $g = 0{,}8\left(\frac12 + \frac12 g^2\right)$. Les racines sont $\frac12$ et 2, et $g \le 1$.
   - id: "8.24"
     niveau: 3
     titre: Three players
@@ -233,7 +248,7 @@ exercices:
     solution: |
       Si les joueurs $x$ et $y$ s'affrontent, le produit $xy$ devient $(x+1)(y-1)$ ou $(x-1)(y+1)$, de moyenne $xy - 1$. Le produit $xyz$ perd donc $z$ en moyenne. En moyenne sur les trois paires, il perd $\frac{x + y + z}{3} = 4$, car le total de jetons reste 12.
 
-      Ainsi $xyz + 4n$ est une martingale. Au départ, elle vaut 60. À l'arrêt, le produit est nul, donc $4\,E[T] = 60$ et $E[T] = 15$. Le jeu a un nombre fini d'états et finit en un temps de moyenne finie : la condition 3 s'applique.
+      Ainsi $xyz + 4n$ est une martingale. Au départ, elle vaut 60. À l'arrêt, le produit est nul, donc $4\,E[T] = 60$ et $E[T] = 15$. Le jeu a un nombre fini d'états, donc $xyz + 4n$ varie d'un montant borné à chaque tour, et $E[T]$ est finie (le plus pauvre a au plus 4 jetons, et 4 tours perdus de suite le ruinent) : la condition 3 s'applique.
   - id: "8.25"
     niveau: 3
     titre: Three to one
@@ -241,7 +256,7 @@ exercices:
       A trader says: "I always set my take-profit at $+3$ and my stop-loss at $-1$. Since I win three times what I risk, this rule makes money." Is this true if the price is a symmetric random walk? What does the rule change, and when could it really help or hurt?
     indices: ["Quelle est la probabilité d'atteindre $+3$ avant $-1$ ?", "Identité de Wald : que devient le profit moyen si chaque pas a un avantage $\\mu$ ?", "Que se passe-t-il si une hausse rend une autre hausse plus probable ? Si le prix saute par-dessus le seuil ? S'il y a des frais ?"]
     solution: |
-      **Sur une marche symétrique, non.** La probabilité d'atteindre $+3$ avant $-1$ est $\frac14$. Le profit moyen est $\frac14 \times 3 - \frac34 \times 1 = 0$. Aucune autre règle à perte maximale fixée ne ferait mieux : son profit moyen est au plus 0.
+      **Sur une marche symétrique, non.** La probabilité d'atteindre $+3$ avant $-1$ est $\frac{1}{3 + 1} = \frac14$ (martingale bornée jusqu'à l'arrêt). Le profit moyen est $\frac14 \times 3 - \frac34 \times 1 = 0$. Aucune autre règle à perte maximale fixée ne ferait mieux : son profit moyen est au plus 0.
 
       **Ce que la règle change.** La **forme** du risque : trois petites pertes pour un gain plus gros. La règle inverse ($+1$ et $-3$) gagne trois fois sur quatre, avec la même moyenne nulle. Un taux de réussite ne dit donc rien sans la taille des gains et des pertes. Elle change aussi la durée : ici $3 \times 1 = 3$ pas en moyenne.
 
@@ -260,62 +275,62 @@ quiz:
       enonce: "A random walk is observed for 100 steps. Which of these is a stopping time?"
       choix: ["the time of its highest point over the 100 steps", "the last time it is at 0 during the 100 steps", "the step just before it first reaches 10 (or 100 if it never does)", "the second time it reaches 10 (or 100 if it never does)"]
       bonne: 3
-      explication: "Les trois premières dates demandent de connaître la suite. Pour la dernière, il suffit de compter au fur et à mesure."
+      explication: "Les trois premières dates demandent de connaître la suite. Pour la dernière, il suffit de compter au fur et à mesure. La troisième est le piège : « juste avant » un événement demande de savoir qu'il arrive au pas suivant."
     - id: q8-2
       enonce: "$S_n$ is a symmetric walk with steps $\\pm 1$ starting at 0. Which process is a martingale?"
       choix: ["$S_n^3$", "$S_n^3 - n$", "$S_n^3 - 3n$", "$S_n^3 - 3n S_n$"]
       bonne: 3
-      explication: "$E[(S + X)^3] = S^3 + 3S$ : la dérive vaut $3S_n$ par étape. Retirer $3nS_n$ la compense exactement."
+      explication: "$E[(S + X)^3] = S^3 + 3S$ : la dérive vaut $3S_n$ par étape. Retirer $3nS_n$ la compense exactement. $S_n^3$ seul a une moyenne nulle à chaque date, mais pas une moyenne conditionnelle constante. Retirer $3n$ imite à tort $S_n^2 - n$."
     - id: q8-3
       enonce: "The increments of a square-integrable martingale are always"
       choix: ["independent", "uncorrelated", "identically distributed", "normally distributed"]
       bonne: 1
-      explication: "Leur moyenne sachant le passé est nulle, donc leurs covariances aussi. Mais leur taille peut dépendre du passé, comme la volatilité d'un marché."
+      explication: "Leur moyenne sachant le passé est nulle, donc leurs covariances aussi. Mais leur taille peut dépendre du passé, comme la volatilité d'un marché : ils ne sont donc pas indépendants en général."
     - id: q8-4
       enonce: "You bet on a fair coin for at most 1,000 rounds, with stakes between 0 and 100 euros that may depend on the past. The largest expected total profit you can achieve is"
       choix: ["$0$", "$1$ euro", "$100$ euros", "it depends on your starting capital"]
       bonne: 0
-      explication: "Des mises prévisibles et bornées sur un jeu équilibré donnent une martingale : la moyenne reste 0."
+      explication: "Des mises prévisibles et bornées sur un jeu équilibré donnent une martingale, et la durée est bornée : la moyenne reste 0, quel que soit ton capital."
     - id: q8-5
       enonce: "Each day, a price is multiplied by $1.5$ or by $0.5$ with equal probability, independently. In the long run,"
       choix: ["its mean and the price itself both tend to 0", "its mean stays constant and the price converges to its starting value", "its mean stays constant and the price tends to 0 with probability 1", "its mean stays constant and the price oscillates forever without converging"]
       bonne: 2
-      explication: "$E[R] = 1$ : c'est une martingale. Mais $E[\\ln R] < 0$ : presque toutes les trajectoires tendent vers 0."
+      explication: "$E[R] = 1$ : c'est une martingale. Mais $E[\\ln R] < 0$ : presque toutes les trajectoires tendent vers 0. La moyenne est portée par des trajectoires de plus en plus rares."
     - id: q8-6
       enonce: "Data are drawn from law $f$. You compute the likelihood ratio of another law $g$ against $f$ after each observation, forever. Whatever $g$ is, what is the smallest of these numbers that is always an upper bound on the probability that the ratio ever reaches 20?"
       choix: ["$1\\%$", "$5\\%$", "$20\\%$", "$100\\%$: with enough data, any threshold is reached"]
       bonne: 1
-      explication: "Sous $f$, le rapport est une martingale positive de moyenne 1 (ou une surmartingale) : l'inégalité maximale donne $\\frac{1}{20}$ pour toutes les dates à la fois."
+      explication: "Sous $f$, le rapport est une martingale positive de moyenne 1 (ou une surmartingale) : l'inégalité maximale donne $\\frac{1}{20}$ pour toutes les dates à la fois. La dernière réponse serait juste pour un nombre d'écarts types, pas pour un rapport de vraisemblance."
     - id: q8-7
       enonce: "A symmetric walk starts at 0 and is stopped when it first reaches $+1$, so $E[S_T] = 1 \\ne 0$. Why does this not contradict the optional stopping theorem?"
       choix: ["$S_n$ is not a martingale", "$T$ is not a stopping time", "$T$ is infinite with positive probability", "$T$ has infinite mean and the walk is unbounded below before $T$"]
       bonne: 3
-      explication: "$T$ est bien un temps d'arrêt, fini avec probabilité 1. Ce sont les conditions de bornes et de durée moyenne qui manquent."
+      explication: "$T$ est bien un temps d'arrêt, fini avec probabilité 1. Ce sont les conditions de bornes et de durée moyenne qui manquent : aucune des trois conditions du théorème n'est remplie."
     - id: q8-8
       enonce: "You add independent uniform numbers on $(0, 1)$ until the sum exceeds 1. The expected number of terms is $e$. The expected value of the final sum is"
       choix: ["$1$", "$e/2$", "$3/2$", "$e - 1$"]
       bonne: 1
-      explication: "Wald : $\\frac12 \\times e \\approx 1{,}36$. Le nombre de termes dépend des valeurs, mais c'est un temps d'arrêt."
+      explication: "Wald : $\\frac12 \\times e \\approx 1{,}36$. Le nombre de termes dépend des valeurs, mais c'est un temps d'arrêt de moyenne finie. Répondre $\\frac32$ suppose un dépassement moyen de $\\frac12$ au-delà de 1 ; il vaut $\\frac e2 - 1 \\approx 0{,}36$."
     - id: q8-9
       enonce: "Your best estimate of a value today is 100. After thinking about it, you expect your estimate tomorrow, once you have read a report, to be 102 on average. What should you conclude?"
       choix: ["Nothing: estimates often drift", "Your estimate today should already be 102", "Your estimate today should be 101", "You should wait for the report before estimating"]
       bonne: 1
-      explication: "Une prévision bien faite est une martingale : sa moyenne de demain, vue d'aujourd'hui, est sa valeur d'aujourd'hui."
+      explication: "Une prévision bien faite est une martingale : sa moyenne de demain, vue d'aujourd'hui, est sa valeur d'aujourd'hui. Si tu sais déjà dans quel sens tu vas la réviser, révise-la tout de suite, et en entier."
     - id: q8-10
       enonce: "A symmetric walk with steps $\\pm 1$ starts at 0 and stops at $+10$ or $-30$. The probability of stopping at $+10$ and the expected number of steps are"
       choix: ["$1/4$ and $300$", "$3/4$ and $300$", "$3/4$ and $400$", "$2/3$ and $300$"]
       bonne: 1
-      explication: "$\\frac{b}{a+b} = \\frac{30}{40}$ et $ab = 300$."
+      explication: "$\\frac{b}{a+b} = \\frac{30}{40}$ et $ab = 300$ : la barrière la plus proche est la plus probable. Répondre $\\frac14$ inverse les deux barrières."
 
 cartes:
   - { id: c8-1, recto: "Martingale : définition ?", verso: "Adaptée, intégrable, et $E[M_{n+1} \\mid \\mathcal F_n] = M_n$." }
   - { id: c8-2, recto: "Surmartingale : favorable ou défavorable au joueur ?", verso: "Défavorable, ou équilibrée : $E[M_{n+1} \\mid \\mathcal F_n] \\le M_n$." }
   - { id: c8-3, recto: "Martingale à utiliser pour une durée, avec des pas i.i.d. ?", verso: "$S_n - n\\mu$, ou $S_n^2 - n\\sigma^2$ si $\\mu = 0$." }
   - { id: c8-4, recto: "Martingale à utiliser pour une probabilité, avec des pas biaisés ?", verso: "$r^{S_n}$ avec $E[r^X] = 1$, $r \\ne 1$. Pour des pas $\\pm 1$ : $r = q/p$." }
-  - { id: c8-5, recto: "Temps d'arrêt ?", verso: "Date $T$ telle que $\\{T = n\\}$ ne dépend que de l'information disponible à la date $n$." }
-  - { id: c8-6, recto: "Trois conditions suffisantes pour $E[M_T] = E[M_0]$ ?", verso: "$T$ borné ; ou $T$ fini et $M$ bornée jusqu'à $T$ ; ou $E[T] < \\infty$ et accroissements bornés." }
+  - { id: c8-5, recto: "Temps d'arrêt ?", verso: "Date $T$ telle que $\\{T = n\\}$ ne dépend que de l'information disponible à la date $n$ : une règle qui ne regarde pas l'avenir." }
+  - { id: c8-6, recto: "Trois conditions suffisantes pour $E[M_T] = E[M_0]$ ?", verso: "$T$ borné ; ou $T$ fini avec probabilité 1 et $M$ bornée jusqu'à $T$ ; ou $E[T] < \\infty$ et accroissements bornés jusqu'à $T$." }
   - { id: c8-7, recto: "Identité de Wald ?", verso: "$X_i$ i.i.d. de moyenne finie $\\mu$ : $E[S_N] = \\mu\\,E[N]$ si $N$ est un temps d'arrêt avec $E[N] < \\infty$." }
-  - { id: c8-8, recto: "Marche symétrique arrêtée en $+a$ ou $-b$ : probabilité de $+a$ et durée moyenne ?", verso: "$\\frac{b}{a+b}$ et $ab$" }
+  - { id: c8-8, recto: "Marche symétrique arrêtée en $+a$ ou $-b$ : probabilité de $+a$ et durée moyenne ?", verso: "$\\frac{b}{a+b}$ et $ab$ : la barrière la plus proche est la plus probable." }
   - { id: c8-9, recto: "Peut-on battre un jeu équilibré en changeant ses mises ?", verso: "Non, si les mises sont prévisibles et bornées et la durée bornée. On change la forme de la loi, pas sa moyenne." }
   - { id: c8-10, recto: "Inégalité maximale pour une martingale positive ?", verso: "$P(\\exists n : M_n \\ge a) \\le \\frac{E[M_0]}{a}$" }
   - { id: c8-11, recto: "Un contrat qui paie 0 ou 1 vaut $0{,}10$. Probabilité qu'il touche un jour $0{,}50$ ?", verso: "Au plus 20 %, et exactement 20 % s'il bouge sans saut jusqu'à 0 ou 1." }
@@ -327,7 +342,7 @@ python:
   - id: p8-1
     titre: The gamblers' method
     enonce: |
-      Independent symbols are drawn with the probabilities given in the dict `probs`. Write `wait(pattern, probs)`, the expected number of draws until the string `pattern` appears in consecutive draws.
+      Independent symbols are drawn with the probabilities given in the dict `probs`. Write `wait(pattern, probs)`, the expected number of draws until the non-empty string `pattern` appears in consecutive draws. Every character of `pattern` is a key of `probs`. The result must be exact up to rounding (`1e-9`): use a formula, not a simulation.
     depart: |
       def wait(pattern, probs):
           ...
@@ -361,7 +376,7 @@ python:
   - id: p8-2
     titre: What a stop really does
     enonce: |
-      Each trade gains 1 with probability `p` and loses 1 otherwise, independently. You stop at a total profit of `+a`, at `-b`, or after `n` trades. Write `outcome(p, a, b, n)`, which returns the tuple (law of the final profit as a dict, expected number of trades), computed exactly.
+      Each trade gains 1 with probability `p` and loses 1 otherwise, independently. You stop at a total profit of `+a`, at `-b`, or after `n` trades. Write `outcome(p, a, b, n)`, which returns the tuple (law of the final profit as a dict `{profit: probability}`, expected number of trades), computed exactly. `a`, `b` and `n` are positive integers.
     depart: |
       def outcome(p, a, b, n):
           ...
@@ -399,7 +414,7 @@ python:
   - id: p8-3
     titre: A guaranteed profit
     enonce: |
-      A deck contains `red` red and `black` black cards. Before each card, you may bet any fraction of your money on its colour at even odds, as in exercise 8.21. Write `best_bet(red, black)`: the fraction to bet on red (negative for black) so that your guaranteed final amount is as large as possible, whatever the order.
+      A deck contains `red` red and `black` black cards. Before each card, you may bet any fraction of your money on its colour at even odds, as in exercise 8.21. Write `best_bet(red, black)`: the fraction to bet on red (negative for black) so that your guaranteed final amount is as large as possible, whatever the order. The function is called again before each card, with the numbers of cards left; at least one card is left.
     depart: |
       from math import comb
 

@@ -26,23 +26,23 @@ exercices:
     indices: ["Biais au carré plus variance."]
     reponse: { valeur: "0.25", affichage: "$0{,}3^2 + 0{,}16 = 0{,}25$" }
     solution: |
-      $0{,}09 + 0{,}16 = 0{,}25$. Pour prédire une nouvelle **observation**, il faut ajouter la variance du bruit, que rien ne peut réduire. En finance, ce dernier terme domine de très loin.
+      L'erreur quadratique moyenne se décompose en biais au carré plus variance : le terme croisé est nul, puisque l'écart à la moyenne de la prédiction est centré. $0{,}09 + 0{,}16 = 0{,}25$. Additionner $0{,}3$ et $0{,}16$ est l'erreur classique : le biais n'est pas au carré. Pour prédire une nouvelle **observation**, il faut ajouter la variance du bruit, que rien ne peut réduire. En finance, ce dernier terme domine de très loin.
   - id: "22.4"
     niveau: 1
     titre: A small forest
     enonce: "You average the predictions of 10 trees. Each prediction has variance 1, and each pair has a correlation of $0.2$. What is the variance of the average?"
-    indices: ["$\\rho\\sigma^2 + \\frac{1 - \\rho}{B}\\sigma^2$."]
+    indices: ["La variance d'une somme de 10 termes compte 10 variances et 90 covariances.", "$\\rho\\sigma^2 + \\frac{1 - \\rho}{B}\\sigma^2$."]
     reponse: { valeur: "0.28", affichage: "$0{,}2 + \\frac{0{,}8}{10} = 0{,}28$" }
     solution: |
-      $0{,}2 + 0{,}08 = 0{,}28$. Avec une infinité d'arbres, on descend à $0{,}2$, pas à 0. Pour aller plus loin, il faut des arbres moins corrélés : c'est le rôle du tirage des variables.
+      La somme a pour variance $10 \times 1 + 90 \times 0{,}2 = 28$, et la moyenne $\frac{28}{100} = 0{,}28$. C'est la formule du cours : $0{,}2 + \frac{0{,}8}{10}$. Avec une infinité d'arbres, on descend à $0{,}2$, pas à 0. Pour aller plus loin, il faut des arbres moins corrélés : c'est le rôle du tirage des variables.
   - id: "22.5"
     niveau: 1
     titre: One number for a classifier
     enonce: "On a test set, a classifier flags 50 items, of which 30 are truly positive. It misses 10 positive items. What is its F1 score (the harmonic mean of precision and recall)?"
-    indices: ["Précision $\\frac{30}{50}$, rappel $\\frac{30}{40}$."]
+    indices: ["Précision : part des éléments signalés qui sont vraiment positifs. Rappel : part des positifs qui sont signalés.", "Précision $\\frac{30}{50}$, rappel $\\frac{30}{40}$."]
     reponse: { valeur: "2/3", affichage: "$\\frac{2 \\times 30}{50 + 40} = \\frac23$" }
     solution: |
-      Précision $0{,}6$, rappel $0{,}75$. $F_1 = \frac{2 \times 0{,}6 \times 0{,}75}{1{,}35} = \frac23$.
+      Il y a $30 + 10 = 40$ positifs en tout. Précision $\frac{30}{50} = 0{,}6$, rappel $\frac{30}{40} = 0{,}75$. $F_1 = \frac{2 \times 0{,}6 \times 0{,}75}{1{,}35} = \frac23$.
 
       Pour un signal de trading, ce score est rarement le bon critère : une erreur sur un grand mouvement coûte plus que dix petites.
   - id: "22.6"
@@ -52,7 +52,9 @@ exercices:
     indices: ["L'erreur varie comme $\\frac{1}{\\sqrt n}$."]
     reponse: { valeur: "160000", affichage: "$10\\,000 \\times 4^2 = 160\\,000$" }
     solution: |
-      Il faut une erreur 4 fois plus petite, donc 16 fois plus de trajectoires. Une variable de contrôle de corrélation $0{,}97$ ferait à peu près aussi bien sans une trajectoire de plus.
+      Il faut une erreur 4 fois plus petite, donc $4^2 = 16$ fois plus de trajectoires. Répondre 40 000 est le piège : l'erreur ne varie pas comme $\frac1n$.
+
+      Une variable de contrôle de corrélation $0{,}97$ ferait à peu près aussi bien sans une trajectoire de plus : elle multiplie la variance par $1 - 0{,}97^2 \approx 0{,}06$, soit environ $\frac{1}{17}$.
   - id: "22.7"
     niveau: 1
     titre: The volatility of a ratio
@@ -60,7 +62,7 @@ exercices:
     indices: ["Le logarithme du rapport est une différence."]
     reponse: { valeur: "sqrt(1300)", affichage: "$\\sqrt{900 + 1\\,600 - 1\\,200} \\approx 36{,}1$ %" }
     solution: |
-      $\ln\frac{S_1}{S_2}$ a pour variance $30^2 + 40^2 - 2 \times 0{,}5 \times 30 \times 40 = 1\,300$ par an, en points au carré. C'est la volatilité à mettre dans la formule de Margrabe.
+      $\ln\frac{S_1}{S_2} = \ln S_1 - \ln S_2$ a pour variance $30^2 + 40^2 - 2 \times 0{,}5 \times 30 \times 40 = 1\,300$ par an, en points au carré : la covariance se **retranche**, puisque c'est une différence. Sans corrélation, on aurait 50 %. C'est la volatilité à mettre dans la formule de Margrabe.
   - id: "22.8"
     niveau: 1
     titre: The rate between two dates
@@ -68,7 +70,9 @@ exercices:
     indices: ["Emprunter à 1 an, prêter à 2 ans."]
     reponse: { valeur: "100*(0.97/0.93 - 1)", affichage: "$\\frac{0{,}97}{0{,}93} - 1 \\approx 4{,}30$ %" }
     solution: |
-      Vends une obligation à 1 an et achète $\frac{0{,}97}{0{,}93}$ obligation à 2 ans : cela ne coûte rien. Tu paies 1 dans un an et reçois $1{,}043$ un an plus tard. Le taux est de $4{,}30$ %.
+      Vends un zéro-coupon à 1 an, qui rapporte $0{,}97$, et achète pour ce montant $\frac{0{,}97}{0{,}93}$ zéro-coupon à 2 ans : cela ne coûte rien aujourd'hui. Tu paies 1 dans un an et reçois $1{,}043$ un an plus tard : tu as prêté de l'an 1 à l'an 2 à un taux fixé aujourd'hui, $4{,}30$ %.
+
+      C'est le taux à terme du cours, $\frac{P(0, 1)}{P(0, 2)} - 1$. Il dépasse le taux à 1 an ($3{,}1$ %) et le taux à 2 ans ($3{,}7$ % par an) : la courbe monte.
   - id: "22.9"
     niveau: 2
     titre: Three cards, one seen
@@ -76,7 +80,7 @@ exercices:
     indices: ["Les neuf cartes restantes ont une somme de 46."]
     reponse: { valeur: "173/9", affichage: "$9 + 2 \\times \\frac{46}{9} = \\frac{173}{9} \\approx 19{,}22$" }
     solution: |
-      Chaque carte cachée vaut en moyenne $\frac{55 - 9}{9} = \frac{46}{9} \approx 5{,}11$. Le total est $9 + 10{,}22 = 19{,}22$.
+      Par symétrie, chaque carte cachée est uniforme parmi les neuf autres, dont la somme est $55 - 9 = 46$ : elle vaut en moyenne $\frac{46}{9} \approx 5{,}11$. Le total est $9 + 10{,}22 = 19{,}22$.
 
       Avant de voir la carte, la valeur était $16{,}5$. L'erreur rapide est de garder $5{,}5$ pour les deux autres et d'annoncer 20.
   - id: "22.10"
@@ -96,7 +100,7 @@ exercices:
     indices: ["Chaque échange corrige exactement une paire mal ordonnée."]
     reponse: { valeur: "22.5", affichage: "$\\frac12\\binom{10}{2} = 22{,}5$" }
     solution: |
-      Le nombre d'échanges est le nombre de paires inversées. Chacune des 45 paires l'est avec probabilité $\frac12$ : $22{,}5$ en moyenne.
+      Échanger deux voisins mal ordonnés corrige cette paire et ne change l'ordre relatif d'aucune autre. Le nombre d'échanges est donc le nombre de paires inversées au départ. Chacune des $\binom{10}{2} = 45$ paires l'est avec probabilité $\frac12$, et l'espérance est linéaire : $22{,}5$ en moyenne.
 
       En général, $\frac{n(n - 1)}{4}$ : le tri à bulles est en $O(n^2)$ même en moyenne, contre $O(n\ln n)$ pour le tri de Python.
   - id: "22.12"
@@ -106,7 +110,7 @@ exercices:
     indices: ["Le vecteur constant est un vecteur propre de la matrice de corrélation."]
     reponse: { valeur: "0.37", affichage: "$\\frac{1 + 9 \\times 0{,}3}{10} = 0{,}37$" }
     solution: |
-      La plus grande valeur propre est $1 + 9 \times 0{,}3 = 3{,}7$, avec le vecteur « toutes les actions à parts égales ». La variance totale est 10. Les neuf autres valeurs propres valent $0{,}7$.
+      Chaque ligne de la matrice de corrélation a un 1 et neuf $0{,}3$ : le vecteur « toutes les actions à parts égales » est propre, de valeur propre $1 + 9 \times 0{,}3 = 3{,}7$. C'est la plus grande. La variance totale est la trace, 10. Les neuf autres valeurs propres valent $0{,}7$.
 
       Avec 500 actions, la part tendrait vers $0{,}3$ : la corrélation moyenne.
   - id: "22.13"
@@ -116,9 +120,11 @@ exercices:
     indices: ["$\\lambda^{20} = \\frac12$."]
     reponse: { valeur: "1 - 2^(-1/20)", affichage: "$1 - 2^{-1/20} \\approx 0{,}0341$" }
     solution: |
-      $\lambda = 2^{-1/20} \approx 0{,}966$, donc le poids est de $3{,}4$ %. L'âge moyen des données est $\frac{\lambda}{1 - \lambda} \approx 28$ jours.
+      L'observation d'âge $k$ a le poids $(1 - \lambda)\lambda^k$, et ces poids ont pour somme 1. La demi-vie est l'âge où le poids est divisé par deux : $\lambda^{20} = \frac12$.
 
-      En pandas : `ewm(halflife=20)`. Précise toujours si tu parles de demi-vie, d'âge moyen ou de *span* : ce sont trois nombres différents.
+      $\lambda = 2^{-1/20} \approx 0{,}966$, donc le poids est de $3{,}4$ %. L'âge moyen des données est $\frac{\lambda}{1 - \lambda} \approx 28$ jours : plus que la demi-vie, à cause de la longue queue.
+
+      En pandas : `x.ewm(halflife=20).mean()`. Précise toujours si tu parles de demi-vie, d'âge moyen ou de *span* : ce sont trois nombres différents.
   - id: "22.14"
     niveau: 2
     titre: Ranking the good above the bad
@@ -126,7 +132,7 @@ exercices:
     indices: ["La différence des scores est normale, de moyenne 1 et de variance 2."]
     reponse: { valeur: "0.7602499", affichage: "$N\\left(\\frac{1}{\\sqrt2}\\right) \\approx 0{,}760$", tolerance: 0.01 }
     solution: |
-      $P(S_+ - S_- > 0) = N\left(\frac{1}{\sqrt2}\right) \approx 0{,}76$. L'AUC ne dépend que des **rangs** : multiplier les scores ou les passer dans une exponentielle ne la change pas.
+      Les deux scores sont tirés indépendamment : leur différence est normale, de moyenne 1 et de variance $1 + 1 = 2$. $P(S_+ - S_- > 0) = N\left(\frac{1}{\sqrt2}\right) \approx 0{,}76$. Oublier d'ajouter les variances donne $N(1) \approx 0{,}84$. L'AUC ne dépend que des **rangs** : multiplier les scores ou les passer dans une exponentielle ne la change pas.
   - id: "22.15"
     niveau: 2
     titre: The right to swap
@@ -134,7 +140,9 @@ exercices:
     indices: ["Volatilité du rapport : 50 %.", "À la monnaie, $S(2N(\\frac{\\sigma\\sqrt T}{2}) - 1)$."]
     reponse: { valeur: "19.7412651", affichage: "$100(2N(0{,}25) - 1) \\approx 19{,}7$", tolerance: 0.01 }
     solution: |
-      $\sqrt{0{,}3^2 + 0{,}4^2} = 0{,}5$. Margrabe donne $100N(0{,}25) - 100N(-0{,}25) \approx 19{,}74$. L'approximation $0{,}4 \times 100 \times 0{,}5 = 20$ suffit à l'oral.
+      Compte en unités de la seconde action : tu détiens un call sur le rapport $\frac{S_1}{S_2}$, qui vaut 1 aujourd'hui, avec un prix d'exercice de 1. La volatilité du rapport est $\sqrt{0{,}3^2 + 0{,}4^2} = 0{,}5$, sans terme croisé puisque la corrélation est nulle.
+
+      À la monnaie, $d_1 = \frac{\sigma\sqrt T}{2} = 0{,}25$ et $d_2 = -0{,}25$. Margrabe donne $100N(0{,}25) - 100N(-0{,}25) \approx 19{,}74$. L'approximation $0{,}4 \times 100 \times 0{,}5 = 20$ suffit à l'oral.
 
       Le taux n'intervient jamais, même s'il n'est pas nul : on ne finance rien, on échange.
   - id: "22.16"
@@ -144,7 +152,17 @@ exercices:
     indices: ["Pour un investisseur en dollars, $SX$ est une martingale, où $X$ est le prix du yen. Et $X$ aussi.", "La tendance de $S$ doit compenser $\\rho\\sigma_S\\sigma_X$."]
     reponse: { valeur: "100*exp(-0.006)", affichage: "$100\\,e^{-0{,}3 \\times 0{,}2 \\times 0{,}1} \\approx 99{,}40$" }
     solution: |
-      Sous la probabilité risque-neutre du dollar, $X$ et $SX$ n'ont pas de tendance. Itô donne pour $SX$ la tendance $\mu_S + \rho\sigma_S\sigma_X$, donc $\mu_S = -0{,}006$. Le prix à terme est $100\,e^{-0{,}006} \approx 99{,}40$.
+      Note $S$ le prix de l'action en yens et $X$ le prix du yen en dollars. Le contrat paie $S_T$ dollars. À taux nul, son prix à terme est $E[S_T]$ sous la probabilité risque-neutre du dollar. Il faut donc la tendance de $S$ sous cette probabilité.
+
+      **Ce qu'un investisseur en dollars peut acheter.** Le yen, qui vaut $X$ dollars, et l'action, qui vaut $SX$ dollars. Les taux sont nuls : $X$ et $SX$ sont des martingales. Mais $S$ seul n'est pas le prix en dollars d'un actif : rien ne l'oblige à en être une.
+
+      **Itô sur le produit.** Si $S$ a la tendance $\mu_S$ et $X$ aucune, alors $SX$ a la tendance $\mu_S + \rho\sigma_S\sigma_X$. Elle doit être nulle :
+
+      $$
+      \mu_S = -0{,}3 \times 0{,}2 \times 0{,}1 = -0{,}006.
+      $$
+
+      Le prix à terme est $100\,e^{-0{,}006} \approx 99{,}40$.
 
       L'intuition : quand l'action monte, le yen monte aussi en général. Le détenteur du quanto renonce à ce gain de change, il paie donc un peu moins.
   - id: "22.17"
@@ -154,7 +172,7 @@ exercices:
     indices: ["La variance est multipliée par $1 - \\rho^2$."]
     reponse: { valeur: "1/0.0975", affichage: "$\\frac{1}{1 - 0{,}95^2} \\approx 10{,}3$" }
     solution: |
-      $1 - 0{,}9025 = 0{,}0975$ : dix fois moins de trajectoires. Le meilleur coefficient est la pente de la régression des paiements de l'exotique sur ceux de l'option simple. C'est un résidu, encore une fois.
+      La variance de l'estimateur est la variance d'un tirage divisée par $n$. La variable de contrôle multiplie la première par $1 - 0{,}9025 = 0{,}0975$ : pour la même erreur type, il suffit de dix fois moins de trajectoires. Le meilleur coefficient est la pente de la régression des paiements de l'exotique sur ceux de l'option simple. C'est un résidu, encore une fois.
   - id: "22.18"
     niveau: 2
     titre: Reading the local volatility
@@ -162,7 +180,7 @@ exercices:
     indices: ["$\\sigma^2 = \\frac{\\partial_TC}{\\frac12K^2\\partial_{KK}C}$."]
     reponse: { valeur: "20", affichage: "$\\sqrt{\\frac{4}{\\frac12 \\times 10\\,000 \\times 0{,}02}} = 20$ %" }
     solution: |
-      $\frac{4}{100} = 0{,}04$, donc $20$ %. En pratique, dériver deux fois des prix de marché amplifie le bruit : on ajuste d'abord une surface lisse et sans arbitrage.
+      Le dénominateur de Dupire vaut $\frac12 \times 100^2 \times 0{,}02 = 100$. La variance locale est $\frac{4}{100} = 0{,}04$ par an, donc une volatilité de $20$ %. Le numérateur est le prix d'un écart de calendrier, le dénominateur celui d'un papillon : tous deux sont positifs en l'absence d'arbitrage. En pratique, dériver deux fois des prix de marché amplifie le bruit : on ajuste d'abord une surface lisse et sans arbitrage.
   - id: "22.19"
     niveau: 3
     titre: Each knows half
@@ -170,9 +188,11 @@ exercices:
     indices: ["S'il achète à $a$, alors $V > a - 0{,}5$.", "Résous $a = 0{,}3 + \\frac{1 + (a - 0{,}5)}{2}$."]
     reponse: { valeur: "1.1", affichage: "$a = 0{,}55 + \\frac a2$, donc $a = 1{,}1$" }
     solution: |
-      Sachant un achat, $V$ est uniforme sur $[a - 0{,}5, 1]$, de moyenne $\frac{a + 0{,}5}{2}$. L'équation $a = 0{,}3 + \frac{a + 0{,}5}{2}$ donne $a = 1{,}1$. Il achète alors si $V > 0{,}6$, et l'actif vaut en moyenne $0{,}3 + 0{,}8 = 1{,}1$.
+      Tu vends à $a$ un actif qui vaut $0{,}3 + V$. Ton gain moyen est nul si $a$ est la valeur moyenne de l'actif **sachant qu'il achète**, et non sa valeur moyenne tout court.
 
-      Ta valeur avant l'échange était $0{,}8$. Il faut une marge de $0{,}3$, seulement parce qu'il choisit quand traiter.
+      Il achète si $V + 0{,}5 > a$. Sachant un achat, $V$ est uniforme sur $[a - 0{,}5 ; 1]$, de moyenne $\frac{a + 0{,}5}{2}$. L'équation $a = 0{,}3 + \frac{a + 0{,}5}{2}$ donne $a = 1{,}1$. Il achète alors si $V > 0{,}6$, et l'actif vaut en moyenne $0{,}3 + 0{,}8 = 1{,}1$.
+
+      Ta valeur avant l'échange était $0{,}8$. Il faut une marge de $0{,}3$, seulement parce qu'il choisit quand traiter : c'est l'antisélection (chapitres 2 et 14). Coter $0{,}8$ plus une petite marge ferait perdre à chaque vente.
   - id: "22.20"
     niveau: 3
     titre: Three dealers, one client
@@ -180,7 +200,11 @@ exercices:
     indices: ["Le prix d'équilibre est le coût moyen du concurrent le moins cher, sachant que tu gagnes.", "C'est le minimum de deux uniformes sur $[0{,}4 ; 1]$."]
     reponse: { valeur: "0.6", affichage: "$0{,}4 + \\frac{1 - 0{,}4}{3} = 0{,}6$" }
     solution: |
-      Comme dans une enchère au premier prix (chapitre 16), on cote l'espérance du coût du second, sachant que l'on est le moins cher : le minimum de deux uniformes sur $[0{,}4 ; 1]$ vaut en moyenne $0{,}4 + \frac{0{,}6}{3} = 0{,}6$.
+      Coter son coût ne rapporte rien. Coter plus haut rapporte une marge, mais fait gagner moins souvent : l'équilibre règle ce compromis.
+
+      Comme dans une enchère au premier prix (chapitre 16), on cote l'espérance du coût du meilleur concurrent, sachant que l'on est le moins cher. Si ton coût est $0{,}4$ et que tu gagnes, les deux autres coûts sont uniformes sur $[0{,}4 ; 1]$, et leur minimum vaut en moyenne $0{,}4 + \frac{0{,}6}{3} = 0{,}6$. En général, $b(c) = c + \frac{1 - c}{3}$.
+
+      **Vérification.** Si les autres suivent $b$ et que tu cotes $b(x)$, tu gagnes quand leurs deux coûts dépassent $x$ : ton gain moyen est $(b(x) - 0{,}4)(1 - x)^2$. Sa dérivée, $2(1 - x)(0{,}4 - x)$, s'annule en $x = 0{,}4$ : tu n'as pas intérêt à dévier.
 
       Avec dix teneurs de marché au lieu de trois, on coterait $0{,}46$. La concurrence réduit la marge, mais jamais à zéro tant que les coûts sont privés.
   - id: "22.21"
@@ -190,7 +214,11 @@ exercices:
     indices: ["D'abord prédire, puis mettre à jour.", "Prédiction : $0{,}8 \\times 0{,}9 + 0{,}2 \\times 0{,}1$."]
     reponse: { valeur: "2.22/2.48", affichage: "$\\frac{0{,}74 \\times 3}{0{,}74 \\times 3 + 0{,}26} = \\frac{111}{124} \\approx 0{,}895$" }
     solution: |
-      Prédiction : $0{,}72 + 0{,}02 = 0{,}74$. Mise à jour : $\frac{2{,}22}{2{,}22 + 0{,}26} \approx 0{,}895$.
+      **Prédire.** Avant de voir le rendement du jour, aujourd'hui est calme si hier l'était et que rien n'a changé, ou si hier était tendu et que l'état a changé : $0{,}8 \times 0{,}9 + 0{,}2 \times 0{,}1 = 0{,}74$.
+
+      **Mettre à jour.** Bayes, avec des vraisemblances dans le rapport 3 pour 1 : $\frac{0{,}74 \times 3}{0{,}74 \times 3 + 0{,}26 \times 1} = \frac{2{,}22}{2{,}48} \approx 0{,}895$.
+
+      Appliquer Bayes directement à $0{,}8$ donnerait $0{,}92$ : on oublierait que l'état a pu changer pendant la nuit.
 
       C'est le filtre d'une chaîne de Markov cachée : le même mouvement en deux temps que le filtre de Kalman du chapitre 11, avec deux états au lieu d'une normale.
   - id: "22.22"
@@ -200,9 +228,11 @@ exercices:
     indices: ["La matrice hessienne est la covariance de $X$.", "Il faut un pas inférieur à $\\frac{2}{\\lambda_{\\max}}$."]
     reponse: { valeur: "10/9", affichage: "$\\frac{2}{1 + 0{,}8} = \\frac{10}{9} \\approx 1{,}11$" }
     solution: |
-      Les valeurs propres sont $1{,}8$ et $0{,}2$. À chaque étape, l'erreur dans une direction propre est multipliée par $1 - \eta\lambda$, qui doit rester entre $-1$ et 1 : $\eta < \frac{2}{1{,}8}$.
+      Le gradient de la perte est $Hw - E[XY]$, avec $H = E[XX^\top]$ : une matrice de 1 sur la diagonale et de $0{,}8$ ailleurs. Ses valeurs propres sont $1 + 0{,}8 = 1{,}8$ et $1 - 0{,}8 = 0{,}2$.
 
-      Le rapport $\frac{1{,}8}{0{,}2} = 9$ fixe la lenteur : avec le meilleur pas, l'erreur est multipliée par $\frac{9 - 1}{9 + 1} = 0{,}8$ à chaque étape.
+      Un pas $\eta$ remplace l'écart à la solution $e$ par $(I - \eta H)e$. Dans une direction propre, l'erreur est donc multipliée par $1 - \eta\lambda$, qui doit rester strictement entre $-1$ et 1. La plus grande valeur propre est la plus exigeante : $\eta < \frac{2}{1{,}8} = \frac{10}{9}$.
+
+      Le rapport $\frac{1{,}8}{0{,}2} = 9$ fixe la lenteur : avec le meilleur pas, $\frac{2}{1{,}8 + 0{,}2} = 1$, l'erreur est multipliée par $\frac{9 - 1}{9 + 1} = 0{,}8$ à chaque étape.
   - id: "22.23"
     niveau: 3
     titre: Uncertain rates, dearer bond
@@ -210,7 +240,11 @@ exercices:
     indices: ["$\\int_0^TW_t\\,dt$ est normale, de variance $\\frac{T^3}{3}$.", "$E[e^{-X}] = e^{-m + v/2}$."]
     reponse: { valeur: "exp(-0.3 + 0.0001*1000/6)", affichage: "$e^{-0{,}3 + 0{,}0001 \\times 1\\,000/6} \\approx 0{,}753$" }
     solution: |
-      L'intégrale du taux a pour moyenne $0{,}3$ et pour variance $0{,}0001 \times \frac{1\,000}{3}$. Le prix est $e^{-0{,}3 + 0{,}0167} \approx 0{,}753$, contre $0{,}741$ avec un taux certain de 3 %.
+      Le prix est $E\left[e^{-I}\right]$, avec $I = \int_0^{10} r_t\,dt = 0{,}3 + 0{,}01\int_0^{10} W_t\,dt$.
+
+      L'intégrale d'un brownien est normale, centrée, de variance $\int_0^T\!\!\int_0^T \min(s, t)\,ds\,dt = \frac{T^3}{3}$. Donc $I$ est normale, de moyenne $0{,}3$ et de variance $0{,}0001 \times \frac{1\,000}{3} \approx 0{,}0333$.
+
+      Pour une normale, $E[e^{-I}] = e^{-m + v/2}$ : le prix est $e^{-0{,}3 + 0{,}0167} \approx 0{,}753$, contre $0{,}741$ avec un taux certain de 3 %.
 
       La convexité fait monter le prix : le rendement à 10 ans n'est que de $2{,}83$ %. À 30 ans, l'effet serait 9 fois plus grand en rendement. Ce modèle simple n'a pas de retour à la moyenne, ce qui exagère l'effet.
   - id: "22.24"
@@ -220,11 +254,13 @@ exercices:
     indices: ["$P(W_1 < 0, W_2 < 0) = \\frac14 + \\frac{1}{2\\pi}\\arcsin\\frac{1}{\\sqrt2} = \\frac38$.", "$E[W_2 ; W_1 < 0, W_2 < 0] = -\\frac{\\sqrt2 + 1}{2\\sqrt{2\\pi}}$."]
     reponse: { valeur: "107.5 - 5*(sqrt(2) + 1)/sqrt(2*pi)", affichage: "$55 + 15 + 37{,}5 - 4{,}82 \\approx 102{,}68$" }
     solution: |
+      À taux nul, le prix est l'espérance du paiement. On découpe selon les signes de $W_1$ et $W_2$, deux normales de corrélation $\frac{1}{\sqrt2}$.
+
       - Remboursé la première année : probabilité $\frac12$, soit 55.
       - Remboursé la seconde : $P(W_1 < 0, W_2 \ge 0) = \frac12 - \frac38 = \frac18$, soit 15.
       - Sinon, avec probabilité $\frac38$ : $100 \times \frac38 + 10\,E[W_2 ; W_1 < 0, W_2 < 0] = 37{,}5 - 4{,}82$.
 
-      Pour deux normales centrées réduites de corrélation $\rho$, $E[V ; U < 0, V < 0] = -\frac{1 + \rho}{2\sqrt{2\pi}}$. Ici $\rho = \frac{1}{\sqrt2}$ et $W_2 = \sqrt2\,V$.
+      Le $\frac38$ vient de la formule $P(U < 0, V < 0) = \frac14 + \frac{\arcsin\rho}{2\pi}$, avec $\arcsin\frac{1}{\sqrt2} = \frac\pi4$. Pour deux normales centrées réduites de corrélation $\rho$, on a aussi $E[V ; U < 0, V < 0] = -\frac{1 + \rho}{2\sqrt{2\pi}}$ (admis). Ici $\rho = \frac{1}{\sqrt2}$ et $W_2 = \sqrt2\,V$.
 
       Le total est $102{,}68$. Vendu 100, ce produit serait trop généreux : une banque réduirait les coupons. L'acheteur a vendu un put, et reçoit des coupons en échange.
   - id: "22.25"
@@ -255,47 +291,47 @@ quiz:
       enonce: "You sell an ETF to a client and hedge at once by buying its components. Your ask should be based on"
       choix: ["the bids of the components", "the asks of the components", "their mid prices", "the last trade of the ETF"]
       bonne: 1
-      explication: "Tu achètes le panier, donc tu paies les ask."
+      explication: "Tu vends l'ETF et tu achètes aussitôt le panier : tu paies les ask des composants. Partir des prix milieu oublie la demi-fourchette que coûte la couverture, et tu vendrais à perte."
     - id: q22-2
       enonce: "In a random forest, choosing a random subset of features at each split mainly"
       choix: ["reduces the correlation between trees", "reduces the bias of each tree", "makes each tree deeper", "removes the need for a test set"]
       bonne: 0
-      explication: "La variance de la moyenne est limitée par $\\rho\\sigma^2$ : on baisse $\\rho$."
+      explication: "La variance de la moyenne ne descend pas sous $\\rho\\sigma^2$, même avec beaucoup d'arbres : pour gagner encore, on baisse $\\rho$ en forçant les arbres à utiliser des variables différentes. Le biais de chaque arbre ne diminue pas : il augmente plutôt, puisque chaque coupure choisit parmi moins de variables."
     - id: q22-3
       enonce: "Local volatility and stochastic volatility models are both fitted to the same vanilla option prices. For an exotic option, they"
       choix: ["must give the same price", "can only be compared with zero interest rates", "both give the Black-Scholes price", "can give different prices"]
       bonne: 3
-      explication: "Ils ne donnent pas la même dynamique du smile."
+      explication: "Les mêmes prix d'options simples fixent la loi du prix à chaque date, pas la façon dont le smile évoluera. Une exotique dépend de la trajectoire, donc de ces smiles futurs : son prix peut différer. « Le même prix » ne serait vrai que pour un paiement qui dépend du seul prix final."
     - id: q22-4
       enonce: "You divide the Monte Carlo standard error by 10 by adding paths only. The number of paths is multiplied by"
       choix: ["10", "$\\sqrt{10}$", "100", "1000"]
       bonne: 2
-      explication: "L'erreur varie comme $\\frac{1}{\\sqrt n}$."
+      explication: "L'erreur varie comme $\\frac{1}{\\sqrt n}$ : la diviser par 10 demande $10^2 = 100$ fois plus de trajectoires. Répondre 10, c'est croire qu'elle varie comme $\\frac1n$."
     - id: q22-5
       enonce: "Computing a rolling sum with a window of $k$ over $n$ points, by updating the previous sum, takes a time of order"
       choix: ["$n$", "$nk$", "$n\\ln n$", "$k^2$"]
       bonne: 0
-      explication: "On ajoute le nouveau point et on retire l'ancien : deux opérations par date."
+      explication: "On ajoute le nouveau point et on retire le plus ancien : deux opérations par date, quelle que soit la fenêtre. Recalculer chaque somme en entier coûterait $nk$."
     - id: q22-6
-      enonce: "All else equal, an Asian option on the average price during the year, compared with a European option with the same strike at the money, is usually"
-      choix: ["more expensive", "cheaper, because an average moves less", "equal in price", "impossible to price"]
+      enonce: "An at-the-money Asian call on the average price during the year, compared with a European call with the same strike and maturity, is usually"
+      choix: ["more expensive, because it uses more prices", "cheaper, because an average moves less", "equal in price, by absence of arbitrage", "impossible to price without a formula"]
       bonne: 1
-      explication: "La moyenne a une volatilité d'environ $\\frac{\\sigma}{\\sqrt3}$."
+      explication: "La moyenne des prix de l'année a une volatilité d'environ $\\frac{\\sigma}{\\sqrt3}$ : moins de volatilité, donc une option moins chère. Utiliser plus de prix n'ajoute pas de valeur, cela lisse. Sans formule exacte, on la valorise par simulation."
     - id: q22-7
       enonce: "The right to exchange one stock for another becomes more valuable when their correlation"
       choix: ["rises", "is exactly 1", "becomes exactly 0", "falls"]
       bonne: 3
-      explication: "La volatilité du rapport augmente quand $\\rho$ baisse."
+      explication: "L'option dépend de la volatilité du rapport des deux prix, $\\sqrt{\\sigma_1^2 + \\sigma_2^2 - 2\\rho\\sigma_1\\sigma_2}$, qui augmente quand $\\rho$ baisse. À corrélation 1 et volatilités égales, le rapport ne bouge plus : il ne reste aucune valeur temps."
     - id: q22-8
       enonce: "Compared with random forests, boosting"
-      choix: ["trains its trees independently", "never overfits", "adds small trees one after another to correct the errors", "only works for classification"]
+      choix: ["trains its trees independently, on resampled data", "never overfits, however many trees are added", "adds small trees one after another to correct the errors", "only works for classification, not for regression"]
       bonne: 2
-      explication: "Les arbres sont construits l'un après l'autre ; en ajouter trop peut surapprendre."
+      explication: "Chaque petit arbre corrige les erreurs de la somme des précédents : le biais baisse, et en ajouter trop finit par surapprendre. Des arbres indépendants sur des données retirées avec remise, c'est la forêt. Les deux méthodes servent en régression comme en classification."
     - id: q22-9
       enonce: "In a take-home study, you find no reliable signal. The best report"
       choix: ["shows the best of 200 variants", "says so, and shows how you tested it", "removes the difficult years", "predicts prices instead of returns"]
       bonne: 1
-      explication: "L'honnêteté de la méthode est ce que l'on évalue."
+      explication: "On évalue ta méthode, pas le Sharpe : « rien de solide, voici comment je l'ai testé » est un résultat. Montrer la meilleure de 200 variantes, c'est présenter le hasard de la sélection comme un signal (chapitre 21)."
     - id: q22-10
       enonce: "Next number: 1, 1, 2, 3, 5, 8, 13, ..."
       choix: ["21", "18", "20", "24"]
@@ -305,15 +341,15 @@ quiz:
 cartes:
   - { id: c22-1, recto: "Ask d'un ETF que tu couvres tout de suite ?", verso: "Somme des **ask** du panier, plus frais et marge." }
   - { id: c22-2, recto: "Dans quel ordre chercher la règle d'une suite ?", verso: "Différences, différences secondes, rapports, suites entrelacées, « fois 2 plus 1 »." }
-  - { id: c22-3, recto: "Variance de la moyenne de $B$ arbres de corrélation $\\rho$ ?", verso: "$\\rho\\sigma^2 + \\frac{1 - \\rho}{B}\\sigma^2$." }
+  - { id: c22-3, recto: "Variance de la moyenne de $B$ arbres de corrélation $\\rho$ ?", verso: "$\\rho\\sigma^2 + \\frac{1 - \\rho}{B}\\sigma^2$. Avec beaucoup d'arbres, il reste $\\rho\\sigma^2$ : d'où l'intérêt de baisser $\\rho$." }
   - { id: c22-4, recto: "Boosting ou forêt : qui réduit quoi ?", verso: "La forêt réduit surtout la variance, le boosting surtout le biais." }
-  - { id: c22-5, recto: "Pas maximal d'une descente de gradient quadratique ?", verso: "$\\frac{2}{\\lambda_{\\max}}$ de la hessienne." }
+  - { id: c22-5, recto: "Pas maximal d'une descente de gradient quadratique ?", verso: "Le pas doit rester strictement inférieur à $\\frac{2}{\\lambda_{\\max}}$, où $\\lambda_{\\max}$ est la plus grande valeur propre de la hessienne." }
   - { id: c22-6, recto: "Première composante principale de $n$ actions de corrélation $\\rho > 0$ ?", verso: "Le portefeuille à parts égales, avec une part $\\frac{1 + (n - 1)\\rho}{n}$ de la variance." }
-  - { id: c22-7, recto: "Formule de Dupire, à taux nul ?", verso: "$\\sigma^2 = \\frac{\\partial_TC}{\\frac12K^2\\partial_{KK}C}$." }
+  - { id: c22-7, recto: "Formule de Dupire, à taux nul ?", verso: "$\\sigma^2 = \\frac{\\partial_TC}{\\frac12K^2\\partial_{KK}C}$, sans dividende. En haut un écart de calendrier, en bas un papillon." }
   - { id: c22-8, recto: "Volatilité locale ou stochastique : que change le choix ?", verso: "Le smile futur, donc le prix des exotiques, même avec les mêmes options simples." }
-  - { id: c22-9, recto: "Volatilité d'une option d'échange ?", verso: "$\\sqrt{\\sigma_1^2 + \\sigma_2^2 - 2\\rho\\sigma_1\\sigma_2}$ (Margrabe)." }
-  - { id: c22-10, recto: "Ajustement quanto du prix à terme, à taux nuls ?", verso: "$S\\,e^{-\\rho\\sigma_S\\sigma_XT}$, avec $X$ le prix de la monnaie étrangère." }
-  - { id: c22-11, recto: "Effet d'une variable de contrôle ?", verso: "Variance multipliée par $1 - \\rho^2$, avec le meilleur coefficient." }
+  - { id: c22-9, recto: "Quelle volatilité pour une option d'échange ?", verso: "Celle du rapport des deux prix : $\\sqrt{\\sigma_1^2 + \\sigma_2^2 - 2\\rho\\sigma_1\\sigma_2}$ (Margrabe). Le taux n'intervient pas." }
+  - { id: c22-10, recto: "Ajustement quanto du prix à terme, à taux nuls ?", verso: "$S\\,e^{-\\rho\\sigma_S\\sigma_XT}$, avec $X$ le prix de la monnaie étrangère. Corrélation positive : prix à terme plus bas." }
+  - { id: c22-11, recto: "Effet d'une variable de contrôle ?", verso: "Variance multipliée par $1 - \\rho^2$, avec le meilleur coefficient, $\\frac{\\operatorname{Cov}}{\\operatorname{Var}}$." }
   - { id: c22-12, recto: "Que vend le client d'un autocall ?", verso: "En général un put : il porte la baisse en échange de coupons." }
   - { id: c22-13, recto: "Prédire puis mettre à jour : quels filtres ?", verso: "Kalman (états normaux) et chaîne de Markov cachée (états discrets)." }
   - { id: c22-14, recto: "Première chose à faire dans une étude de cas ?", verso: "Mettre de côté la dernière période, puis explorer le reste." }
@@ -322,7 +358,7 @@ python:
   - id: p22-1
     titre: "Track A: find the number by trading"
     enonce: |
-      The client knows a secret integer between `1` and `n`. You quote markets. `client(bid, ask)` returns `"buy"` if the secret is strictly above your ask, `"sell"` if it is strictly below your bid, and `"pass"` otherwise. Your market must always be `ask = bid + width`, with integers. Write `make_market(n, width, client)` that quotes until the client passes and returns the final `(bid, ask)`. Use as few quotes as possible in the worst case.
+      The client knows a secret integer between `1` and `n`. You quote markets. `client(bid, ask)` returns `"buy"` if the secret is strictly above your ask, `"sell"` if it is strictly below your bid, and `"pass"` otherwise (the secret is then between `bid` and `ask`, both included). Your market must always be `ask = bid + width`, with integers; `bid` may be any integer, even below 1, and `width >= 0`. Write `make_market(n, width, client)` that quotes until the client passes and returns the final `(bid, ask)`. Use as few quotes as possible in the worst case.
     depart: |
       def make_market(n, width, client):
           ...
@@ -330,7 +366,7 @@ python:
       def play(n, width, secret):
           calls = []
           def client(bid, ask):
-              assert isinstance(bid, int) and ask == bid + width, "la fourchette doit rester de largeur width"
+              assert isinstance(bid, int) and ask == bid + width, "bid entier, et ask = bid + width"
               calls.append((bid, ask))
               return "buy" if secret > ask else "sell" if secret < bid else "pass"
           b, a = make_market(n, width, client)
@@ -361,15 +397,15 @@ python:
   - id: p22-2
     titre: "Track B: a fast rolling score"
     enonce: |
-      Write `rolling_score(x, k)`. For each position `t`, return `(x[t] - mean) / sd`, where the mean and the standard deviation (divisor `k`) are computed on the `k` values **before** `t`, `x[t]` excluded. Return `None` when there are fewer than `k` earlier values, or when they are all equal. The running time must not grow with `k`. `x` contains integers, so exact sums are possible.
+      Write `rolling_score(x, k)`, with `k >= 1`, which returns a list of the same length as `x`. For each position `t`, it contains `(x[t] - mean) / sd`, where the mean and the standard deviation (divisor `k`) are computed on the `k` values **before** `t`, `x[t]` excluded. It contains `None` when there are fewer than `k` earlier values, or when they are all equal. The running time must not grow with `k`. `x` contains integers, so exact sums are possible.
     depart: |
       def rolling_score(x, k):
           ...
     tests: |
       import random, time
       r = rolling_score([1, 3, 5, 5, 5], 2)
-      assert r[:2] == [None, None] and abs(r[2] - 3) < 1e-9 and abs(r[3] - 1) < 1e-9 and r[4] is None, "valeurs égales : None"
-      assert rolling_score([1, 2], 5) == [None, None] and rolling_score([], 3) == []
+      assert r[:2] == [None, None] and abs(r[2] - 3) < 1e-9 and abs(r[3] - 1) < 1e-9 and r[4] is None, "attendu [None, None, 3, 1, None] : les k valeurs avant t, diviseur k, None si elles sont égales"
+      assert rolling_score([1, 2], 5) == [None, None] and rolling_score([], 3) == [], "moins de k valeurs avant t : None ; liste vide : liste vide"
       def slow(x, k):
           out = []
           for t in range(len(x)):
@@ -384,7 +420,7 @@ python:
           k = random.randint(1, 12)
           x = [random.choice([0, 0, 1, 2]) for _ in range(60)]
           for a, b in zip(rolling_score(x, k), slow(x, k)):
-              assert (a is None) == (b is None) and (a is None or abs(a - b) < 1e-7)
+              assert (a is None) == (b is None) and (a is None or abs(a - b) < 1e-7), "différent du calcul direct sur les k valeurs avant t (x[t] exclu, diviseur k)"
       big = [10 ** 8 + v for v in (0, 1, 2, 5)]
       assert abs(rolling_score(big, 3)[3] - 4 / (2 / 3) ** 0.5) < 1e-6, "grands entiers : calcule des sommes exactes"
       x = [random.randint(-50, 50) for _ in range(40000)]
@@ -418,7 +454,7 @@ python:
   - id: p22-3
     titre: "Track C: an Asian option with a control"
     enonce: |
-      Interest rates are zero. The stock follows a Black-Scholes model with volatility `sigma`, from `S0`. An Asian call pays $(A - K)^+$ at time `T`, where $A$ is the arithmetic average of the prices at the `m` dates $T/m, 2T/m, \dots, T$. Write `asian(S0, K, T, sigma, m, n)` that returns `(price, stderr)` with `n` simulated paths, using as a control variate the final price $S_T$ (its expectation is `S0`) with the coefficient estimated by regression on the same paths.
+      Interest rates are zero. The stock follows a Black-Scholes model with volatility `sigma`, from `S0`: over a step $h$, the price is multiplied by $\exp(-\sigma^2h/2 + \sigma\sqrt h\,Z)$, with $Z$ standard normal (`random.gauss`). An Asian call pays $(A - K)^+$ at time `T`, where $A$ is the arithmetic average of the prices at the `m` dates $T/m, 2T/m, \dots, T$. Write `asian(S0, K, T, sigma, m, n)` that returns `(price, stderr)` with `n` simulated paths, using as a control variate the final price $S_T$ (its expectation is `S0`) with the coefficient estimated by regression on the same paths. `stderr` is the standard error of the returned price.
     depart: |
       import random
       from math import exp, sqrt
@@ -429,7 +465,7 @@ python:
       import random
       from math import exp, sqrt, erf
       price, err = asian(100, 1e-9, 1, 0.3, 4, 3000)
-      assert abs(price - 100) < 5 * err + 1e-6 and err < 0.25, "strike nul : la moyenne vaut S0"
+      assert abs(price - 100) < 5 * err + 1e-6 and err < 0.25, "strike nul : le prix vaut S0, et la variable de contrôle doit rendre l'erreur type petite"
       call = 100 * erf(0.1 / sqrt(2))   # European call, exact value
       p, e = asian(100, 100, 1, 0.2, 1, 6000)
       assert abs(p - call) < 5 * e, "une seule date : call européen"
@@ -440,6 +476,7 @@ python:
       p, e = asian(100, 100, 1, 0.2, 12, 6000)
       assert abs(p - 4.92) < 0.25, f"prix attendu proche de 4.9, obtenu {p}"
       assert 0.04 < e < 0.075, f"erreur type inattendue : {e} (environ 0.10 sans variable de contrôle)"
+      pa, ea = p, e
       runs = [asian(100, 100, 1, 0.2, 3, 200) for _ in range(150)]
       mean = sum(p for p, _ in runs) / 150
       spread = (sum((p - mean) ** 2 for p, _ in runs) / 149) ** 0.5
@@ -447,7 +484,7 @@ python:
       assert 0.75 < spread / typical < 1.35, "l'erreur type annoncée doit décrire la dispersion réelle"
       p, e = asian(100, 100, 1, 0.8, 1, 8000)
       assert abs(p - 100 * erf(0.4 / sqrt(2))) < 5 * e, "volatilité de 80 % : vérifie la tendance de S"
-      print(f"Asiatique : {p:.2f}, erreur type {e:.3f}. Européenne : {call:.2f}")
+      print(f"Asiatique : {pa:.2f}, erreur type {ea:.3f}. Européenne : {call:.2f}")
     solution: |
       import random
       from math import exp, sqrt

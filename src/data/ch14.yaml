@@ -6,7 +6,7 @@ exercices:
     indices: ["Un point de base vaut $0{,}01\\,\\%$."]
     reponse: { valeur: "8", affichage: "$\\frac{0{,}04}{50} = 8$ points de base" }
     solution: |
-      L'écart est de $0{,}04$ pour un mid de 50 : $\frac{0{,}04}{50} = 0{,}0008$, soit 8 points de base. Un achat immédiat coûte la moitié, 4 points de base, par rapport au mid.
+      Le mid est $\frac{49{,}98 + 50{,}02}{2} = 50$ et l'écart $0{,}04$ : $\frac{0{,}04}{50} = 0{,}0008$, soit 8 points de base. Un achat immédiat se fait à l'ask : il coûte la moitié, 4 points de base, par rapport au mid.
   - id: "14.2"
     niveau: 1
     titre: Walking the book
@@ -16,7 +16,7 @@ exercices:
     solution: |
       Tu prends 200 titres à 20,00, 300 à 20,01 et 500 à 20,04 : $4\,000 + 6\,003 + 10\,020 = 20\,023$, soit $20{,}023$ par titre.
 
-      Plus vite : le surcoût moyen par rapport à 20 est $0{,}3 \times 1 + 0{,}5 \times 4 = 2{,}3$ centimes.
+      Plus vite : le surcoût moyen par rapport à 20 est $0{,}3 \times 1 + 0{,}5 \times 4 = 2{,}3$ centimes. Le meilleur prix affiché ne valait que pour 200 titres ; après ton ordre, le nouvel ask est 20,04.
   - id: "14.3"
     niveau: 1
     titre: Six months from now
@@ -24,7 +24,9 @@ exercices:
     indices: ["Emprunter, acheter et garder l'action donne exactement la même chose que le forward."]
     reponse: { valeur: "82", affichage: "$80 \\times (1 + 0{,}05 \\times 0{,}5) = 82$" }
     solution: |
-      Acheter l'action aujourd'hui en empruntant 80 oblige à rembourser $80 \times 1{,}025 = 82$ dans six mois. Le forward doit coûter la même chose.
+      Compare deux façons d'avoir l'action dans six mois. **Avec le forward** : rien à payer aujourd'hui, tu paies $F$ dans six mois. **Sans lui** : tu empruntes 80 et tu achètes l'action aujourd'hui, sans rien sortir de ta poche ; dans six mois, tu rembourses $80 \times 1{,}025 = 82$. Même résultat, donc même prix : $F = 82$.
+
+      Si le forward cotait 83, tu ferais la seconde opération et tu vendrais à terme. Dans six mois, tu livres l'action, tu reçois 83 et tu rembourses 82 : un gain certain de 1, sans mise.
 
       Que l'on attende une hausse ou une baisse de l'action n'y change rien.
   - id: "14.4"
@@ -34,7 +36,7 @@ exercices:
     indices: ["Multiplie les points gagnés par le multiplicateur et le nombre de contrats."]
     reponse: { valeur: "1875", affichage: "$3 \\times 12{,}5 \\times 50 = 1\\,875$" }
     solution: |
-      Le future gagne $12{,}5$ points, soit 625 dollars par contrat, et $1\,875$ dollars pour trois.
+      Être long, c'est avoir acheté : tu gagnes quand le prix monte. Le future gagne $12{,}5$ points, soit 625 dollars par contrat, et $1\,875$ dollars pour trois.
 
       L'exposition totale est de près de $900\,000$ dollars : c'est elle qu'il faut avoir en tête, pas la marge déposée.
   - id: "14.5"
@@ -45,6 +47,10 @@ exercices:
     reponse: { valeur: "48", affichage: "$\\frac{1{,}2 \\times 12\\,000\\,000}{300\\,000} = 48$" }
     solution: |
       Le portefeuille bouge comme $14{,}4$ millions de dollars d'indice. Un contrat en vaut $300\,000$. Il faut en vendre $\frac{14\,400\,000}{300\,000} = 48$.
+
+      Tu **vends** les futures : cette position gagne quand l'indice baisse, c'est-à-dire quand le portefeuille perd. Vérification : si l'indice perd 1 %, soit 60 points, le portefeuille perd en moyenne $1{,}2\,\%$, soit $144\,000$ dollars, et les 48 contrats vendus rapportent $48 \times 60 \times 50 = 144\,000$ dollars.
+
+      Il reste le risque propre aux actions du portefeuille, que l'indice ne couvre pas.
   - id: "14.6"
     niveau: 1
     titre: Carry with dividends
@@ -52,9 +58,9 @@ exercices:
     indices: ["Le coût de portage net est $r - q$."]
     reponse: { valeur: "200*exp(0.03)", affichage: "$200\\,e^{0{,}03} \\approx 206{,}09$" }
     solution: |
-      Détenir l'indice coûte 5 % et rapporte 2 %. Le prix à terme est donc $200\,e^{0{,}05 - 0{,}02} \approx 206{,}09$.
+      Emprunte pour acheter l'indice et garde-le un an : le prêt coûte 5 % par an, les dividendes rapportent 2 %. Le coût net de la détention est de 3 %, et le prix à terme le répercute : $200\,e^{(0{,}05 - 0{,}02) \times 1} \approx 206{,}09$.
 
-      Si les dividendes dépassaient le taux, le future serait **sous** le comptant, sans que cela annonce une baisse.
+      L'acheteur du future ne touche pas les dividendes : il paie donc moins que $200\,e^{0{,}05} \approx 210{,}25$. Si les dividendes dépassaient le taux, le future serait **sous** le comptant, sans que cela annonce une baisse.
   - id: "14.7"
     niveau: 1
     titre: Borrowed courage
@@ -70,7 +76,7 @@ exercices:
     indices: ["Le poids de l'ask est la quantité au bid."]
     reponse: { valeur: "10.009", affichage: "$\\frac{10{,}00 \\times 100 + 10{,}01 \\times 900}{1\\,000} = 10{,}009$", tolerance: 0.00002 }
     solution: |
-      $\frac{10{,}00 \times 100 + 10{,}01 \times 900}{1\,000} = 10{,}009$, très près de l'ask. La file de 100 titres à la vente a plus de chances de se vider la première : le prochain mouvement est plutôt une hausse.
+      $\frac{10{,}00 \times 100 + 10{,}01 \times 900}{1\,000} = 10{,}009$, très près de l'ask. La file de 100 titres à la vente a plus de chances de se vider la première : le prochain mouvement est plutôt une hausse. Le mid simple, $10{,}005$, ignore ce déséquilibre.
   - id: "14.9"
     niveau: 2
     titre: A dividend on the way
@@ -78,9 +84,11 @@ exercices:
     indices: ["Retire du prix la valeur actuelle du dividende, puis capitalise."]
     reponse: { valeur: "(50 - 2*exp(-0.01))*exp(0.02)", affichage: "$50\\,e^{0{,}02} - 2\\,e^{0{,}01} \\approx 48{,}99$" }
     solution: |
-      Celui qui achète l'action touche le dividende, celui qui achète à terme non. Le prix est $(50 - 2e^{-0{,}01})e^{0{,}02} = 51{,}01 - 2{,}02 \approx 48{,}99$.
+      Suis les flux de celui qui emprunte 50 pour acheter l'action aujourd'hui. Dans trois mois, il touche le dividende de 2 et le place : à six mois, il vaut $2e^{0{,}04 \times 0{,}25} = 2e^{0{,}01} \approx 2{,}02$. Dans six mois, il rembourse $50e^{0{,}02} \approx 51{,}01$. Avoir l'action dans six mois lui coûte donc $51{,}01 - 2{,}02 \approx 48{,}99$ : c'est le prix à terme.
 
-      Le dividende est placé pendant trois mois, d'où le facteur $e^{0{,}01}$.
+      C'est la formule $(S_0 - D)e^{rT}$, avec $D = 2e^{-0{,}01}$, la valeur actuelle du dividende. Celui qui achète à terme ne touche pas le dividende : il paie moins que 50, alors que le taux est positif.
+
+      Le piège est de retirer 2 sans regarder les dates : le dividende tombe dans trois mois, le prix à terme se paie dans six.
   - id: "14.10"
     niveau: 2
     titre: Gold in the vault
@@ -88,7 +96,9 @@ exercices:
     indices: ["Emprunte, achète, stocke, livre."]
     reponse: { valeur: "30", affichage: "$2\\,120 - 2\\,080 - 10 = 30$" }
     solution: |
-      Emprunte $2\,000$ et achète l'or. Dans un an, livre-le contre $2\,120$, rembourse $2\,080$ et paie 10 de stockage : il reste 30.
+      **Aujourd'hui** : tu empruntes $2\,000$, tu achètes une once et tu la mets au coffre. Tu n'as rien sorti de ta poche. **Dans un an** : tu livres l'once au négociant, qui te paie $2\,120$ ; tu rembourses $2\,000 \times 1{,}04 = 2\,080$ et tu paies 10 de stockage. Il te reste 30, quel que soit le prix de l'or ce jour-là.
+
+      Sans arbitrage, le prix à terme serait $2\,080 + 10 = 2\,090$ : le négociant paie 30 de trop.
 
       « Sans risque » suppose que le négociant tienne parole. Avec un future coté, la chambre de compensation prend ce risque.
   - id: "14.11"
@@ -100,7 +110,7 @@ exercices:
     solution: |
       Un euro placé devient $1{,}03$ euro, vendu à terme au prix $F$ : $1{,}03F$ dollars. Le même euro converti tout de suite et placé en dollars donne $1{,}10 \times 1{,}05 = 1{,}155$ dollar. Donc $F = \frac{1{,}155}{1{,}03} \approx 1{,}1214$.
 
-      L'euro, dont le taux est plus bas, vaut plus cher à terme.
+      L'euro, dont le taux est plus bas, vaut plus cher à terme. De tête : l'écart de taux est de 2 %, donc l'euro à terme vaut environ 2 % de plus qu'au comptant.
   - id: "14.12"
     niveau: 2
     titre: The rate hidden in the future
@@ -108,9 +118,11 @@ exercices:
     indices: ["Achète l'indice et vends le future : combien reçois-tu dans trois mois ?"]
     reponse: { valeur: "4", affichage: "$\\left(\\frac{403 + 1}{400} - 1\\right) \\times 4 = 4\\,\\%$" }
     solution: |
-      Acheter l'indice à 400 et le vendre à terme rapporte $403 + 1 = 404$ dans trois mois : 1 % par trimestre, soit 4 % par an.
+      **Aujourd'hui** : tu achètes l'indice, 400, et tu vends le future à 403, ce qui ne coûte rien. **Dans trois mois** : tu touches le dividende, 1, puis tu livres l'indice contre 403. Tu as placé 400 et tu reçois 404, sans risque : 1 % par trimestre, soit 4 % par an en taux simple.
 
       C'est un **taux de financement implicite**. Si tu peux emprunter à moins de 4 %, cette opération rapporte de l'argent.
+
+      Le piège est d'oublier le dividende : $\frac{403}{400}$ donnerait 3 %.
   - id: "14.13"
     niveau: 2
     titre: The margin call
@@ -118,7 +130,7 @@ exercices:
     indices: ["Combien peux-tu perdre avant de descendre à $12\\,000$ ?"]
     reponse: { valeur: "5940", affichage: "$6\\,000 - \\frac{3\\,000}{50} = 5\\,940$" }
     solution: |
-      Le compte peut perdre $3\,000$ dollars, soit 60 points : l'appel vient sous $5\,940$. Il faut alors revenir à $15\,000$, et pas seulement à $12\,000$.
+      Acheteur, tu perds 50 dollars par point de baisse, retirés de ton compte chaque soir. Le compte peut perdre $15\,000 - 12\,000 = 3\,000$ dollars, soit 60 points : l'appel vient sous $5\,940$. À $5\,940$ exactement, le solde est égal au seuil et rien ne se passe. Après un appel, il faut revenir à $15\,000$, et pas seulement à $12\,000$.
 
       Une baisse de 1 % a suffi. Avec une volatilité de 1 % par jour, un compte sans réserve a environ une chance sur deux de recevoir un appel dès la première semaine.
   - id: "14.14"
@@ -128,9 +140,11 @@ exercices:
     indices: ["Le ratio de couverture est $h = \\rho\\,\\frac{\\sigma_S}{\\sigma_F}$."]
     reponse: { valeur: "60", affichage: "$0{,}8 \\times \\frac{1{,}5}{2} \\times 100 = 60$" }
     solution: |
-      $h = 0{,}8 \times \frac{1{,}5}{2} = 0{,}6$ baril de pétrole par baril de kérosène, soit $60\,000$ barils ou 60 contrats.
+      La compagnie craint une hausse du kérosène. Elle **achète** donc des futures sur le pétrole brut : s'ils montent avec le kérosène, leur gain compense le surcoût.
 
-      Il reste $\sqrt{1 - 0{,}64} = 60\,\%$ de la volatilité : une corrélation de $0{,}8$ paraît élevée, mais n'enlève que 40 % de la volatilité (64 % de la variance).
+      Avec $h$ barils de futures par baril de kérosène, le coût varie de $\Delta S - h\,\Delta F$. Sa variance est minimale quand $h$ est la pente de la régression de $\Delta S$ sur $\Delta F$ : $h = 0{,}8 \times \frac{1{,}5}{2} = 0{,}6$, soit $60\,000$ barils ou 60 contrats.
+
+      Il reste $\sqrt{1 - 0{,}64} = 60\,\%$ de la volatilité : l'écart type du coût passe de $150\,000$ à $90\,000$ dollars. Une corrélation de $0{,}8$ paraît élevée, mais n'enlève que 40 % de la volatilité (64 % de la variance). Le piège est de couvrir baril pour baril, avec 100 contrats.
   - id: "14.15"
     niveau: 2
     titre: A spread nobody showed you
@@ -138,7 +152,9 @@ exercices:
     indices: ["Deux variations voisines partagent un seul sens de transaction.", "La covariance vaut $-\\frac{s^2}{4}$."]
     reponse: { valeur: "0.04", affichage: "$2\\sqrt{0{,}0004} = 0{,}04$" }
     solution: |
-      $\frac{s^2}{4} = 0{,}0004$, donc $s = 2 \times 0{,}02 = 0{,}04$.
+      Dans ce modèle, le prix échangé est $p_t = m_t + \frac s2 q_t$, avec $q_t = +1$ pour un achat et $-1$ pour une vente. Deux variations voisines ne partagent que $q_t$, avec des signes opposés : leur covariance est $-\frac{s^2}{4}$.
+
+      Donc $\frac{s^2}{4} = 0{,}0004$, et $s = 2 \times 0{,}02 = 0{,}04$.
 
       Si la covariance mesurée est positive, la formule n'a pas de sens : une des hypothèses est fausse, par exemple parce que les achats se suivent.
   - id: "14.16"
@@ -148,9 +164,11 @@ exercices:
     indices: ["Achète le panier aux prix de vente, vends l'ETF au prix d'achat."]
     reponse: { valeur: "2500", affichage: "$50\\,000 \\times (40{,}10 - 40{,}04) - 500 = 2\\,500$" }
     solution: |
-      Le panier coûte $0{,}5 \times 40{,}04 + 0{,}2 \times 100{,}10 = 20{,}02 + 20{,}02 = 40{,}04$. L'ETF se vend $40{,}10$ : 6 centimes par part, soit $3\,000$, moins 500 de frais.
+      Pour $50\,000$ parts, il faut $25\,000$ titres A et $10\,000$ titres B. Tu les achètes à l'**ask** : $25\,000 \times 40{,}04 + 10\,000 \times 100{,}10 = 2\,002\,000$. Tu les remets au fonds, qui te donne $50\,000$ parts neuves contre 500 de frais. Tu vends ces parts au **bid** : $50\,000 \times 40{,}10 = 2\,005\,000$. Il reste $3\,000 - 500 = 2\,500$.
 
-      Encore faut-il que ces prix valent pour $25\,000$ titres A et $10\,000$ titres B, et que l'ETF ne baisse pas entre-temps.
+      Par part : le panier coûte $0{,}5 \times 40{,}04 + 0{,}2 \times 100{,}10 = 20{,}02 + 20{,}02 = 40{,}04$ et l'ETF se vend $40{,}10$, soit 6 centimes.
+
+      Avec les mids, on aurait cru gagner 9 centimes par part. Encore faut-il que ces prix valent pour $25\,000$ titres A et $10\,000$ titres B, et que l'ETF ne baisse pas entre-temps.
   - id: "14.17"
     niveau: 2
     titre: One price for everyone
@@ -158,9 +176,11 @@ exercices:
     indices: ["À chaque prix, compte les acheteurs prêts à payer au moins ce prix et les vendeurs prêts à l'accepter."]
     reponse: { valeur: "600", affichage: "$\\min(600, 800) = 600$, au prix de $10{,}02$" }
     solution: |
-      À 10,01, il y a $1\,000$ titres à l'achat et 400 à la vente : 400 échangés. À 10,02, 600 contre 800 : 600 échangés. À 10,03, 300 contre 800 : 300.
+      À chaque prix, un acheteur participe si sa limite est au moins ce prix, un vendeur si sa limite est au plus ce prix. Le volume échangé est le plus petit des deux totaux.
 
-      Le prix est donc 10,02, pour 600 titres. L'acheteur prêt à payer 10,03 ne paie que 10,02 : tout le monde a le même prix.
+      À 10,00, $1\,000$ titres à l'achat et 200 à la vente : 200 échangés. À 10,01, $1\,000$ contre 400 : 400. À 10,02, 600 contre 800 : 600. À 10,03, 300 contre 800 : 300.
+
+      Le prix est donc 10,02, pour 600 titres. L'acheteur prêt à payer 10,03 ne paie que 10,02, et le vendeur qui demandait 10,00 reçoit 10,02 : tout le monde a le même prix. Sur les 400 titres à vendre à 10,02, 200 restent sans contrepartie.
   - id: "14.18"
     niveau: 2
     titre: When rates rise
@@ -168,7 +188,7 @@ exercices:
     indices: ["$\\frac{\\Delta P}{P} \\approx -D\\,\\Delta y + \\frac12 C(\\Delta y)^2$, avec $\\Delta y = 0{,}005$."]
     reponse: { valeur: "-3.425", affichage: "$-3{,}5 + 0{,}075 = -3{,}425\\,\\%$" }
     solution: |
-      Le premier terme donne $-7 \times 0{,}005 = -3{,}5\,\%$. Le second ajoute $\frac12 \times 60 \times 0{,}005^2 = 0{,}075\,\%$. Au total, $-3{,}425\,\%$.
+      Le premier terme donne $-7 \times 0{,}005 = -3{,}5\,\%$. Le second ajoute $\frac12 \times 60 \times 0{,}005^2 = 0{,}075\,\%$. Au total, $-3{,}425\,\%$. Attention aux unités : $0{,}50$ point de pourcentage, c'est $\Delta y = 0{,}005$, soit 50 points de base.
 
       Pour une baisse du taux de même taille, le gain serait de $3{,}575\,\%$ : la convexité avantage celui qui détient l'obligation.
   - id: "14.19"
@@ -178,9 +198,9 @@ exercices:
     indices: ["Calcule le prix moyen payé dans chaque cas.", "Dans le second cas, tu paies $100{,}12 + 0{,}05$."]
     reponse: { valeur: "0.012", affichage: "$100{,}05 - (0{,}6 \\times 99{,}95 + 0{,}4 \\times 100{,}17) = 0{,}012$" }
     solution: |
-      Le prix moyen est $0{,}6 \times 99{,}95 + 0{,}4 \times 100{,}17 = 59{,}97 + 40{,}068 = 100{,}038$. L'économie est de $0{,}012$, alors que la fourchette est de $0{,}10$.
+      Acheter tout de suite coûte $100{,}05$. Avec l'ordre à cours limité, tu paies $99{,}95$ s'il est servi, et $100{,}12 + 0{,}05 = 100{,}17$ sinon. Le prix moyen est $0{,}6 \times 99{,}95 + 0{,}4 \times 100{,}17 = 59{,}97 + 40{,}068 = 100{,}038$. L'économie est de $0{,}012$, alors que la fourchette est de $0{,}10$.
 
-      Si le mid est une martingale, il est à $99{,}92$ en moyenne quand l'ordre est servi : tu achètes à $99{,}95$ quelque chose qui vaut $99{,}92$. C'est l'antisélection.
+      Pourquoi si peu ? Si le mid ne dérive pas en moyenne (c'est une martingale), il vaut encore 100 en moyenne sur les deux cas : $0{,}6\,m + 0{,}4 \times 100{,}12 = 100$ donne $m = 99{,}92$ quand l'ordre est servi. Tu achètes à $99{,}95$ quelque chose qui vaut alors $99{,}92$ : on te vend surtout quand le prix baisse. C'est l'antisélection.
   - id: "14.20"
     niveau: 3
     titre: Dividends between two dates
@@ -188,7 +208,9 @@ exercices:
     indices: ["Achète le contrat à 3 mois et vends celui à 6 mois : que se passe-t-il entre les deux dates ?"]
     reponse: { valeur: "10.5", affichage: "$5\\,050 \\times 1{,}01 - 5\\,090 = 10{,}5$" }
     solution: |
-      Dans 3 mois, tu paies $5\,050$ pour l'indice, financé à 1 % pour le trimestre : tu dois $5\,100{,}5$ à la fin. Tu reçois $5\,090$ et les dividendes. Sans arbitrage, les dividendes valent donc $10{,}5$ points.
+      **Aujourd'hui** : tu achètes le contrat à 3 mois, tu vends celui à 6 mois et tu fixes le taux de l'emprunt à venir. Aucun flux. **Dans 3 mois** : tu reçois l'indice et tu le paies $5\,050$, empruntés à 1 % pour le trimestre. **Entre les deux dates** : tu détiens l'indice, donc tu touches ses dividendes, $d$ points en valeur à 6 mois. **Dans 6 mois** : tu livres l'indice contre $5\,090$ et tu rembourses $5\,050 \times 1{,}01 = 5\,100{,}5$.
+
+      Le résultat, $5\,090 + d - 5\,100{,}5$, est connu d'avance et n'a demandé aucune mise. Sans arbitrage, il est nul : $d = 10{,}5$ points.
 
       L'écart entre deux échéances permet ainsi de parier sur les dividendes ou sur le taux, presque sans risque sur l'indice.
   - id: "14.21"
@@ -198,7 +220,9 @@ exercices:
     indices: ["Calcule le prix d'achat d'un euro en yens, en passant par le dollar.", "Prends l'ask à chaque achat, et vends l'euro au bid de EUR/JPY."]
     reponse: { valeur: "47996", affichage: "$10^6 \\times (165{,}10 - 1{,}1002 \\times 150{,}02) = 47\\,996$" }
     solution: |
-      Acheter un euro en passant par le dollar coûte $1{,}1002 \times 150{,}02 = 165{,}052004$ yens. Le vendre directement rapporte $165{,}10$. Le gain est de $0{,}047996$ yen par euro, soit $47\,996$ yens pour un million.
+      Trois transactions, chacune du mauvais côté de la fourchette. Tu vends $1\,000\,000$ d'euros au bid de EUR/JPY : tu reçois $165\,100\,000$ yens. Pour racheter ces euros, il faut $1\,100\,200$ dollars, à l'ask de EUR/USD. Ces dollars coûtent $1\,100\,200 \times 150{,}02 = 165\,052\,004$ yens, à l'ask de USD/JPY. Il reste $47\,996$ yens.
+
+      Par euro : l'acheter en passant par le dollar coûte $1{,}1002 \times 150{,}02 = 165{,}052004$ yens, le vendre directement rapporte $165{,}10$.
 
       Dans l'autre sens, on vend à $1{,}1000 \times 150{,}00 = 165{,}00$ ce qui coûte $165{,}13$ : une perte. Et $48\,000$ yens font environ 320 dollars, soit 3 points de base : trois exécutions doivent réussir en même temps.
   - id: "14.22"
@@ -208,19 +232,23 @@ exercices:
     indices: ["À chaque étape, quel événement arrive le premier : un ordre de vente ou le départ du prix ?", "Il faut que les ventes gagnent trois fois de suite."]
     reponse: { valeur: "27/64", affichage: "$\\left(\\frac{3}{3 + 1}\\right)^3 = \\frac{27}{64} \\approx 42\\,\\%$" }
     solution: |
-      Un ordre de vente arrive avant le départ du prix avec probabilité $\frac{3}{4}$ (chapitre 4). Les durées sont sans mémoire : après chaque exécution, la course recommence. Il en faut trois : $\left(\frac34\right)^3 = \frac{27}{64}$.
+      Entre deux durées exponentielles indépendantes, de taux 3 et 1, celle de taux 3 arrive la première avec probabilité $\frac{3}{3 + 1} = \frac34$ (chapitre 4). Les durées sont sans mémoire : après chaque exécution, la course recommence. Il faut trois ventes, deux pour les ordres devant toi et une pour le tien : $\left(\frac34\right)^3 = \frac{27}{64}$.
 
       Premier dans la file, tu aurais 75 % de chances. C'est ce que vaut la priorité.
   - id: "14.23"
     niveau: 3
     titre: How big is too big?
-    enonce: "You expect a stock to rise by $0.3\\%$. If you buy a quantity equal to a fraction $x$ of the daily volume, your average price is worse than the current price by $\\sigma\\sqrt{x}$, where $\\sigma = 2\\%$ is the daily volatility. The impact does not change the final price that you expect. Which $x$ maximises your expected profit? Give the answer in percent."
+    enonce: "You expect a stock to rise by $0.3\\%$. If you buy a quantity equal to a fraction $x$ of the daily volume, assume that your **average** purchase price is above the current price by $\\sigma\\sqrt{x}$, as a fraction of the price, where $\\sigma = 2\\%$ is the daily volatility (a square-root law written directly for the average cost per share, with a constant of 1). The impact does not change the final price that you expect. Which $x$ maximises your expected profit? Give the answer in percent."
     indices: ["Le gain total est proportionnel à $x(\\alpha - \\sigma\\sqrt x)$.", "Dérive en $x$ : $\\alpha = \\frac32\\sigma\\sqrt x$."]
     reponse: { valeur: "1", affichage: "$\\left(\\frac{2 \\times 0{,}3}{3 \\times 2}\\right)^2 = 1\\,\\%$" }
     solution: |
-      La dérivée de $\alpha x - \sigma x^{3/2}$ s'annule quand $\sqrt x = \frac{2\alpha}{3\sigma} = \frac{0{,}6}{6} = 0{,}1$, donc $x = 1\,\%$ du volume quotidien.
+      Par titre, tu gagnes la hausse attendue, $\alpha = 0{,}3\,\%$, moins le surcoût d'achat, $\sigma\sqrt x$. Le nombre de titres est proportionnel à $x$ : le gain total est proportionnel à $x(\alpha - \sigma\sqrt x) = \alpha x - \sigma x^{3/2}$.
 
-      À l'optimum, l'impact est de $0{,}2\,\%$ : il mange les deux tiers du gain attendu, quelles que soient les valeurs de $\alpha$ et $\sigma$. Au double de l'avantage correspond une taille quatre fois plus grande.
+      Sa dérivée, $\alpha - \frac32\sigma\sqrt x$, s'annule quand $\sqrt x = \frac{2\alpha}{3\sigma} = \frac{0{,}6}{6} = 0{,}1$, donc $x = 1\,\%$ du volume quotidien.
+
+      À l'optimum, le surcoût est de $0{,}2\,\%$ : il mange les deux tiers du gain attendu, quelles que soient les valeurs de $\alpha$ et $\sigma$. Au double de l'avantage correspond une taille quatre fois plus grande.
+
+      **L'hypothèse.** Dans le cours, $Y\sigma\sqrt{\frac QV}$ est le déplacement du prix à la **fin** de l'ordre, et le surcoût moyen par titre en vaut environ les deux tiers. Ici, l'énoncé donne directement le surcoût moyen, $\sigma\sqrt x$ : c'est la même loi avec une autre constante, $Y = \frac32$ dans les notations du cours. Avec un surcoût moyen $c\,\sigma\sqrt x$, le même calcul donne $\sqrt x = \frac{2\alpha}{3c\sigma}$ : la constante change la taille optimale, pas la part du gain perdue. Ces deux tiers-là viennent de la dérivée de $x^{3/2}$ ; ceux du cours, de la moyenne du prix payé pendant l'exécution.
   - id: "14.24"
     niveau: 3
     titre: Hard to borrow
@@ -228,7 +256,9 @@ exercices:
     indices: ["Vends l'action à découvert, place l'argent, achète à terme.", "Combien as-tu dans un an, après les frais d'emprunt ?"]
     reponse: { valeur: "94", affichage: "$100 \\times (1 + 0{,}04 - 0{,}10) = 94$" }
     solution: |
-      La vente à découvert donne 100, qui deviennent 104. Après 10 de frais, il reste 94 pour acheter l'action à terme et la rendre. Il y a un gain certain si le prix à terme est inférieur à 94.
+      **Aujourd'hui** : tu empruntes l'action, tu la vends 100, tu places ces 100 à 4 % et tu achètes à terme au prix $F$. **Dans un an** : le placement vaut 104, tu paies 10 de frais d'emprunt, tu paies $F$ pour recevoir l'action et tu la rends au prêteur. Il te reste $94 - F$.
+
+      Le gain est certain dès que $F < 94$ : 94 est donc le prix à terme le plus bas sans arbitrage. Pour celui qui ne peut pas prêter le titre, l'opération inverse (acheter l'action à crédit, la vendre à terme) ne rapporte qu'au-dessus de 104.
 
       Un prix à terme de 95, bien en dessous des 104 théoriques, n'est donc pas une erreur. Celui qui détient déjà l'action peut en profiter : en la vendant et en la rachetant à terme, ou en la prêtant.
   - id: "14.25"
@@ -261,17 +291,17 @@ quiz:
       enonce: "You must buy immediately. The quote is $25.10$ bid, $25.14$ ask, with enough size. You pay"
       choix: ["$25.10$", "$25.12$", "$25.14$", "something between the bid and the ask"]
       bonne: 2
-      explication: "Un ordre au marché achète à l'ask. Le coût par rapport au mid est la moitié de la fourchette, 2 centimes."
+      explication: "Un ordre au marché achète à l'ask. Le coût par rapport au mid est la moitié de la fourchette, 2 centimes. $25{,}12$ est le mid : personne n'affiche ce prix. $25{,}10$ est le prix auquel tu pourrais vendre."
     - id: q14-2
       enonce: "A stock without dividends trades at 100 and the interest rate is positive. Investors become convinced that the price will rise 20% within a year, but the spot price is still 100. Without frictions, the 1-year forward price is"
       choix: ["$100$ plus one year of interest", "$120$", "$120$, discounted at the interest rate", "between $100$ and $120$, depending on risk aversion"]
       bonne: 0
-      explication: "Le prix à terme vient du portage, pas des prévisions. Si l'on croit à une forte hausse, c'est le prix au comptant qui doit monter d'abord."
+      explication: "Le prix à terme vient du portage, pas des prévisions. Si l'on croit à une forte hausse, c'est le prix au comptant qui doit monter d'abord. Répondre 120, actualisé ou non, c'est prendre le prix à terme pour une prévision : acheter l'action 100 à crédit et la vendre à terme à ce prix serait un gain certain."
     - id: q14-3
       enonce: "Your limit order to buy sits at the best bid. On average, just after it is filled, the mid price"
       choix: ["is higher than when you placed the order", "is unchanged, because the market is efficient", "moves in a direction that depends on your size only", "is lower than when you placed the order"]
       bonne: 3
-      explication: "On te vend surtout quand le prix baisse : c'est l'antisélection."
+      explication: "On te vend surtout quand le prix baisse : c'est l'antisélection. Le mid est inchangé en moyenne sur tous les cas, mais pas sachant que ton ordre a été servi : c'est ce qui rend « unchanged » tentant et faux."
     - id: q14-4
       enonce: "In an order book with price-time priority, two buy orders wait at the same price. Which one is filled first?"
       choix: ["The larger one", "The one that arrived first", "Both, in proportion to their sizes", "One of the two, chosen at random"]
@@ -281,12 +311,12 @@ quiz:
       enonce: "The maintenance margin of a futures position is"
       choix: ["the level below which you must add money to your account", "the price paid for the contract", "the maximum loss on the contract", "a fee paid to the exchange each day"]
       bonne: 0
-      explication: "La marge est une garantie. Elle ne limite pas la perte et ne se confond pas avec le prix du contrat."
+      explication: "La marge est une garantie. Elle ne limite pas la perte et ne se confond pas avec le prix du contrat. Si le prix saute, la perte peut dépasser tout le dépôt."
     - id: q14-6
       enonce: "A bond portfolio has a positive duration. If interest rates fall slightly, its value"
       choix: ["falls", "does not change", "rises", "rises only if its convexity is positive"]
       bonne: 2
-      explication: "Prix et taux varient en sens inverse. La convexité ne donne que la correction du second ordre."
+      explication: "Prix et taux varient en sens inverse. La convexité ne donne que la correction du second ordre. C'est la duration qui donne le sens du mouvement."
     - id: q14-7
       enonce: "The impact of a large order follows the square root law. If the order becomes 4 times larger, the average cost **per share** is multiplied by"
       choix: ["$4$", "$2$", "$8$", "$1$"]
@@ -296,39 +326,39 @@ quiz:
       enonce: "A euro is worth $1.10$ dollars. Interest rates are higher in dollars than in euros. Without arbitrage, the 1-year forward price of the euro, in dollars, is"
       choix: ["below $1.10$", "exactly $1.10$", "impossible to know without a forecast", "above $1.10$"]
       bonne: 3
-      explication: "$F = S\\,\\frac{1 + r_{\\text{USD}}}{1 + r_{\\text{EUR}}}$. Celui qui garde des dollars gagne plus d'intérêts : l'euro à terme doit compenser."
+      explication: "$F = S\\,\\frac{1 + r_{\\text{USD}}}{1 + r_{\\text{EUR}}}$. Celui qui garde des dollars gagne plus d'intérêts : l'euro à terme doit compenser. Le piège est de se tromper de monnaie : c'est le dollar, au taux le plus élevé, qui vaut moins à terme, donc l'euro qui vaut plus."
     - id: q14-9
       enonce: "A stop order to sell at 95 is placed on a stock trading at 100. Bad news comes overnight and the stock opens at 80. The order is executed at about"
       choix: ["$95$", "$87.5$", "$80$", "It is cancelled"]
       bonne: 2
-      explication: "Un stop devient un ordre au marché une fois le seuil franchi. Il ne garantit pas le prix."
+      explication: "Un stop devient un ordre au marché une fois le seuil franchi. Il ne garantit pas le prix. 95 n'est que le seuil de déclenchement : à l'ouverture, plus personne n'achète à ce prix."
     - id: q14-10
       enonce: "The mid price of an ETF is 3 cents above the mid price of its basket. The half-spread is 2 cents on the ETF and 2 cents on the basket. Ignoring all other costs, buying the basket and selling the ETF at the quoted prices"
       choix: ["loses 1 cent per share", "earns 3 cents per share", "earns 1 cent per share", "breaks even"]
       bonne: 0
-      explication: "Il faut payer les deux demi-fourchettes : $3 - 2 - 2 = -1$ centime. Un écart entre mids n'est pas un arbitrage."
+      explication: "Il faut payer les deux demi-fourchettes : $3 - 2 - 2 = -1$ centime. Un écart entre mids n'est pas un arbitrage. Répondre 1 centime de gain, c'est oublier l'une des deux demi-fourchettes."
 
 cartes:
-  - { id: c14-1, recto: "Ordre à cours limité, ordre au marché : qui paie la fourchette ?", verso: "L'ordre au marché : il prend la liquidité. L'ordre à cours limité qui attend l'offre, mais il peut ne pas être exécuté." }
+  - { id: c14-1, recto: "Ordre à cours limité, ordre au marché : qui paie la fourchette ?", verso: "L'ordre au marché : il prend la liquidité et paie une demi-fourchette par rapport au mid. L'ordre à cours limité qui attend dans le carnet offre la liquidité, mais il peut ne pas être exécuté." }
   - { id: c14-2, recto: "Mid, fourchette, et coût d'un achat immédiat d'une petite taille ?", verso: "$\\frac{a + b}{2}$, $a - b$, et la moitié de la fourchette par rapport au mid." }
-  - { id: c14-3, recto: "Mid pondéré ?", verso: "$\\frac{b\\,Q_a + a\\,Q_b}{Q_a + Q_b}$ : il se rapproche de l'ask quand il y a beaucoup d'acheteurs." }
+  - { id: c14-3, recto: "Mid pondéré ?", verso: "$\\frac{b\\,Q_a + a\\,Q_b}{Q_a + Q_b}$, avec $Q_a$ et $Q_b$ les quantités à l'ask et au bid : il se rapproche de l'ask quand il y a beaucoup d'acheteurs." }
   - { id: c14-4, recto: "Les trois choses que paie la fourchette ?", verso: "Les frais, le risque de position et l'antisélection." }
   - { id: c14-5, recto: "Mesure de Roll ?", verso: "$s = 2\\sqrt{-\\operatorname{Cov}(\\Delta p_t, \\Delta p_{t+1})}$, à partir des seuls prix échangés." }
   - { id: c14-6, recto: "Loi en racine carrée de l'impact ?", verso: "Le prix bouge d'environ $Y\\sigma\\sqrt{\\frac QV}$, avec $Y$ de l'ordre de 1. Le coût moyen par titre en est environ les deux tiers. C'est une observation, pas un théorème." }
-  - { id: c14-7, recto: "Prix à terme d'un actif sans revenu ?", verso: "$S_0e^{rT}$ (taux continu) ou $S_0(1 + rT)$ (taux simple)." }
+  - { id: c14-7, recto: "Prix à terme d'un actif sans revenu ni coût de détention ?", verso: "$S_0e^{rT}$ (taux continu) ou $S_0(1 + rT)$ (taux simple)." }
   - { id: c14-8, recto: "Prix à terme avec des dividendes de valeur actuelle $D$, ou un rendement continu $q$ ?", verso: "$(S_0 - D)e^{rT}$ ; $S_0e^{(r - q)T}$." }
-  - { id: c14-9, recto: "Parité couverte des taux ?", verso: "$F = S\\,e^{(r - r_f)T}$ : la monnaie au taux le plus élevé vaut moins à terme qu'au comptant." }
+  - { id: c14-9, recto: "Parité couverte des taux ?", verso: "$F = S\\,e^{(r - r_f)T}$, avec $S$ le prix d'une unité de monnaie étrangère et $r_f$ son taux : la monnaie au taux le plus élevé vaut moins à terme qu'au comptant." }
   - { id: c14-10, recto: "Valeur d'un forward signé au prix $K$, pour l'acheteur ?", verso: "$(F - K)e^{-rT}$, avec $F$ le prix à terme du jour et $T$ la durée restante." }
   - { id: c14-11, recto: "Que se passe-t-il sous la marge de maintenance ?", verso: "Appel de marge : il faut revenir à la marge **initiale**, sinon la position est fermée." }
   - { id: c14-12, recto: "Nombre de futures pour annuler le bêta d'un portefeuille ?", verso: "$\\frac{\\beta V}{F \\cdot m}$ contrats à vendre, avec $m$ le multiplicateur." }
-  - { id: c14-13, recto: "Variation du prix d'une obligation quand son taux varie ?", verso: "$\\frac{\\Delta P}{P} \\approx -D\\Delta y + \\frac12C(\\Delta y)^2$." }
+  - { id: c14-13, recto: "Variation du prix d'une obligation quand son taux varie ?", verso: "$\\frac{\\Delta P}{P} \\approx -D\\Delta y + \\frac12C(\\Delta y)^2$, avec $D$ la duration et $C$ la convexité. Prix et taux varient en sens inverse." }
   - { id: c14-14, recto: "Que vérifier avant de croire à un arbitrage ?", verso: "Achat à l'ask et vente au bid, frais, financement, emprunt, dividendes, taille disponible, et le risque de n'exécuter qu'une jambe." }
 
 python:
   - id: p14-1
     titre: Walking the book
     enonce: |
-      `levels` is the sell side of a book: a list of pairs `(price, size)`, in any order. Write `market_buy(levels, qty, limit=None)`. It buys up to `qty` shares, starting with the lowest prices (several entries may have the same price), and never pays more than `limit` if a limit is given. Return `(filled, average, rest)`: the number of shares bought, the average price (or `None` if nothing is bought), and the remaining sell side, sorted by price, without empty levels. Do not modify `levels`.
+      `levels` is the sell side of a book: a list of pairs `(price, size)`, in any order. Write `market_buy(levels, qty, limit=None)`. It buys up to `qty` shares, starting with the lowest prices (several entries may have the same price), and never pays more than `limit` if a limit is given. Return `(filled, average, rest)`: the number of shares bought, the average price (or `None` if nothing is bought), and the remaining sell side, sorted by price, without empty levels. Do not modify `levels`. Sizes and `qty` are positive integers.
     depart: |
       def market_buy(levels, qty, limit=None):
           ...
@@ -342,10 +372,10 @@ python:
       filled, avg, rest = market_buy(book, 1000, limit=20.01)
       assert filled == 500 and abs(avg - (200 * 20 + 300 * 20.01) / 500) < 1e-9 and rest == [(20.04, 1000)], "la limite est comprise"
       assert market_buy(book, 5000)[0] == 1500, "on ne peut pas acheter plus que le carnet"
-      assert market_buy(book, 100, limit=19.99) == (0, None, [(20.0, 200), (20.01, 300), (20.04, 1000)])
-      assert market_buy([], 10) == (0, None, [])
+      assert market_buy(book, 100, limit=19.99) == (0, None, [(20.0, 200), (20.01, 300), (20.04, 1000)]), "sous la limite, rien n'est acheté et le carnet revient trié"
+      assert market_buy([], 10) == (0, None, []), "carnet vide : rien à acheter"
       assert market_buy([(10, 5), (10, 7), (11, 1)], 12) == (12, 10.0, [(11, 1)]), "deux entrées peuvent avoir le même prix"
-      assert market_buy(book, 200) == (200, 20.0, [(20.01, 300), (20.04, 1000)])
+      assert market_buy(book, 200) == (200, 20.0, [(20.01, 300), (20.04, 1000)]), "un niveau entièrement pris disparaît"
       for q in (100, 500, 1000, 1500):
           print(f"{q} titres : {market_buy(book, q)[1]:.4f} en moyenne")
     solution: |
@@ -361,7 +391,7 @@ python:
   - id: p14-2
     titre: A matching engine
     enonce: |
-      Write a class `Book` with two methods. `limit(side, price, qty, name)` receives a limit order, with `side` equal to `"B"` (buy) or `"S"` (sell). It first trades against the opposite side, best price first and then oldest first, at the price of the **waiting** order; what is left waits in the book. It returns the list of trades `(name_of_waiting_order, price, qty)`. `best()` returns the pair (best bid, best ask), with `None` for an empty side.
+      Write a class `Book` with two methods. `limit(side, price, qty, name)` receives a limit order, with `side` equal to `"B"` (buy) or `"S"` (sell). It first trades against the opposite side, best price first and then oldest first, at the price of the **waiting** order; what is left waits in the book. A buy order trades as long as the best ask is at or below its limit, a sell order as long as the best bid is at or above its limit. Quantities are positive integers. It returns the list of trades `(name_of_waiting_order, price, qty)`. `best()` returns the pair (best bid, best ask), with `None` for an empty side.
     depart: |
       class Book:
           def __init__(self):
@@ -373,15 +403,15 @@ python:
     tests: |
       import random
       b = Book()
-      assert b.best() == (None, None)
-      assert b.limit("S", 101, 5, "s1") == [] and b.limit("S", 100, 5, "s2") == [] and b.limit("S", 100, 5, "s3") == []
-      assert b.limit("B", 99, 4, "b1") == [] and b.best() == (99, 100)
+      assert b.best() == (None, None), "carnet vide"
+      assert b.limit("S", 101, 5, "s1") == [] and b.limit("S", 100, 5, "s2") == [] and b.limit("S", 100, 5, "s3") == [], "sans contrepartie, un ordre attend et rien ne s'échange"
+      assert b.limit("B", 99, 4, "b1") == [] and b.best() == (99, 100), "un achat à 99 ne touche pas une vente à 100"
       assert b.limit("B", 100, 7, "b2") == [("s2", 100, 5), ("s3", 100, 2)], "à prix égal, le plus ancien d'abord"
       assert b.best() == (99, 100), "s3 garde 3 titres"
       assert b.limit("B", 102, 10, "b3") == [("s3", 100, 3), ("s1", 101, 5)], "on traite au prix de l'ordre en attente"
       assert b.best() == (102, None), "le reste de b3 attend dans le carnet"
       assert b.limit("S", 99, 5, "s4") == [("b3", 102, 2), ("b1", 99, 3)], "à la vente, le prix d'achat le plus haut d'abord"
-      assert b.best() == (99, None)
+      assert b.best() == (99, None), "b1 garde 1 titre"
       b = Book()
       b.limit("B", 100, 5, "z"); b.limit("B", 100, 3, "y"); b.limit("B", 100, 8, "x")
       assert b.limit("S", 100, 2, "s") == [("z", 100, 2)], "le plus ancien d'abord, à l'achat aussi"
@@ -432,7 +462,7 @@ python:
   - id: p14-3
     titre: A margin account
     enonce: |
-      You enter `contracts` futures (negative for a short position) at `prices[0]`, after depositing the initial margin for each contract. Each following price is a daily settlement price. Write `margin_calls(prices, contracts, mult, initial, maintenance)`, where the two margins are per contract. Each day, add the profit or loss to the account; if the balance is **strictly below** the maintenance level, deposit what is needed to return to the initial level. Return `(deposits, balance)`: the list of the deposits, one per settlement (0 if none), and the final balance.
+      You enter `contracts` futures (negative for a short position) at `prices[0]`, after depositing the initial margin for each contract. Each following price is a daily settlement price. Write `margin_calls(prices, contracts, mult, initial, maintenance)`, where the two margins are per contract. Each day, add the profit or loss to the account (`contracts * mult` times the price change); if the balance is **strictly below** the maintenance level, deposit what is needed to return to the initial level. Return `(deposits, balance)`: the list of the deposits, one per settlement (0 if none), and the final balance.
     depart: |
       def margin_calls(prices, contracts, mult, initial, maintenance):
           ...
@@ -441,14 +471,14 @@ python:
       assert margin_calls([6000, 5940, 5939, 5950], 1, 50, 15000, 12000) == ([0, 3050, 0], 15550), "exercice 14.13 : à 5 940, le solde est juste égal au seuil"
       assert margin_calls([6000, 5900], 2, 50, 15000, 12000) == ([10000], 30000), "on revient à la marge initiale"
       assert margin_calls([100, 110, 90], -3, 10, 200, 150) == ([300, 0], 1200), "une position vendeuse perd quand le prix monte"
-      assert margin_calls([100], 1, 10, 200, 150) == ([], 200)
+      assert margin_calls([100], 1, 10, 200, 150) == ([], 200), "sans règlement, il ne reste que le dépôt initial"
       assert margin_calls([6000, 5900, 5800], 1, 50, 15000, 12000) == ([5000, 5000], 15000), "il peut y avoir plusieurs appels"
       # Whatever the path, the total profit is the final price minus the first one
       p = [6000.0]
       for _ in range(250):
           p.append(p[-1] * (1 + random.gauss(0, 0.01)))
       d, bal = margin_calls(p, 1, 50, 15000, 12000)
-      assert abs(bal - 15000 - sum(d) - 50 * (p[-1] - p[0])) < 1e-6
+      assert abs(bal - 15000 - sum(d) - 50 * (p[-1] - p[0])) < 1e-6, "le solde final est le dépôt initial, plus les versements, plus le gain"
       print(f"{sum(x > 0 for x in d)} appels de marge en un an, pour {sum(d):,.0f} dollars versés")
     solution: |
       def margin_calls(prices, contracts, mult, initial, maintenance):
